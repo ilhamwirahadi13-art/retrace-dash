@@ -36,6 +36,8 @@ export type StoreValue = {
   ) => void;
   saveTracking: (ticket: string, trackingNo: string) => void;
   addNote: (ticket: string, note: string) => void;
+  acceptRequest: (ticket: string) => void;
+  sendMessage: (ticket: string, text: string) => void;
 };
 
 export const StoreContext = createContext<StoreValue | null>(null);
