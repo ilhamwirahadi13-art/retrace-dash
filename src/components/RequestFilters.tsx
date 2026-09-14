@@ -1,0 +1,90 @@
+import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { STATUSES } from "@/lib/types";
+
+export type Filters = {
+  q: string;
+  status: string;
+  from: string;
+  to: string;
+};
+
+export const emptyFilters: Filters = { q: "", status: "all", from: "", to: "" };
+
+export function RequestFilters({
+  value,
+  onChange,
+}: {
+  value: Filters;
+  onChange: (next: Filters) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="relative min-w-[220px] flex-1">
+        <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          className="pl-9"
+          placeholder="Cari nomor tiket, pesanan, resi, customer..."
+          value={value.q}
+          onChange={(e) => onChange({ ...value, q: e.target.value })}
+        />
+      </div>
+      <Select value={value.status} onValueChange={(status) => onChange({ ...value, status })}>
+        <SelectTrigger className="w-[180px]">
+          <SelectValue placeholder="Semua Status" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">Semua Status</SelectItem>
+          {STATUSES.map((s) => (
+            <SelectItem key={s} value={s}>
+              {s}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <div className="flex items-center gap-2">
+        <Input
+          type="date"
+          className="w-[150px]"
+          value={value.from}
+          onChange={(e) => onChange({ ...value, from: e.target.value })}
+        />
+        <span className="text-muted-foreground">—</span>
+        <Input
+          type="date"
+          className="w-[150px]"
+          value={value.to}
+          onChange={(e) => onChange({ ...value, to: e.target.value })}
+        />
+      </div>
+    </div>
+  );
+}
+
+export function applyFilters<T extends {
+  ticket: string;
+  orderNo: string;
+  customerName: string;
+  status: string;
+  createdAt: string;
+  trackingNo?: string | undefined;
+}>(rows: T[], f: Filters): T[] {
+  const q = f.q.trim().toLowerCase();
+  return rows.filter((r) => {
+    if (f.status !== "all" && r.status !== f.status) return false;
+    const day = new Date(r.createdAt).toISOString().slice(0, 10);
+    if (f.from && day < f.from) return false;
+    if (f.to && day > f.to) return false;
+    if (!q) return true;
+    return [r.ticket, r.orderNo, r.customerName, r.trackingNo ?? ""].some((v) =>
+      v.toLowerCase().includes(q),
+    );
+  });
+}
