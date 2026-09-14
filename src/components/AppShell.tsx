@@ -6,6 +6,7 @@ import {
   Package,
   Warehouse,
   UserRound,
+  Bell,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -31,7 +32,12 @@ const MENUS: Record<Role, { label: string; to: string; icon: typeof LayoutDashbo
 };
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { role, setRole } = useStore();
+  const { role, setRole, requests } = useStore();
+  const notifCount =
+    role === "gudang"
+      ? requests.filter((r) => !r.acceptedAt).length
+      : requests.filter((r) => r.acceptedAt && r.status === "Menunggu Diproses").length;
+  const notifTarget = role === "gudang" ? "/gudang" : "/";
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
@@ -81,6 +87,18 @@ export function AppShell({ children }: { children: ReactNode }) {
             Web Customer Service — Pengiriman Ulang Barang
           </span>
           <div className="flex items-center gap-3">
+            <Link
+              to={notifTarget}
+              aria-label="Notifikasi"
+              className="relative flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+            >
+              <Bell className="size-4" />
+              {notifCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-status-issue px-1 text-[10px] leading-4 font-semibold text-white">
+                  {notifCount}
+                </span>
+              )}
+            </Link>
             <div className="hidden items-center gap-2 sm:flex">
               <span className="flex size-8 items-center justify-center rounded-full bg-brand-soft text-brand">
                 <UserRound className="size-4" />
