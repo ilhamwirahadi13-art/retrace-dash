@@ -140,23 +140,23 @@ function AuthGate() {
     }
   }, [loading, user, isAuthRoute, navigate]);
 
-  if (isAuthRoute) return <Outlet />;
-
-  if (loading || !user) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-surface">
-        <p className="text-sm text-muted-foreground">Memuat…</p>
-      </div>
-    );
-  }
-
   return (
     <StoreProvider>
-      <AppShell>
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      {isAuthRoute ? (
         <Outlet />
-      </AppShell>
-      <ChatNotifier />
+      ) : loading || !user ? (
+        <div className="flex min-h-screen items-center justify-center bg-surface">
+          <p className="text-sm text-muted-foreground">Memuat…</p>
+        </div>
+      ) : (
+        <>
+          <AppShell>
+            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+            <Outlet />
+          </AppShell>
+          <ChatNotifier />
+        </>
+      )}
     </StoreProvider>
   );
 }
