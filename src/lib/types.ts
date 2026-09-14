@@ -27,6 +27,19 @@ export const BUDGET_TYPES = ["Budget Customer Care"] as const;
 
 export type Role = "cs" | "gudang";
 
+export const POSITIONS = ["Customer Service", "Admin", "Koordinator"] as const;
+
+export type Position = (typeof POSITIONS)[number];
+
+export type Account = {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string | undefined;
+  position: Position;
+  createdAt: string; // ISO
+};
+
 export type HistoryEntry = {
   at: string; // ISO
   status: Status | null; // null = catatan saja
@@ -74,6 +87,8 @@ export type ReshipRequest = {
   erpCode?: string | undefined;
   budgetType?: string | undefined;
   budgetCode?: string | undefined;
+  createdBy?: string | undefined; // id akun pembuat
+  createdByName?: string | undefined;
 };
 
 export const ACTOR: Record<Role, string> = {
