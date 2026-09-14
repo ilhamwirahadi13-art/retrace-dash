@@ -1,0 +1,133 @@
+import { useState } from "react";
+import { AlertTriangle, ArrowRight } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useStore } from "@/lib/store";
+import { nextStatus, type ReshipRequest } from "@/lib/types";
+
+export function StatusActions({
+  request,
+  compact = false,
+}: {
+  request: ReshipRequest;
+  compact?: boolean;
+}) {
+  const { role, updateStatus } = useStore();
+  const [openNext, setOpenNext] = useState(false);
+  const [openIssue, setOpenIssue] = useState(false);
+  const [tracking, setTracking] = useState(request.trackingNo ?? "");
+  const [issue, setIssue] = useState("");
+
+  if (role !== "gudang") return null;
+
+  const target = request.status === "Kendala" ? "Sedang Diproses" : nextStatus(request.status);
+  const needsTracking = target === "Dikirim";
+
+  const confirmNext = () => {
+    if (!target) return;
+    if (needsTracking && tracking.trim().length < 5) {
+      toast.error("Nomor resi pengiriman ulang wajib diisi");
+      return;
+    }
+    updateStatus(
+      request.ticket,
+      target,
+      needsTracking
+        ? { trackingNo: tracking.trim(), note: `Nomor resi: ${tracking.trim()}` }
+        : { note: "Status diperbarui oleh Tim Gudang" },
+    );
+    setOpenNext(false);
+    toast.success(`Status ${request.ticket} menjadi ${target}`);
+  };
+
+  const confirmIssue = () => {
+    if (issue.trim().length < 5) {
+      toast.error("Jelaskan alasan kendala terlebih dahulu");
+      return;
+    }
+    updateStatus(request.ticket, "Kendala", { note: issue.trim() });
+    setIssue("");
+    setOpenIssue(false);
+    toast.success("Kendala dicatat pada tiket");
+  };
+
+  return (
+    <>
+      {target && (
+        <Button size="sm" onClick={() => setOpenNext(true)}>
+          {compact ? "Proses" : `Ubah ke ${target}`}
+          <ArrowRight className="size-4" />
+        </Button>
+      )}
+      {request.status !== "Kendala" && request.status !== "Selesai" && (
+        <Button size="sm" variant="outline" onClick={() => setOpenIssue(true)}>
+          <AlertTriangle className="size-4" />
+          {compact ? "" : "Kendala"}
+        </Button>
+      )}
+
+      <Dialog open={openNext} onOpenChange={setOpenNext}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Ubah status ke {target}</DialogTitle>
+            <DialogDescription>
+              Tiket {request.ticket} — {request.customerName}
+            </DialogDescription>
+          </DialogHeader>
+          {needsTracking && (
+            <div>
+              <Label htmlFor="tracking">Nomor Resi Pengiriman Ulang *</Label>
+              <Input
+                id="tracking"
+                className="mt-1.5"
+                placeholder="Masukkan nomor resi"
+                value={tracking}
+                onChange={(e) => setTracking(e.target.value)}
+              />
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpenNext(false)}>
+              Batal
+            </Button>
+            <Button onClick={confirmNext}>Simpan</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={openIssue} onOpenChange={setOpenIssue}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Catat kendala</DialogTitle>
+            <DialogDescription>
+              Tiket {request.ticket} akan berstatus Kendala sampai diproses kembali.
+            </DialogDescription>
+          </DialogHeader>
+          <Textarea
+            rows={4}
+            placeholder="Alasan kendala, misalnya stok pengganti kosong..."
+            value={issue}
+            onChange={(e) => setIssue(e.target.value)}
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpenIssue(false)}>
+              Batal
+            </Button>
+            <Button onClick={confirmIssue}>Simpan Kendala</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
