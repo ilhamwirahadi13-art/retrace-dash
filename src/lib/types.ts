@@ -35,6 +35,14 @@ export type HistoryEntry = {
   note?: string | undefined;
 };
 
+export type ChatMessage = {
+  id: string;
+  at: string; // ISO
+  role: Role;
+  actor: string;
+  text: string;
+};
+
 export type ReshipRequest = {
   ticket: string;
   createdAt: string; // ISO
@@ -48,6 +56,9 @@ export type ReshipRequest = {
   trackingNo?: string | undefined;
   issueReason?: string | undefined;
   history: HistoryEntry[];
+  acceptedAt?: string | undefined;
+  acceptedBy?: string | undefined;
+  chat?: ChatMessage[] | undefined;
   // Data tambahan formulir request
   orderType?: string | undefined;
   warehouse?: string | undefined;

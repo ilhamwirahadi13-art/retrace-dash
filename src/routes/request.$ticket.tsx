@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatusActions } from "@/components/StatusActions";
 import { StatusBadge } from "@/components/StatusBadge";
+import { LiveChat } from "@/components/LiveChat";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
 
@@ -43,7 +44,7 @@ function Field({ label, value }: { label: string; value: string | number }) {
 
 function RequestDetail() {
   const { ticket } = Route.useParams();
-  const { requests, saveTracking, addNote, role } = useStore();
+  const { requests, saveTracking, addNote, role, acceptRequest } = useStore();
   const router = useRouter();
   const request = requests.find((r) => r.ticket === ticket);
   const [tracking, setTracking] = useState("");
@@ -78,6 +79,27 @@ function RequestDetail() {
         </div>
       </div>
 
+      {!request.acceptedAt ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
+          <span>Request sudah terkirim ke Tim Gudang dan menunggu konfirmasi penerimaan.</span>
+          {role === "gudang" && (
+            <Button
+              size="sm"
+              onClick={() => {
+                acceptRequest(request.ticket);
+                toast.success("Request diterima Tim Gudang");
+              }}
+            >
+              Terima Request
+            </Button>
+          )}
+        </div>
+      ) : (
+        <div className="rounded-xl border border-status-done/30 bg-status-done-soft px-4 py-3 text-sm text-status-done">
+          Request diterima {request.acceptedBy} pada {formatDateTime(request.acceptedAt)}.
+        </div>
+      )}
+
       {request.status === "Kendala" && request.issueReason && (
         <div className="rounded-xl border border-status-issue/30 bg-status-issue-soft px-4 py-3 text-sm text-status-issue">
           <strong>Kendala:</strong> {request.issueReason}
@@ -89,6 +111,7 @@ function RequestDetail() {
           <TabsTrigger value="informasi">Informasi</TabsTrigger>
           <TabsTrigger value="riwayat">Proses &amp; Riwayat</TabsTrigger>
           <TabsTrigger value="resi">Resi &amp; Pengiriman</TabsTrigger>
+          <TabsTrigger value="chat">Live Chat</TabsTrigger>
           <TabsTrigger value="catatan">Catatan</TabsTrigger>
         </TabsList>
 
@@ -172,6 +195,10 @@ function RequestDetail() {
               Simpan
             </Button>
           </div>
+        </TabsContent>
+
+        <TabsContent value="chat" className="mt-4">
+          <LiveChat request={request} />
         </TabsContent>
 
         <TabsContent value="catatan" className="mt-4">

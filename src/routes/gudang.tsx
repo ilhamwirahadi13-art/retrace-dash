@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { BellRing, Check, MessageSquare } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -36,7 +38,8 @@ export const Route = createFileRoute("/gudang")({
 });
 
 function WarehouseDashboard() {
-  const { requests, role } = useStore();
+  const { requests, role, acceptRequest } = useStore();
+  const incoming = requests.filter((r) => !r.acceptedAt);
   const [filters, setFilters] = useState(emptyFilters);
   const rows = applyFilters(requests, filters);
 
@@ -48,6 +51,16 @@ function WarehouseDashboard() {
           Melihat request yang masuk dan melakukan proses pengiriman ulang.
         </p>
       </div>
+
+      {incoming.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
+          <BellRing className="size-4" />
+          <span>
+            <strong>{incoming.length} request baru</strong> dari Customer Service menunggu
+            diterima Tim Gudang.
+          </span>
+        </div>
+      )}
 
       <MetricCards rows={requests} />
 
@@ -71,13 +84,14 @@ function WarehouseDashboard() {
                 <TableHead>Customer</TableHead>
                 <TableHead>Produk</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead>Penerimaan</TableHead>
                 <TableHead className="text-right">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
+                  <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
                     Tidak ada request yang cocok dengan filter.
                   </TableCell>
                 </TableRow>
@@ -91,9 +105,36 @@ function WarehouseDashboard() {
                   <TableCell>
                     <StatusBadge status={r.status} />
                   </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {r.acceptedAt ? (
+                      <span className="inline-flex items-center gap-1 text-xs text-status-done">
+                        <Check className="size-3.5" /> Diterima
+                      </span>
+                    ) : (
+                      <span className="text-xs text-status-wait">Belum diterima</span>
+                    )}
+                  </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-2">
-                      <StatusActions request={r} compact />
+                      {!r.acceptedAt && role === "gudang" ? (
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            acceptRequest(r.ticket);
+                            toast.success(`Request ${r.ticket} diterima Tim Gudang`);
+                          }}
+                        >
+                          <Check className="size-4" />
+                          Terima
+                        </Button>
+                      ) : (
+                        <StatusActions request={r} compact />
+                      )}
+                      <Button asChild size="sm" variant="ghost">
+                        <Link to="/request/$ticket" params={{ ticket: r.ticket }} hash="chat">
+                          <MessageSquare className="size-4" />
+                        </Link>
+                      </Button>
                       <Button asChild size="sm" variant="outline">
                         <Link to="/request/$ticket" params={{ ticket: r.ticket }}>
                           Lihat
