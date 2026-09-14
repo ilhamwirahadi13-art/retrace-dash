@@ -28,7 +28,6 @@ const HEADERS = [
   "Status",
   "No. Resi Baru",
   "Kendala",
-  "Catatan",
 ];
 
 function escape(value: string | number): string {
