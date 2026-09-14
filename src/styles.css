@@ -142,3 +142,26 @@
     color: var(--color-foreground);
   }
 }
+
+/* Tema logistik: biru, putih, abu bersih + warna status */
+@theme {
+  --color-brand: oklch(0.53 0.21 258);
+  --color-brand-dark: oklch(0.42 0.18 258);
+  --color-brand-soft: oklch(0.95 0.03 258);
+  --color-navy: oklch(0.25 0.06 262);
+  --color-navy-light: oklch(0.32 0.07 262);
+  --color-surface: oklch(0.98 0.005 258);
+
+  --color-status-wait: oklch(0.55 0.13 75);
+  --color-status-wait-soft: oklch(0.95 0.05 90);
+  --color-status-process: oklch(0.52 0.19 258);
+  --color-status-process-soft: oklch(0.94 0.04 258);
+  --color-status-ready: oklch(0.5 0.14 165);
+  --color-status-ready-soft: oklch(0.94 0.05 165);
+  --color-status-sent: oklch(0.48 0.15 150);
+  --color-status-sent-soft: oklch(0.93 0.06 150);
+  --color-status-done: oklch(0.5 0.18 300);
+  --color-status-done-soft: oklch(0.95 0.04 300);
+  --color-status-issue: oklch(0.55 0.21 25);
+  --color-status-issue-soft: oklch(0.95 0.04 25);
+}
