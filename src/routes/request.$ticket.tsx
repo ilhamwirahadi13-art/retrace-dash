@@ -120,7 +120,6 @@ function RequestDetail() {
             {request.budgetCode ? <Field label="Kode Budget" value={request.budgetCode} /> : null}
             <Field label="Alasan" value={request.reason} />
             <Field label="Dibuat" value={formatDateTime(request.createdAt)} />
-            {request.note ? <Field label="Keterangan" value={request.note} /> : null}
           </div>
         </TabsContent>
 

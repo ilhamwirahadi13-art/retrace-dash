@@ -15,7 +15,6 @@ type Seed = {
   status: Status;
   trackingNo?: string;
   issueReason?: string;
-  note?: string;
 };
 
 const SEEDS: Seed[] = [
@@ -31,7 +30,6 @@ const SEEDS: Seed[] = [
     qty: 2,
     reason: "Ukuran salah",
     status: "Menunggu Diproses",
-    note: "Customer minta dikirim ukuran XL.",
   },
   {
     ticket: "RU-20250913-002",
@@ -267,7 +265,6 @@ export function seedRequests(): ReshipRequest[] {
       product: s.product,
       qty: s.qty,
       reason: s.reason,
-      note: s.note,
       status: s.status,
       trackingNo: s.trackingNo,
       issueReason: s.issueReason,

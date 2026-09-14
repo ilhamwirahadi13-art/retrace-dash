@@ -66,7 +66,6 @@ export function requestsToCsv(rows: ReshipRequest[]): string {
         r.status,
         r.trackingNo ?? "",
         r.issueReason ?? "",
-        r.note ?? "",
       ]
         .map(escape)
         .join(";"),

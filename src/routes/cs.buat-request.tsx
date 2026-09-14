@@ -65,7 +65,6 @@ const base = z.object({
   reason: z.string().min(1, "Alasan wajib dipilih"),
   budgetType: z.string().trim().max(60).optional(),
   budgetCode: z.string().trim().max(60).optional(),
-  note: z.string().trim().max(500).optional(),
 });
 
 const schema = base.superRefine((v, ctx) => {
@@ -110,7 +109,6 @@ const initial = {
   reason: "",
   budgetType: "",
   budgetCode: "",
-  note: "",
 };
 
 function CreateRequest() {
@@ -145,7 +143,6 @@ function CreateRequest() {
       product: d.product?.trim() || d.sku,
       qty: d.qty,
       reason: d.reason,
-      note: d.note ?? "",
       orderType: d.orderType,
       warehouse: d.warehouse,
       agentName: d.agentName,
@@ -457,18 +454,6 @@ function CreateRequest() {
               {err("budgetCode")}
             </div>
           </div>
-        </div>
-
-        <div>
-          <Label htmlFor="note">Keterangan Tambahan</Label>
-          <Textarea
-            id="note"
-            className="mt-1.5"
-            rows={3}
-            placeholder="Masukkan keterangan tambahan..."
-            value={form.note}
-            onChange={(e) => set("note", e.target.value)}
-          />
         </div>
 
         <div className="flex justify-end gap-2">
