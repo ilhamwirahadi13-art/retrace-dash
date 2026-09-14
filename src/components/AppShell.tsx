@@ -13,7 +13,7 @@ import {
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
-import { ACTOR, type Role } from "@/lib/types";
+import type { Role } from "@/lib/types";
 import {
   Select,
   SelectContent,

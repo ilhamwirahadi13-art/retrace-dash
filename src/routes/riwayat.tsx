@@ -27,8 +27,7 @@ function RiwayatPage() {
   const { requests, currentAccount, actorName } = useStore();
 
   const mine = requests.filter(
-    (r) =>
-      (currentAccount && r.createdBy === currentAccount.id) || r.createdByName === actorName,
+    (r) => (currentAccount && r.createdBy === currentAccount.id) || r.createdByName === actorName,
   );
 
   const activity = requests
