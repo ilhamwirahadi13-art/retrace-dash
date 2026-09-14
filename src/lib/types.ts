@@ -33,7 +33,7 @@ export type HistoryEntry = {
   status: Status | null; // null = catatan saja
   actor: string; // "CS - Rina"
   role: Role;
-  note?: string;
+  note?: string | undefined;
 };
 
 export type ReshipRequest = {
@@ -46,10 +46,10 @@ export type ReshipRequest = {
   product: string;
   qty: number;
   reason: string;
-  note?: string;
+  note?: string | undefined;
   status: Status;
-  trackingNo?: string;
-  issueReason?: string;
+  trackingNo?: string | undefined;
+  issueReason?: string | undefined;
   history: HistoryEntry[];
 };
 
