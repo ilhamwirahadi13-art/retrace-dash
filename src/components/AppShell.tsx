@@ -122,7 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 navigate({ to: next === "cs" ? "/" : "/gudang" });
               }}
             >
-              <SelectTrigger className="w-[150px]">
+              <SelectTrigger className="w-[170px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
