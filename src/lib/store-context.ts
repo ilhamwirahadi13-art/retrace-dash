@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { ReshipRequest, Role, Status } from "./types";
+import type { Account, Position, ReshipRequest, Role, Status } from "./types";
 
 export type NewRequestInput = {
   customerName: string;
@@ -24,6 +24,13 @@ export type NewRequestInput = {
   budgetCode?: string;
 };
 
+export type NewAccountInput = {
+  name: string;
+  email: string;
+  phone?: string;
+  position: Position;
+};
+
 export type StoreValue = {
   requests: ReshipRequest[];
   role: Role;
@@ -38,6 +45,12 @@ export type StoreValue = {
   addNote: (ticket: string, note: string) => void;
   acceptRequest: (ticket: string) => void;
   sendMessage: (ticket: string, text: string) => void;
+  accounts: Account[];
+  currentAccount: Account | null;
+  actorName: string;
+  addAccount: (input: NewAccountInput) => Account;
+  removeAccount: (id: string) => void;
+  setCurrentAccountId: (id: string | null) => void;
 };
 
 export const StoreContext = createContext<StoreValue | null>(null);
