@@ -1,0 +1,16 @@
+import { cn } from "@/lib/utils";
+import { statusClass, type Status } from "@/lib/types";
+
+export function StatusBadge({ status, className }: { status: Status; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold whitespace-nowrap",
+        statusClass(status),
+        className,
+      )}
+    >
+      {status}
+    </span>
+  );
+}
