@@ -1,24 +1,60 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Plus } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { MetricCards } from "@/components/MetricCards";
+import { RequestTable } from "@/components/RequestTable";
+import { RequestFilters, applyFilters, emptyFilters } from "@/components/RequestFilters";
+import { useStore } from "@/lib/store";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Dashboard CS — Pengiriman Ulang Barang" },
+      {
+        name: "description",
+        content:
+          "Pantau seluruh request pengiriman ulang barang: total request, status proses, hingga selesai dalam satu dashboard Customer Service.",
+      },
+      { property: "og:title", content: "Dashboard CS — Pengiriman Ulang Barang" },
+      {
+        property: "og:description",
+        content: "Dashboard Customer Service untuk membuat dan memantau request pengiriman ulang.",
+      },
+    ],
+  }),
+  component: CsDashboard,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function CsDashboard() {
+  const { requests } = useStore();
+  const [filters, setFilters] = useState(emptyFilters);
+  const rows = applyFilters(requests, filters);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold">Dashboard CS</h1>
+          <p className="text-sm text-muted-foreground">
+            Membuat request dan memantau progress pengiriman ulang.
+          </p>
+        </div>
+        <Button asChild>
+          <Link to="/cs/buat-request">
+            <Plus className="size-4" />
+            Buat Request
+          </Link>
+        </Button>
+      </div>
+
+      <MetricCards rows={requests} />
+
+      <section className="space-y-3 rounded-xl border border-border bg-background p-4">
+        <h2 className="text-base font-semibold">Daftar Request Pengiriman Ulang</h2>
+        <RequestFilters value={filters} onChange={setFilters} />
+        <RequestTable rows={rows} actionLabel="Detail" />
+      </section>
     </div>
   );
 }
