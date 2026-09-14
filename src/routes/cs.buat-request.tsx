@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { PackagePlus } from "lucide-react";
+import { Download, PackagePlus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -14,8 +14,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { downloadCsv, requestTemplateCsv } from "@/lib/csv";
+import { citiesOf, districtsOf, PROVINCES } from "@/lib/regions";
 import { useStore } from "@/lib/store";
-import { REASONS } from "@/lib/types";
+import { BUDGET_TYPES, COURIERS, ORDER_TYPES, REASONS, WAREHOUSES } from "@/lib/types";
 
 export const Route = createFileRoute("/cs/buat-request")({
   head: () => ({
@@ -24,42 +26,90 @@ export const Route = createFileRoute("/cs/buat-request")({
       {
         name: "description",
         content:
-          "Form pembuatan request pengiriman ulang barang dengan nomor tiket otomatis berformat RU-YYYYMMDD-XXX.",
+          "Form pembuatan request pengiriman ulang barang: tipe pesanan, warehouse, data pembeli, alamat, kurir, SKU, dan budget.",
       },
       { property: "og:title", content: "Buat Request Pengiriman Ulang" },
       {
         property: "og:description",
-        content: "Input data customer, pesanan, produk, dan alasan pengiriman ulang.",
+        content: "Input data pesanan, pembeli, pengiriman, SKU, dan budget untuk pengiriman ulang.",
       },
     ],
   }),
   component: CreateRequest,
 });
 
-const schema = z.object({
-  customerName: z.string().trim().min(3, "Nama customer minimal 3 karakter").max(100),
+const base = z.object({
+  orderType: z.string().min(1, "Tipe pesanan wajib dipilih"),
+  warehouse: z.string().min(1, "Warehouse wajib dipilih"),
+  agentName: z.string().trim().min(2, "Nama agent wajib diisi").max(100),
+  poNumber: z.string().trim().min(2, "PO Number wajib diisi").max(60),
+  customerName: z.string().trim().min(3, "Nama pembeli minimal 3 karakter").max(100),
   phone: z
     .string()
     .trim()
-    .min(8, "Nomor HP tidak valid")
+    .min(9, "Awali dengan kode area, contoh 021-5551234")
     .max(20)
-    .regex(/^[0-9+\-\s]+$/, "Nomor HP hanya boleh angka"),
+    .regex(/^[0-9+\-\s()]+$/, "Nomor HP hanya boleh angka"),
+  email: z.string().trim().email("Format email tidak valid").max(120),
   address: z.string().trim().min(10, "Alamat pengiriman terlalu pendek").max(300),
-  orderNo: z.string().trim().min(3, "Nomor pesanan / resi wajib diisi").max(60),
-  product: z.string().trim().min(2, "Produk wajib diisi").max(100),
-  qty: z.coerce.number().int().min(1, "Jumlah minimal 1").max(999),
+  province: z.string().min(1, "Provinsi wajib dipilih"),
+  city: z.string().min(1, "Kota/Kabupaten wajib dipilih"),
+  district: z.string().min(1, "Kecamatan wajib dipilih"),
+  courier: z.string().min(1, "Kurir wajib dipilih"),
+  awb: z.string().trim().max(60).optional(),
+  sku: z.string().trim().min(2, "SKU wajib diisi").max(60),
+  erpCode: z.string().trim().min(2, "ERP code wajib diisi").max(60),
+  qty: z.coerce.number().int().min(1, "QTY minimal 1").max(999),
+  product: z.string().trim().max(100).optional(),
+  orderNo: z.string().trim().max(60).optional(),
   reason: z.string().min(1, "Alasan wajib dipilih"),
+  budgetType: z.string().trim().max(60).optional(),
+  budgetCode: z.string().trim().max(60).optional(),
   note: z.string().trim().max(500).optional(),
 });
 
+const schema = base.superRefine((v, ctx) => {
+  if (v.courier !== "SPX" && !v.awb?.trim()) {
+    ctx.addIssue({ code: "custom", path: ["awb"], message: "No. AWB wajib diisi selain kurir SPX" });
+  }
+  if (v.orderType === "Manual Order") {
+    if (!v.budgetType?.trim())
+      ctx.addIssue({
+        code: "custom",
+        path: ["budgetType"],
+        message: "Tipe budget wajib untuk Manual Order",
+      });
+    if (!v.budgetCode?.trim())
+      ctx.addIssue({
+        code: "custom",
+        path: ["budgetCode"],
+        message: "Kode budget wajib untuk Manual Order",
+      });
+  }
+});
+
 const initial = {
+  orderType: "",
+  warehouse: "",
+  agentName: "",
+  poNumber: "",
   customerName: "",
   phone: "",
+  email: "",
   address: "",
-  orderNo: "",
-  product: "",
+  province: "",
+  city: "",
+  district: "",
+  courier: "",
+  awb: "",
+  sku: "",
+  erpCode: "",
   qty: "1",
+  product: "",
+  orderNo: "",
   reason: "",
+  budgetType: "",
+  budgetCode: "",
   note: "",
 };
 
@@ -72,6 +122,9 @@ function CreateRequest() {
   const set = (key: keyof typeof initial, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
+  const isManual = form.orderType === "Manual Order";
+  const isSpx = form.courier === "SPX";
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = schema.safeParse(form);
@@ -83,16 +136,30 @@ function CreateRequest() {
       return;
     }
     setErrors({});
-    const data = parsed.data;
+    const d = parsed.data;
     const ticket = createRequest({
-      customerName: data.customerName,
-      phone: data.phone,
-      address: data.address,
-      orderNo: data.orderNo,
-      product: data.product,
-      qty: data.qty,
-      reason: data.reason,
-      note: data.note ?? "",
+      customerName: d.customerName,
+      phone: d.phone,
+      address: `${d.address}, ${d.district}, ${d.city}, ${d.province}`,
+      orderNo: d.orderNo?.trim() || d.poNumber,
+      product: d.product?.trim() || d.sku,
+      qty: d.qty,
+      reason: d.reason,
+      note: d.note ?? "",
+      orderType: d.orderType,
+      warehouse: d.warehouse,
+      agentName: d.agentName,
+      poNumber: d.poNumber,
+      email: d.email,
+      province: d.province,
+      city: d.city,
+      district: d.district,
+      courier: d.courier,
+      awb: d.awb ?? "",
+      sku: d.sku,
+      erpCode: d.erpCode,
+      budgetType: d.budgetType ?? "",
+      budgetCode: d.budgetCode ?? "",
     });
     toast.success(`Request dibuat dengan nomor tiket ${ticket}`);
     setForm(initial);
@@ -102,112 +169,293 @@ function CreateRequest() {
   const err = (k: string) =>
     errors[k] ? <p className="mt-1 text-xs text-destructive">{errors[k]}</p> : null;
 
+  const Pick = ({
+    label,
+    field,
+    options,
+    placeholder,
+    disabled,
+    onPick,
+  }: {
+    label: string;
+    field: keyof typeof initial;
+    options: readonly string[];
+    placeholder: string;
+    disabled?: boolean;
+    onPick?: (v: string) => void;
+  }) => (
+    <div>
+      <Label>{label}</Label>
+      <Select
+        value={form[field]}
+        onValueChange={(v) => (onPick ? onPick(v) : set(field, v))}
+        disabled={disabled}
+      >
+        <SelectTrigger className="mt-1.5 w-full">
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((o) => (
+            <SelectItem key={o} value={o}>
+              {o}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {err(field)}
+    </div>
+  );
+
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-bold">Form Pembuatan Request</h1>
-        <p className="text-sm text-muted-foreground">
-          Nomor tiket dibuat otomatis dengan format RU-YYYYMMDD-XXX setelah request dikirim.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold">Form Pembuatan Request</h1>
+          <p className="text-sm text-muted-foreground">
+            Nomor tiket dibuat otomatis dengan format RU-YYYYMMDD-XXX setelah request dikirim.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            downloadCsv("template-request-pengiriman-ulang.csv", requestTemplateCsv());
+            toast.success("Template berhasil diunduh");
+          }}
+        >
+          <Download className="size-4" />
+          Unduh Template
+        </Button>
       </div>
 
       <form
         onSubmit={submit}
-        className="space-y-5 rounded-xl border border-border bg-background p-5"
+        className="space-y-6 rounded-xl border border-border bg-background p-5"
       >
         <div className="flex items-center gap-2 text-brand">
           <PackagePlus className="size-5" />
-          <h2 className="text-base font-semibold text-foreground">Data Request</h2>
+          <h2 className="text-base font-semibold text-foreground">Data Pesanan</h2>
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
+          <Pick
+            label="Tipe Pesanan *"
+            field="orderType"
+            options={ORDER_TYPES}
+            placeholder="Pilih tipe pesanan"
+          />
+          <Pick
+            label="Magpie Warehouse *"
+            field="warehouse"
+            options={WAREHOUSES}
+            placeholder="Pilih warehouse"
+          />
           <div>
-            <Label htmlFor="customerName">Nama Customer *</Label>
+            <Label htmlFor="agentName">Nama Agent *</Label>
+            <Input
+              id="agentName"
+              className="mt-1.5"
+              placeholder="Nama agent CS"
+              value={form.agentName}
+              onChange={(e) => set("agentName", e.target.value)}
+            />
+            {err("agentName")}
+          </div>
+          <div>
+            <Label htmlFor="poNumber">PO Number *</Label>
+            <Input
+              id="poNumber"
+              className="mt-1.5"
+              placeholder="PO-2026-0001"
+              value={form.poNumber}
+              onChange={(e) => set("poNumber", e.target.value)}
+            />
+            {err("poNumber")}
+          </div>
+          <div>
+            <Label htmlFor="customerName">Nama Pembeli *</Label>
             <Input
               id="customerName"
               className="mt-1.5"
-              placeholder="Masukkan nama customer"
+              placeholder="Masukkan nama pembeli"
               value={form.customerName}
               onChange={(e) => set("customerName", e.target.value)}
             />
             {err("customerName")}
           </div>
           <div>
-            <Label htmlFor="phone">No. HP *</Label>
+            <Label htmlFor="phone">No. HP (diawali kode area) *</Label>
             <Input
               id="phone"
               className="mt-1.5"
-              placeholder="08xx xxxx xxxx"
+              placeholder="021-5551234 / +62812xxxx"
               value={form.phone}
               onChange={(e) => set("phone", e.target.value)}
             />
             {err("phone")}
           </div>
           <div>
-            <Label htmlFor="orderNo">Nomor Pesanan / Resi Awal *</Label>
+            <Label htmlFor="email">Email *</Label>
+            <Input
+              id="email"
+              type="email"
+              className="mt-1.5"
+              placeholder="nama@email.com"
+              value={form.email}
+              onChange={(e) => set("email", e.target.value)}
+            />
+            {err("email")}
+          </div>
+          <div>
+            <Label htmlFor="orderNo">No. Pesanan / Resi Awal</Label>
             <Input
               id="orderNo"
               className="mt-1.5"
-              placeholder="#INV123456"
+              placeholder="#INV123456 (opsional)"
               value={form.orderNo}
               onChange={(e) => set("orderNo", e.target.value)}
             />
-            {err("orderNo")}
           </div>
         </div>
 
-        <div>
-          <Label htmlFor="address">Alamat Pengiriman *</Label>
-          <Textarea
-            id="address"
-            className="mt-1.5"
-            rows={3}
-            placeholder="Masukkan alamat lengkap beserta kota dan kode pos"
-            value={form.address}
-            onChange={(e) => set("address", e.target.value)}
-          />
-          {err("address")}
+        <div className="border-t border-border pt-5">
+          <h2 className="mb-4 text-base font-semibold">Alamat Pengiriman</h2>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="address">Alamat Pengiriman *</Label>
+              <Textarea
+                id="address"
+                className="mt-1.5"
+                rows={3}
+                placeholder="Nama jalan, nomor rumah, RT/RW, patokan, kode pos"
+                value={form.address}
+                onChange={(e) => set("address", e.target.value)}
+              />
+              {err("address")}
+            </div>
+            <div className="grid gap-4 md:grid-cols-3">
+              <Pick
+                label="Provinsi *"
+                field="province"
+                options={PROVINCES}
+                placeholder="Pilih provinsi"
+                onPick={(v) =>
+                  setForm((prev) => ({ ...prev, province: v, city: "", district: "" }))
+                }
+              />
+              <Pick
+                label="Kota/Kabupaten *"
+                field="city"
+                options={citiesOf(form.province)}
+                placeholder={form.province ? "Pilih kota/kabupaten" : "Pilih provinsi dulu"}
+                disabled={!form.province}
+                onPick={(v) => setForm((prev) => ({ ...prev, city: v, district: "" }))}
+              />
+              <Pick
+                label="Kecamatan *"
+                field="district"
+                options={districtsOf(form.province, form.city)}
+                placeholder={form.city ? "Pilih kecamatan" : "Pilih kota dulu"}
+                disabled={!form.city}
+              />
+            </div>
+          </div>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          <div>
-            <Label htmlFor="product">Produk *</Label>
-            <Input
-              id="product"
-              className="mt-1.5"
-              placeholder="Nama produk / varian"
-              value={form.product}
-              onChange={(e) => set("product", e.target.value)}
+        <div className="border-t border-border pt-5">
+          <h2 className="mb-4 text-base font-semibold">Pengiriman &amp; Barang</h2>
+          <div className="grid gap-4 md:grid-cols-3">
+            <Pick label="Kurir *" field="courier" options={COURIERS} placeholder="Pilih kurir" />
+            <div>
+              <Label htmlFor="awb">No. AWB {isSpx ? "(kosongkan untuk SPX)" : "*"}</Label>
+              <Input
+                id="awb"
+                className="mt-1.5"
+                placeholder={isSpx ? "Dikosongkan untuk kurir SPX" : "Nomor AWB"}
+                value={form.awb}
+                disabled={isSpx}
+                onChange={(e) => set("awb", e.target.value)}
+              />
+              {err("awb")}
+            </div>
+            <div>
+              <Label htmlFor="sku">SKU *</Label>
+              <Input
+                id="sku"
+                className="mt-1.5"
+                placeholder="SKU-001"
+                value={form.sku}
+                onChange={(e) => set("sku", e.target.value)}
+              />
+              {err("sku")}
+            </div>
+            <div>
+              <Label htmlFor="erpCode">ERP Code *</Label>
+              <Input
+                id="erpCode"
+                className="mt-1.5"
+                placeholder="ERP-001"
+                value={form.erpCode}
+                onChange={(e) => set("erpCode", e.target.value)}
+              />
+              {err("erpCode")}
+            </div>
+            <div>
+              <Label htmlFor="qty">QTY *</Label>
+              <Input
+                id="qty"
+                type="number"
+                min={1}
+                className="mt-1.5"
+                value={form.qty}
+                onChange={(e) => set("qty", e.target.value)}
+              />
+              {err("qty")}
+            </div>
+            <div>
+              <Label htmlFor="product">Nama Produk</Label>
+              <Input
+                id="product"
+                className="mt-1.5"
+                placeholder="Nama produk / varian (opsional)"
+                value={form.product}
+                onChange={(e) => set("product", e.target.value)}
+              />
+            </div>
+            <Pick
+              label="Alasan Pengiriman Ulang *"
+              field="reason"
+              options={REASONS}
+              placeholder="Pilih alasan"
             />
-            {err("product")}
           </div>
-          <div>
-            <Label htmlFor="qty">Jumlah *</Label>
-            <Input
-              id="qty"
-              type="number"
-              min={1}
-              className="mt-1.5"
-              value={form.qty}
-              onChange={(e) => set("qty", e.target.value)}
+        </div>
+
+        <div className="border-t border-border pt-5">
+          <h2 className="mb-1 text-base font-semibold">Budget</h2>
+          <p className="mb-4 text-xs text-muted-foreground">
+            Diisi apabila tipe pesanan adalah Manual Order.
+          </p>
+          <div className="grid gap-4 md:grid-cols-3">
+            <Pick
+              label={`Tipe Budget ${isManual ? "*" : ""}`}
+              field="budgetType"
+              options={BUDGET_TYPES}
+              placeholder={isManual ? "Pilih tipe budget" : "Khusus Manual Order"}
+              disabled={!isManual}
             />
-            {err("qty")}
-          </div>
-          <div>
-            <Label>Alasan Pengiriman Ulang *</Label>
-            <Select value={form.reason} onValueChange={(v) => set("reason", v)}>
-              <SelectTrigger className="mt-1.5 w-full">
-                <SelectValue placeholder="Pilih alasan" />
-              </SelectTrigger>
-              <SelectContent>
-                {REASONS.map((r) => (
-                  <SelectItem key={r} value={r}>
-                    {r}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {err("reason")}
+            <div>
+              <Label htmlFor="budgetCode">Kode Budget {isManual ? "*" : ""}</Label>
+              <Input
+                id="budgetCode"
+                className="mt-1.5"
+                placeholder={isManual ? "BDG-001" : "Khusus Manual Order"}
+                value={form.budgetCode}
+                disabled={!isManual}
+                onChange={(e) => set("budgetCode", e.target.value)}
+              />
+              {err("budgetCode")}
+            </div>
           </div>
         </div>
 
