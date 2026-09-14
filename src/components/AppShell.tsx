@@ -1,8 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  Bell,
-  ClipboardList,
-  FileBarChart,
   LayoutDashboard,
   PackageCheck,
   PackagePlus,
@@ -26,27 +23,17 @@ const MENUS: Record<Role, { label: string; to: string; icon: typeof LayoutDashbo
   cs: [
     { label: "Dashboard", to: "/", icon: LayoutDashboard },
     { label: "Buat Request", to: "/cs/buat-request", icon: PackagePlus },
-    { label: "Daftar Request", to: "/cs/request", icon: ClipboardList },
-    { label: "Laporan", to: "/laporan", icon: FileBarChart },
   ],
   gudang: [
     { label: "Dashboard", to: "/gudang", icon: LayoutDashboard },
     { label: "Proses Barang", to: "/gudang", icon: PackageCheck },
-    { label: "Daftar Request", to: "/cs/request", icon: ClipboardList },
-    { label: "Laporan", to: "/laporan", icon: FileBarChart },
   ],
 };
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { role, setRole, requests } = useStore();
+  const { role, setRole } = useStore();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-
-  const pending = requests.filter((r) =>
-    role === "cs"
-      ? r.status === "Kendala" || r.status === "Dikirim"
-      : r.status === "Menunggu Diproses" || r.status === "Sedang Diproses",
-  ).length;
 
   const menu = MENUS[role];
 
@@ -79,15 +66,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
-          <div className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/75">
-            <Bell className="size-4" />
-            Notifikasi
-            {pending > 0 && (
-              <span className="ml-auto flex size-5 items-center justify-center rounded-full bg-status-issue text-[11px] font-semibold text-white">
-                {pending}
-              </span>
-            )}
-          </div>
         </nav>
       </aside>
 

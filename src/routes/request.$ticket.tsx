@@ -54,7 +54,7 @@ function RequestDetail() {
       <div className="rounded-xl border border-border bg-background p-10 text-center">
         <p className="font-semibold">Tiket {ticket} tidak ditemukan.</p>
         <Button asChild className="mt-4" variant="outline">
-          <Link to="/cs/request">Kembali ke daftar request</Link>
+          <Link to={role === "cs" ? "/" : "/gudang"}>Kembali ke dashboard</Link>
         </Button>
       </div>
     );
