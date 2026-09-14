@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -111,5 +110,3 @@ function WarehouseDashboard() {
     </div>
   );
 }
-
-export { toast };

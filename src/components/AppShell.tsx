@@ -99,12 +99,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
             <span className="text-sm font-semibold">Pengiriman Ulang</span>
           </div>
-          <nav className="hidden gap-1 text-sm md:flex">
-            {menu.slice(0, 1).map(() => null)}
-            <span className="text-muted-foreground">
-              Web Customer Service — Pengiriman Ulang Barang
-            </span>
-          </nav>
+          <span className="hidden text-sm text-muted-foreground md:block">
+            Web Customer Service — Pengiriman Ulang Barang
+          </span>
           <div className="flex items-center gap-3">
             <div className="hidden items-center gap-2 sm:flex">
               <span className="flex size-8 items-center justify-center rounded-full bg-brand-soft text-brand">
