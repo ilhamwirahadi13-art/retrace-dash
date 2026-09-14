@@ -10,33 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CsBuatRequestRouteImport } from './routes/cs.buat-request'
+import { Route as CsRequestRouteImport } from './routes/cs.request'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CsBuatRequestRoute = CsBuatRequestRouteImport.update({
+  id: '/cs/buat-request',
+  path: '/cs/buat-request',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CsRequestRoute = CsRequestRouteImport.update({
+  id: '/cs/request',
+  path: '/cs/request',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/cs/buat-request': typeof CsBuatRequestRoute
+  '/cs/request': typeof CsRequestRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/cs/buat-request': typeof CsBuatRequestRoute
+  '/cs/request': typeof CsRequestRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/cs/buat-request': typeof CsBuatRequestRoute
+  '/cs/request': typeof CsRequestRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/cs/buat-request' | '/cs/request'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/cs/buat-request' | '/cs/request'
+  id: '__root__' | '/' | '/cs/buat-request' | '/cs/request'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CsBuatRequestRoute: typeof CsBuatRequestRoute
+  CsRequestRoute: typeof CsRequestRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cs/buat-request': {
+      id: '/cs/buat-request'
+      path: '/cs/buat-request'
+      fullPath: '/cs/buat-request'
+      preLoaderRoute: typeof CsBuatRequestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cs/request': {
+      id: '/cs/request'
+      path: '/cs/request'
+      fullPath: '/cs/request'
+      preLoaderRoute: typeof CsRequestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CsBuatRequestRoute: CsBuatRequestRoute,
+  CsRequestRoute: CsRequestRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
