@@ -1,44 +1,12 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { seedRequests } from "./dummy";
-import { ACTOR, type ReshipRequest, type Role, type Status } from "./types";
+import { ACTOR, type ReshipRequest, type Role } from "./types";
+import { StoreContext, type NewRequestInput, type StoreValue } from "./store-context";
+
+export { useStore } from "./store-context";
 
 const STORAGE_KEY = "reship-requests-v1";
 const ROLE_KEY = "reship-role-v1";
-
-type NewRequestInput = {
-  customerName: string;
-  phone: string;
-  address: string;
-  orderNo: string;
-  product: string;
-  qty: number;
-  reason: string;
-  note?: string;
-};
-
-type StoreValue = {
-  requests: ReshipRequest[];
-  role: Role;
-  setRole: (role: Role) => void;
-  createRequest: (input: NewRequestInput) => string;
-  updateStatus: (
-    ticket: string,
-    status: Status,
-    opts?: { note?: string; trackingNo?: string },
-  ) => void;
-  saveTracking: (ticket: string, trackingNo: string) => void;
-  addNote: (ticket: string, note: string) => void;
-};
-
-const StoreContext = createContext<StoreValue | null>(null);
 
 function pad(n: number, len = 2) {
   return String(n).padStart(len, "0");
