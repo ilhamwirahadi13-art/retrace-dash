@@ -24,7 +24,6 @@ const HEADERS = [
   "Kode Budget",
   "No. Pesanan",
   "Produk",
-  "Alasan",
   "Status",
   "No. Resi Baru",
   "Kendala",
@@ -62,7 +61,6 @@ export function requestsToCsv(rows: ReshipRequest[]): string {
         r.budgetCode ?? "",
         r.orderNo,
         r.product,
-        r.reason,
         r.status,
         r.trackingNo ?? "",
         r.issueReason ?? "",
@@ -99,7 +97,6 @@ export function requestTemplateCsv(): string {
     "BDG-001",
     "#INV123456",
     "Kaos Polos L",
-    "Ukuran salah",
     "",
     "",
   ];
