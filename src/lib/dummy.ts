@@ -11,7 +11,6 @@ type Seed = {
   orderNo: string;
   product: string;
   qty: number;
-  reason: string;
   status: Status;
   trackingNo?: string;
   issueReason?: string;
@@ -28,7 +27,6 @@ const SEEDS: Seed[] = [
     orderNo: "#INV123456",
     product: "Kaos Polos L",
     qty: 2,
-    reason: "Ukuran salah",
     status: "Menunggu Diproses",
   },
   {
@@ -41,7 +39,6 @@ const SEEDS: Seed[] = [
     orderNo: "#INV123457",
     product: "Hoodie M",
     qty: 1,
-    reason: "Barang rusak",
     status: "Sedang Diproses",
   },
   {
@@ -54,7 +51,6 @@ const SEEDS: Seed[] = [
     orderNo: "#INV123458",
     product: "Sepatu 42",
     qty: 1,
-    reason: "Salah kirim produk",
     status: "Siap Kirim",
   },
   {
@@ -67,7 +63,6 @@ const SEEDS: Seed[] = [
     orderNo: "#INV123459",
     product: "Tas Selempang",
     qty: 1,
-    reason: "Barang kurang/hilang",
     status: "Dikirim",
     trackingNo: "JNE0099887766",
   },
@@ -81,7 +76,6 @@ const SEEDS: Seed[] = [
     orderNo: "#INV123460",
     product: "Jaket XL",
     qty: 1,
-    reason: "Ukuran salah",
     status: "Selesai",
     trackingNo: "SICEPAT223344",
   },
@@ -95,7 +89,6 @@ const SEEDS: Seed[] = [
     orderNo: "#INV123461",
     product: "Kemeja Flanel M",
     qty: 2,
-    reason: "Barang rusak",
     status: "Kendala",
     issueReason: "Stok pengganti kosong, menunggu restock dari supplier.",
   },
@@ -109,7 +102,6 @@ const SEEDS: Seed[] = [
     orderNo: "#INV123462",
     product: "Celana Chino 32",
     qty: 1,
-    reason: "Ukuran salah",
     status: "Selesai",
     trackingNo: "JNT556677889",
   },
@@ -123,7 +115,6 @@ const SEEDS: Seed[] = [
     orderNo: "#INV123463",
     product: "Sandal 39",
     qty: 1,
-    reason: "Salah kirim produk",
     status: "Dikirim",
     trackingNo: "ANTERAJA778899",
   },
@@ -137,7 +128,6 @@ const SEEDS: Seed[] = [
     orderNo: "#INV123464",
     product: "Topi Baseball",
     qty: 3,
-    reason: "Barang kurang/hilang",
     status: "Sedang Diproses",
   },
   {
@@ -150,7 +140,6 @@ const SEEDS: Seed[] = [
     orderNo: "#INV123465",
     product: "Dress Casual S",
     qty: 1,
-    reason: "Barang rusak",
     status: "Menunggu Diproses",
   },
   {
@@ -163,7 +152,6 @@ const SEEDS: Seed[] = [
     orderNo: "#INV123466",
     product: "Sweater L",
     qty: 1,
-    reason: "Alamat tidak sesuai",
     status: "Siap Kirim",
   },
   {
@@ -176,7 +164,6 @@ const SEEDS: Seed[] = [
     orderNo: "#INV123467",
     product: "Kaos Oversize XL",
     qty: 2,
-    reason: "Ukuran salah",
     status: "Selesai",
     trackingNo: "JNE112233445",
   },
@@ -190,7 +177,6 @@ const SEEDS: Seed[] = [
     orderNo: "#INV123468",
     product: "Sepatu Lari 43",
     qty: 1,
-    reason: "Barang rusak",
     status: "Kendala",
     issueReason: "Alamat kirim tidak lengkap, menunggu konfirmasi CS.",
   },
@@ -204,7 +190,6 @@ const SEEDS: Seed[] = [
     orderNo: "#INV123469",
     product: "Tas Ransel",
     qty: 1,
-    reason: "Salah kirim produk",
     status: "Dikirim",
     trackingNo: "SICEPAT998877",
   },
@@ -264,7 +249,7 @@ export function seedRequests(): ReshipRequest[] {
       orderNo: s.orderNo,
       product: s.product,
       qty: s.qty,
-      reason: s.reason,
+
       status: s.status,
       trackingNo: s.trackingNo,
       issueReason: s.issueReason,

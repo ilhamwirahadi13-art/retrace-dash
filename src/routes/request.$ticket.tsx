@@ -118,7 +118,6 @@ function RequestDetail() {
             {request.awb ? <Field label="No. AWB" value={request.awb} /> : null}
             {request.budgetType ? <Field label="Tipe Budget" value={request.budgetType} /> : null}
             {request.budgetCode ? <Field label="Kode Budget" value={request.budgetCode} /> : null}
-            <Field label="Alasan" value={request.reason} />
             <Field label="Dibuat" value={formatDateTime(request.createdAt)} />
           </div>
         </TabsContent>

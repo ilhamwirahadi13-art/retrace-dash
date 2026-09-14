@@ -17,7 +17,7 @@ import {
 import { downloadCsv, requestTemplateCsv } from "@/lib/csv";
 import { citiesOf, districtsOf, PROVINCES } from "@/lib/regions";
 import { useStore } from "@/lib/store";
-import { BUDGET_TYPES, COURIERS, ORDER_TYPES, REASONS, WAREHOUSES } from "@/lib/types";
+import { BUDGET_TYPES, COURIERS, ORDER_TYPES, WAREHOUSES } from "@/lib/types";
 
 export const Route = createFileRoute("/cs/buat-request")({
   head: () => ({
@@ -62,7 +62,6 @@ const base = z.object({
   qty: z.coerce.number().int().min(1, "QTY minimal 1").max(999),
   product: z.string().trim().max(100).optional(),
   orderNo: z.string().trim().max(60).optional(),
-  reason: z.string().min(1, "Alasan wajib dipilih"),
   budgetType: z.string().trim().max(60).optional(),
   budgetCode: z.string().trim().max(60).optional(),
 });
@@ -106,7 +105,6 @@ const initial = {
   qty: "1",
   product: "",
   orderNo: "",
-  reason: "",
   budgetType: "",
   budgetCode: "",
 };
@@ -142,7 +140,6 @@ function CreateRequest() {
       orderNo: d.orderNo?.trim() || d.poNumber,
       product: d.product?.trim() || d.sku,
       qty: d.qty,
-      reason: d.reason,
       orderType: d.orderType,
       warehouse: d.warehouse,
       agentName: d.agentName,
@@ -419,12 +416,6 @@ function CreateRequest() {
                 onChange={(e) => set("product", e.target.value)}
               />
             </div>
-            <Pick
-              label="Alasan Pengiriman Ulang *"
-              field="reason"
-              options={REASONS}
-              placeholder="Pilih alasan"
-            />
           </div>
         </div>
 

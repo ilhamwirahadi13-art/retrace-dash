@@ -15,7 +15,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { RequestFilters, applyFilters, emptyFilters } from "@/components/RequestFilters";
 import { downloadCsv, requestsToCsv } from "@/lib/csv";
 import { useStore } from "@/lib/store";
-import { REASONS, STATUSES } from "@/lib/types";
+import { STATUSES } from "@/lib/types";
 
 export const Route = createFileRoute("/laporan")({
   head: () => ({
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/laporan")({
       {
         name: "description",
         content:
-          "Rekap jumlah request pengiriman ulang per status dan per alasan, lengkap dengan export data ke CSV/Excel.",
+          "Rekap jumlah request pengiriman ulang per status, lengkap dengan export data ke CSV/Excel.",
       },
       { property: "og:title", content: "Laporan & Rekap Pengiriman Ulang" },
       {
@@ -65,52 +65,28 @@ function Laporan() {
         <RequestFilters value={filters} onChange={setFilters} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border border-border bg-background p-4">
-          <h2 className="mb-3 text-sm font-semibold">Rekap per Status</h2>
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-muted/60">
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Jumlah</TableHead>
+      <div className="rounded-xl border border-border bg-background p-4">
+        <h2 className="mb-3 text-sm font-semibold">Rekap per Status</h2>
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-muted/60">
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Jumlah</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {STATUSES.map((s) => (
+              <TableRow key={s}>
+                <TableCell>
+                  <StatusBadge status={s} />
+                </TableCell>
+                <TableCell className="text-right font-semibold">
+                  {rows.filter((r) => r.status === s).length}
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {STATUSES.map((s) => (
-                <TableRow key={s}>
-                  <TableCell>
-                    <StatusBadge status={s} />
-                  </TableCell>
-                  <TableCell className="text-right font-semibold">
-                    {rows.filter((r) => r.status === s).length}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-
-        <div className="rounded-xl border border-border bg-background p-4">
-          <h2 className="mb-3 text-sm font-semibold">Rekap per Alasan</h2>
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-muted/60">
-                <TableHead>Alasan Pengiriman Ulang</TableHead>
-                <TableHead className="text-right">Jumlah</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {REASONS.map((a) => (
-                <TableRow key={a}>
-                  <TableCell>{a}</TableCell>
-                  <TableCell className="text-right font-semibold">
-                    {rows.filter((r) => r.reason === a).length}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+        </Table>
       </div>
     </div>
   );
