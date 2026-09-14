@@ -189,7 +189,7 @@ function CreateRequest() {
       <Select
         value={form[field]}
         onValueChange={(v) => (onPick ? onPick(v) : set(field, v))}
-        disabled={disabled}
+        disabled={disabled ?? false}
       >
         <SelectTrigger className="mt-1.5 w-full">
           <SelectValue placeholder={placeholder} />
