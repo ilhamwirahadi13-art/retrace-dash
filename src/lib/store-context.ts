@@ -53,7 +53,14 @@ export type StoreValue = {
   setCurrentAccountId: (id: string | null) => void;
 };
 
-export const StoreContext = createContext<StoreValue | null>(null);
+// Simpan context di globalThis agar tetap satu identitas walau modul dimuat
+// ulang oleh HMR (mencegah "useStore harus dipakai di dalam StoreProvider").
+const g = globalThis as typeof globalThis & {
+  __reshipStoreContext?: React.Context<StoreValue | null>;
+};
+
+export const StoreContext: React.Context<StoreValue | null> = (g.__reshipStoreContext ??=
+  createContext<StoreValue | null>(null));
 
 export function useStore() {
   const ctx = useContext(StoreContext);
