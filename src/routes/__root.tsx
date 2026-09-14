@@ -89,7 +89,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Web Customer Service — Pengiriman Ulang Barang" },
       {
         property: "og:description",
-        content: "Kelola request pengiriman ulang barang secara cepat, terkontrol, dan terdokumentasi.",
+        content:
+          "Kelola request pengiriman ulang barang secara cepat, terkontrol, dan terdokumentasi.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

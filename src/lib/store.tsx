@@ -29,7 +29,11 @@ type StoreValue = {
   role: Role;
   setRole: (role: Role) => void;
   createRequest: (input: NewRequestInput) => string;
-  updateStatus: (ticket: string, status: Status, opts?: { note?: string; trackingNo?: string }) => void;
+  updateStatus: (
+    ticket: string,
+    status: Status,
+    opts?: { note?: string; trackingNo?: string },
+  ) => void;
   saveTracking: (ticket: string, trackingNo: string) => void;
   addNote: (ticket: string, note: string) => void;
 };

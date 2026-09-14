@@ -1,11 +1,4 @@
-import {
-  AlertCircle,
-  CheckCircle2,
-  Clock,
-  Loader2,
-  PackageCheck,
-  Truck,
-} from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock, Loader2, PackageCheck, Truck } from "lucide-react";
 import type { ReshipRequest } from "@/lib/types";
 
 export function MetricCards({ rows }: { rows: ReshipRequest[] }) {

@@ -24,7 +24,8 @@ export const Route = createFileRoute("/request/$ticket")({
       { property: "og:title", content: `Detail Request ${params.ticket}` },
       {
         property: "og:description",
-        content: "Informasi lengkap, riwayat status, dan catatan koordinasi tiket pengiriman ulang.",
+        content:
+          "Informasi lengkap, riwayat status, dan catatan koordinasi tiket pengiriman ulang.",
       },
     ],
   }),
@@ -119,9 +120,7 @@ function RequestDetail() {
                   {i < request.history.length - 1 && (
                     <span className="absolute top-4 left-[4px] h-full w-px bg-border" />
                   )}
-                  <p className="text-sm font-medium">
-                    {h.status ?? "Catatan koordinasi"}
-                  </p>
+                  <p className="text-sm font-medium">{h.status ?? "Catatan koordinasi"}</p>
                   <p className="text-xs text-muted-foreground">
                     {formatDateTime(h.at)} — {h.actor}
                   </p>

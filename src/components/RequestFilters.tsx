@@ -68,14 +68,16 @@ export function RequestFilters({
   );
 }
 
-export function applyFilters<T extends {
-  ticket: string;
-  orderNo: string;
-  customerName: string;
-  status: string;
-  createdAt: string;
-  trackingNo?: string | undefined;
-}>(rows: T[], f: Filters): T[] {
+export function applyFilters<
+  T extends {
+    ticket: string;
+    orderNo: string;
+    customerName: string;
+    status: string;
+    createdAt: string;
+    trackingNo?: string | undefined;
+  },
+>(rows: T[], f: Filters): T[] {
   const q = f.q.trim().toLowerCase();
   return rows.filter((r) => {
     if (f.status !== "all" && r.status !== f.status) return false;
