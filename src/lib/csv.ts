@@ -28,7 +28,6 @@ const HEADERS = [
   "Status",
   "No. Resi Baru",
   "Kendala",
-  "Catatan",
 ];
 
 function escape(value: string | number): string {
@@ -67,7 +66,6 @@ export function requestsToCsv(rows: ReshipRequest[]): string {
         r.status,
         r.trackingNo ?? "",
         r.issueReason ?? "",
-        r.note ?? "",
       ]
         .map(escape)
         .join(";"),
@@ -104,8 +102,6 @@ export function requestTemplateCsv(): string {
     "Ukuran salah",
     "",
     "",
-    "",
-    "Kosongkan No. AWB bila kurir SPX",
   ];
   return "\uFEFF" + [HEADERS.map(escape).join(";"), example.map(escape).join(";")].join("\r\n");
 }

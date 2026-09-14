@@ -9,7 +9,6 @@ export type NewRequestInput = {
   product: string;
   qty: number;
   reason: string;
-  note?: string;
   orderType?: string;
   warehouse?: string;
   agentName?: string;
