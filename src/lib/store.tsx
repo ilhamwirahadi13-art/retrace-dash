@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { seedRequests } from "./dummy";
-import { ACTOR, type ChatMessage, type ReshipRequest, type Role } from "./types";
+import { ACTOR, type Account, type ChatMessage, type ReshipRequest, type Role } from "./types";
 import { StoreContext, type NewRequestInput, type StoreValue } from "./store-context";
 
 export { useStore } from "./store-context";
 
 const STORAGE_KEY = "reship-requests-v1";
 const ROLE_KEY = "reship-role-v1";
+const ACCOUNTS_KEY = "reship-accounts-v1";
+const CURRENT_ACCOUNT_KEY = "reship-current-account-v1";
 
 function pad(n: number, len = 2) {
   return String(n).padStart(len, "0");
@@ -18,9 +20,28 @@ function makeTicket(existing: ReshipRequest[], now: Date) {
   return `RU-${key}-${pad(count + 1, 3)}`;
 }
 
+const DEFAULT_ACCOUNTS: Account[] = [
+  {
+    id: "acc-cs-rina",
+    name: "CS - Rina",
+    email: "rina@magpie.id",
+    position: "Customer Service",
+    createdAt: "2025-09-01T08:00:00.000Z",
+  },
+  {
+    id: "acc-admin-andi",
+    name: "Gudang - Andi",
+    email: "andi@magpie.id",
+    position: "Admin",
+    createdAt: "2025-09-01T08:05:00.000Z",
+  },
+];
+
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [requests, setRequests] = useState<ReshipRequest[]>(() => seedRequests());
   const [role, setRoleState] = useState<Role>("cs");
+  const [accounts, setAccounts] = useState<Account[]>(DEFAULT_ACCOUNTS);
+  const [currentAccountId, setCurrentAccountIdState] = useState<string | null>("acc-cs-rina");
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -29,6 +50,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (raw) setRequests(JSON.parse(raw) as ReshipRequest[]);
       const savedRole = localStorage.getItem(ROLE_KEY);
       if (savedRole === "cs" || savedRole === "gudang") setRoleState(savedRole);
+      const rawAccounts = localStorage.getItem(ACCOUNTS_KEY);
+      if (rawAccounts) setAccounts(JSON.parse(rawAccounts) as Account[]);
+      const savedCurrent = localStorage.getItem(CURRENT_ACCOUNT_KEY);
+      if (savedCurrent) setCurrentAccountIdState(savedCurrent);
     } catch {
       /* abaikan data rusak */
     }
@@ -41,10 +66,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [requests, hydrated]);
 
   useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+  }, [accounts, hydrated]);
+
+  useEffect(() => {
     function onStorage(e: StorageEvent) {
-      if (e.key !== STORAGE_KEY || !e.newValue) return;
+      if (!e.newValue) return;
       try {
-        setRequests(JSON.parse(e.newValue) as ReshipRequest[]);
+        if (e.key === STORAGE_KEY) setRequests(JSON.parse(e.newValue) as ReshipRequest[]);
+        if (e.key === ACCOUNTS_KEY) setAccounts(JSON.parse(e.newValue) as Account[]);
       } catch {
         /* abaikan */
       }
@@ -62,30 +93,70 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const createRequest = useCallback((input: NewRequestInput) => {
-    const now = new Date();
-    let ticket = "";
-    setRequests((prev) => {
-      ticket = makeTicket(prev, now);
-      const item: ReshipRequest = {
-        ...input,
-        ticket,
-        createdAt: now.toISOString(),
-        status: "Menunggu Diproses",
-        history: [
-          {
-            at: now.toISOString(),
-            status: "Menunggu Diproses",
-            actor: ACTOR.cs,
-            role: "cs",
-            note: "Request dibuat oleh CS",
-          },
-        ],
-      };
-      return [item, ...prev];
-    });
-    return ticket;
+  const currentAccount = useMemo(
+    () => accounts.find((a) => a.id === currentAccountId) ?? null,
+    [accounts, currentAccountId],
+  );
+
+  const actorName = currentAccount?.name ?? ACTOR[role];
+
+  const setCurrentAccountId = useCallback((id: string | null) => {
+    setCurrentAccountIdState(id);
+    try {
+      if (id) localStorage.setItem(CURRENT_ACCOUNT_KEY, id);
+      else localStorage.removeItem(CURRENT_ACCOUNT_KEY);
+    } catch {
+      /* noop */
+    }
   }, []);
+
+  const addAccount = useCallback<StoreValue["addAccount"]>((input) => {
+    const account: Account = {
+      id: `acc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: input.name,
+      email: input.email,
+      phone: input.phone,
+      position: input.position,
+      createdAt: new Date().toISOString(),
+    };
+    setAccounts((prev) => [account, ...prev]);
+    return account;
+  }, []);
+
+  const removeAccount = useCallback((id: string) => {
+    setAccounts((prev) => prev.filter((a) => a.id !== id));
+    setCurrentAccountIdState((cur) => (cur === id ? null : cur));
+  }, []);
+
+  const createRequest = useCallback(
+    (input: NewRequestInput) => {
+      const now = new Date();
+      let ticket = "";
+      setRequests((prev) => {
+        ticket = makeTicket(prev, now);
+        const item: ReshipRequest = {
+          ...input,
+          ticket,
+          createdAt: now.toISOString(),
+          status: "Menunggu Diproses",
+          createdBy: currentAccount?.id,
+          createdByName: actorName,
+          history: [
+            {
+              at: now.toISOString(),
+              status: "Menunggu Diproses",
+              actor: actorName,
+              role: "cs",
+              note: "Request dibuat oleh CS",
+            },
+          ],
+        };
+        return [item, ...prev];
+      });
+      return ticket;
+    },
+    [currentAccount, actorName],
+  );
 
   const updateStatus = useCallback<StoreValue["updateStatus"]>(
     (ticket, status, opts) => {
@@ -102,7 +173,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                   {
                     at: new Date().toISOString(),
                     status,
-                    actor: ACTOR[role],
+                    actor: actorName,
                     role,
                     note: opts?.note,
                   },
@@ -112,7 +183,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ),
       );
     },
-    [role],
+    [role, actorName],
   );
 
   const saveTracking = useCallback<StoreValue["saveTracking"]>(
@@ -128,7 +199,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                   {
                     at: new Date().toISOString(),
                     status: null,
-                    actor: ACTOR[role],
+                    actor: actorName,
                     role,
                     note: `Nomor resi pengiriman ulang disimpan: ${trackingNo}`,
                   },
@@ -138,7 +209,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ),
       );
     },
-    [role],
+    [role, actorName],
   );
 
   const addNote = useCallback<StoreValue["addNote"]>(
@@ -153,7 +224,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                   {
                     at: new Date().toISOString(),
                     status: null,
-                    actor: ACTOR[role],
+                    actor: actorName,
                     role,
                     note,
                   },
@@ -163,43 +234,46 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ),
       );
     },
-    [role],
+    [role, actorName],
   );
 
-  const acceptRequest = useCallback<StoreValue["acceptRequest"]>((ticket) => {
-    const now = new Date().toISOString();
-    setRequests((prev) =>
-      prev.map((r) =>
-        r.ticket === ticket && !r.acceptedAt
-          ? {
-              ...r,
-              acceptedAt: now,
-              acceptedBy: ACTOR.gudang,
-              history: [
-                ...r.history,
-                {
-                  at: now,
-                  status: null,
-                  actor: ACTOR.gudang,
-                  role: "gudang" as Role,
-                  note: "Request diterima Tim Gudang",
-                },
-              ],
-              chat: [
-                ...(r.chat ?? []),
-                {
-                  id: `${Date.now()}-accept`,
-                  at: now,
-                  role: "gudang" as Role,
-                  actor: ACTOR.gudang,
-                  text: "Request sudah kami terima dan akan segera diproses.",
-                },
-              ],
-            }
-          : r,
-      ),
-    );
-  }, []);
+  const acceptRequest = useCallback<StoreValue["acceptRequest"]>(
+    (ticket) => {
+      const now = new Date().toISOString();
+      setRequests((prev) =>
+        prev.map((r) =>
+          r.ticket === ticket && !r.acceptedAt
+            ? {
+                ...r,
+                acceptedAt: now,
+                acceptedBy: actorName,
+                history: [
+                  ...r.history,
+                  {
+                    at: now,
+                    status: null,
+                    actor: actorName,
+                    role: "gudang" as Role,
+                    note: "Request diterima Tim Gudang",
+                  },
+                ],
+                chat: [
+                  ...(r.chat ?? []),
+                  {
+                    id: `${Date.now()}-accept`,
+                    at: now,
+                    role: "gudang" as Role,
+                    actor: actorName,
+                    text: "Request sudah kami terima dan akan segera diproses.",
+                  },
+                ],
+              }
+            : r,
+        ),
+      );
+    },
+    [actorName],
+  );
 
   const sendMessage = useCallback<StoreValue["sendMessage"]>(
     (ticket, text) => {
@@ -208,17 +282,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         at: now,
         role,
-        actor: ACTOR[role],
+        actor: actorName,
         text,
       };
       setRequests((prev) =>
         prev.map((r) => (r.ticket === ticket ? { ...r, chat: [...(r.chat ?? []), msg] } : r)),
       );
     },
-    [role],
+    [role, actorName],
   );
 
-  const value = useMemo(
+  const value = useMemo<StoreValue>(
     () => ({
       requests,
       role,
@@ -229,6 +303,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addNote,
       acceptRequest,
       sendMessage,
+      accounts,
+      currentAccount,
+      actorName,
+      addAccount,
+      removeAccount,
+      setCurrentAccountId,
     }),
     [
       requests,
@@ -240,9 +320,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addNote,
       acceptRequest,
       sendMessage,
+      accounts,
+      currentAccount,
+      actorName,
+      addAccount,
+      removeAccount,
+      setCurrentAccountId,
     ],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
-

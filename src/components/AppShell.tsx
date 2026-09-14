@@ -7,11 +7,13 @@ import {
   Warehouse,
   UserRound,
   Bell,
+  Users,
+  History,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
-import { ACTOR, type Role } from "@/lib/types";
+import type { Role } from "@/lib/types";
 import {
   Select,
   SelectContent,
@@ -24,15 +26,19 @@ const MENUS: Record<Role, { label: string; to: string; icon: typeof LayoutDashbo
   cs: [
     { label: "Dashboard", to: "/", icon: LayoutDashboard },
     { label: "Buat Request", to: "/cs/buat-request", icon: PackagePlus },
+    { label: "Riwayat Saya", to: "/riwayat", icon: History },
+    { label: "Kelola Akun", to: "/akun", icon: Users },
   ],
   gudang: [
     { label: "Dashboard", to: "/gudang", icon: LayoutDashboard },
     { label: "Proses Barang", to: "/gudang", icon: PackageCheck },
+    { label: "Riwayat Saya", to: "/riwayat", icon: History },
+    { label: "Kelola Akun", to: "/akun", icon: Users },
   ],
 };
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { role, setRole, requests } = useStore();
+  const { role, setRole, requests, actorName, currentAccount } = useStore();
   const notifCount =
     role === "gudang"
       ? requests.filter((r) => !r.acceptedAt).length
@@ -104,9 +110,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <UserRound className="size-4" />
               </span>
               <div className="leading-tight">
-                <p className="text-sm font-medium">{ACTOR[role]}</p>
+                <p className="text-sm font-medium">{actorName}</p>
                 <p className="text-[11px] text-muted-foreground">
-                  {role === "cs" ? "Customer Service" : "Tim Gudang"}
+                  {currentAccount?.position ?? (role === "cs" ? "Customer Service" : "Tim Gudang")}
                 </p>
               </div>
             </div>

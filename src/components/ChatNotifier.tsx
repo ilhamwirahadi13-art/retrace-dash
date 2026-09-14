@@ -1,0 +1,65 @@
+import { useEffect, useRef } from "react";
+import { toast } from "sonner";
+import { useStore } from "@/lib/store";
+
+function playBeep() {
+  try {
+    const Ctx =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.setValueAtTime(1240, ctx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.32);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.34);
+    osc.onended = () => void ctx.close();
+  } catch {
+    /* browser blokir audio, abaikan */
+  }
+}
+
+export function ChatNotifier() {
+  const { requests, role } = useStore();
+  const seen = useRef<Set<string> | null>(null);
+
+  useEffect(() => {
+    const incoming: { ticket: string; actor: string; text: string; id: string }[] = [];
+    const first = seen.current === null;
+    if (!seen.current) seen.current = new Set<string>();
+
+    for (const r of requests) {
+      for (const m of r.chat ?? []) {
+        if (seen.current.has(m.id)) continue;
+        seen.current.add(m.id);
+        if (!first && m.role !== role) {
+          incoming.push({ ticket: r.ticket, actor: m.actor, text: m.text, id: m.id });
+        }
+      }
+    }
+
+    if (incoming.length === 0) return;
+    playBeep();
+    for (const m of incoming) {
+      toast.message(`Pesan baru dari ${m.actor}`, {
+        description: `${m.ticket}: ${m.text}`,
+        duration: 6000,
+        action: {
+          label: "Buka Chat",
+          onClick: () => {
+            window.location.href = `/request/${m.ticket}`;
+          },
+        },
+      });
+    }
+  }, [requests, role]);
+
+  return null;
+}
