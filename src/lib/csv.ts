@@ -102,8 +102,6 @@ export function requestTemplateCsv(): string {
     "Ukuran salah",
     "",
     "",
-    "",
-    "Kosongkan No. AWB bila kurir SPX",
   ];
   return "\uFEFF" + [HEADERS.map(escape).join(";"), example.map(escape).join(";")].join("\r\n");
 }
