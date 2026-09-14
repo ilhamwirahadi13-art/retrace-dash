@@ -66,15 +66,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
-          <div className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/75">
-            <Bell className="size-4" />
-            Notifikasi
-            {pending > 0 && (
-              <span className="ml-auto flex size-5 items-center justify-center rounded-full bg-status-issue text-[11px] font-semibold text-white">
-                {pending}
-              </span>
-            )}
-          </div>
         </nav>
       </aside>
 
