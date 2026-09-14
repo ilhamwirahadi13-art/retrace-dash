@@ -86,6 +86,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
+  useEffect(() => {
+    if (!hydrated || !profile) return;
+    if (localStorage.getItem(ROLE_KEY)) return;
+    setRoleState(profile.position === "Customer Service" ? "cs" : "gudang");
+  }, [hydrated, profile]);
+
   const setRole = useCallback((next: Role) => {
     setRoleState(next);
     try {
