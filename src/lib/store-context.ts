@@ -10,6 +10,20 @@ export type NewRequestInput = {
   qty: number;
   reason: string;
   note?: string;
+  orderType?: string;
+  warehouse?: string;
+  agentName?: string;
+  poNumber?: string;
+  email?: string;
+  province?: string;
+  city?: string;
+  district?: string;
+  courier?: string;
+  awb?: string;
+  sku?: string;
+  erpCode?: string;
+  budgetType?: string;
+  budgetCode?: string;
 };
 
 export type StoreValue = {
