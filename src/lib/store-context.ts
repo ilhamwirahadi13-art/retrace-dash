@@ -27,7 +27,7 @@ export type NewRequestInput = {
 export type NewAccountInput = {
   name: string;
   email: string;
-  phone?: string;
+  phone?: string | undefined;
   position: Position;
 };
 

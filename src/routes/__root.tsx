@@ -14,6 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { StoreProvider } from "@/lib/store";
 import { AppShell } from "@/components/AppShell";
 import { Toaster } from "@/components/ui/sonner";
+import { ChatNotifier } from "@/components/ChatNotifier";
 
 function NotFoundComponent() {
   return (
@@ -134,7 +135,8 @@ function RootComponent() {
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
         </AppShell>
-        <Toaster richColors position="top-right" />
+        <ChatNotifier />
+        <Toaster richColors position="bottom-right" />
       </StoreProvider>
     </QueryClientProvider>
   );
