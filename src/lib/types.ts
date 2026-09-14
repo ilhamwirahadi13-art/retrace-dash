@@ -26,6 +26,24 @@ export const REASONS = [
   "Lainnya",
 ] as const;
 
+export const ORDER_TYPES = ["Manual Order", "Marketplace Order", "Reguler Order"] as const;
+
+export const WAREHOUSES = [
+  "DC Ecommerce Tegal",
+  "Magpie Warehouse Jakarta",
+  "Magpie Warehouse Surabaya",
+  "Magpie Warehouse Bandung",
+] as const;
+
+export const COURIERS = ["JNE", "J&T", "Anteraja", "Internal Kurir", "SPX"] as const;
+
+export const BUDGET_TYPES = [
+  "Budget Marketing",
+  "Budget Operasional",
+  "Budget Customer Care",
+  "Budget Lainnya",
+] as const;
+
 export type Role = "cs" | "gudang";
 
 export type HistoryEntry = {
@@ -51,6 +69,21 @@ export type ReshipRequest = {
   trackingNo?: string | undefined;
   issueReason?: string | undefined;
   history: HistoryEntry[];
+  // Data tambahan formulir request
+  orderType?: string | undefined;
+  warehouse?: string | undefined;
+  agentName?: string | undefined;
+  poNumber?: string | undefined;
+  email?: string | undefined;
+  province?: string | undefined;
+  city?: string | undefined;
+  district?: string | undefined;
+  courier?: string | undefined;
+  awb?: string | undefined;
+  sku?: string | undefined;
+  erpCode?: string | undefined;
+  budgetType?: string | undefined;
+  budgetCode?: string | undefined;
 };
 
 export const ACTOR: Record<Role, string> = {

@@ -94,16 +94,30 @@ function RequestDetail() {
 
         <TabsContent value="informasi" className="mt-4 grid gap-4 md:grid-cols-2">
           <div className="rounded-xl border border-border bg-background p-4">
-            <h2 className="mb-2 text-sm font-semibold">Data Customer</h2>
+            <h2 className="mb-2 text-sm font-semibold">Data Pembeli</h2>
             <Field label="Nama" value={request.customerName} />
             <Field label="No. HP" value={request.phone} />
+            {request.email ? <Field label="Email" value={request.email} /> : null}
             <Field label="Alamat" value={request.address} />
+            {request.province ? <Field label="Provinsi" value={request.province} /> : null}
+            {request.city ? <Field label="Kota/Kab." value={request.city} /> : null}
+            {request.district ? <Field label="Kecamatan" value={request.district} /> : null}
           </div>
           <div className="rounded-xl border border-border bg-background p-4">
             <h2 className="mb-2 text-sm font-semibold">Detail Pesanan</h2>
+            {request.orderType ? <Field label="Tipe Pesanan" value={request.orderType} /> : null}
+            {request.warehouse ? <Field label="Warehouse" value={request.warehouse} /> : null}
+            {request.agentName ? <Field label="Nama Agent" value={request.agentName} /> : null}
+            {request.poNumber ? <Field label="PO Number" value={request.poNumber} /> : null}
             <Field label="No. Pesanan" value={request.orderNo} />
+            {request.sku ? <Field label="SKU" value={request.sku} /> : null}
+            {request.erpCode ? <Field label="ERP Code" value={request.erpCode} /> : null}
             <Field label="Produk" value={request.product} />
-            <Field label="Jumlah" value={`${request.qty} pcs`} />
+            <Field label="QTY" value={`${request.qty} pcs`} />
+            {request.courier ? <Field label="Kurir" value={request.courier} /> : null}
+            {request.awb ? <Field label="No. AWB" value={request.awb} /> : null}
+            {request.budgetType ? <Field label="Tipe Budget" value={request.budgetType} /> : null}
+            {request.budgetCode ? <Field label="Kode Budget" value={request.budgetCode} /> : null}
             <Field label="Alasan" value={request.reason} />
             <Field label="Dibuat" value={formatDateTime(request.createdAt)} />
             {request.note ? <Field label="Keterangan" value={request.note} /> : null}
