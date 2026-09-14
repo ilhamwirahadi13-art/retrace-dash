@@ -17,15 +17,6 @@ export const FLOW: Status[] = [
   "Selesai",
 ];
 
-export const REASONS = [
-  "Ukuran salah",
-  "Barang rusak",
-  "Salah kirim produk",
-  "Barang kurang/hilang",
-  "Alamat tidak sesuai",
-  "Lainnya",
-] as const;
-
 export const ORDER_TYPES = ["Manual Order", "Marketplace Order", "Reguler Order"] as const;
 
 export const WAREHOUSES = [
