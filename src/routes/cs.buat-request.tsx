@@ -87,8 +87,8 @@ const schema = base.superRefine((v, ctx) => {
 });
 
 const initial = {
-  orderType: "",
-  warehouse: "",
+  orderType: "Manual Order",
+  warehouse: "DC Ecommerce Tegal",
   agentName: "",
   poNumber: "",
   customerName: "",
@@ -105,7 +105,7 @@ const initial = {
   qty: "1",
   product: "",
   orderNo: "",
-  budgetType: "",
+  budgetType: "Budget Customer Care",
   budgetCode: "",
 };
 
