@@ -228,12 +228,12 @@ const ORDER: Status[] = [
 
 export function seedRequests(): ReshipRequest[] {
   return SEEDS.map((s) => {
-    const history = [
+    const history: HistoryEntry[] = [
       {
         at: iso(s.date, s.hour),
-        status: "Menunggu Diproses" as Status,
+        status: "Menunggu Diproses",
         actor: ACTOR.cs,
-        role: "cs" as const,
+        role: "cs",
         note: "Request dibuat oleh CS",
       },
     ];
