@@ -1,0 +1,95 @@
+import { useEffect, useRef, useState } from "react";
+import { Send } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+import { formatDateTime } from "@/lib/format";
+import { useStore } from "@/lib/store";
+import type { ReshipRequest } from "@/lib/types";
+
+export function LiveChat({ request }: { request: ReshipRequest }) {
+  const { role, sendMessage } = useStore();
+  const [text, setText] = useState("");
+  const endRef = useRef<HTMLDivElement>(null);
+  const messages = request.chat ?? [];
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "nearest" });
+  }, [messages.length]);
+
+  function submit() {
+    const value = text.trim();
+    if (!value) return;
+    sendMessage(request.ticket, value);
+    setText("");
+  }
+
+  return (
+    <div className="flex max-w-2xl flex-col rounded-xl border border-border bg-background">
+      <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <div>
+          <h2 className="text-sm font-semibold">Live Chat CS &amp; Tim Gudang</h2>
+          <p className="text-xs text-muted-foreground">Tiket {request.ticket}</p>
+        </div>
+        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className="size-2 rounded-full bg-status-done" />
+          Anda sebagai {role === "cs" ? "Customer Service" : "Tim Gudang"}
+        </span>
+      </div>
+
+      <div className="flex h-80 flex-col gap-3 overflow-y-auto bg-muted/30 px-4 py-4">
+        {messages.length === 0 && (
+          <p className="m-auto text-sm text-muted-foreground">
+            Belum ada percakapan. Mulai koordinasi di sini.
+          </p>
+        )}
+        {messages.map((m) => {
+          const mine = m.role === role;
+          return (
+            <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
+              <div className="max-w-[80%]">
+                <div
+                  className={cn(
+                    "rounded-2xl px-3.5 py-2 text-sm",
+                    mine
+                      ? "rounded-br-sm bg-primary text-primary-foreground"
+                      : "rounded-bl-sm border border-border bg-background",
+                  )}
+                >
+                  {m.text}
+                </div>
+                <p
+                  className={cn(
+                    "mt-1 text-[11px] text-muted-foreground",
+                    mine ? "text-right" : "text-left",
+                  )}
+                >
+                  {m.actor} — {formatDateTime(m.at)}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+        <div ref={endRef} />
+      </div>
+
+      <div className="flex items-center gap-2 border-t border-border px-3 py-3">
+        <Input
+          value={text}
+          placeholder="Tulis pesan..."
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              submit();
+            }
+          }}
+        />
+        <Button onClick={submit} disabled={!text.trim()}>
+          <Send className="size-4" />
+          Kirim
+        </Button>
+      </div>
+    </div>
+  );
+}
