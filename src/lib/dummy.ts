@@ -1,4 +1,4 @@
-import type { ReshipRequest, Status } from "./types";
+import type { HistoryEntry, ReshipRequest, Status } from "./types";
 import { ACTOR } from "./types";
 
 type Seed = {
