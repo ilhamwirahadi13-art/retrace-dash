@@ -38,7 +38,7 @@ const MENUS: Record<Role, { label: string; to: string; icon: typeof LayoutDashbo
 };
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { role, setRole, requests } = useStore();
+  const { role, setRole, requests, actorName, currentAccount } = useStore();
   const notifCount =
     role === "gudang"
       ? requests.filter((r) => !r.acceptedAt).length
@@ -110,9 +110,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <UserRound className="size-4" />
               </span>
               <div className="leading-tight">
-                <p className="text-sm font-medium">{ACTOR[role]}</p>
+                <p className="text-sm font-medium">{actorName}</p>
                 <p className="text-[11px] text-muted-foreground">
-                  {role === "cs" ? "Customer Service" : "Tim Gudang"}
+                  {currentAccount?.position ?? (role === "cs" ? "Customer Service" : "Tim Gudang")}
                 </p>
               </div>
             </div>
