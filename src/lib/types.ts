@@ -17,23 +17,13 @@ export const FLOW: Status[] = [
   "Selesai",
 ];
 
-export const ORDER_TYPES = ["Manual Order", "Marketplace Order", "Reguler Order"] as const;
+export const ORDER_TYPES = ["Manual Order"] as const;
 
-export const WAREHOUSES = [
-  "DC Ecommerce Tegal",
-  "Magpie Warehouse Jakarta",
-  "Magpie Warehouse Surabaya",
-  "Magpie Warehouse Bandung",
-] as const;
+export const WAREHOUSES = ["DC Ecommerce Tegal"] as const;
 
 export const COURIERS = ["JNE", "J&T", "Anteraja", "Internal Kurir", "SPX"] as const;
 
-export const BUDGET_TYPES = [
-  "Budget Marketing",
-  "Budget Operasional",
-  "Budget Customer Care",
-  "Budget Lainnya",
-] as const;
+export const BUDGET_TYPES = ["Budget Customer Care"] as const;
 
 export type Role = "cs" | "gudang";
 
