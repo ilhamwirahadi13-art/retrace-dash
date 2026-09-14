@@ -1,0 +1,35 @@
+import { createContext, useContext } from "react";
+import type { ReshipRequest, Role, Status } from "./types";
+
+export type NewRequestInput = {
+  customerName: string;
+  phone: string;
+  address: string;
+  orderNo: string;
+  product: string;
+  qty: number;
+  reason: string;
+  note?: string;
+};
+
+export type StoreValue = {
+  requests: ReshipRequest[];
+  role: Role;
+  setRole: (role: Role) => void;
+  createRequest: (input: NewRequestInput) => string;
+  updateStatus: (
+    ticket: string,
+    status: Status,
+    opts?: { note?: string; trackingNo?: string },
+  ) => void;
+  saveTracking: (ticket: string, trackingNo: string) => void;
+  addNote: (ticket: string, note: string) => void;
+};
+
+export const StoreContext = createContext<StoreValue | null>(null);
+
+export function useStore() {
+  const ctx = useContext(StoreContext);
+  if (!ctx) throw new Error("useStore harus dipakai di dalam StoreProvider");
+  return ctx;
+}
