@@ -9,10 +9,12 @@ import {
   Bell,
   Users,
   History,
+  LogOut,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
+import { useAuth } from "@/lib/auth";
 import type { Role } from "@/lib/types";
 import {
   Select,
@@ -44,6 +46,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       ? requests.filter((r) => !r.acceptedAt).length
       : requests.filter((r) => r.acceptedAt && r.status === "Menunggu Diproses").length;
   const notifTarget = role === "gudang" ? "/gudang" : "/";
+  const { signOut } = useAuth();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
@@ -132,6 +135,17 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <SelectItem value="gudang">Tim Gudang</SelectItem>
               </SelectContent>
             </Select>
+            <button
+              type="button"
+              onClick={async () => {
+                await signOut();
+                navigate({ to: "/auth", replace: true });
+              }}
+              className="inline-flex items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              <LogOut className="size-4" />
+              <span className="hidden sm:inline">Keluar</span>
+            </button>
           </div>
         </header>
 
