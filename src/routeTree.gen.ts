@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as GudangRouteImport } from './routes/gudang'
 import { Route as CsBuatRequestRouteImport } from './routes/cs.buat-request'
 import { Route as CsRequestRouteImport } from './routes/cs.request'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GudangRoute = GudangRouteImport.update({
+  id: '/gudang',
+  path: '/gudang',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CsBuatRequestRoute = CsBuatRequestRouteImport.update({
@@ -31,30 +37,34 @@ const CsRequestRoute = CsRequestRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/gudang': typeof GudangRoute
   '/cs/buat-request': typeof CsBuatRequestRoute
   '/cs/request': typeof CsRequestRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/gudang': typeof GudangRoute
   '/cs/buat-request': typeof CsBuatRequestRoute
   '/cs/request': typeof CsRequestRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/gudang': typeof GudangRoute
   '/cs/buat-request': typeof CsBuatRequestRoute
   '/cs/request': typeof CsRequestRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/cs/buat-request' | '/cs/request'
+  fullPaths: '/' | '/gudang' | '/cs/buat-request' | '/cs/request'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/cs/buat-request' | '/cs/request'
-  id: '__root__' | '/' | '/cs/buat-request' | '/cs/request'
+  to: '/' | '/gudang' | '/cs/buat-request' | '/cs/request'
+  id: '__root__' | '/' | '/gudang' | '/cs/buat-request' | '/cs/request'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  GudangRoute: typeof GudangRoute
   CsBuatRequestRoute: typeof CsBuatRequestRoute
   CsRequestRoute: typeof CsRequestRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gudang': {
+      id: '/gudang'
+      path: '/gudang'
+      fullPath: '/gudang'
+      preLoaderRoute: typeof GudangRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cs/buat-request': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  GudangRoute: GudangRoute,
   CsBuatRequestRoute: CsBuatRequestRoute,
   CsRequestRoute: CsRequestRoute,
 }
