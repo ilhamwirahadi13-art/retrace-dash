@@ -61,7 +61,7 @@ export const ACTOR: Record<Role, string> = {
 export function nextStatus(status: Status): Status | null {
   const i = FLOW.indexOf(status);
   if (i === -1 || i === FLOW.length - 1) return null;
-  return FLOW[i + 1];
+  return FLOW[i + 1] ?? null;
 }
 
 export function statusClass(status: Status): string {
