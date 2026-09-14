@@ -11,8 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as GudangRouteImport } from './routes/gudang'
+import { Route as LaporanRouteImport } from './routes/laporan'
 import { Route as CsBuatRequestRouteImport } from './routes/cs.buat-request'
 import { Route as CsRequestRouteImport } from './routes/cs.request'
+import { Route as RequestTicketRouteImport } from './routes/request.$ticket'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const GudangRoute = GudangRouteImport.update({
   id: '/gudang',
   path: '/gudang',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LaporanRoute = LaporanRouteImport.update({
+  id: '/laporan',
+  path: '/laporan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CsBuatRequestRoute = CsBuatRequestRouteImport.update({
@@ -34,39 +41,71 @@ const CsRequestRoute = CsRequestRouteImport.update({
   path: '/cs/request',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RequestTicketRoute = RequestTicketRouteImport.update({
+  id: '/request/$ticket',
+  path: '/request/$ticket',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/gudang': typeof GudangRoute
+  '/laporan': typeof LaporanRoute
   '/cs/buat-request': typeof CsBuatRequestRoute
   '/cs/request': typeof CsRequestRoute
+  '/request/$ticket': typeof RequestTicketRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/gudang': typeof GudangRoute
+  '/laporan': typeof LaporanRoute
   '/cs/buat-request': typeof CsBuatRequestRoute
   '/cs/request': typeof CsRequestRoute
+  '/request/$ticket': typeof RequestTicketRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/gudang': typeof GudangRoute
+  '/laporan': typeof LaporanRoute
   '/cs/buat-request': typeof CsBuatRequestRoute
   '/cs/request': typeof CsRequestRoute
+  '/request/$ticket': typeof RequestTicketRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/gudang' | '/cs/buat-request' | '/cs/request'
+  fullPaths:
+    | '/'
+    | '/gudang'
+    | '/laporan'
+    | '/cs/buat-request'
+    | '/cs/request'
+    | '/request/$ticket'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/gudang' | '/cs/buat-request' | '/cs/request'
-  id: '__root__' | '/' | '/gudang' | '/cs/buat-request' | '/cs/request'
+  to:
+    | '/'
+    | '/gudang'
+    | '/laporan'
+    | '/cs/buat-request'
+    | '/cs/request'
+    | '/request/$ticket'
+  id:
+    | '__root__'
+    | '/'
+    | '/gudang'
+    | '/laporan'
+    | '/cs/buat-request'
+    | '/cs/request'
+    | '/request/$ticket'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   GudangRoute: typeof GudangRoute
+  LaporanRoute: typeof LaporanRoute
   CsBuatRequestRoute: typeof CsBuatRequestRoute
   CsRequestRoute: typeof CsRequestRoute
+  RequestTicketRoute: typeof RequestTicketRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -85,6 +124,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GudangRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/laporan': {
+      id: '/laporan'
+      path: '/laporan'
+      fullPath: '/laporan'
+      preLoaderRoute: typeof LaporanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cs/buat-request': {
       id: '/cs/buat-request'
       path: '/cs/buat-request'
@@ -99,14 +145,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CsRequestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/request/$ticket': {
+      id: '/request/$ticket'
+      path: '/request/$ticket'
+      fullPath: '/request/$ticket'
+      preLoaderRoute: typeof RequestTicketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   GudangRoute: GudangRoute,
+  LaporanRoute: LaporanRoute,
   CsBuatRequestRoute: CsBuatRequestRoute,
   CsRequestRoute: CsRequestRoute,
+  RequestTicketRoute: RequestTicketRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

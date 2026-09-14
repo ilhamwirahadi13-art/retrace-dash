@@ -77,11 +77,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Web Customer Service — Pengiriman Ulang Barang" },
+      {
+        name: "description",
+        content:
+          "Aplikasi internal untuk mengelola request pengiriman ulang barang antara Customer Service dan Tim Gudang.",
+      },
+      { property: "og:title", content: "Web Customer Service — Pengiriman Ulang Barang" },
+      {
+        property: "og:description",
+        content: "Kelola request pengiriman ulang barang secara cepat, terkontrol, dan terdokumentasi.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
