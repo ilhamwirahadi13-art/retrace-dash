@@ -11,7 +11,6 @@ type Seed = {
   orderNo: string;
   product: string;
   qty: number;
-  reason: string;
   status: Status;
   trackingNo?: string;
   issueReason?: string;
@@ -28,7 +27,6 @@ const SEEDS: Seed[] = [
     orderNo: "#INV123456",
     product: "Kaos Polos L",
     qty: 2,
-    reason: "Ukuran salah",
     status: "Menunggu Diproses",
   },
   {

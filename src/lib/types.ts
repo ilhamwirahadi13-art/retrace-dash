@@ -63,7 +63,6 @@ export type ReshipRequest = {
   orderNo: string;
   product: string;
   qty: number;
-  reason: string;
   status: Status;
   trackingNo?: string | undefined;
   issueReason?: string | undefined;
