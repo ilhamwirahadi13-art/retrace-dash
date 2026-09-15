@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { seedRequests } from "./dummy";
 import { ACTOR, type Account, type ChatMessage, type ReshipRequest, type Role } from "./types";
 import { StoreContext, type NewRequestInput, type StoreValue } from "./store-context";
-import { useAuth } from "./auth";
 
 export { useStore } from "./store-context";
 
