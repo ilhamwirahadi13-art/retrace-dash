@@ -1,8 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard,
-  Package,
-  Warehouse,
   UserRound,
   Bell,
   Users,
@@ -12,6 +10,7 @@ import {
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
+import { BrandLogo } from "@/components/BrandLogo";
 
 import type { Role } from "@/lib/types";
 import {
@@ -53,15 +52,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-surface">
-      <aside className="hidden w-60 shrink-0 flex-col bg-navy text-white md:flex">
-        <div className="flex items-center gap-2 px-5 py-5">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-brand">
-            {role === "cs" ? <Package className="size-5" /> : <Warehouse className="size-5" />}
-          </span>
-          <div className="leading-tight">
-            <p className="text-sm font-semibold">{role === "cs" ? "Provio Care" : "Gudang"}</p>
-            <p className="text-[11px] text-white/60">Pengiriman Ulang</p>
-          </div>
+      <aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex">
+        <div className="border-b border-sidebar-border px-4 py-4">
+          <BrandLogo className="h-16 w-40 object-left" />
+          <p className="mt-1 pl-2 text-xs font-medium text-muted-foreground">
+            {role === "cs" ? "Customer Service" : "Tim Gudang"}
+          </p>
         </div>
         <nav className="flex flex-col gap-1 px-3 py-2">
           {menu.map((item) => {
@@ -71,8 +67,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={item.label}
                 to={item.to}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/75 transition-colors hover:bg-navy-light hover:text-white",
-                  active && "bg-brand text-white hover:bg-brand",
+                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-brand-soft hover:text-brand",
+                  active && "bg-brand-soft font-medium text-brand hover:bg-brand-soft",
                 )}
               >
                 <item.icon className="size-4" />
@@ -86,10 +82,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between gap-4 border-b border-border bg-background px-4 py-3 md:px-6">
           <div className="flex items-center gap-2 md:hidden">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-brand text-white">
-              <Package className="size-4" />
-            </span>
-            <span className="text-sm font-semibold">Pengiriman Ulang</span>
+            <BrandLogo className="h-11 w-28 object-left" />
           </div>
           <span className="hidden text-sm text-muted-foreground md:block">
             Web Customer Service — Pengiriman Ulang Barang
