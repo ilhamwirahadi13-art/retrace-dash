@@ -7,7 +7,7 @@ import { RequestTable } from "@/components/RequestTable";
 import { RequestFilters, applyFilters, emptyFilters } from "@/components/RequestFilters";
 import { useStore } from "@/lib/store";
 
-export const Route = createFileRoute("/dashboard")({
+export const Route = createFileRoute("/pengiriman-ulang")({
   head: () => ({
     meta: [
       { title: "Dashboard CS — Pengiriman Ulang Barang" },
