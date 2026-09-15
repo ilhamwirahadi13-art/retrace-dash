@@ -1,59 +1,135 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
+import {
+  ClipboardList,
+  Cctv,
+  Package,
+  Truck,
+  FileText,
+  Search,
+  ArrowRight,
+} from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { MetricCards } from "@/components/MetricCards";
-import { RequestTable } from "@/components/RequestTable";
-import { RequestFilters, applyFilters, emptyFilters } from "@/components/RequestFilters";
-import { useStore } from "@/lib/store";
+import type { LucideIcon } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Dashboard CS — Pengiriman Ulang Barang" },
+      { title: "Provio Care — Pusat Layanan" },
       {
         name: "description",
         content:
-          "Pantau seluruh request pengiriman ulang barang: total request, status proses, hingga selesai dalam satu dashboard Customer Service.",
+          "Pusat layanan Provio Care: pilih kategori layanan seperti pengiriman ulang, follow up case, dan pembaruan JNE.",
       },
-      { property: "og:title", content: "Dashboard CS — Pengiriman Ulang Barang" },
+      { property: "og:title", content: "Provio Care — Pusat Layanan" },
       {
         property: "og:description",
-        content: "Dashboard Customer Service untuk membuat dan memantau request pengiriman ulang.",
+        content: "Pilih kategori layanan: task force follow up, pengiriman ulang, dan lainnya.",
       },
     ],
   }),
-  component: CsDashboard,
+  component: HomePage,
 });
 
-function CsDashboard() {
-  const { requests } = useStore();
-  const [filters, setFilters] = useState(emptyFilters);
-  const rows = applyFilters(requests, filters);
+type ServiceCard = {
+  title: string;
+  description: string;
+  icon: LucideIcon;
+  to?: string;
+};
+
+const CARDS: ServiceCard[] = [
+  {
+    title: "Task Force Follow Up Case",
+    description: "Tindak lanjut kasus oleh tim task force hingga tuntas.",
+    icon: ClipboardList,
+  },
+  {
+    title: "Follow Up Case Heron & CCTV",
+    description: "Penelusuran kasus melalui tim Heron dan bukti rekaman CCTV.",
+    icon: Cctv,
+  },
+  {
+    title: "Pengiriman Ulang",
+    description: "Ajukan dan pantau pengiriman ulang barang ke pembeli.",
+    icon: Package,
+    to: "/dashboard",
+  },
+  {
+    title: "Taskforce Dispatched",
+    description: "Permintaan penugasan tim task force ke lapangan.",
+    icon: Truck,
+  },
+  {
+    title: "Update JNE",
+    description: "Permintaan pembaruan status dan data pengiriman JNE.",
+    icon: FileText,
+  },
+];
+
+function HomePage() {
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const cards = q
+    ? CARDS.filter(
+        (c) => c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q),
+      )
+    : CARDS;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">Dashboard CS</h1>
-          <p className="text-sm text-muted-foreground">
-            Membuat request dan memantau progress pengiriman ulang.
+    <div className="space-y-10">
+      <section className="-mx-4 -mt-4 flex flex-col items-center gap-6 bg-navy px-6 py-16 text-center md:-mx-6 md:-mt-6 md:py-24">
+        <h1 className="text-3xl font-bold text-white md:text-4xl">Ada yang bisa kami bantu?</h1>
+        <label className="flex w-full max-w-xl items-center gap-2 rounded-lg bg-background px-4 py-3 shadow-sm">
+          <Search className="size-4 shrink-0 text-muted-foreground" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Cari layanan atau form"
+            className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+          />
+        </label>
+      </section>
+
+      <section className="mx-auto grid w-full max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {cards.map((card) => {
+          const body = (
+            <>
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+                <card.icon className="size-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1.5 text-sm font-semibold">
+                  {card.title}
+                  {card.to && <ArrowRight className="size-3.5 text-brand" />}
+                </span>
+                <span className="mt-1 block text-xs text-muted-foreground">
+                  {card.description}
+                </span>
+              </span>
+            </>
+          );
+          return card.to ? (
+            <Link
+              key={card.title}
+              to={card.to}
+              className="flex items-start gap-3 rounded-xl border border-border bg-background p-5 transition-colors hover:border-brand hover:shadow-sm"
+            >
+              {body}
+            </Link>
+          ) : (
+            <div
+              key={card.title}
+              className="flex items-start gap-3 rounded-xl border border-border bg-background p-5 opacity-80"
+            >
+              {body}
+            </div>
+          );
+        })}
+        {cards.length === 0 && (
+          <p className="col-span-full py-8 text-center text-sm text-muted-foreground">
+            Tidak ada layanan yang cocok dengan pencarian.
           </p>
-        </div>
-        <Button asChild>
-          <Link to="/cs/buat-request">
-            <Plus className="size-4" />
-            Buat Request
-          </Link>
-        </Button>
-      </div>
-
-      <MetricCards rows={requests} />
-
-      <section className="space-y-3 rounded-xl border border-border bg-background p-4">
-        <h2 className="text-base font-semibold">Daftar Request Pengiriman Ulang</h2>
-        <RequestFilters value={filters} onChange={setFilters} />
-        <RequestTable rows={rows} actionLabel="Detail" />
+        )}
       </section>
     </div>
   );

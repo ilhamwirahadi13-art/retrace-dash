@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AkunRouteImport } from './routes/akun'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as GudangRouteImport } from './routes/gudang'
 import { Route as RiwayatRouteImport } from './routes/riwayat'
 import { Route as CsBuatRequestRouteImport } from './routes/cs.buat-request'
@@ -24,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const AkunRoute = AkunRouteImport.update({
   id: '/akun',
   path: '/akun',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GudangRoute = GudangRouteImport.update({
@@ -50,6 +56,7 @@ const RequestTicketRoute = RequestTicketRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/akun': typeof AkunRoute
+  '/dashboard': typeof DashboardRoute
   '/gudang': typeof GudangRoute
   '/riwayat': typeof RiwayatRoute
   '/cs/buat-request': typeof CsBuatRequestRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/akun': typeof AkunRoute
+  '/dashboard': typeof DashboardRoute
   '/gudang': typeof GudangRoute
   '/riwayat': typeof RiwayatRoute
   '/cs/buat-request': typeof CsBuatRequestRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/akun': typeof AkunRoute
+  '/dashboard': typeof DashboardRoute
   '/gudang': typeof GudangRoute
   '/riwayat': typeof RiwayatRoute
   '/cs/buat-request': typeof CsBuatRequestRoute
@@ -77,6 +86,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/akun'
+    | '/dashboard'
     | '/gudang'
     | '/riwayat'
     | '/cs/buat-request'
@@ -85,6 +95,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/akun'
+    | '/dashboard'
     | '/gudang'
     | '/riwayat'
     | '/cs/buat-request'
@@ -93,6 +104,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/akun'
+    | '/dashboard'
     | '/gudang'
     | '/riwayat'
     | '/cs/buat-request'
@@ -102,6 +114,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AkunRoute: typeof AkunRoute
+  DashboardRoute: typeof DashboardRoute
   GudangRoute: typeof GudangRoute
   RiwayatRoute: typeof RiwayatRoute
   CsBuatRequestRoute: typeof CsBuatRequestRoute
@@ -122,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/akun'
       fullPath: '/akun'
       preLoaderRoute: typeof AkunRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gudang': {
@@ -158,6 +178,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AkunRoute: AkunRoute,
+  DashboardRoute: DashboardRoute,
   GudangRoute: GudangRoute,
   RiwayatRoute: RiwayatRoute,
   CsBuatRequestRoute: CsBuatRequestRoute,
