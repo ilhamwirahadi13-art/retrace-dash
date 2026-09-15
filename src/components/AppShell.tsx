@@ -26,12 +26,14 @@ import {
 
 const MENUS: Record<Role, { label: string; to: string; icon: typeof LayoutDashboard }[]> = {
   cs: [
+    { label: "Halaman Utama", to: "/", icon: Home },
     { label: "Pengiriman Ulang", to: "/pengiriman-ulang", icon: LayoutDashboard },
     { label: "Buat Request", to: "/cs/buat-request", icon: PackagePlus },
     { label: "Riwayat Saya", to: "/riwayat", icon: History },
     { label: "Kelola Akun", to: "/akun", icon: Users },
   ],
   gudang: [
+    { label: "Halaman Utama", to: "/", icon: Home },
     { label: "Dashboard", to: "/gudang", icon: LayoutDashboard },
     { label: "Proses Barang", to: "/gudang", icon: PackageCheck },
     { label: "Riwayat Saya", to: "/riwayat", icon: History },
