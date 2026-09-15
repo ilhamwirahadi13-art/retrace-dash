@@ -38,7 +38,6 @@ const DEFAULT_ACCOUNTS: Account[] = [
 ];
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  
   const [requests, setRequests] = useState<ReshipRequest[]>(() => seedRequests());
   const [role, setRoleState] = useState<Role>("cs");
   const [accounts, setAccounts] = useState<Account[]>(DEFAULT_ACCOUNTS);

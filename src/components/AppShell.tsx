@@ -45,7 +45,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       ? requests.filter((r) => !r.acceptedAt).length
       : requests.filter((r) => r.acceptedAt && r.status === "Menunggu Diproses").length;
   const notifTarget = role === "gudang" ? "/gudang" : "/";
-  
+
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
