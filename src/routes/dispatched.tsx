@@ -1,0 +1,122 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, Send } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { formatDateTime } from "@/lib/format";
+import { useDispatchFlow } from "@/lib/dispatch";
+import { useStore } from "@/lib/store";
+
+export const Route = createFileRoute("/dispatched")({
+  head: () => ({
+    meta: [
+      { title: "FU Taskforce Dispatched — Provio Care" },
+      {
+        name: "description",
+        content:
+          "Daftar request pengiriman ulang yang sudah mendapat nomor resi baru dari Tim Gudang, lengkap dengan PIC dan status Done.",
+      },
+      { property: "og:title", content: "FU Taskforce Dispatched — Provio Care" },
+      {
+        property: "og:description",
+        content: "Pantau request yang sudah dikirim Tim Gudang dan teruskan ke Tim JNE.",
+      },
+    ],
+  }),
+  component: DispatchedPage,
+});
+
+function DispatchedPage() {
+  const { requests, actorName } = useStore();
+  const { entryOf, submitDispatch } = useDispatchFlow();
+
+  // Masuk tab ini jika Tim Gudang/Admin sudah mengirim nomor resi baru.
+  const items = requests.filter((r) => r.trackingNo?.trim());
+
+  return (
+    <div className="space-y-5">
+      <Button variant="ghost" size="sm" asChild className="-mb-2 w-fit">
+        <Link to="/">
+          <ArrowLeft className="size-4" />
+          Kembali ke Halaman Awal
+        </Link>
+      </Button>
+
+      <div>
+        <h1 className="text-xl font-bold">FU Taskforce Dispatched</h1>
+        <p className="text-sm text-muted-foreground">
+          Request yang sudah mendapat nomor resi baru dari Tim Gudang. PIC adalah pemilik akun ini:{" "}
+          <span className="font-medium text-foreground">{actorName}</span>.
+        </p>
+      </div>
+
+      <section className="space-y-3 rounded-xl border border-border bg-background p-4">
+        <h2 className="text-base font-semibold">Daftar Dispatched</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] text-sm">
+            <thead>
+              <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                <th className="py-2 pr-3 font-medium">No. Tiket</th>
+                <th className="py-2 pr-3 font-medium">Pembeli</th>
+                <th className="py-2 pr-3 font-medium">No. Resi Baru</th>
+                <th className="py-2 pr-3 font-medium">PIC</th>
+                <th className="py-2 pr-3 font-medium">Status</th>
+                <th className="py-2 pr-3 font-medium">Dibuat</th>
+                <th className="py-2 font-medium" />
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((r) => {
+                const entry = entryOf(r.ticket);
+                return (
+                  <tr key={r.ticket} className="border-b border-border/60 last:border-0">
+                    <td className="py-2.5 pr-3 font-medium">{r.ticket}</td>
+                    <td className="py-2.5 pr-3">{r.customerName}</td>
+                    <td className="py-2.5 pr-3">{r.trackingNo}</td>
+                    <td className="py-2.5 pr-3">{entry?.pic ?? actorName}</td>
+                    <td className="py-2.5 pr-3">
+                      <span className="rounded-full bg-status-done-soft px-2.5 py-1 text-xs font-medium text-status-done">
+                        Done
+                      </span>
+                    </td>
+                    <td className="py-2.5 pr-3 text-muted-foreground">
+                      {formatDateTime(r.createdAt)}
+                    </td>
+                    <td className="py-2.5">
+                      {entry ? (
+                        <span className="text-xs text-muted-foreground">
+                          Terkirim ke Update JNE {formatDateTime(entry.submittedAt)}
+                        </span>
+                      ) : (
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            submitDispatch({
+                              ticket: r.ticket,
+                              trackingNo: r.trackingNo ?? "",
+                              pic: actorName,
+                            });
+                            toast.success(`${r.ticket} dikirim ke Update JNE`);
+                          }}
+                        >
+                          <Send className="size-4" />
+                          Submit
+                        </Button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+              {items.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="py-8 text-center text-sm text-muted-foreground">
+                    Belum ada request dengan nomor resi baru dari Tim Gudang.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}
