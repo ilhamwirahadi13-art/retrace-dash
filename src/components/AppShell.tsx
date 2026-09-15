@@ -24,10 +24,12 @@ import {
 
 const MENUS: Record<Role, { label: string; to: string; icon: typeof LayoutDashboard }[]> = {
   cs: [
+    { label: "Halaman Utama", to: "/", icon: Home },
     { label: "Riwayat Saya", to: "/riwayat", icon: History },
     { label: "Kelola Akun", to: "/akun", icon: Users },
   ],
   gudang: [
+    { label: "Halaman Utama", to: "/", icon: Home },
     { label: "Riwayat Saya", to: "/riwayat", icon: History },
     { label: "Kelola Akun", to: "/akun", icon: Users },
   ],
