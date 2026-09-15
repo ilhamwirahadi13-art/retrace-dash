@@ -1,12 +1,11 @@
 import { useMemo } from "react";
 import { MessageCircle } from "lucide-react";
-import { useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 
 export function ChatBubble() {
   const { requests, role } = useStore();
-  const navigate = useNavigate();
 
   const unread = useMemo(() => {
     let count = 0;
@@ -25,18 +24,13 @@ export function ChatBubble() {
     return { count, latestTicket: latest?.ticket ?? null };
   }, [requests, role]);
 
-  function handleClick() {
-    if (unread.latestTicket) {
-      navigate({ to: "/request/$ticket", params: { ticket: unread.latestTicket } });
-    } else {
-      navigate({ to: "/pengiriman-ulang" });
-    }
-  }
+  const to = unread.latestTicket
+    ? ({ to: "/request/$ticket", params: { ticket: unread.latestTicket } } as const)
+    : ({ to: "/pengiriman-ulang" } as const);
 
   return (
-    <button
-      type="button"
-      onClick={handleClick}
+    <Link
+      {...to}
       aria-label="Buka chat"
       className={cn(
         "fixed bottom-5 right-5 z-50 flex size-14 items-center justify-center rounded-full shadow-lg transition-transform hover:scale-105 active:scale-95",
@@ -49,6 +43,6 @@ export function ChatBubble() {
           {unread.count > 9 ? "9+" : unread.count}
         </span>
       )}
-    </button>
+    </Link>
   );
 }
