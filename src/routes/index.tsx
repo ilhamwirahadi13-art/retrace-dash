@@ -52,7 +52,7 @@ const CARDS: ServiceCard[] = [
     title: "Pengiriman Ulang",
     description: "Ajukan dan pantau pengiriman ulang barang ke pembeli.",
     icon: Package,
-    to: "/dashboard",
+    to: "/pengiriman-ulang",
   },
   {
     title: "Taskforce Dispatched",

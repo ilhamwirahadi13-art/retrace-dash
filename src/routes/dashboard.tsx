@@ -1,60 +1,14 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { MetricCards } from "@/components/MetricCards";
-import { RequestTable } from "@/components/RequestTable";
-import { RequestFilters, applyFilters, emptyFilters } from "@/components/RequestFilters";
-import { useStore } from "@/lib/store";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 
 export const Route = createFileRoute("/dashboard")({
-  head: () => ({
-    meta: [
-      { title: "Dashboard CS — Pengiriman Ulang Barang" },
-      {
-        name: "description",
-        content:
-          "Pantau seluruh request pengiriman ulang barang: total request, status proses, hingga selesai dalam satu dashboard Customer Service.",
-      },
-      { property: "og:title", content: "Dashboard CS — Pengiriman Ulang Barang" },
-      {
-        property: "og:description",
-        content: "Dashboard Customer Service untuk membuat dan memantau request pengiriman ulang.",
-      },
-    ],
-  }),
-  component: CsDashboard,
+  component: DashboardRedirect,
 });
 
-function CsDashboard() {
-  const { requests } = useStore();
-  const [filters, setFilters] = useState(emptyFilters);
-  const rows = applyFilters(requests, filters);
-
-  return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">Dashboard CS</h1>
-          <p className="text-sm text-muted-foreground">
-            Membuat request dan memantau progress pengiriman ulang.
-          </p>
-        </div>
-        <Button asChild>
-          <Link to="/cs/buat-request">
-            <Plus className="size-4" />
-            Buat Request
-          </Link>
-        </Button>
-      </div>
-
-      <MetricCards rows={requests} />
-
-      <section className="space-y-3 rounded-xl border border-border bg-background p-4">
-        <h2 className="text-base font-semibold">Daftar Request Pengiriman Ulang</h2>
-        <RequestFilters value={filters} onChange={setFilters} />
-        <RequestTable rows={rows} actionLabel="Detail" />
-      </section>
-    </div>
-  );
+function DashboardRedirect() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    navigate({ to: "/pengiriman-ulang", replace: true });
+  }, [navigate]);
+  return null;
 }
