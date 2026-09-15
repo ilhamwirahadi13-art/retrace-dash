@@ -110,7 +110,7 @@ const initial = {
 };
 
 function CreateRequest() {
-  const { createRequest } = useStore();
+  const { createRequest, findDuplicate } = useStore();
   const navigate = useNavigate();
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
