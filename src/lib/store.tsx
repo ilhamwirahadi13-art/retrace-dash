@@ -8,6 +8,8 @@ const STORAGE_KEY = "reship-requests-v2";
 const ROLE_KEY = "reship-role-v1";
 const ACCOUNTS_KEY = "reship-accounts-v1";
 const CURRENT_ACCOUNT_KEY = "reship-current-account-v1";
+const CHAT_READ_KEY = "reship-chat-read-v1";
+const GUDANG_SEEN_KEY = "reship-gudang-seen-v1";
 
 function pad(n: number, len = 2) {
   return String(n).padStart(len, "0");
@@ -41,6 +43,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [role, setRoleState] = useState<Role>("cs");
   const [accounts, setAccounts] = useState<Account[]>(DEFAULT_ACCOUNTS);
   const [currentAccountId, setCurrentAccountIdState] = useState<string | null>("acc-cs-rina");
+  // Key = `${role}:${ticket}` -> ISO waktu terakhir dibaca.
+  const [readMap, setReadMap] = useState<Record<string, string>>({});
+  const [gudangSeenAt, setGudangSeenAt] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -53,6 +58,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (rawAccounts) setAccounts(JSON.parse(rawAccounts) as Account[]);
       const savedCurrent = localStorage.getItem(CURRENT_ACCOUNT_KEY);
       if (savedCurrent) setCurrentAccountIdState(savedCurrent);
+      const rawRead = localStorage.getItem(CHAT_READ_KEY);
+      if (rawRead) setReadMap(JSON.parse(rawRead) as Record<string, string>);
+      setGudangSeenAt(localStorage.getItem(GUDANG_SEEN_KEY));
     } catch {
       /* abaikan data rusak */
     }
@@ -68,6 +76,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!hydrated) return;
     localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
   }, [accounts, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem(CHAT_READ_KEY, JSON.stringify(readMap));
+  }, [readMap, hydrated]);
 
   useEffect(() => {
     function onStorage(e: StorageEvent) {
