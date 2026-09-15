@@ -144,10 +144,14 @@ function RootComponent() {
         <TaskForceProvider>
           <HeronProvider>
             <DispatchProvider>
-            <AppShell>
-              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+            {bare ? (
+              /* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */
               <Outlet />
-            </AppShell>
+            ) : (
+              <AppShell>
+                <Outlet />
+              </AppShell>
+            )}
             <ChatBubble />
             <ChatNotifier />
             <Toaster richColors position="bottom-right" />
