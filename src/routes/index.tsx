@@ -57,14 +57,16 @@ const CARDS: ServiceCard[] = [
     to: "/pengiriman-ulang",
   },
   {
-    title: "Taskforce Dispatched",
-    description: "Permintaan penugasan tim task force ke lapangan.",
+    title: "FU Taskforce Dispatched",
+    description: "Request yang sudah dapat nomor resi baru dari Tim Gudang, PIC akun Anda.",
     icon: Truck,
+    to: "/dispatched",
   },
   {
     title: "Update JNE",
-    description: "Permintaan pembaruan status dan data pengiriman JNE.",
+    description: "Tim JNE mengisi nama penerima, nomor resi terbaru, dan ongkir.",
     icon: FileText,
+    to: "/update-jne",
   },
 ];
 
