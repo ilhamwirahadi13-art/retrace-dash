@@ -1,0 +1,167 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, Check } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { formatDateTime } from "@/lib/format";
+import { useDispatchFlow, type DispatchEntry } from "@/lib/dispatch";
+import { useStore } from "@/lib/store";
+
+export const Route = createFileRoute("/update-jne")({
+  head: () => ({
+    meta: [
+      { title: "Update JNE — Provio Care" },
+      {
+        name: "description",
+        content:
+          "Tim JNE mengisi nama penerima paket, nomor resi terbaru, dan ongkir untuk dikirim kembali ke Customer Service.",
+      },
+      { property: "og:title", content: "Update JNE — Provio Care" },
+      {
+        property: "og:description",
+        content: "Pembaruan data pengiriman JNE: penerima paket, resi terbaru, dan ongkir.",
+      },
+    ],
+  }),
+  component: UpdateJnePage,
+});
+
+function EntryCard({ entry }: { entry: DispatchEntry }) {
+  const { requests } = useStore();
+  const { submitJne } = useDispatchFlow();
+  const request = requests.find((r) => r.ticket === entry.ticket);
+
+  const [receiverName, setReceiverName] = useState("");
+  const [newAwb, setNewAwb] = useState("");
+  const [ongkir, setOngkir] = useState("");
+
+  const submit = () => {
+    if (!receiverName.trim() || !newAwb.trim() || !ongkir.trim()) {
+      toast.error("Nama penerima, no. resi terbaru, dan ongkir wajib diisi");
+      return;
+    }
+    const nominal = Number(ongkir.replace(/[^\d]/g, ""));
+    if (!nominal) {
+      toast.error("Ongkir harus berupa angka");
+      return;
+    }
+    submitJne(entry.ticket, {
+      receiverName: receiverName.trim(),
+      newAwb: newAwb.trim(),
+      ongkir: nominal,
+    });
+    toast.success(`Update JNE ${entry.ticket} dikirim ke Customer Service`);
+  };
+
+  return (
+    <section className="space-y-4 rounded-xl border border-border bg-background p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 className="text-base font-semibold">{entry.ticket}</h3>
+          <p className="text-xs text-muted-foreground">
+            PIC {entry.pic} · Resi dari Gudang {entry.trackingNo} ·{" "}
+            {request?.customerName ?? "Pembeli tidak ditemukan"}
+          </p>
+        </div>
+        <span className="rounded-full bg-status-done-soft px-2.5 py-1 text-xs font-medium text-status-done">
+          {entry.jne ? "Sudah diupdate" : "Menunggu Tim JNE"}
+        </span>
+      </div>
+
+      {entry.jne ? (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div>
+            <p className="text-xs text-muted-foreground">Nama Penerima Paket</p>
+            <p className="text-sm font-medium">{entry.jne.receiverName}</p>
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">No. Resi Terbaru</p>
+            <p className="text-sm font-medium">{entry.jne.newAwb}</p>
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">Ongkir</p>
+            <p className="text-sm font-medium">Rp{entry.jne.ongkir.toLocaleString("id-ID")}</p>
+          </div>
+          <p className="text-xs text-muted-foreground sm:col-span-3">
+            Dikirim ke Customer Service {formatDateTime(entry.jne.at)} oleh {entry.jne.by}.{" "}
+            <Link to="/request/$ticket" params={{ ticket: entry.ticket }} className="text-brand underline">
+              Lihat request
+            </Link>
+          </p>
+        </div>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="space-y-1.5">
+            <Label htmlFor={`receiver-${entry.ticket}`}>Nama Penerima Paket</Label>
+            <Input
+              id={`receiver-${entry.ticket}`}
+              value={receiverName}
+              onChange={(e) => setReceiverName(e.target.value)}
+              placeholder="Nama penerima"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor={`awb-${entry.ticket}`}>No. Resi Terbaru</Label>
+            <Input
+              id={`awb-${entry.ticket}`}
+              value={newAwb}
+              onChange={(e) => setNewAwb(e.target.value)}
+              placeholder="Contoh: JNE0012345678"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor={`ongkir-${entry.ticket}`}>Ongkir (Rp)</Label>
+            <Input
+              id={`ongkir-${entry.ticket}`}
+              inputMode="numeric"
+              value={ongkir}
+              onChange={(e) => setOngkir(e.target.value)}
+              placeholder="Contoh: 25000"
+            />
+          </div>
+          <div className="sm:col-span-3">
+            <Button onClick={submit}>
+              <Check className="size-4" />
+              Submit
+            </Button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function UpdateJnePage() {
+  const { entries } = useDispatchFlow();
+
+  return (
+    <div className="space-y-5">
+      <Button variant="ghost" size="sm" asChild className="-mb-2 w-fit">
+        <Link to="/">
+          <ArrowLeft className="size-4" />
+          Kembali ke Halaman Awal
+        </Link>
+      </Button>
+
+      <div>
+        <h1 className="text-xl font-bold">Update JNE</h1>
+        <p className="text-sm text-muted-foreground">
+          Berisi request yang sudah di-submit dari FU Taskforce Dispatched. Tim JNE mengisi nama
+          penerima paket, nomor resi terbaru, dan ongkir.
+        </p>
+      </div>
+
+      {entries.map((entry) => (
+        <EntryCard key={entry.ticket} entry={entry} />
+      ))}
+
+      {entries.length === 0 && (
+        <p className="rounded-xl border border-border bg-background p-8 text-center text-sm text-muted-foreground">
+          Belum ada data yang dikirim dari FU Taskforce Dispatched.
+        </p>
+      )}
+    </div>
+  );
+}
