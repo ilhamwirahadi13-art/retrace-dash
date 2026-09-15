@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -80,10 +81,12 @@ function HomePage() {
     : CARDS;
 
   return (
-    <div className="space-y-10">
-      <section className="-mx-4 -mt-4 flex flex-col items-center gap-6 bg-navy px-6 py-16 text-center md:-mx-6 md:-mt-6 md:py-24">
-        <h1 className="text-3xl font-bold text-white md:text-4xl">Ada yang bisa kami bantu?</h1>
-        <label className="flex w-full max-w-xl items-center gap-2 rounded-lg bg-background px-4 py-3 shadow-sm">
+    <div className="min-h-screen bg-surface pb-12">
+      <section className="border-b border-border bg-background px-6 py-8 text-center md:py-12">
+        <BrandLogo className="mx-auto h-28 w-64 md:h-32 md:w-72" />
+        <h1 className="mt-3 text-2xl font-bold md:text-3xl">Ada yang bisa kami bantu?</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Pilih layanan untuk memulai pekerjaan Anda.</p>
+        <label className="mx-auto mt-6 flex w-full max-w-xl items-center gap-2 rounded-lg border border-input bg-background px-4 py-3 shadow-sm focus-within:border-brand focus-within:ring-2 focus-within:ring-brand-soft">
           <Search className="size-4 shrink-0 text-muted-foreground" />
           <input
             value={query}
@@ -94,7 +97,7 @@ function HomePage() {
         </label>
       </section>
 
-      <section className="mx-auto grid w-full max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="mx-auto grid w-full max-w-5xl gap-4 px-4 pt-8 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((card) => {
           const body = (
             <>
@@ -116,7 +119,7 @@ function HomePage() {
             <Link
               key={card.title}
               to={card.to}
-              className="flex items-start gap-3 rounded-xl border border-border bg-background p-5 transition-colors hover:border-brand hover:shadow-sm"
+              className="group flex min-h-32 items-start gap-3 rounded-lg border border-border bg-background p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-brand hover:shadow-md"
             >
               {body}
             </Link>
