@@ -9,6 +9,7 @@ import {
   Bell,
   Users,
   History,
+  Home,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
