@@ -18,6 +18,7 @@ import { StoreProvider } from "@/lib/store";
 import { AppShell } from "@/components/AppShell";
 import { Toaster } from "@/components/ui/sonner";
 import { ChatNotifier } from "@/components/ChatNotifier";
+import { ChatBubble } from "@/components/ChatBubble";
 
 function NotFoundComponent() {
   return (
@@ -138,6 +139,7 @@ function RootComponent() {
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
         </AppShell>
+        <ChatBubble />
         <ChatNotifier />
         <Toaster richColors position="bottom-right" />
       </StoreProvider>
