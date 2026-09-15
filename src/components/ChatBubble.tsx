@@ -7,18 +7,28 @@ import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
 
 export function ChatBubble() {
-  const { requests, role, sendMessage } = useStore();
+  const { requests, role, sendMessage, chatReadAt, markChatRead } = useStore();
   const [open, setOpen] = useState(false);
   const [ticket, setTicket] = useState<string | null>(null);
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
 
+  const unreadCountFor = useMemo(
+    () =>
+      (r: (typeof requests)[number]) => {
+        const readAt = chatReadAt[r.ticket];
+        return (r.chat ?? []).filter((m) => m.role !== role && (!readAt || m.at > readAt)).length;
+      },
+    [role, chatReadAt],
+  );
+
   const unread = useMemo(() => {
     let count = 0;
     let latest: { ticket: string; at: number } | null = null;
     for (const r of requests) {
+      const readAt = chatReadAt[r.ticket];
       for (const m of r.chat ?? []) {
-        if (m.role !== role) {
+        if (m.role !== role && (!readAt || m.at > readAt)) {
           count++;
           const t = new Date(m.at).getTime();
           if (!latest || t > latest.at) latest = { ticket: r.ticket, at: t };
@@ -26,14 +36,19 @@ export function ChatBubble() {
       }
     }
     return { count, latestTicket: latest?.ticket ?? null };
-  }, [requests, role]);
+  }, [requests, role, chatReadAt]);
 
   const active = ticket ? (requests.find((r) => r.ticket === ticket) ?? null) : null;
   const messages = active?.chat ?? [];
 
   useEffect(() => {
-    if (open && active) endRef.current?.scrollIntoView({ block: "nearest" });
-  }, [open, active, messages.length]);
+    if (open && active) {
+      endRef.current?.scrollIntoView({ block: "nearest" });
+      // Tandai chat sudah dibaca saat jendela chat tiket ini sedang terbuka.
+      markChatRead(active.ticket);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, active?.ticket, messages.length]);
 
   function toggle() {
     setOpen((v) => {
@@ -95,7 +110,7 @@ export function ChatBubble() {
               )}
               {requests.map((r) => {
                 const last = (r.chat ?? [])[(r.chat ?? []).length - 1];
-                const unreadFor = (r.chat ?? []).filter((m) => m.role !== role).length;
+                const unreadFor = unreadCountFor(r);
                 return (
                   <button
                     key={r.ticket}
