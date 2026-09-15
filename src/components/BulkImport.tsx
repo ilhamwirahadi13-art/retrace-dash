@@ -19,11 +19,14 @@ export function BulkImport() {
 
       let created = 0;
       let duplicate = 0;
+      const seen = new Set<string>();
       for (const row of rows) {
-        if (findDuplicate(row)) {
+        const key = JSON.stringify(row).toLowerCase();
+        if (seen.has(key) || findDuplicate(row)) {
           duplicate++;
           continue;
         }
+        seen.add(key);
         createRequest(row);
         created++;
       }
