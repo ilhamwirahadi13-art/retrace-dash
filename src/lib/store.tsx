@@ -211,32 +211,51 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [currentAccount, actorName],
   );
 
+  // Update dari Tim Gudang otomatis dikirim juga sebagai pesan live chat
+  // supaya CS langsung melihatnya tanpa membuka riwayat.
+  const gudangChatMsg = useCallback(
+    (text: string): ChatMessage => ({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      at: new Date().toISOString(),
+      role: "gudang",
+      actor: actorName,
+      text,
+    }),
+    [actorName],
+  );
+
   const updateStatus = useCallback<StoreValue["updateStatus"]>(
     (ticket, status, opts) => {
       setRequests((prev) =>
-        prev.map((r) =>
-          r.ticket === ticket
-            ? {
-                ...r,
+        prev.map((r) => {
+          if (r.ticket !== ticket) return r;
+          const chatText =
+            role === "gudang"
+              ? `Status diperbarui: ${status}` +
+                (opts?.note ? ` — ${opts.note}` : "") +
+                (opts?.trackingNo ? ` (Resi: ${opts.trackingNo})` : "")
+              : null;
+          return {
+            ...r,
+            status,
+            trackingNo: opts?.trackingNo ?? r.trackingNo,
+            issueReason: status === "Kendala" ? opts?.note : r.issueReason,
+            history: [
+              ...r.history,
+              {
+                at: new Date().toISOString(),
                 status,
-                trackingNo: opts?.trackingNo ?? r.trackingNo,
-                issueReason: status === "Kendala" ? opts?.note : r.issueReason,
-                history: [
-                  ...r.history,
-                  {
-                    at: new Date().toISOString(),
-                    status,
-                    actor: actorName,
-                    role,
-                    note: opts?.note,
-                  },
-                ],
-              }
-            : r,
-        ),
+                actor: actorName,
+                role,
+                note: opts?.note,
+              },
+            ],
+            chat: chatText ? [...(r.chat ?? []), gudangChatMsg(chatText)] : r.chat,
+          };
+        }),
       );
     },
-    [role, actorName],
+    [role, actorName, gudangChatMsg],
   );
 
   const saveTracking = useCallback<StoreValue["saveTracking"]>(
@@ -257,12 +276,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                     note: `Nomor resi pengiriman ulang disimpan: ${trackingNo}`,
                   },
                 ],
+                chat:
+                  role === "gudang"
+                    ? [
+                        ...(r.chat ?? []),
+                        gudangChatMsg(`Nomor resi pengiriman ulang disimpan: ${trackingNo}`),
+                      ]
+                    : r.chat,
               }
             : r,
         ),
       );
     },
-    [role, actorName],
+    [role, actorName, gudangChatMsg],
   );
 
   const addNote = useCallback<StoreValue["addNote"]>(
@@ -282,12 +308,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                     note,
                   },
                 ],
+                chat:
+                  role === "gudang"
+                    ? [...(r.chat ?? []), gudangChatMsg(`Catatan: ${note}`)]
+                    : r.chat,
               }
             : r,
         ),
       );
     },
-    [role, actorName],
+    [role, actorName, gudangChatMsg],
   );
 
   const acceptRequest = useCallback<StoreValue["acceptRequest"]>(
