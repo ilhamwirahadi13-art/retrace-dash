@@ -33,6 +33,13 @@ function CsDashboard() {
 
   return (
     <div className="space-y-5">
+      <Button variant="ghost" size="sm" asChild className="w-fit -mb-2">
+        <Link to="/">
+          <ArrowLeft className="size-4" />
+          Kembali ke Halaman Awal
+        </Link>
+      </Button>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold">Dashboard CS</h1>
