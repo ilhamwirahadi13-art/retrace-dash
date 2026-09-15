@@ -1,15 +1,12 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard,
-  PackageCheck,
-  PackagePlus,
   Package,
   Warehouse,
   UserRound,
   Bell,
   Users,
   History,
-  Home,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -26,16 +23,10 @@ import {
 
 const MENUS: Record<Role, { label: string; to: string; icon: typeof LayoutDashboard }[]> = {
   cs: [
-    { label: "Halaman Utama", to: "/", icon: Home },
-    { label: "Pengiriman Ulang", to: "/pengiriman-ulang", icon: LayoutDashboard },
-    { label: "Buat Request", to: "/cs/buat-request", icon: PackagePlus },
     { label: "Riwayat Saya", to: "/riwayat", icon: History },
     { label: "Kelola Akun", to: "/akun", icon: Users },
   ],
   gudang: [
-    { label: "Halaman Utama", to: "/", icon: Home },
-    { label: "Dashboard", to: "/gudang", icon: LayoutDashboard },
-    { label: "Proses Barang", to: "/gudang", icon: PackageCheck },
     { label: "Riwayat Saya", to: "/riwayat", icon: History },
     { label: "Kelola Akun", to: "/akun", icon: Users },
   ],
@@ -70,8 +61,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         <nav className="flex flex-col gap-1 px-3 py-2">
-          {menu.map((item, i) => {
-            const active = pathname === item.to && i !== 1;
+          {menu.map((item) => {
+            const active = pathname === item.to;
             return (
               <Link
                 key={item.label}
