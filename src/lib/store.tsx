@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { seedRequests } from "./dummy";
 import { ACTOR, type Account, type ChatMessage, type ReshipRequest, type Role } from "./types";
 import { StoreContext, type NewRequestInput, type StoreValue } from "./store-context";
 
 export { useStore } from "./store-context";
 
-const STORAGE_KEY = "reship-requests-v1";
+const STORAGE_KEY = "reship-requests-v2";
 const ROLE_KEY = "reship-role-v1";
 const ACCOUNTS_KEY = "reship-accounts-v1";
 const CURRENT_ACCOUNT_KEY = "reship-current-account-v1";
@@ -38,7 +37,7 @@ const DEFAULT_ACCOUNTS: Account[] = [
 ];
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [requests, setRequests] = useState<ReshipRequest[]>(() => seedRequests());
+  const [requests, setRequests] = useState<ReshipRequest[]>([]);
   const [role, setRoleState] = useState<Role>("cs");
   const [accounts, setAccounts] = useState<Account[]>(DEFAULT_ACCOUNTS);
   const [currentAccountId, setCurrentAccountIdState] = useState<string | null>("acc-cs-rina");
