@@ -44,6 +44,11 @@ export type StoreValue = {
     opts?: { note?: string; trackingNo?: string },
   ) => void;
   saveTracking: (ticket: string, trackingNo: string) => void;
+  // Pembaruan dari Tim JNE: resi terbaru, nama penerima, dan ongkir.
+  applyJneUpdate: (
+    ticket: string,
+    input: { receiverName: string; newAwb: string; ongkir: number },
+  ) => void;
   addNote: (ticket: string, note: string) => void;
   acceptRequest: (ticket: string) => void;
   sendMessage: (ticket: string, text: string) => void;
