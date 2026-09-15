@@ -155,7 +155,7 @@ function RequestDetail() {
                   {i < request.history.length - 1 && (
                     <span className="absolute top-4 left-[4px] h-full w-px bg-border" />
                   )}
-                  <p className="text-sm font-medium">{h.status ?? "Catatan koordinasi"}</p>
+                  <p className="text-sm font-medium">{h.status ?? "Status Terbaru"}</p>
                   <p className="text-xs text-muted-foreground">
                     {formatDateTime(h.at)} — {h.actor}
                   </p>
