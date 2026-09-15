@@ -85,12 +85,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  useEffect(() => {
-    if (!hydrated || !profile) return;
-    if (localStorage.getItem(ROLE_KEY)) return;
-    setRoleState(profile.position === "Customer Service" ? "cs" : "gudang");
-  }, [hydrated, profile]);
-
   const setRole = useCallback((next: Role) => {
     setRoleState(next);
     try {
@@ -100,19 +94,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const currentAccount = useMemo(() => {
-    if (profile) {
-      return {
-        id: profile.id,
-        name: profile.name,
-        email: profile.email ?? "",
-        phone: profile.phone ?? undefined,
-        position: profile.position,
-        createdAt: "",
-      } satisfies Account;
-    }
-    return accounts.find((a) => a.id === currentAccountId) ?? null;
-  }, [profile, accounts, currentAccountId]);
+  const currentAccount = useMemo(
+    () => accounts.find((a) => a.id === currentAccountId) ?? null,
+    [accounts, currentAccountId],
+  );
 
   const actorName = currentAccount?.name ?? ACTOR[role];
 
