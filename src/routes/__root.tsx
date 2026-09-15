@@ -138,13 +138,15 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <StoreProvider>
         <TaskForceProvider>
-          <AppShell>
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
-          </AppShell>
-          <ChatBubble />
-          <ChatNotifier />
-          <Toaster richColors position="bottom-right" />
+          <HeronProvider>
+            <AppShell>
+              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+              <Outlet />
+            </AppShell>
+            <ChatBubble />
+            <ChatNotifier />
+            <Toaster richColors position="bottom-right" />
+          </HeronProvider>
         </TaskForceProvider>
       </StoreProvider>
     </QueryClientProvider>
