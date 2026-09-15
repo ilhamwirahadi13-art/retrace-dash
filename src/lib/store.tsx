@@ -304,6 +304,33 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [role, actorName],
   );
 
+  const chatReadAt = useMemo(() => {
+    const prefix = `${role}:`;
+    const out: Record<string, string> = {};
+    for (const [key, at] of Object.entries(readMap)) {
+      if (key.startsWith(prefix)) out[key.slice(prefix.length)] = at;
+    }
+    return out;
+  }, [readMap, role]);
+
+  const markChatRead = useCallback(
+    (ticket: string) => {
+      const now = new Date().toISOString();
+      setReadMap((prev) => ({ ...prev, [`${role}:${ticket}`]: now }));
+    },
+    [role],
+  );
+
+  const markGudangSeen = useCallback(() => {
+    const now = new Date().toISOString();
+    setGudangSeenAt(now);
+    try {
+      localStorage.setItem(GUDANG_SEEN_KEY, now);
+    } catch {
+      /* noop */
+    }
+  }, []);
+
   const value = useMemo<StoreValue>(
     () => ({
       requests,
@@ -315,6 +342,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addNote,
       acceptRequest,
       sendMessage,
+      chatReadAt,
+      markChatRead,
+      gudangSeenAt,
+      markGudangSeen,
       accounts,
       currentAccount,
       actorName,
@@ -332,6 +363,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addNote,
       acceptRequest,
       sendMessage,
+      chatReadAt,
+      markChatRead,
+      gudangSeenAt,
+      markGudangSeen,
       accounts,
       currentAccount,
       actorName,
