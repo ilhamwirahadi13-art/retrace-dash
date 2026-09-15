@@ -9,6 +9,7 @@ import {
   Bell,
   Users,
   History,
+  Home,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -25,12 +26,14 @@ import {
 
 const MENUS: Record<Role, { label: string; to: string; icon: typeof LayoutDashboard }[]> = {
   cs: [
+    { label: "Halaman Utama", to: "/", icon: Home },
     { label: "Pengiriman Ulang", to: "/pengiriman-ulang", icon: LayoutDashboard },
     { label: "Buat Request", to: "/cs/buat-request", icon: PackagePlus },
     { label: "Riwayat Saya", to: "/riwayat", icon: History },
     { label: "Kelola Akun", to: "/akun", icon: Users },
   ],
   gudang: [
+    { label: "Halaman Utama", to: "/", icon: Home },
     { label: "Dashboard", to: "/gudang", icon: LayoutDashboard },
     { label: "Proses Barang", to: "/gudang", icon: PackageCheck },
     { label: "Riwayat Saya", to: "/riwayat", icon: History },
@@ -129,7 +132,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               onValueChange={(v) => {
                 const next = v as Role;
                 setRole(next);
-                navigate({ to: next === "cs" ? "/pengiriman-ulang" : "/gudang" });
+                // Tetap di halaman utama jika sedang di sana; selain itu arahkan ke dashboard peran.
+                const target = pathname === "/" ? "/" : next === "cs" ? "/pengiriman-ulang" : "/gudang";
+                navigate({ to: target });
               }}
             >
               <SelectTrigger className="w-[170px]">
