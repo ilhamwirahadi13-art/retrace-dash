@@ -132,7 +132,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               onValueChange={(v) => {
                 const next = v as Role;
                 setRole(next);
-                navigate({ to: next === "cs" ? "/pengiriman-ulang" : "/gudang" });
+                // Tetap di halaman utama jika sedang di sana; selain itu arahkan ke dashboard peran.
+                const target = pathname === "/" ? "/" : next === "cs" ? "/pengiriman-ulang" : "/gudang";
+                navigate({ to: target });
               }}
             >
               <SelectTrigger className="w-[170px]">
