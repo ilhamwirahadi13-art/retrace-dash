@@ -30,6 +30,8 @@ export const Route = createFileRoute("/dispatched")({
 function DispatchedPage() {
   const { requests, actorName } = useStore();
   const { entryOf, submitDispatch } = useDispatchFlow();
+  // Hasil scan resi per tiket — dibandingkan dengan resi dari Tim Gudang.
+  const [scans, setScans] = useState<Record<string, string>>({});
 
   // Masuk tab ini jika Tim Gudang/Admin sudah mengirim nomor resi baru.
   const items = requests.filter((r) => r.trackingNo?.trim());
