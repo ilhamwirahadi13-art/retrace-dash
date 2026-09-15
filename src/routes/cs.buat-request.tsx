@@ -178,7 +178,9 @@ function CreateRequest() {
   const err = (k: string) =>
     errors[k] ? <p className="mt-1 text-xs text-destructive">{errors[k]}</p> : null;
 
-  const Pick = ({
+  // Dirender sebagai pemanggilan fungsi (bukan <Pick />) supaya Radix Select
+  // tidak ke-reset setiap kali form re-render.
+  const renderPick = ({
     label,
     field,
     options,
@@ -247,18 +249,18 @@ function CreateRequest() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
-          <Pick
-            label="Tipe Pesanan *"
-            field="orderType"
-            options={ORDER_TYPES}
-            placeholder="Pilih tipe pesanan"
-          />
-          <Pick
-            label="Magpie Warehouse *"
-            field="warehouse"
-            options={WAREHOUSES}
-            placeholder="Pilih warehouse"
-          />
+          {renderPick({
+            label: "Tipe Pesanan *",
+            field: "orderType",
+            options: ORDER_TYPES,
+            placeholder: "Pilih tipe pesanan",
+          })}
+          {renderPick({
+            label: "Magpie Warehouse *",
+            field: "warehouse",
+            options: WAREHOUSES,
+            placeholder: "Pilih warehouse",
+          })}
           <div>
             <Label htmlFor="agentName">Nama Agent *</Label>
             <Input
@@ -343,30 +345,29 @@ function CreateRequest() {
               {err("address")}
             </div>
             <div className="grid gap-4 md:grid-cols-3">
-              <Pick
-                label="Provinsi *"
-                field="province"
-                options={PROVINCES}
-                placeholder="Pilih provinsi"
-                onPick={(v) =>
-                  setForm((prev) => ({ ...prev, province: v, city: "", district: "" }))
-                }
-              />
-              <Pick
-                label="Kota/Kabupaten *"
-                field="city"
-                options={citiesOf(form.province)}
-                placeholder={form.province ? "Pilih kota/kabupaten" : "Pilih provinsi dulu"}
-                disabled={!form.province}
-                onPick={(v) => setForm((prev) => ({ ...prev, city: v, district: "" }))}
-              />
-              <Pick
-                label="Kecamatan *"
-                field="district"
-                options={districtsOf(form.province, form.city)}
-                placeholder={form.city ? "Pilih kecamatan" : "Pilih kota dulu"}
-                disabled={!form.city}
-              />
+              {renderPick({
+                label: "Provinsi *",
+                field: "province",
+                options: PROVINCES,
+                placeholder: "Pilih provinsi",
+                onPick: (v: string) =>
+                  setForm((prev) => ({ ...prev, province: v, city: "", district: "" })),
+              })}
+              {renderPick({
+                label: "Kota/Kabupaten *",
+                field: "city",
+                options: citiesOf(form.province),
+                placeholder: form.province ? "Pilih kota/kabupaten" : "Pilih provinsi dulu",
+                disabled: !form.province,
+                onPick: (v: string) => setForm((prev) => ({ ...prev, city: v, district: "" })),
+              })}
+              {renderPick({
+                label: "Kecamatan *",
+                field: "district",
+                options: districtsOf(form.province, form.city),
+                placeholder: form.city ? "Pilih kecamatan" : "Pilih kota dulu",
+                disabled: !form.city,
+              })}
             </div>
           </div>
         </div>
@@ -374,7 +375,7 @@ function CreateRequest() {
         <div className="border-t border-border pt-5">
           <h2 className="mb-4 text-base font-semibold">Pengiriman &amp; Barang</h2>
           <div className="grid gap-4 md:grid-cols-3">
-            <Pick label="Kurir *" field="courier" options={COURIERS} placeholder="Pilih kurir" />
+            {renderPick({ label: "Kurir *", field: "courier", options: COURIERS, placeholder: "Pilih kurir" })}
             <div>
               <Label htmlFor="awb">No. AWB {isSpx ? "(kosongkan untuk SPX)" : "*"}</Label>
               <Input
@@ -440,13 +441,13 @@ function CreateRequest() {
             Diisi apabila tipe pesanan adalah Manual Order.
           </p>
           <div className="grid gap-4 md:grid-cols-3">
-            <Pick
-              label={`Tipe Budget ${isManual ? "*" : ""}`}
-              field="budgetType"
-              options={BUDGET_TYPES}
-              placeholder={isManual ? "Pilih tipe budget" : "Khusus Manual Order"}
-              disabled={!isManual}
-            />
+            {renderPick({
+              label: `Tipe Budget ${isManual ? "*" : ""}`,
+              field: "budgetType",
+              options: BUDGET_TYPES,
+              placeholder: isManual ? "Pilih tipe budget" : "Khusus Manual Order",
+              disabled: !isManual,
+            })}
             <div>
               <Label htmlFor="budgetCode">Kode Budget {isManual ? "*" : ""}</Label>
               <Input
