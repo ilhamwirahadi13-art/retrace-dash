@@ -15,8 +15,9 @@ export function ChatBubble() {
       for (const m of r.chat ?? []) {
         if (m.role !== role) {
           count++;
-          if (!latest || m.at > latest.at) {
-            latest = { ticket: r.ticket, at: m.at };
+          const t = new Date(m.at).getTime();
+          if (!latest || t > latest.at) {
+            latest = { ticket: r.ticket, at: t };
           }
         }
       }
