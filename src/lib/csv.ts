@@ -103,6 +103,134 @@ export function requestTemplateCsv(): string {
   return "\uFEFF" + [HEADERS.map(escape).join(";"), example.map(escape).join(";")].join("\r\n");
 }
 
+/** Pecah satu file CSV menjadi baris-baris sel (mendukung tanda kutip & pemisah ; atau ,). */
+function parseCsv(text: string): string[][] {
+  const clean = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  const head = clean.split("\n")[0] ?? "";
+  const delim = (head.match(/;/g)?.length ?? 0) >= (head.match(/,/g)?.length ?? 0) ? ";" : ",";
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < clean.length; i++) {
+    const c = clean[i];
+    if (quoted) {
+      if (c === '"') {
+        if (clean[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else quoted = false;
+      } else cell += c;
+      continue;
+    }
+    if (c === '"') quoted = true;
+    else if (c === delim) {
+      row.push(cell);
+      cell = "";
+    } else if (c === "\n") {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else cell += c;
+  }
+  if (cell !== "" || row.length) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows.filter((r) => r.some((v) => v.trim() !== ""));
+}
+
+export type ParsedRequestRow = {
+  customerName: string;
+  phone: string;
+  address: string;
+  orderNo: string;
+  product: string;
+  qty: number;
+  orderType?: string;
+  warehouse?: string;
+  agentName?: string;
+  poNumber?: string;
+  email?: string;
+  province?: string;
+  city?: string;
+  district?: string;
+  courier?: string;
+  awb?: string;
+  sku?: string;
+  erpCode?: string;
+  budgetType?: string;
+  budgetCode?: string;
+};
+
+const COL: Record<string, keyof ParsedRequestRow> = {
+  "tipe pesanan": "orderType",
+  "magpie warehouse": "warehouse",
+  "nama agent": "agentName",
+  "po number": "poNumber",
+  "nama pembeli": "customerName",
+  "no. hp": "phone",
+  "no hp": "phone",
+  email: "email",
+  "alamat pengiriman": "address",
+  provinsi: "province",
+  "kota/kabupaten": "city",
+  kecamatan: "district",
+  kurir: "courier",
+  "no. awb": "awb",
+  "no awb": "awb",
+  sku: "sku",
+  "erp code": "erpCode",
+  qty: "qty",
+  "tipe budget": "budgetType",
+  "kode budget": "budgetCode",
+  "no. pesanan": "orderNo",
+  "no pesanan": "orderNo",
+  produk: "product",
+};
+
+const REQUIRED: (keyof ParsedRequestRow)[] = [
+  "customerName",
+  "phone",
+  "address",
+  "orderNo",
+  "product",
+];
+
+/** Baca file CSV massal menjadi daftar request siap dibuat + daftar error per baris. */
+export function parseRequestsCsv(text: string): { rows: ParsedRequestRow[]; errors: string[] } {
+  const table = parseCsv(text);
+  const rows: ParsedRequestRow[] = [];
+  const errors: string[] = [];
+  if (table.length < 2) return { rows, errors: ["File kosong atau tidak ada baris data."] };
+
+  const header = (table[0] ?? []).map((h) => h.trim().toLowerCase());
+  const map = header.map((h) => COL[h]);
+  if (!map.some(Boolean)) {
+    return { rows, errors: ["Judul kolom tidak dikenali. Gunakan template yang disediakan."] };
+  }
+
+  for (let i = 1; i < table.length; i++) {
+    const cells = table[i] ?? [];
+    const obj: Record<string, string> = {};
+    map.forEach((key, idx) => {
+      if (key) obj[key] = (cells[idx] ?? "").trim();
+    });
+    const missing = REQUIRED.filter((k) => !obj[k]);
+    if (missing.length) {
+      errors.push(`Baris ${i + 1}: kolom wajib kosong (${missing.length} kolom).`);
+      continue;
+    }
+    const qty = Number(obj["qty"] || "1");
+    rows.push({
+      ...(obj as unknown as ParsedRequestRow),
+      qty: Number.isFinite(qty) && qty > 0 ? qty : 1,
+    });
+  }
+  return { rows, errors };
+}
+
 export function downloadCsv(filename: string, content: string) {
   const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
