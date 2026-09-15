@@ -55,7 +55,11 @@ function CsDashboard() {
         </Button>
       </div>
 
-      <MetricCards rows={requests} />
+      <MetricCards
+        rows={requests}
+        activeStatus={filters.status}
+        onSelectStatus={(status) => setFilters((f) => ({ ...f, status }))}
+      />
 
       <section className="space-y-3 rounded-xl border border-border bg-background p-4">
         <h2 className="text-base font-semibold">Daftar Request Pengiriman Ulang</h2>
