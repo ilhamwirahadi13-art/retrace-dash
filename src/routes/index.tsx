@@ -42,6 +42,7 @@ const CARDS: ServiceCard[] = [
     title: "Task Force Follow Up Case",
     description: "Tindak lanjut kasus oleh tim task force hingga tuntas.",
     icon: ClipboardList,
+    to: "/task-force",
   },
   {
     title: "Follow Up Case Heron & CCTV",

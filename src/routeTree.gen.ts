@@ -18,6 +18,7 @@ import { Route as RiwayatRouteImport } from './routes/riwayat'
 import { Route as CsBuatRequestRouteImport } from './routes/cs.buat-request'
 import { Route as RequestTicketRouteImport } from './routes/request.$ticket'
 import { Route as TaskForceIndexRouteImport } from './routes/task-force.index'
+import { Route as TaskForceIdRouteImport } from './routes/task-force.$id'
 import { Route as TaskForceBuatRouteImport } from './routes/task-force.buat'
 
 const IndexRoute = IndexRouteImport.update({
@@ -65,6 +66,11 @@ const TaskForceIndexRoute = TaskForceIndexRouteImport.update({
   path: '/task-force/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TaskForceIdRoute = TaskForceIdRouteImport.update({
+  id: '/task-force/$id',
+  path: '/task-force/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TaskForceBuatRoute = TaskForceBuatRouteImport.update({
   id: '/task-force/buat',
   path: '/task-force/buat',
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/riwayat': typeof RiwayatRoute
   '/cs/buat-request': typeof CsBuatRequestRoute
   '/request/$ticket': typeof RequestTicketRoute
+  '/task-force/$id': typeof TaskForceIdRoute
   '/task-force/buat': typeof TaskForceBuatRoute
   '/task-force/': typeof TaskForceIndexRoute
 }
@@ -92,6 +99,7 @@ export interface FileRoutesByTo {
   '/riwayat': typeof RiwayatRoute
   '/cs/buat-request': typeof CsBuatRequestRoute
   '/request/$ticket': typeof RequestTicketRoute
+  '/task-force/$id': typeof TaskForceIdRoute
   '/task-force/buat': typeof TaskForceBuatRoute
   '/task-force': typeof TaskForceIndexRoute
 }
@@ -105,6 +113,7 @@ export interface FileRoutesById {
   '/riwayat': typeof RiwayatRoute
   '/cs/buat-request': typeof CsBuatRequestRoute
   '/request/$ticket': typeof RequestTicketRoute
+  '/task-force/$id': typeof TaskForceIdRoute
   '/task-force/buat': typeof TaskForceBuatRoute
   '/task-force/': typeof TaskForceIndexRoute
 }
@@ -119,6 +128,7 @@ export interface FileRouteTypes {
     | '/riwayat'
     | '/cs/buat-request'
     | '/request/$ticket'
+    | '/task-force/$id'
     | '/task-force/buat'
     | '/task-force/'
   fileRoutesByTo: FileRoutesByTo
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/riwayat'
     | '/cs/buat-request'
     | '/request/$ticket'
+    | '/task-force/$id'
     | '/task-force/buat'
     | '/task-force'
   id:
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '/riwayat'
     | '/cs/buat-request'
     | '/request/$ticket'
+    | '/task-force/$id'
     | '/task-force/buat'
     | '/task-force/'
   fileRoutesById: FileRoutesById
@@ -156,6 +168,7 @@ export interface RootRouteChildren {
   RiwayatRoute: typeof RiwayatRoute
   CsBuatRequestRoute: typeof CsBuatRequestRoute
   RequestTicketRoute: typeof RequestTicketRoute
+  TaskForceIdRoute: typeof TaskForceIdRoute
   TaskForceBuatRoute: typeof TaskForceBuatRoute
   TaskForceIndexRoute: typeof TaskForceIndexRoute
 }
@@ -225,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TaskForceIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/task-force/$id': {
+      id: '/task-force/$id'
+      path: '/task-force/$id'
+      fullPath: '/task-force/$id'
+      preLoaderRoute: typeof TaskForceIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/task-force/buat': {
       id: '/task-force/buat'
       path: '/task-force/buat'
@@ -244,6 +264,7 @@ const rootRouteChildren: RootRouteChildren = {
   RiwayatRoute: RiwayatRoute,
   CsBuatRequestRoute: CsBuatRequestRoute,
   RequestTicketRoute: RequestTicketRoute,
+  TaskForceIdRoute: TaskForceIdRoute,
   TaskForceBuatRoute: TaskForceBuatRoute,
   TaskForceIndexRoute: TaskForceIndexRoute,
 }
