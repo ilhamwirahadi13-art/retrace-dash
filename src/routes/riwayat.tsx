@@ -1,8 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { ArrowLeft, Package, ClipboardCheck, Cctv } from "lucide-react";
 import { RequestTable } from "@/components/RequestTable";
 import { MetricCards } from "@/components/MetricCards";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { useTaskForce } from "@/lib/taskforce";
+import { useHeron } from "@/lib/heron";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/riwayat")({
   head: () => ({
@@ -11,20 +17,31 @@ export const Route = createFileRoute("/riwayat")({
       {
         name: "description",
         content:
-          "Riwayat request pengiriman ulang dan aktivitas yang hanya berkaitan dengan akun yang sedang aktif.",
+          "Riwayat request dan aktivitas per halaman yang hanya berkaitan dengan akun yang sedang aktif.",
       },
       { property: "og:title", content: "Riwayat Akun Saya — Pengiriman Ulang Barang" },
       {
         property: "og:description",
-        content: "Lihat request dan aktivitas milik akun Anda sendiri.",
+        content: "Lihat request dan aktivitas milik akun Anda sendiri per halaman.",
       },
     ],
   }),
   component: RiwayatPage,
 });
 
+type ModuleKey = "pengiriman-ulang" | "task-force" | "heron";
+
+const MODULE_TABS: { key: ModuleKey; label: string; icon: typeof Package }[] = [
+  { key: "pengiriman-ulang", label: "Pengiriman Ulang", icon: Package },
+  { key: "task-force", label: "Task Force", icon: ClipboardCheck },
+  { key: "heron", label: "Heron & CCTV", icon: Cctv },
+];
+
 function RiwayatPage() {
   const { requests, currentAccount, actorName } = useStore();
+  const { cases: tfCases } = useTaskForce();
+  const { cases: heronCases } = useHeron();
+  const [tab, setTab] = useState<ModuleKey>("pengiriman-ulang");
 
   const mine = requests.filter(
     (r) => (currentAccount && r.createdBy === currentAccount.id) || r.createdByName === actorName,
@@ -36,58 +53,197 @@ function RiwayatPage() {
     )
     .sort((a, b) => b.at.localeCompare(a.at));
 
+  const myTf = tfCases
+    .filter((c) => c.createdByName === actorName)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  const myHeron = heronCases
+    .filter((c) => c.createdByName === actorName)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-bold">Riwayat Akun Saya</h1>
-        <p className="text-sm text-muted-foreground">
-          Hanya menampilkan request dan aktivitas milik {actorName}
-          {currentAccount ? ` (${currentAccount.position})` : ""}.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold">Riwayat Akun Saya</h1>
+          <p className="text-sm text-muted-foreground">
+            Hanya menampilkan data dan aktivitas milik {actorName}
+            {currentAccount ? ` (${currentAccount.position})` : ""} — dipisah per halaman.
+          </p>
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/">
+            <ArrowLeft className="size-4" />
+            Kembali ke Halaman Utama
+          </Link>
+        </Button>
       </div>
 
-      <MetricCards rows={mine} />
+      <div className="flex flex-wrap gap-2">
+        {MODULE_TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => setTab(t.key)}
+            className={cn(
+              "flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted",
+              tab === t.key && "border-brand bg-brand-soft text-brand",
+            )}
+          >
+            <t.icon className="size-4" />
+            {t.label}
+          </button>
+        ))}
+      </div>
 
-      <section className="space-y-3 rounded-xl border border-border bg-background p-4">
-        <h2 className="text-base font-semibold">Request yang Saya Buat</h2>
-        {mine.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Belum ada request dari akun ini.{" "}
-            <Link to="/cs/buat-request" className="text-brand underline">
-              Buat request
-            </Link>
-          </p>
-        ) : (
-          <RequestTable rows={mine} actionLabel="Detail" />
-        )}
-      </section>
+      {tab === "pengiriman-ulang" && (
+        <>
+          <MetricCards rows={mine} />
 
-      <section className="space-y-3 rounded-xl border border-border bg-background p-5">
-        <h2 className="text-base font-semibold">Aktivitas Saya</h2>
-        {activity.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Belum ada aktivitas tercatat.</p>
-        ) : (
-          <ol className="space-y-3">
-            {activity.map((h, i) => (
-              <li key={`${h.ticket}-${i}`} className="relative pl-6">
-                <span className="absolute top-1.5 left-0 size-2.5 rounded-full bg-brand" />
-                <p className="text-sm font-medium">
-                  {h.status ?? "Catatan koordinasi"} —{" "}
-                  <Link
-                    to="/request/$ticket"
-                    params={{ ticket: h.ticket }}
-                    className="text-brand underline"
-                  >
-                    {h.ticket}
-                  </Link>
-                </p>
-                <p className="text-xs text-muted-foreground">{formatDateTime(h.at)}</p>
-                {h.note && <p className="mt-1 text-sm text-foreground/80">{h.note}</p>}
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
+          <section className="space-y-3 rounded-xl border border-border bg-background p-4">
+            <h2 className="text-base font-semibold">Request Pengiriman Ulang yang Saya Buat</h2>
+            {mine.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Belum ada request dari akun ini.{" "}
+                <Link to="/cs/buat-request" className="text-brand underline">
+                  Buat request
+                </Link>
+              </p>
+            ) : (
+              <RequestTable rows={mine} actionLabel="Detail" />
+            )}
+          </section>
+
+          <section className="space-y-3 rounded-xl border border-border bg-background p-5">
+            <h2 className="text-base font-semibold">Aktivitas Saya</h2>
+            {activity.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Belum ada aktivitas tercatat.</p>
+            ) : (
+              <ol className="space-y-3">
+                {activity.map((h, i) => (
+                  <li key={`${h.ticket}-${i}`} className="relative pl-6">
+                    <span className="absolute top-1.5 left-0 size-2.5 rounded-full bg-brand" />
+                    <p className="text-sm font-medium">
+                      {h.status ?? "Status Terbaru"} —{" "}
+                      <Link
+                        to="/request/$ticket"
+                        params={{ ticket: h.ticket }}
+                        className="text-brand underline"
+                      >
+                        {h.ticket}
+                      </Link>
+                    </p>
+                    <p className="text-xs text-muted-foreground">{formatDateTime(h.at)}</p>
+                    {h.note && <p className="mt-1 text-sm text-foreground/80">{h.note}</p>}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        </>
+      )}
+
+      {tab === "task-force" && (
+        <section className="space-y-3 rounded-xl border border-border bg-background p-4">
+          <h2 className="text-base font-semibold">Case Task Force yang Saya Buat</h2>
+          {myTf.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Belum ada case dari akun ini.{" "}
+              <Link to="/task-force/buat" className="text-brand underline">
+                Buat case
+              </Link>
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                    <th className="py-2 pr-4 font-medium">ID Case</th>
+                    <th className="py-2 pr-4 font-medium">No. Order</th>
+                    <th className="py-2 pr-4 font-medium">Marketplace</th>
+                    <th className="py-2 pr-4 font-medium">Brand</th>
+                    <th className="py-2 pr-4 font-medium">Kategori</th>
+                    <th className="py-2 pr-4 font-medium">Status</th>
+                    <th className="py-2 font-medium">Dibuat</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {myTf.map((c) => (
+                    <tr key={c.id} className="border-b border-border/60 last:border-0">
+                      <td className="py-2 pr-4">
+                        <Link
+                          to="/task-force/$id"
+                          params={{ id: c.id }}
+                          className="font-medium text-brand underline"
+                        >
+                          {c.id}
+                        </Link>
+                      </td>
+                      <td className="py-2 pr-4">{c.orderNo}</td>
+                      <td className="py-2 pr-4">{c.marketplace}</td>
+                      <td className="py-2 pr-4">{c.brand}</td>
+                      <td className="py-2 pr-4">{c.caseCategory}</td>
+                      <td className="py-2 pr-4">{c.status ?? "Menunggu Jawaban"}</td>
+                      <td className="py-2 text-muted-foreground">{formatDateTime(c.createdAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
+      {tab === "heron" && (
+        <section className="space-y-3 rounded-xl border border-border bg-background p-4">
+          <h2 className="text-base font-semibold">Case Heron & CCTV yang Saya Buat</h2>
+          {myHeron.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Belum ada case dari akun ini.{" "}
+              <Link to="/heron/buat" className="text-brand underline">
+                Buat case
+              </Link>
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                    <th className="py-2 pr-4 font-medium">ID Case</th>
+                    <th className="py-2 pr-4 font-medium">No. Order</th>
+                    <th className="py-2 pr-4 font-medium">Marketplace</th>
+                    <th className="py-2 pr-4 font-medium">Brand</th>
+                    <th className="py-2 pr-4 font-medium">Status</th>
+                    <th className="py-2 font-medium">Dibuat</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {myHeron.map((c) => (
+                    <tr key={c.id} className="border-b border-border/60 last:border-0">
+                      <td className="py-2 pr-4">
+                        <Link
+                          to="/heron/$id"
+                          params={{ id: c.id }}
+                          className="font-medium text-brand underline"
+                        >
+                          {c.id}
+                        </Link>
+                      </td>
+                      <td className="py-2 pr-4">{c.orderNo}</td>
+                      <td className="py-2 pr-4">{c.marketplace}</td>
+                      <td className="py-2 pr-4">{c.brand}</td>
+                      <td className="py-2 pr-4">
+                        {c.answeredAt ? "Sudah Dijawab" : "Menunggu Jawaban"}
+                      </td>
+                      <td className="py-2 text-muted-foreground">{formatDateTime(c.createdAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }
