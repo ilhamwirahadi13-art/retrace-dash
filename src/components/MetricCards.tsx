@@ -1,41 +1,55 @@
 import { AlertCircle, CheckCircle2, Clock, Loader2, PackageCheck, Truck } from "lucide-react";
 import type { ReshipRequest } from "@/lib/types";
 
-export function MetricCards({ rows }: { rows: ReshipRequest[] }) {
+export function MetricCards({
+  rows,
+  activeStatus = "all",
+  onSelectStatus,
+}: {
+  rows: ReshipRequest[];
+  activeStatus?: string;
+  onSelectStatus?: (status: string) => void;
+}) {
   const count = (s: string) => rows.filter((r) => r.status === s).length;
   const items = [
     {
       label: "Total Request",
+      status: "all",
       value: rows.length,
       icon: PackageCheck,
       tone: "text-brand bg-brand-soft",
     },
     {
       label: "Menunggu Diproses",
+      status: "Menunggu Diproses",
       value: count("Menunggu Diproses"),
       icon: Clock,
       tone: "text-status-wait bg-status-wait-soft",
     },
     {
       label: "Diproses",
+      status: "Sedang Diproses",
       value: count("Sedang Diproses"),
       icon: Loader2,
       tone: "text-status-process bg-status-process-soft",
     },
     {
       label: "Dikirim",
+      status: "Dikirim",
       value: count("Dikirim"),
       icon: Truck,
       tone: "text-status-sent bg-status-sent-soft",
     },
     {
       label: "Kendala",
+      status: "Kendala",
       value: count("Kendala"),
       icon: AlertCircle,
       tone: "text-status-issue bg-status-issue-soft",
     },
     {
       label: "Selesai",
+      status: "Selesai",
       value: count("Selesai"),
       icon: CheckCircle2,
       tone: "text-status-done bg-status-done-soft",
@@ -45,7 +59,16 @@ export function MetricCards({ rows }: { rows: ReshipRequest[] }) {
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
       {items.map((it) => (
-        <div key={it.label} className="rounded-xl border border-border bg-background p-4">
+        <button
+          key={it.label}
+          type="button"
+          onClick={() => onSelectStatus?.(it.status)}
+          className={`rounded-xl border bg-background p-4 text-left transition-colors ${
+            activeStatus === it.status
+              ? "border-brand ring-2 ring-brand/30"
+              : "border-border hover:border-brand/50"
+          }`}
+        >
           <div className="flex items-center gap-2">
             <span className={`flex size-7 items-center justify-center rounded-md ${it.tone}`}>
               <it.icon className="size-4" />
@@ -53,7 +76,7 @@ export function MetricCards({ rows }: { rows: ReshipRequest[] }) {
             <p className="text-xs font-medium text-muted-foreground">{it.label}</p>
           </div>
           <p className="mt-3 text-3xl font-bold">{it.value}</p>
-        </div>
+        </button>
       ))}
     </div>
   );
