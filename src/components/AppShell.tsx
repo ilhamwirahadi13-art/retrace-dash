@@ -135,17 +135,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <SelectItem value="gudang">Tim Gudang</SelectItem>
               </SelectContent>
             </Select>
-            <button
-              type="button"
-              onClick={async () => {
-                await signOut();
-                navigate({ to: "/auth", replace: true });
-              }}
-              className="inline-flex items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-            >
-              <LogOut className="size-4" />
-              <span className="hidden sm:inline">Keluar</span>
-            </button>
           </div>
         </header>
 
