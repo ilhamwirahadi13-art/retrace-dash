@@ -48,6 +48,7 @@ const CARDS: ServiceCard[] = [
     title: "Follow Up Case Heron & CCTV",
     description: "Penelusuran kasus melalui tim Heron dan bukti rekaman CCTV.",
     icon: Cctv,
+    to: "/heron",
   },
   {
     title: "Pengiriman Ulang",

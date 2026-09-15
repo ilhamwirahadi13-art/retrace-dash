@@ -17,6 +17,7 @@ import { Route as PengirimanUlangRouteImport } from './routes/pengiriman-ulang'
 import { Route as RiwayatRouteImport } from './routes/riwayat'
 import { Route as CsBuatRequestRouteImport } from './routes/cs.buat-request'
 import { Route as HeronIndexRouteImport } from './routes/heron.index'
+import { Route as HeronIdRouteImport } from './routes/heron.$id'
 import { Route as HeronBuatRouteImport } from './routes/heron.buat'
 import { Route as RequestTicketRouteImport } from './routes/request.$ticket'
 import { Route as TaskForceIndexRouteImport } from './routes/task-force.index'
@@ -63,6 +64,11 @@ const HeronIndexRoute = HeronIndexRouteImport.update({
   path: '/heron/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HeronIdRoute = HeronIdRouteImport.update({
+  id: '/heron/$id',
+  path: '/heron/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HeronBuatRoute = HeronBuatRouteImport.update({
   id: '/heron/buat',
   path: '/heron/buat',
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/pengiriman-ulang': typeof PengirimanUlangRoute
   '/riwayat': typeof RiwayatRoute
   '/cs/buat-request': typeof CsBuatRequestRoute
+  '/heron/$id': typeof HeronIdRoute
   '/heron/buat': typeof HeronBuatRoute
   '/request/$ticket': typeof RequestTicketRoute
   '/task-force/$id': typeof TaskForceIdRoute
@@ -112,6 +119,7 @@ export interface FileRoutesByTo {
   '/pengiriman-ulang': typeof PengirimanUlangRoute
   '/riwayat': typeof RiwayatRoute
   '/cs/buat-request': typeof CsBuatRequestRoute
+  '/heron/$id': typeof HeronIdRoute
   '/heron/buat': typeof HeronBuatRoute
   '/request/$ticket': typeof RequestTicketRoute
   '/task-force/$id': typeof TaskForceIdRoute
@@ -128,6 +136,7 @@ export interface FileRoutesById {
   '/pengiriman-ulang': typeof PengirimanUlangRoute
   '/riwayat': typeof RiwayatRoute
   '/cs/buat-request': typeof CsBuatRequestRoute
+  '/heron/$id': typeof HeronIdRoute
   '/heron/buat': typeof HeronBuatRoute
   '/request/$ticket': typeof RequestTicketRoute
   '/task-force/$id': typeof TaskForceIdRoute
@@ -145,6 +154,7 @@ export interface FileRouteTypes {
     | '/pengiriman-ulang'
     | '/riwayat'
     | '/cs/buat-request'
+    | '/heron/$id'
     | '/heron/buat'
     | '/request/$ticket'
     | '/task-force/$id'
@@ -160,6 +170,7 @@ export interface FileRouteTypes {
     | '/pengiriman-ulang'
     | '/riwayat'
     | '/cs/buat-request'
+    | '/heron/$id'
     | '/heron/buat'
     | '/request/$ticket'
     | '/task-force/$id'
@@ -175,6 +186,7 @@ export interface FileRouteTypes {
     | '/pengiriman-ulang'
     | '/riwayat'
     | '/cs/buat-request'
+    | '/heron/$id'
     | '/heron/buat'
     | '/request/$ticket'
     | '/task-force/$id'
@@ -191,6 +203,7 @@ export interface RootRouteChildren {
   PengirimanUlangRoute: typeof PengirimanUlangRoute
   RiwayatRoute: typeof RiwayatRoute
   CsBuatRequestRoute: typeof CsBuatRequestRoute
+  HeronIdRoute: typeof HeronIdRoute
   HeronBuatRoute: typeof HeronBuatRoute
   RequestTicketRoute: typeof RequestTicketRoute
   TaskForceIdRoute: typeof TaskForceIdRoute
@@ -257,6 +270,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HeronIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/heron/$id': {
+      id: '/heron/$id'
+      path: '/heron/$id'
+      fullPath: '/heron/$id'
+      preLoaderRoute: typeof HeronIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/heron/buat': {
       id: '/heron/buat'
       path: '/heron/buat'
@@ -303,6 +323,7 @@ const rootRouteChildren: RootRouteChildren = {
   PengirimanUlangRoute: PengirimanUlangRoute,
   RiwayatRoute: RiwayatRoute,
   CsBuatRequestRoute: CsBuatRequestRoute,
+  HeronIdRoute: HeronIdRoute,
   HeronBuatRoute: HeronBuatRoute,
   RequestTicketRoute: RequestTicketRoute,
   TaskForceIdRoute: TaskForceIdRoute,
