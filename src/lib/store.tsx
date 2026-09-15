@@ -140,6 +140,47 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCurrentAccountIdState((cur) => (cur === id ? null : cur));
   }, []);
 
+  // Request dianggap duplikat jika seluruh isian intinya sama persis
+  // dengan request yang sudah ada dan belum selesai/ditolak.
+  const findDuplicate = useCallback<StoreValue["findDuplicate"]>(
+    (input) => {
+      const norm = (v?: string | number) =>
+        String(v ?? "")
+          .trim()
+          .toLowerCase();
+      const keys = [
+        "customerName",
+        "phone",
+        "address",
+        "orderNo",
+        "product",
+        "qty",
+        "orderType",
+        "warehouse",
+        "agentName",
+        "poNumber",
+        "email",
+        "province",
+        "city",
+        "district",
+        "courier",
+        "awb",
+        "sku",
+        "erpCode",
+        "budgetType",
+        "budgetCode",
+      ] as const;
+      return (
+        requests.find((r) =>
+          keys.every(
+            (k) => norm((input as Record<string, unknown>)[k] as string) === norm(r[k] as string),
+          ),
+        ) ?? null
+      );
+    },
+    [requests],
+  );
+
   const createRequest = useCallback(
     (input: NewRequestInput) => {
       const now = new Date();
@@ -337,6 +378,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       role,
       setRole,
       createRequest,
+      findDuplicate,
       updateStatus,
       saveTracking,
       addNote,

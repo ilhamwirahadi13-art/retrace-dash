@@ -110,7 +110,7 @@ const initial = {
 };
 
 function CreateRequest() {
-  const { createRequest } = useStore();
+  const { createRequest, findDuplicate } = useStore();
   const navigate = useNavigate();
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -133,7 +133,7 @@ function CreateRequest() {
     }
     setErrors({});
     const d = parsed.data;
-    const ticket = createRequest({
+    const payload = {
       customerName: d.customerName,
       phone: d.phone,
       address: `${d.address}, ${d.district}, ${d.city}, ${d.province}`,
@@ -154,7 +154,22 @@ function CreateRequest() {
       erpCode: d.erpCode,
       budgetType: d.budgetType ?? "",
       budgetCode: d.budgetCode ?? "",
-    });
+    };
+
+    const duplicate = findDuplicate(payload);
+    if (duplicate) {
+      toast.error("Request ditolak: duplikat", {
+        description: `Isian ini sama persis dengan request ${duplicate.ticket}. Silakan cek request tersebut.`,
+        duration: 9000,
+        action: {
+          label: "Lihat Request",
+          onClick: () => navigate({ to: "/request/$ticket", params: { ticket: duplicate.ticket } }),
+        },
+      });
+      return;
+    }
+
+    const ticket = createRequest(payload);
     toast.success(`Request dibuat dengan nomor tiket ${ticket}`);
     setForm(initial);
     navigate({ to: "/request/$ticket", params: { ticket } });

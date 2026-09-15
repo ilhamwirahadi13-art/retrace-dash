@@ -36,6 +36,8 @@ export type StoreValue = {
   role: Role;
   setRole: (role: Role) => void;
   createRequest: (input: NewRequestInput) => string;
+  // Mengembalikan request lama yang isinya sama persis (duplikat), jika ada.
+  findDuplicate: (input: NewRequestInput) => ReshipRequest | null;
   updateStatus: (
     ticket: string,
     status: Status,
