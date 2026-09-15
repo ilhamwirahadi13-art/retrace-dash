@@ -25,7 +25,7 @@ import {
 
 const MENUS: Record<Role, { label: string; to: string; icon: typeof LayoutDashboard }[]> = {
   cs: [
-    { label: "Dashboard", to: "/", icon: LayoutDashboard },
+    { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
     { label: "Buat Request", to: "/cs/buat-request", icon: PackagePlus },
     { label: "Riwayat Saya", to: "/riwayat", icon: History },
     { label: "Kelola Akun", to: "/akun", icon: Users },
@@ -44,7 +44,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     role === "gudang"
       ? requests.filter((r) => !r.acceptedAt).length
       : requests.filter((r) => r.acceptedAt && r.status === "Menunggu Diproses").length;
-  const notifTarget = role === "gudang" ? "/gudang" : "/";
+  const notifTarget = role === "gudang" ? "/gudang" : "/dashboard";
 
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -123,7 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               onValueChange={(v) => {
                 const next = v as Role;
                 setRole(next);
-                navigate({ to: next === "cs" ? "/" : "/gudang" });
+                navigate({ to: next === "cs" ? "/dashboard" : "/gudang" });
               }}
             >
               <SelectTrigger className="w-[170px]">
