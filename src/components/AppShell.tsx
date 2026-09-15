@@ -39,10 +39,13 @@ const MENUS: Record<Role, { label: string; to: string; icon: typeof LayoutDashbo
 };
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { role, setRole, requests, actorName, currentAccount } = useStore();
+  const { role, setRole, requests, actorName, currentAccount, gudangSeenAt, markGudangSeen } =
+    useStore();
+  // Tim Gudang: badge lonceng hanya menghitung request masuk yang belum dilihat;
+  // begitu lonceng diklik, notifikasi dianggap sudah dibaca.
   const notifCount =
     role === "gudang"
-      ? requests.filter((r) => !r.acceptedAt).length
+      ? requests.filter((r) => !gudangSeenAt || r.createdAt > gudangSeenAt).length
       : requests.filter((r) => r.acceptedAt && r.status === "Menunggu Diproses").length;
   const notifTarget = role === "gudang" ? "/gudang" : "/pengiriman-ulang";
 
@@ -98,6 +101,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               to={notifTarget}
               aria-label="Notifikasi"
+              onClick={() => {
+                if (role === "gudang") markGudangSeen();
+              }}
               className="relative flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
             >
               <Bell className="size-4" />

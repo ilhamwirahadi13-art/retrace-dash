@@ -29,6 +29,33 @@ function playBeep() {
 export function ChatNotifier() {
   const { requests, role } = useStore();
   const seen = useRef<Set<string> | null>(null);
+  const seenRequests = useRef<Set<string> | null>(null);
+
+  // Notifikasi request masuk khusus Tim Gudang.
+  useEffect(() => {
+    const first = seenRequests.current === null;
+    if (!seenRequests.current) seenRequests.current = new Set<string>();
+    const fresh: { ticket: string; customerName: string }[] = [];
+    for (const r of requests) {
+      if (seenRequests.current.has(r.ticket)) continue;
+      seenRequests.current.add(r.ticket);
+      if (!first && role === "gudang") fresh.push({ ticket: r.ticket, customerName: r.customerName });
+    }
+    if (fresh.length === 0) return;
+    playBeep();
+    for (const r of fresh) {
+      toast.message(`Request baru masuk: ${r.ticket}`, {
+        description: `Pembeli: ${r.customerName}. Segera terima dan proses.`,
+        duration: 8000,
+        action: {
+          label: "Lihat Request",
+          onClick: () => {
+            window.location.href = `/request/${r.ticket}`;
+          },
+        },
+      });
+    }
+  }, [requests, role]);
 
   useEffect(() => {
     const incoming: { ticket: string; actor: string; text: string; id: string }[] = [];

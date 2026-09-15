@@ -45,6 +45,12 @@ export type StoreValue = {
   addNote: (ticket: string, note: string) => void;
   acceptRequest: (ticket: string) => void;
   sendMessage: (ticket: string, text: string) => void;
+  // Waktu terakhir chat per tiket dibaca oleh role aktif (key = nomor tiket).
+  chatReadAt: Record<string, string>;
+  markChatRead: (ticket: string) => void;
+  // Waktu terakhir Tim Gudang melihat notifikasi request masuk.
+  gudangSeenAt: string | null;
+  markGudangSeen: () => void;
   accounts: Account[];
   currentAccount: Account | null;
   actorName: string;
