@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { StoreProvider } from "@/lib/store";
 import { TaskForceProvider } from "@/lib/taskforce";
+import { HeronProvider } from "@/lib/heron";
 
 import { AppShell } from "@/components/AppShell";
 import { Toaster } from "@/components/ui/sonner";
@@ -137,13 +138,15 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <StoreProvider>
         <TaskForceProvider>
-          <AppShell>
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
-          </AppShell>
-          <ChatBubble />
-          <ChatNotifier />
-          <Toaster richColors position="bottom-right" />
+          <HeronProvider>
+            <AppShell>
+              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+              <Outlet />
+            </AppShell>
+            <ChatBubble />
+            <ChatNotifier />
+            <Toaster richColors position="bottom-right" />
+          </HeronProvider>
         </TaskForceProvider>
       </StoreProvider>
     </QueryClientProvider>

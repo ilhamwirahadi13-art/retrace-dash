@@ -1,0 +1,328 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, ExternalLink, Send, Upload, Warehouse } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { formatDateTime } from "@/lib/format";
+import { useStore } from "@/lib/store";
+import { useHeron } from "@/lib/heron";
+import { supabase } from "@/integrations/supabase/client";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/heron/$id")({
+  head: () => ({
+    meta: [
+      { title: "Detail Case Heron & CCTV" },
+      {
+        name: "description",
+        content:
+          "Detail follow up case Heron & CCTV: data Customer Service, history Heron, rekaman CCTV, dan live chat.",
+      },
+      { property: "og:title", content: "Detail Case Heron & CCTV" },
+      {
+        property: "og:description",
+        content: "Lihat data case, hasil penelusuran Tim Gudang, dan percakapan live chat.",
+      },
+    ],
+  }),
+  component: HeronDetail,
+});
+
+const BUCKET = "cctv-videos";
+
+function Row({ label, value }: { label: string; value?: string | undefined }) {
+  return (
+    <div>
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="text-sm font-medium break-words">{value?.trim() ? value : "-"}</p>
+    </div>
+  );
+}
+
+function HeronDetail() {
+  const { id } = Route.useParams();
+  const { cases, answerCase, sendHeronMessage } = useHeron();
+  const { role } = useStore();
+  const item = cases.find((c) => c.id === id);
+
+  const [link, setLink] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [text, setText] = useState("");
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const chatLen = item?.chat.length ?? 0;
+  const cctvPath = item?.cctvPath;
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "nearest" });
+  }, [chatLen]);
+
+  useEffect(() => {
+    let active = true;
+    if (!cctvPath) {
+      setVideoUrl(null);
+      return;
+    }
+    supabase.storage
+      .from(BUCKET)
+      .createSignedUrl(cctvPath, 60 * 60)
+      .then(({ data }) => {
+        if (active) setVideoUrl(data?.signedUrl ?? null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [cctvPath]);
+
+  if (!item) {
+    return (
+      <div className="space-y-4">
+        <p className="text-sm text-muted-foreground">Case {id} tidak ditemukan.</p>
+        <Button asChild variant="outline">
+          <Link to="/heron">Kembali ke Daftar Case</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  const submitAnswer = async () => {
+    const trimmed = link.trim();
+    if (!trimmed && !file) {
+      toast.error("Isi history Heron atau unggah video CCTV terlebih dahulu");
+      return;
+    }
+    if (trimmed && !/^https?:\/\//i.test(trimmed)) {
+      toast.error("Link history Heron harus diawali http:// atau https://");
+      return;
+    }
+    setSaving(true);
+    try {
+      let path: string | undefined;
+      let name: string | undefined;
+      if (file) {
+        const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        path = `${item.id}/${Date.now()}-${safe}`;
+        const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
+          contentType: file.type || "video/mp4",
+          upsert: false,
+        });
+        if (error) throw error;
+        name = file.name;
+      }
+      answerCase(item.id, {
+        heronLink: trimmed || undefined,
+        cctvPath: path,
+        cctvName: name,
+      });
+      setLink("");
+      setFile(null);
+      toast.success("Jawaban Tim Gudang terkirim");
+    } catch {
+      toast.error("Video gagal diunggah. Coba lagi atau gunakan file lebih kecil (maks 50 MB).");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const submitChat = () => {
+    const value = text.trim();
+    if (!value) return;
+    sendHeronMessage(item.id, value);
+    setText("");
+  };
+
+  return (
+    <div className="space-y-5">
+      <Button variant="ghost" size="sm" asChild className="-mb-2 w-fit">
+        <Link to="/heron">
+          <ArrowLeft className="size-4" />
+          Kembali ke Daftar Case
+        </Link>
+      </Button>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold">Case {item.id}</h1>
+          <p className="text-sm text-muted-foreground">
+            Dibuat {formatDateTime(item.createdAt)} oleh {item.createdByName}
+          </p>
+        </div>
+        <span
+          className={cn(
+            "rounded-full px-3 py-1 text-xs font-medium",
+            item.answeredAt
+              ? "bg-status-done-soft text-status-done"
+              : "bg-status-wait-soft text-status-wait",
+          )}
+        >
+          {item.answeredAt ? "Sudah Dijawab" : "Menunggu Gudang"}
+        </span>
+      </div>
+
+      <section className="grid gap-4 rounded-xl border border-border bg-background p-5 sm:grid-cols-4">
+        <Row label="No. Order" value={item.orderNo} />
+        <Row label="Marketplace" value={item.marketplace} />
+        <Row label="Brand" value={item.brand} />
+        <Row label="Nama Agent" value={item.agentName} />
+      </section>
+
+      <section className="space-y-4 rounded-xl border border-border bg-background p-5">
+        <div className="flex items-center gap-2 text-brand">
+          <Warehouse className="size-5" />
+          <h2 className="text-base font-semibold text-foreground">Jawaban Tim Gudang</h2>
+        </div>
+
+        {item.answeredAt && (
+          <div className="space-y-4 rounded-lg bg-muted/40 p-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <p className="text-xs text-muted-foreground">History Heron</p>
+                {item.heronLink ? (
+                  <a
+                    href={item.heronLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-brand underline underline-offset-2 break-all"
+                  >
+                    {item.heronLink}
+                    <ExternalLink className="size-3.5 shrink-0" />
+                  </a>
+                ) : (
+                  <p className="text-sm font-medium">-</p>
+                )}
+              </div>
+              <Row
+                label="Dijawab"
+                value={`${formatDateTime(item.answeredAt)} — ${item.answeredBy ?? "-"}`}
+              />
+            </div>
+            {item.cctvPath && (
+              <div>
+                <p className="mb-2 text-xs text-muted-foreground">
+                  Rekaman CCTV {item.cctvName ? `— ${item.cctvName}` : ""}
+                </p>
+                {videoUrl ? (
+                  <video src={videoUrl} controls className="w-full max-w-xl rounded-lg border border-border" />
+                ) : (
+                  <p className="text-sm text-muted-foreground">Memuat video...</p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {role === "gudang" ? (
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="heronLink">History Heron (link)</Label>
+              <Input
+                id="heronLink"
+                className="mt-1.5"
+                placeholder="https://heron.example.com/order/..."
+                value={link}
+                onChange={(e) => setLink(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="cctv">CCTV (unggah video, maks 50 MB)</Label>
+              <Input
+                id="cctv"
+                type="file"
+                accept="video/*"
+                className="mt-1.5"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              />
+              {file && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Dipilih: {file.name} ({(file.size / 1024 / 1024).toFixed(1)} MB)
+                </p>
+              )}
+            </div>
+            <div className="flex justify-end">
+              <Button onClick={submitAnswer} disabled={saving}>
+                <Upload className="size-4" />
+                {saving ? "Mengunggah..." : "Submit Jawaban"}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          !item.answeredAt && (
+            <p className="text-sm text-muted-foreground">
+              Menunggu history Heron dan rekaman CCTV dari Tim Gudang.
+            </p>
+          )
+        )}
+      </section>
+
+      <section className="flex max-w-2xl flex-col rounded-xl border border-border bg-background">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+          <div>
+            <h2 className="text-sm font-semibold">Live Chat CS &amp; Tim Gudang</h2>
+            <p className="text-xs text-muted-foreground">Case {item.id}</p>
+          </div>
+          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="size-2 rounded-full bg-status-done" />
+            Anda sebagai {role === "cs" ? "Customer Service" : "Tim Gudang"}
+          </span>
+        </div>
+
+        <div className="flex h-80 flex-col gap-3 overflow-y-auto bg-muted/30 px-4 py-4">
+          {item.chat.length === 0 && (
+            <p className="m-auto text-sm text-muted-foreground">
+              Belum ada percakapan. Mulai koordinasi di sini.
+            </p>
+          )}
+          {item.chat.map((m) => {
+            const mine = m.role === role;
+            return (
+              <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
+                <div className="max-w-[80%]">
+                  <div
+                    className={cn(
+                      "rounded-2xl px-3.5 py-2 text-sm break-words",
+                      mine
+                        ? "rounded-br-sm bg-primary text-primary-foreground"
+                        : "rounded-bl-sm border border-border bg-background",
+                    )}
+                  >
+                    {m.text}
+                  </div>
+                  <p
+                    className={cn(
+                      "mt-1 text-[11px] text-muted-foreground",
+                      mine ? "text-right" : "text-left",
+                    )}
+                  >
+                    {m.actor} — {formatDateTime(m.at)}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+          <div ref={endRef} />
+        </div>
+
+        <div className="flex items-center gap-2 border-t border-border px-3 py-3">
+          <Input
+            value={text}
+            placeholder="Tulis pesan..."
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                submitChat();
+              }
+            }}
+          />
+          <Button onClick={submitChat} disabled={!text.trim()}>
+            <Send className="size-4" />
+            Kirim
+          </Button>
+        </div>
+      </section>
+    </div>
+  );
+}

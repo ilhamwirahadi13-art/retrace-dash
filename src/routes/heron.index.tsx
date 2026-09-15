@@ -1,0 +1,119 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { formatDateTime } from "@/lib/format";
+import { useStore } from "@/lib/store";
+import { useHeron } from "@/lib/heron";
+
+export const Route = createFileRoute("/heron/")({
+  head: () => ({
+    meta: [
+      { title: "Follow Up Case Heron & CCTV" },
+      {
+        name: "description",
+        content:
+          "Daftar follow up case Heron & CCTV: nomor order, marketplace, brand, agent, history Heron, dan rekaman CCTV.",
+      },
+      { property: "og:title", content: "Follow Up Case Heron & CCTV" },
+      {
+        property: "og:description",
+        content: "Koordinasi Customer Service dan Tim Gudang untuk penelusuran Heron dan CCTV.",
+      },
+    ],
+  }),
+  component: HeronList,
+});
+
+function HeronList() {
+  const { cases } = useHeron();
+  const { role } = useStore();
+
+  return (
+    <div className="space-y-5">
+      <Button variant="ghost" size="sm" asChild className="-mb-2 w-fit">
+        <Link to="/">
+          <ArrowLeft className="size-4" />
+          Kembali ke Halaman Awal
+        </Link>
+      </Button>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold">Follow Up Case Heron &amp; CCTV</h1>
+          <p className="text-sm text-muted-foreground">
+            {role === "cs"
+              ? "Buat case baru dan pantau hasil penelusuran Tim Gudang."
+              : "Isi history Heron dan unggah rekaman CCTV untuk case yang masuk."}
+          </p>
+        </div>
+        {role === "cs" && (
+          <Button asChild>
+            <Link to="/heron/buat">
+              <Plus className="size-4" />
+              Buat Case
+            </Link>
+          </Button>
+        )}
+      </div>
+
+      <section className="space-y-3 rounded-xl border border-border bg-background p-4">
+        <h2 className="text-base font-semibold">Daftar Case</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] text-sm">
+            <thead>
+              <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                <th className="py-2 pr-3 font-medium">No. Case</th>
+                <th className="py-2 pr-3 font-medium">No. Order</th>
+                <th className="py-2 pr-3 font-medium">Marketplace</th>
+                <th className="py-2 pr-3 font-medium">Brand</th>
+                <th className="py-2 pr-3 font-medium">Agent</th>
+                <th className="py-2 pr-3 font-medium">Status</th>
+                <th className="py-2 pr-3 font-medium">Dibuat</th>
+                <th className="py-2 font-medium" />
+              </tr>
+            </thead>
+            <tbody>
+              {cases.map((c) => (
+                <tr key={c.id} className="border-b border-border/60 last:border-0">
+                  <td className="py-2.5 pr-3 font-medium">{c.id}</td>
+                  <td className="py-2.5 pr-3">{c.orderNo}</td>
+                  <td className="py-2.5 pr-3">{c.marketplace}</td>
+                  <td className="py-2.5 pr-3">{c.brand}</td>
+                  <td className="py-2.5 pr-3">{c.agentName}</td>
+                  <td className="py-2.5 pr-3">
+                    {c.answeredAt ? (
+                      <span className="rounded-full bg-status-done-soft px-2 py-0.5 text-xs font-medium text-status-done">
+                        Sudah Dijawab
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-status-wait-soft px-2 py-0.5 text-xs font-medium text-status-wait">
+                        Menunggu Gudang
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-2.5 pr-3 text-xs text-muted-foreground">
+                    {formatDateTime(c.createdAt)}
+                  </td>
+                  <td className="py-2.5">
+                    <Button variant="outline" size="sm" asChild>
+                      <Link to="/heron/$id" params={{ id: c.id }}>
+                        Detail
+                      </Link>
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+              {cases.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="py-8 text-center text-sm text-muted-foreground">
+                    Belum ada case.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}

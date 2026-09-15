@@ -1,0 +1,2 @@
+CREATE POLICY "Unggah video cctv" ON storage.objects FOR INSERT TO anon, authenticated WITH CHECK (bucket_id = 'cctv-videos');
+CREATE POLICY "Lihat video cctv" ON storage.objects FOR SELECT TO anon, authenticated USING (bucket_id = 'cctv-videos');
