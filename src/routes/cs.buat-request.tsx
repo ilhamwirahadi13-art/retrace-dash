@@ -133,7 +133,7 @@ function CreateRequest() {
     }
     setErrors({});
     const d = parsed.data;
-    const ticket = createRequest({
+    const payload = {
       customerName: d.customerName,
       phone: d.phone,
       address: `${d.address}, ${d.district}, ${d.city}, ${d.province}`,
