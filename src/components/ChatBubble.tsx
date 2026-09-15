@@ -1,59 +1,104 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, MessageCircle, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { useTaskForce } from "@/lib/taskforce";
+import { useHeron } from "@/lib/heron";
+
+type ChatMsg = { id: string; at: string; role: string; actor: string; text: string };
+type Thread = { id: string; messages: ChatMsg[] };
 
 export function ChatBubble() {
   const { requests, role, sendMessage, chatReadAt, markChatRead } = useStore();
+  const { cases: tfCases, sendTfMessage } = useTaskForce();
+  const { cases: heronCases, sendHeronMessage } = useHeron();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
   const [open, setOpen] = useState(false);
-  const [ticket, setTicket] = useState<string | null>(null);
+  const [threadId, setThreadId] = useState<string | null>(null);
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
 
-  const unreadCountFor = useMemo(
-    () =>
-      (r: (typeof requests)[number]) => {
-        const readAt = chatReadAt[r.ticket];
-        return (r.chat ?? []).filter((m) => m.role !== role && (!readAt || m.at > readAt)).length;
-      },
-    [role, chatReadAt],
+  // Setiap kartu punya live chat sendiri — ditentukan dari halaman yang sedang dibuka.
+  const module = useMemo(() => {
+    if (pathname.startsWith("/task-force")) {
+      return {
+        title: "Task Force Follow Up Case",
+        threads: tfCases.map((c) => ({ id: c.id, messages: c.chat as ChatMsg[] })) as Thread[],
+        send: sendTfMessage,
+      };
+    }
+    if (pathname.startsWith("/heron")) {
+      return {
+        title: "Follow Up Case Heron & CCTV",
+        threads: heronCases.map((c) => ({ id: c.id, messages: c.chat as ChatMsg[] })) as Thread[],
+        send: sendHeronMessage,
+      };
+    }
+    return {
+      title: "Pengiriman Ulang",
+      threads: requests.map((r) => ({
+        id: r.ticket,
+        messages: (r.chat ?? []) as ChatMsg[],
+      })) as Thread[],
+      send: sendMessage,
+    };
+  }, [pathname, tfCases, heronCases, requests, sendTfMessage, sendHeronMessage, sendMessage]);
+
+  const threads = useMemo(
+    () => module.threads.filter((t) => t.messages.length > 0),
+    [module.threads],
   );
+
+  const unreadOf = (t: Thread) => {
+    const readAt = chatReadAt[t.id];
+    return t.messages.filter((m) => m.role !== role && (!readAt || m.at > readAt)).length;
+  };
 
   const unread = useMemo(() => {
     let count = 0;
-    let latest: { ticket: string; at: number } | null = null;
-    for (const r of requests) {
-      const readAt = chatReadAt[r.ticket];
-      for (const m of r.chat ?? []) {
+    let latest: { id: string; at: number } | null = null;
+    for (const t of threads) {
+      const readAt = chatReadAt[t.id];
+      for (const m of t.messages) {
         if (m.role !== role && (!readAt || m.at > readAt)) {
           count++;
-          const t = new Date(m.at).getTime();
-          if (!latest || t > latest.at) latest = { ticket: r.ticket, at: t };
+          const at = new Date(m.at).getTime();
+          if (!latest || at > latest.at) latest = { id: t.id, at };
         }
       }
     }
-    return { count, latestTicket: latest?.ticket ?? null };
-  }, [requests, role, chatReadAt]);
+    return { count, latestId: latest?.id ?? null };
+  }, [threads, role, chatReadAt]);
 
-  const active = ticket ? (requests.find((r) => r.ticket === ticket) ?? null) : null;
-  const messages = active?.chat ?? [];
+  const active = threadId ? (threads.find((t) => t.id === threadId) ?? null) : null;
+  const messages = active?.messages ?? [];
 
   useEffect(() => {
     if (open && active) {
       endRef.current?.scrollIntoView({ block: "nearest" });
-      // Tandai chat sudah dibaca saat jendela chat tiket ini sedang terbuka.
-      markChatRead(active.ticket);
+      markChatRead(active.id);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, active?.ticket, messages.length]);
+  }, [open, active?.id, messages.length]);
+
+  // Reset saat berpindah modul (kartu).
+  useEffect(() => {
+    setThreadId(null);
+    setOpen(false);
+  }, [module.title]);
+
+  // Balon chat hanya muncul kalau sudah ada percakapan di modul ini.
+  if (pathname === "/" || threads.length === 0) return null;
 
   function toggle() {
     setOpen((v) => {
       const next = !v;
-      if (next && !ticket) setTicket(unread.latestTicket);
+      if (next && !threadId) setThreadId(unread.latestId ?? threads[0]?.id ?? null);
       if (!next) setText("");
       return next;
     });
@@ -62,7 +107,7 @@ export function ChatBubble() {
   function submit() {
     const value = text.trim();
     if (!value || !active) return;
-    sendMessage(active.ticket, value);
+    module.send(active.id, value);
     setText("");
   }
 
@@ -76,7 +121,7 @@ export function ChatBubble() {
                 <button
                   type="button"
                   aria-label="Kembali ke daftar chat"
-                  onClick={() => setTicket(null)}
+                  onClick={() => setThreadId(null)}
                   className="rounded-md p-1 hover:bg-white/15"
                 >
                   <ArrowLeft className="size-4" />
@@ -84,10 +129,10 @@ export function ChatBubble() {
               )}
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">
-                  {active ? `Chat ${active.ticket}` : "Live Chat"}
+                  {active ? `Chat ${active.id}` : `Live Chat — ${module.title}`}
                 </p>
                 <p className="truncate text-[11px] opacity-80">
-                  Anda sebagai {role === "cs" ? "Customer Service" : "Tim Gudang"}
+                  {module.title} · {role === "cs" ? "Customer Service" : "Tim Gudang"}
                 </p>
               </div>
             </div>
@@ -103,30 +148,25 @@ export function ChatBubble() {
 
           {!active ? (
             <div className="flex-1 overflow-y-auto p-2">
-              {requests.length === 0 && (
-                <p className="p-4 text-center text-sm text-muted-foreground">
-                  Belum ada request untuk dichat.
-                </p>
-              )}
-              {requests.map((r) => {
-                const last = (r.chat ?? [])[(r.chat ?? []).length - 1];
-                const unreadFor = unreadCountFor(r);
+              {threads.map((t) => {
+                const last = t.messages[t.messages.length - 1];
+                const n = unreadOf(t);
                 return (
                   <button
-                    key={r.ticket}
+                    key={t.id}
                     type="button"
-                    onClick={() => setTicket(r.ticket)}
+                    onClick={() => setThreadId(t.id)}
                     className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left hover:bg-muted"
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium">{r.ticket}</span>
+                      <span className="block truncate text-sm font-medium">{t.id}</span>
                       <span className="block truncate text-xs text-muted-foreground">
                         {last ? `${last.actor}: ${last.text}` : "Belum ada percakapan"}
                       </span>
                     </span>
-                    {unreadFor > 0 && (
+                    {n > 0 && (
                       <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-destructive text-[10px] font-semibold text-destructive-foreground">
-                        {unreadFor > 9 ? "9+" : unreadFor}
+                        {n > 9 ? "9+" : n}
                       </span>
                     )}
                   </button>
@@ -136,9 +176,6 @@ export function ChatBubble() {
           ) : (
             <>
               <div className="flex flex-1 flex-col gap-2.5 overflow-y-auto bg-muted/30 px-3 py-3">
-                {messages.length === 0 && (
-                  <p className="m-auto text-sm text-muted-foreground">Mulai koordinasi di sini.</p>
-                )}
                 {messages.map((m) => {
                   const mine = m.role === role;
                   return (
