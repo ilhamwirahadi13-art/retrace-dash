@@ -91,20 +91,47 @@ function DispatchedPage() {
                           Terkirim ke Update JNE {formatDateTime(entry.submittedAt)}
                         </span>
                       ) : (
-                        <Button
-                          size="sm"
-                          onClick={() => {
+                        <form
+                          className="flex items-center gap-2"
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            const scan = (scans[r.ticket] ?? "").trim();
+                            if (!scan) {
+                              toast.error("Scan atau masukkan nomor resi terlebih dahulu");
+                              return;
+                            }
+                            if (
+                              scan.toLowerCase() !== (r.trackingNo ?? "").trim().toLowerCase()
+                            ) {
+                              toast.error("Resi ditolak: tidak sama dengan resi dari Tim Gudang", {
+                                description: `Resi seharusnya ${r.trackingNo}. Periksa kembali paket sebelum submit.`,
+                              });
+                              return;
+                            }
                             submitDispatch({
                               ticket: r.ticket,
                               trackingNo: r.trackingNo ?? "",
                               pic: actorName,
                             });
-                            toast.success(`${r.ticket} dikirim ke Update JNE`);
+                            toast.success(`${r.ticket} cocok — dikirim ke Update JNE`);
                           }}
                         >
-                          <Send className="size-4" />
-                          Submit
-                        </Button>
+                          <div className="relative">
+                            <ScanBarcode className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Input
+                              value={scans[r.ticket] ?? ""}
+                              onChange={(e) =>
+                                setScans((prev) => ({ ...prev, [r.ticket]: e.target.value }))
+                              }
+                              placeholder="Scan resi"
+                              className="h-9 w-40 pl-8"
+                            />
+                          </div>
+                          <Button size="sm" type="submit">
+                            <Send className="size-4" />
+                            Submit
+                          </Button>
+                        </form>
                       )}
                     </td>
                   </tr>
