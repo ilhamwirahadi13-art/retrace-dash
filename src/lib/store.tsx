@@ -337,6 +337,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       role,
       setRole,
       createRequest,
+      findDuplicate,
       updateStatus,
       saveTracking,
       addNote,
