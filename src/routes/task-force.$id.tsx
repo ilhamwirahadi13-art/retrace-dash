@@ -1,0 +1,272 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, Send, Warehouse } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { formatDateTime } from "@/lib/format";
+import { useStore } from "@/lib/store";
+import { TF_STATUSES, useTaskForce, type TfStatus } from "@/lib/taskforce";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/task-force/$id")({
+  head: () => ({
+    meta: [
+      { title: "Detail Task Force Follow Up Case" },
+      {
+        name: "description",
+        content:
+          "Detail case follow up: data dari Customer Service, jawaban Tim Gudang, dan live chat koordinasi.",
+      },
+      { property: "og:title", content: "Detail Task Force Follow Up Case" },
+      {
+        property: "og:description",
+        content: "Lihat data case, jawaban Tim Gudang, dan percakapan live chat.",
+      },
+    ],
+  }),
+  component: CaseDetail,
+});
+
+function Row({ label, value }: { label: string; value?: string | undefined }) {
+  return (
+    <div>
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="text-sm font-medium">{value?.trim() ? value : "-"}</p>
+    </div>
+  );
+}
+
+function CaseDetail() {
+  const { id } = Route.useParams();
+  const { cases, answerCase, sendTfMessage } = useTaskForce();
+  const { role } = useStore();
+  const item = cases.find((c) => c.id === id);
+
+  const [sku, setSku] = useState("");
+  const [notes, setNotes] = useState("");
+  const [status, setStatus] = useState<string>("");
+  const [text, setText] = useState("");
+  const endRef = useRef<HTMLDivElement>(null);
+  const chatLen = item?.chat.length ?? 0;
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "nearest" });
+  }, [chatLen]);
+
+  if (!item) {
+    return (
+      <div className="space-y-4">
+        <p className="text-sm text-muted-foreground">Case {id} tidak ditemukan.</p>
+        <Button asChild variant="outline">
+          <Link to="/task-force">Kembali ke Daftar Case</Link>
+        </Button>
+      </div>
+    );
+  }
+
+  const submitAnswer = () => {
+    if (!status) {
+      toast.error("Status wajib dipilih");
+      return;
+    }
+    answerCase(item.id, { sku, notes, status: status as TfStatus });
+    setSku("");
+    setNotes("");
+    setStatus("");
+    toast.success("Jawaban Tim Gudang terkirim");
+  };
+
+  const submitChat = () => {
+    const value = text.trim();
+    if (!value) return;
+    sendTfMessage(item.id, value);
+    setText("");
+  };
+
+  return (
+    <div className="space-y-5">
+      <Button variant="ghost" size="sm" asChild className="-mb-2 w-fit">
+        <Link to="/task-force">
+          <ArrowLeft className="size-4" />
+          Kembali ke Daftar Case
+        </Link>
+      </Button>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold">Case {item.id}</h1>
+          <p className="text-sm text-muted-foreground">
+            Dibuat {formatDateTime(item.createdAt)} oleh {item.createdByName}
+          </p>
+        </div>
+        <span
+          className={cn(
+            "rounded-full px-3 py-1 text-xs font-medium",
+            item.status
+              ? "bg-status-done-soft text-status-done"
+              : "bg-status-wait-soft text-status-wait",
+          )}
+        >
+          {item.status ?? "Menunggu Gudang"}
+        </span>
+      </div>
+
+      <section className="grid gap-4 rounded-xl border border-border bg-background p-5 sm:grid-cols-3">
+        <Row label="No. Order" value={item.orderNo} />
+        <Row label="Marketplace" value={item.marketplace} />
+        <Row label="Brand" value={item.brand} />
+        <Row label="Nama Agent" value={item.agentName} />
+        <Row label="Kategori Case" value={item.caseCategory} />
+        <Row label="Notes CS" value={item.notes} />
+      </section>
+
+      <section className="space-y-4 rounded-xl border border-border bg-background p-5">
+        <div className="flex items-center gap-2 text-brand">
+          <Warehouse className="size-5" />
+          <h2 className="text-base font-semibold text-foreground">Jawaban Tim Gudang</h2>
+        </div>
+
+        {item.answeredAt && (
+          <div className="grid gap-4 rounded-lg bg-muted/40 p-4 sm:grid-cols-3">
+            <Row label="SKU" value={item.sku} />
+            <Row label="Notes Gudang" value={item.warehouseNotes} />
+            <Row label="Status" value={item.status} />
+            <Row
+              label="Dijawab"
+              value={`${formatDateTime(item.answeredAt)} — ${item.answeredBy ?? "-"}`}
+            />
+          </div>
+        )}
+
+        {role === "gudang" ? (
+          <div className="space-y-4">
+            <div className="grid gap-4 md:grid-cols-3">
+              <div>
+                <Label htmlFor="sku">SKU (opsional)</Label>
+                <Input
+                  id="sku"
+                  className="mt-1.5"
+                  placeholder="SKU-001"
+                  value={sku}
+                  onChange={(e) => setSku(e.target.value)}
+                />
+              </div>
+              <div>
+                <Label>Status *</Label>
+                <Select value={status} onValueChange={setStatus}>
+                  <SelectTrigger className="mt-1.5 w-full">
+                    <SelectValue placeholder="Pilih status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TF_STATUSES.map((s) => (
+                      <SelectItem key={s} value={s}>
+                        {s}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="whNotes">Notes (opsional)</Label>
+              <Textarea
+                id="whNotes"
+                rows={3}
+                className="mt-1.5"
+                placeholder="Keterangan dari Tim Gudang"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </div>
+            <div className="flex justify-end">
+              <Button onClick={submitAnswer}>Submit Jawaban</Button>
+            </div>
+          </div>
+        ) : (
+          !item.answeredAt && (
+            <p className="text-sm text-muted-foreground">
+              Menunggu jawaban dari Tim Gudang untuk case ini.
+            </p>
+          )
+        )}
+      </section>
+
+      <section className="flex max-w-2xl flex-col rounded-xl border border-border bg-background">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+          <div>
+            <h2 className="text-sm font-semibold">Live Chat CS &amp; Tim Gudang</h2>
+            <p className="text-xs text-muted-foreground">Case {item.id}</p>
+          </div>
+          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="size-2 rounded-full bg-status-done" />
+            Anda sebagai {role === "cs" ? "Customer Service" : "Tim Gudang"}
+          </span>
+        </div>
+
+        <div className="flex h-80 flex-col gap-3 overflow-y-auto bg-muted/30 px-4 py-4">
+          {item.chat.length === 0 && (
+            <p className="m-auto text-sm text-muted-foreground">
+              Belum ada percakapan. Mulai koordinasi di sini.
+            </p>
+          )}
+          {item.chat.map((m) => {
+            const mine = m.role === role;
+            return (
+              <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
+                <div className="max-w-[80%]">
+                  <div
+                    className={cn(
+                      "rounded-2xl px-3.5 py-2 text-sm",
+                      mine
+                        ? "rounded-br-sm bg-primary text-primary-foreground"
+                        : "rounded-bl-sm border border-border bg-background",
+                    )}
+                  >
+                    {m.text}
+                  </div>
+                  <p
+                    className={cn(
+                      "mt-1 text-[11px] text-muted-foreground",
+                      mine ? "text-right" : "text-left",
+                    )}
+                  >
+                    {m.actor} — {formatDateTime(m.at)}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+          <div ref={endRef} />
+        </div>
+
+        <div className="flex items-center gap-2 border-t border-border px-3 py-3">
+          <Input
+            value={text}
+            placeholder="Tulis pesan..."
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                submitChat();
+              }
+            }}
+          />
+          <Button onClick={submitChat} disabled={!text.trim()}>
+            <Send className="size-4" />
+            Kirim
+          </Button>
+        </div>
+      </section>
+    </div>
+  );
+}
