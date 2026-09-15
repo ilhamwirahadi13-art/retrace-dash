@@ -291,6 +291,32 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [role, actorName, gudangChatMsg],
   );
 
+  const applyJneUpdate = useCallback<StoreValue["applyJneUpdate"]>(
+    (ticket, input) => {
+      const now = new Date().toISOString();
+      const text =
+        `Update dari Tim JNE — Nama penerima: ${input.receiverName} | ` +
+        `No. resi terbaru: ${input.newAwb} | Ongkir: Rp${input.ongkir.toLocaleString("id-ID")}`;
+      setRequests((prev) =>
+        prev.map((r) =>
+          r.ticket === ticket
+            ? {
+                ...r,
+                trackingNo: input.newAwb,
+                customerName: r.customerName,
+                history: [
+                  ...r.history,
+                  { at: now, status: null, actor: actorName, role: "gudang" as Role, note: text },
+                ],
+                chat: [...(r.chat ?? []), gudangChatMsg(text)],
+              }
+            : r,
+        ),
+      );
+    },
+    [actorName, gudangChatMsg],
+  );
+
   const addNote = useCallback<StoreValue["addNote"]>(
     (ticket, note) => {
       setRequests((prev) =>
@@ -411,6 +437,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       findDuplicate,
       updateStatus,
       saveTracking,
+      applyJneUpdate,
       addNote,
       acceptRequest,
       sendMessage,
@@ -432,6 +459,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       createRequest,
       updateStatus,
       saveTracking,
+      applyJneUpdate,
       addNote,
       acceptRequest,
       sendMessage,

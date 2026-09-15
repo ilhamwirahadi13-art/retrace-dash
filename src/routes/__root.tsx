@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { StoreProvider } from "@/lib/store";
 import { TaskForceProvider } from "@/lib/taskforce";
 import { HeronProvider } from "@/lib/heron";
+import { DispatchProvider } from "@/lib/dispatch";
 
 import { AppShell } from "@/components/AppShell";
 import { Toaster } from "@/components/ui/sonner";
@@ -139,6 +140,7 @@ function RootComponent() {
       <StoreProvider>
         <TaskForceProvider>
           <HeronProvider>
+            <DispatchProvider>
             <AppShell>
               {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
               <Outlet />
@@ -146,6 +148,7 @@ function RootComponent() {
             <ChatBubble />
             <ChatNotifier />
             <Toaster richColors position="bottom-right" />
+            </DispatchProvider>
           </HeronProvider>
         </TaskForceProvider>
       </StoreProvider>

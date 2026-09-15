@@ -12,9 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AkunRouteImport } from './routes/akun'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DispatchedRouteImport } from './routes/dispatched'
 import { Route as GudangRouteImport } from './routes/gudang'
 import { Route as PengirimanUlangRouteImport } from './routes/pengiriman-ulang'
 import { Route as RiwayatRouteImport } from './routes/riwayat'
+import { Route as UpdateJneRouteImport } from './routes/update-jne'
 import { Route as CsBuatRequestRouteImport } from './routes/cs.buat-request'
 import { Route as HeronIndexRouteImport } from './routes/heron.index'
 import { Route as HeronIdRouteImport } from './routes/heron.$id'
@@ -39,6 +41,11 @@ const DashboardRoute = DashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DispatchedRoute = DispatchedRouteImport.update({
+  id: '/dispatched',
+  path: '/dispatched',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GudangRoute = GudangRouteImport.update({
   id: '/gudang',
   path: '/gudang',
@@ -52,6 +59,11 @@ const PengirimanUlangRoute = PengirimanUlangRouteImport.update({
 const RiwayatRoute = RiwayatRouteImport.update({
   id: '/riwayat',
   path: '/riwayat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UpdateJneRoute = UpdateJneRouteImport.update({
+  id: '/update-jne',
+  path: '/update-jne',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CsBuatRequestRoute = CsBuatRequestRouteImport.update({
@@ -99,9 +111,11 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/akun': typeof AkunRoute
   '/dashboard': typeof DashboardRoute
+  '/dispatched': typeof DispatchedRoute
   '/gudang': typeof GudangRoute
   '/pengiriman-ulang': typeof PengirimanUlangRoute
   '/riwayat': typeof RiwayatRoute
+  '/update-jne': typeof UpdateJneRoute
   '/cs/buat-request': typeof CsBuatRequestRoute
   '/heron/$id': typeof HeronIdRoute
   '/heron/buat': typeof HeronBuatRoute
@@ -115,9 +129,11 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/akun': typeof AkunRoute
   '/dashboard': typeof DashboardRoute
+  '/dispatched': typeof DispatchedRoute
   '/gudang': typeof GudangRoute
   '/pengiriman-ulang': typeof PengirimanUlangRoute
   '/riwayat': typeof RiwayatRoute
+  '/update-jne': typeof UpdateJneRoute
   '/cs/buat-request': typeof CsBuatRequestRoute
   '/heron/$id': typeof HeronIdRoute
   '/heron/buat': typeof HeronBuatRoute
@@ -132,9 +148,11 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/akun': typeof AkunRoute
   '/dashboard': typeof DashboardRoute
+  '/dispatched': typeof DispatchedRoute
   '/gudang': typeof GudangRoute
   '/pengiriman-ulang': typeof PengirimanUlangRoute
   '/riwayat': typeof RiwayatRoute
+  '/update-jne': typeof UpdateJneRoute
   '/cs/buat-request': typeof CsBuatRequestRoute
   '/heron/$id': typeof HeronIdRoute
   '/heron/buat': typeof HeronBuatRoute
@@ -150,9 +168,11 @@ export interface FileRouteTypes {
     | '/'
     | '/akun'
     | '/dashboard'
+    | '/dispatched'
     | '/gudang'
     | '/pengiriman-ulang'
     | '/riwayat'
+    | '/update-jne'
     | '/cs/buat-request'
     | '/heron/$id'
     | '/heron/buat'
@@ -166,9 +186,11 @@ export interface FileRouteTypes {
     | '/'
     | '/akun'
     | '/dashboard'
+    | '/dispatched'
     | '/gudang'
     | '/pengiriman-ulang'
     | '/riwayat'
+    | '/update-jne'
     | '/cs/buat-request'
     | '/heron/$id'
     | '/heron/buat'
@@ -182,9 +204,11 @@ export interface FileRouteTypes {
     | '/'
     | '/akun'
     | '/dashboard'
+    | '/dispatched'
     | '/gudang'
     | '/pengiriman-ulang'
     | '/riwayat'
+    | '/update-jne'
     | '/cs/buat-request'
     | '/heron/$id'
     | '/heron/buat'
@@ -199,9 +223,11 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AkunRoute: typeof AkunRoute
   DashboardRoute: typeof DashboardRoute
+  DispatchedRoute: typeof DispatchedRoute
   GudangRoute: typeof GudangRoute
   PengirimanUlangRoute: typeof PengirimanUlangRoute
   RiwayatRoute: typeof RiwayatRoute
+  UpdateJneRoute: typeof UpdateJneRoute
   CsBuatRequestRoute: typeof CsBuatRequestRoute
   HeronIdRoute: typeof HeronIdRoute
   HeronBuatRoute: typeof HeronBuatRoute
@@ -235,6 +261,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dispatched': {
+      id: '/dispatched'
+      path: '/dispatched'
+      fullPath: '/dispatched'
+      preLoaderRoute: typeof DispatchedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gudang': {
       id: '/gudang'
       path: '/gudang'
@@ -254,6 +287,13 @@ declare module '@tanstack/react-router' {
       path: '/riwayat'
       fullPath: '/riwayat'
       preLoaderRoute: typeof RiwayatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/update-jne': {
+      id: '/update-jne'
+      path: '/update-jne'
+      fullPath: '/update-jne'
+      preLoaderRoute: typeof UpdateJneRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cs/buat-request': {
@@ -319,9 +359,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AkunRoute: AkunRoute,
   DashboardRoute: DashboardRoute,
+  DispatchedRoute: DispatchedRoute,
   GudangRoute: GudangRoute,
   PengirimanUlangRoute: PengirimanUlangRoute,
   RiwayatRoute: RiwayatRoute,
+  UpdateJneRoute: UpdateJneRoute,
   CsBuatRequestRoute: CsBuatRequestRoute,
   HeronIdRoute: HeronIdRoute,
   HeronBuatRoute: HeronBuatRoute,
