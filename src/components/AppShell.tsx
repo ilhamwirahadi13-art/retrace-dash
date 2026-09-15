@@ -59,7 +59,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {role === "cs" ? <Package className="size-5" /> : <Warehouse className="size-5" />}
           </span>
           <div className="leading-tight">
-            <p className="text-sm font-semibold">{role === "cs" ? "CS" : "Gudang"}</p>
+            <p className="text-sm font-semibold">{role === "cs" ? "Provio Care" : "Gudang"}</p>
             <p className="text-[11px] text-white/60">Pengiriman Ulang</p>
           </div>
         </div>
