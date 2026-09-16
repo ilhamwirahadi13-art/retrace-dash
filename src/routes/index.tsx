@@ -120,18 +120,18 @@ function HomePage() {
 
   return (
     <div className="min-h-screen bg-surface pb-16">
-      <section className="relative overflow-hidden border-b border-border bg-background px-6 py-12 text-center md:py-20">
-        <div className="absolute -left-24 -top-24 size-72 rounded-full bg-brand/10 blur-3xl" />
-        <div className="absolute -right-20 top-12 size-64 rounded-full bg-status-ready/10 blur-3xl" />
+      <section className="relative overflow-hidden border-b border-border bg-background px-6 py-14 text-center md:py-24">
+        <div className="absolute -left-28 -top-28 size-80 rounded-full bg-brand/10 blur-3xl" />
+        <div className="absolute -right-24 top-14 size-72 rounded-full bg-status-ready/10 blur-3xl" />
         <div className="relative">
-          <BrandLogo className="mx-auto h-36 w-72 md:h-48 md:w-[26rem]" />
-          <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-foreground md:text-5xl">
+          <BrandLogo className="mx-auto h-40 w-80 md:h-52 md:w-[28rem]" />
+          <h1 className="mt-8 text-5xl font-extrabold tracking-tight text-foreground md:text-6xl">
             How Can We Help You ?
           </h1>
-          <p className="mx-auto mt-4 max-w-lg text-lg text-muted-foreground">
+          <p className="mx-auto mt-5 max-w-xl text-xl text-muted-foreground">
             Komplain lagi ? Yukk Tarik Nafas
           </p>
-          <label className="mx-auto mt-10 flex w-full max-w-2xl items-center gap-4 rounded-2xl border border-input bg-background px-6 py-4 shadow-sm transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+          <label className="mx-auto mt-12 flex w-full max-w-2xl items-center gap-4 rounded-2xl border border-input bg-background px-7 py-4 shadow-sm transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
             <Search className="size-6 shrink-0 text-muted-foreground" />
             <input
               value={query}
