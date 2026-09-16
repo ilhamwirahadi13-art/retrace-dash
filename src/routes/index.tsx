@@ -120,63 +120,63 @@ function HomePage() {
 
   return (
     <div className="min-h-screen bg-surface pb-16">
-      <section className="relative overflow-hidden border-b border-border bg-background px-6 py-10 text-center md:py-16">
-        <div className="absolute -left-20 -top-20 size-64 rounded-full bg-brand/5 blur-3xl" />
-        <div className="absolute -right-16 top-10 size-56 rounded-full bg-status-ready/5 blur-3xl" />
+      <section className="relative overflow-hidden border-b border-border bg-background px-6 py-14 text-center md:py-24">
+        <div className="absolute -left-28 -top-28 size-80 rounded-full bg-brand/10 blur-3xl" />
+        <div className="absolute -right-24 top-14 size-72 rounded-full bg-status-ready/10 blur-3xl" />
         <div className="relative">
-          <BrandLogo className="mx-auto h-28 w-64 md:h-32 md:w-72" />
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+          <BrandLogo className="mx-auto h-40 w-80 md:h-52 md:w-[28rem]" />
+          <h1 className="mt-8 text-5xl font-extrabold tracking-tight text-foreground md:text-6xl">
             How Can We Help You ?
           </h1>
-          <p className="mx-auto mt-3 max-w-md text-base text-muted-foreground">
+          <p className="mx-auto mt-5 max-w-xl text-xl text-muted-foreground">
             Komplain lagi ? Yukk Tarik Nafas
           </p>
-          <label className="mx-auto mt-8 flex w-full max-w-xl items-center gap-3 rounded-xl border border-input bg-background px-5 py-3.5 shadow-sm transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
-            <Search className="size-5 shrink-0 text-muted-foreground" />
+          <label className="mx-auto mt-12 flex w-full max-w-2xl items-center gap-4 rounded-2xl border border-input bg-background px-7 py-4 shadow-sm transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+            <Search className="size-6 shrink-0 text-muted-foreground" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari layanan atau form"
-              className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+              className="w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
             />
           </label>
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 pt-10">
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <section className="mx-auto w-full max-w-7xl px-4 pt-12">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {cards.map((card) => {
             const style = ACCENT_STYLES[card.accent];
             const body = (
               <>
                 <div
-                  className={`absolute -right-8 -top-8 size-32 rounded-full ${style.glow} blur-2xl transition-opacity duration-500 opacity-0 group-hover:opacity-100`}
+                  className={`absolute -right-10 -top-10 size-40 rounded-full ${style.glow} blur-2xl transition-opacity duration-500 opacity-0 group-hover:opacity-100`}
                 />
                 <span
-                  className={`relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl ${style.icon} transition-transform duration-300 group-hover:scale-110`}
+                  className={`relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl ${style.icon} shadow-sm transition-transform duration-300 group-hover:scale-110`}
                 >
                   {card.image ? (
                     <img
                       src={card.image}
                       alt={card.title}
-                      className="size-full object-cover"
+                      className="size-full object-contain p-1"
                       loading="lazy"
                     />
                   ) : (
-                    <card.icon className="size-7" />
+                    <card.icon className="size-10" />
                   )}
                 </span>
-                <div className="relative mt-5 min-w-0 flex-1">
-                  <h3 className="text-base font-semibold text-card-foreground leading-snug">
+                <div className="relative mt-7 min-w-0 flex-1">
+                  <h3 className="text-xl font-semibold text-card-foreground leading-snug">
                     {card.title}
                   </h3>
-                  <p className="mt-2 line-clamp-2 text-sm text-muted-foreground leading-relaxed">
+                  <p className="mt-3 line-clamp-2 text-base text-muted-foreground leading-relaxed">
                     {card.description}
                   </p>
                 </div>
-                <span className="relative mt-5 flex items-center gap-1 text-sm font-medium text-primary opacity-80 transition-all group-hover:opacity-100">
+                <span className="relative mt-6 flex items-center gap-2 text-base font-medium text-primary opacity-80 transition-all group-hover:opacity-100">
                   Buka
-                  <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  <ArrowRight className="size-5 transition-transform duration-300 group-hover:translate-x-1" />
                 </span>
               </>
             );
@@ -184,14 +184,14 @@ function HomePage() {
               <Link
                 key={card.title}
                 to={card.to}
-                className="group relative flex min-h-52 flex-col rounded-2xl border border-border bg-card p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-lg"
+                className="group relative flex min-h-72 flex-col rounded-3xl border border-border bg-card p-8 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/20 hover:shadow-xl"
               >
                 {body}
               </Link>
             ) : (
               <div
                 key={card.title}
-                className="group relative flex min-h-52 flex-col rounded-2xl border border-border bg-card p-6 opacity-80"
+                className="group relative flex min-h-72 flex-col rounded-3xl border border-border bg-card p-8 opacity-80"
               >
                 {body}
               </div>
