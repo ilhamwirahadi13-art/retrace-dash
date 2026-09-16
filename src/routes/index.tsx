@@ -33,6 +33,9 @@ export const Route = createFileRoute("/")({
 
 import taskforceLogo from "@/assets/taskforce-logo.png.asset.json";
 import heronLogo from "@/assets/heron-cctv-logo.png.asset.json";
+import reshipLogo from "@/assets/reship-logo.png.asset.json";
+import dispatchedLogo from "@/assets/dispatched-logo.png.asset.json";
+import jneLogo from "@/assets/jne-logo.png.asset.json";
 
 type ServiceCard = {
   title: string;
