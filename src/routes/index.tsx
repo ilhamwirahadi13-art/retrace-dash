@@ -84,8 +84,8 @@ function HomePage() {
     <div className="min-h-screen bg-surface pb-12">
       <section className="border-b border-border bg-background px-6 py-8 text-center md:py-12">
         <BrandLogo className="mx-auto h-28 w-64 md:h-32 md:w-72" />
-        <h1 className="mt-3 text-2xl font-bold md:text-3xl">Ada yang bisa kami bantu?</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Pilih layanan untuk memulai pekerjaan Anda.</p>
+        <h1 className="mt-3 text-2xl font-bold md:text-3xl">How Can We Help You ?</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Komplain lagi ? Yukk Tarik Nafas</p>
         <label className="mx-auto mt-6 flex w-full max-w-xl items-center gap-2 rounded-lg border border-input bg-background px-4 py-3 shadow-sm focus-within:border-brand focus-within:ring-2 focus-within:ring-brand-soft">
           <Search className="size-4 shrink-0 text-muted-foreground" />
           <input
