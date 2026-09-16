@@ -153,17 +153,17 @@ function HomePage() {
                   className={`absolute -right-8 -top-8 size-32 rounded-full ${style.glow} blur-2xl transition-opacity duration-500 opacity-0 group-hover:opacity-100`}
                 />
                 <span
-                  className={`relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl ${style.icon} transition-transform duration-300 group-hover:scale-110`}
+                  className={`relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-3xl ${style.icon} shadow-sm transition-transform duration-300 group-hover:scale-110`}
                 >
                   {card.image ? (
                     <img
                       src={card.image}
                       alt={card.title}
-                      className="size-full object-cover"
+                      className="size-full object-contain p-1"
                       loading="lazy"
                     />
                   ) : (
-                    <card.icon className="size-7" />
+                    <card.icon className="size-8" />
                   )}
                 </span>
                 <div className="relative mt-5 min-w-0 flex-1">
