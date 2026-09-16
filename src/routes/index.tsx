@@ -31,10 +31,14 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
+import taskforceLogo from "@/assets/taskforce-logo.png.asset.json";
+import heronLogo from "@/assets/heron-cctv-logo.png.asset.json";
+
 type ServiceCard = {
   title: string;
   description: string;
   icon: LucideIcon;
+  image?: string;
   to?: string;
   accent: "brand" | "process" | "ready" | "sent" | "done";
 };
@@ -44,6 +48,7 @@ const CARDS: ServiceCard[] = [
     title: "Task Force Follow Up Case",
     description: "Tindak lanjut kasus oleh tim task force hingga tuntas.",
     icon: ClipboardList,
+    image: taskforceLogo.url,
     to: "/task-force",
     accent: "brand",
   },
@@ -51,6 +56,7 @@ const CARDS: ServiceCard[] = [
     title: "Follow Up Case Heron & CCTV",
     description: "Penelusuran kasus melalui tim Heron dan bukti rekaman CCTV.",
     icon: Cctv,
+    image: heronLogo.url,
     to: "/heron",
     accent: "process",
   },
