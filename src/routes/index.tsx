@@ -150,53 +150,45 @@ function HomePage() {
       </section>
 
       <section className="mx-auto w-full max-w-6xl px-4 pt-10">
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {cards.map((card) => {
             const style = ACCENT_STYLES[card.accent];
             const body = (
-              <>
-                {card.image ? (
-                  <img
-                    src={card.image}
-                    alt={card.title}
-                    className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    loading="lazy"
-                  />
-                ) : (
-                  <span
-                    className={`absolute inset-0 flex items-center justify-center ${style.icon}`}
-                  >
-                    <card.icon className="size-16" />
-                  </span>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent" />
-                <div className="relative mt-auto p-5">
-                  <h3 className="text-base font-semibold leading-snug text-white drop-shadow">
+              <div className="group flex h-40 flex-row overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl">
+                <div
+                  className={`relative flex w-40 shrink-0 items-center justify-center ${style.glow}`}
+                >
+                  {card.image ? (
+                    <img
+                      src={card.image}
+                      alt={card.title}
+                      className="h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <card.icon className="size-14 text-brand/70" />
+                  )}
+                </div>
+                <div className="flex flex-1 flex-col justify-center p-5">
+                  <h3 className="text-base font-semibold leading-snug text-foreground">
                     {card.title}
                   </h3>
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-white/80">
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                     {card.description}
                   </p>
-                  <span className="mt-3 flex items-center gap-1 text-sm font-medium text-white">
+                  <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary">
                     Buka
                     <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
                   </span>
                 </div>
-              </>
+              </div>
             );
             return card.to ? (
-              <Link
-                key={card.title}
-                to={card.to}
-                className="group relative flex aspect-[3/4] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl"
-              >
+              <Link key={card.title} to={card.to} className="block">
                 {body}
               </Link>
             ) : (
-              <div
-                key={card.title}
-                className="group relative flex aspect-[3/4] flex-col overflow-hidden rounded-2xl border border-border bg-card opacity-80"
-              >
+              <div key={card.title} className="block opacity-80">
                 {body}
               </div>
             );
