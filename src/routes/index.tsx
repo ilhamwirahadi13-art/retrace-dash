@@ -153,21 +153,21 @@ function HomePage() {
                   className={`absolute -right-10 -top-10 size-40 rounded-full ${style.glow} blur-2xl transition-opacity duration-500 opacity-0 group-hover:opacity-100`}
                 />
                 <span
-                  className={`relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-3xl ${style.icon} transition-transform duration-300 group-hover:scale-110`}
+                  className={`relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl ${style.icon} shadow-sm transition-transform duration-300 group-hover:scale-110`}
                 >
                   {card.image ? (
                     <img
                       src={card.image}
                       alt={card.title}
-                      className="size-full object-cover"
+                      className="size-full object-contain p-1"
                       loading="lazy"
                     />
                   ) : (
-                    <card.icon className="size-9" />
+                    <card.icon className="size-10" />
                   )}
                 </span>
-                <div className="relative mt-6 min-w-0 flex-1">
-                  <h3 className="text-lg font-semibold text-card-foreground leading-snug">
+                <div className="relative mt-7 min-w-0 flex-1">
+                  <h3 className="text-xl font-semibold text-card-foreground leading-snug">
                     {card.title}
                   </h3>
                   <p className="mt-3 line-clamp-2 text-base text-muted-foreground leading-relaxed">
@@ -184,14 +184,14 @@ function HomePage() {
               <Link
                 key={card.title}
                 to={card.to}
-                className="group relative flex min-h-64 flex-col rounded-3xl border border-border bg-card p-7 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/20 hover:shadow-xl"
+                className="group relative flex min-h-72 flex-col rounded-3xl border border-border bg-card p-8 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/20 hover:shadow-xl"
               >
                 {body}
               </Link>
             ) : (
               <div
                 key={card.title}
-                className="group relative flex min-h-64 flex-col rounded-3xl border border-border bg-card p-7 opacity-80"
+                className="group relative flex min-h-72 flex-col rounded-3xl border border-border bg-card p-8 opacity-80"
               >
                 {body}
               </div>
