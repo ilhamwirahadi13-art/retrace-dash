@@ -143,40 +143,40 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-7xl px-4 pt-12">
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <section className="mx-auto w-full max-w-6xl px-4 pt-10">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {cards.map((card) => {
             const style = ACCENT_STYLES[card.accent];
             const body = (
               <>
                 <div
-                  className={`absolute -right-10 -top-10 size-40 rounded-full ${style.glow} blur-2xl transition-opacity duration-500 opacity-0 group-hover:opacity-100`}
+                  className={`absolute -right-8 -top-8 size-32 rounded-full ${style.glow} blur-2xl transition-opacity duration-500 opacity-0 group-hover:opacity-100`}
                 />
                 <span
-                  className={`relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-3xl ${style.icon} shadow-sm transition-transform duration-300 group-hover:scale-110`}
+                  className={`relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl ${style.icon} transition-transform duration-300 group-hover:scale-110`}
                 >
                   {card.image ? (
                     <img
                       src={card.image}
                       alt={card.title}
-                      className="size-full object-contain p-1"
+                      className="size-full object-cover"
                       loading="lazy"
                     />
                   ) : (
-                    <card.icon className="size-10" />
+                    <card.icon className="size-7" />
                   )}
                 </span>
-                <div className="relative mt-7 min-w-0 flex-1">
-                  <h3 className="text-xl font-semibold text-card-foreground leading-snug">
+                <div className="relative mt-5 min-w-0 flex-1">
+                  <h3 className="text-base font-semibold text-card-foreground leading-snug">
                     {card.title}
                   </h3>
-                  <p className="mt-3 line-clamp-2 text-base text-muted-foreground leading-relaxed">
+                  <p className="mt-2 line-clamp-2 text-sm text-muted-foreground leading-relaxed">
                     {card.description}
                   </p>
                 </div>
-                <span className="relative mt-6 flex items-center gap-2 text-base font-medium text-primary opacity-80 transition-all group-hover:opacity-100">
+                <span className="relative mt-5 flex items-center gap-1 text-sm font-medium text-primary opacity-80 transition-all group-hover:opacity-100">
                   Buka
-                  <ArrowRight className="size-5 transition-transform duration-300 group-hover:translate-x-1" />
+                  <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </span>
               </>
             );
@@ -184,14 +184,14 @@ function HomePage() {
               <Link
                 key={card.title}
                 to={card.to}
-                className="group relative flex min-h-72 flex-col rounded-3xl border border-border bg-card p-8 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/20 hover:shadow-xl"
+                className="group relative flex min-h-52 flex-col rounded-2xl border border-border bg-card p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-lg"
               >
                 {body}
               </Link>
             ) : (
               <div
                 key={card.title}
-                className="group relative flex min-h-72 flex-col rounded-3xl border border-border bg-card p-8 opacity-80"
+                className="group relative flex min-h-52 flex-col rounded-2xl border border-border bg-card p-6 opacity-80"
               >
                 {body}
               </div>
