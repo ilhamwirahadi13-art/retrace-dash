@@ -33,6 +33,9 @@ export const Route = createFileRoute("/")({
 
 import taskforceLogo from "@/assets/taskforce-logo.png.asset.json";
 import heronLogo from "@/assets/heron-cctv-logo.png.asset.json";
+import reshipLogo from "@/assets/reship-logo.png.asset.json";
+import dispatchedLogo from "@/assets/dispatched-logo.png.asset.json";
+import jneLogo from "@/assets/jne-logo.png.asset.json";
 
 type ServiceCard = {
   title: string;
@@ -64,6 +67,7 @@ const CARDS: ServiceCard[] = [
     title: "Pengiriman Ulang",
     description: "Ajukan dan pantau pengiriman ulang barang ke pembeli.",
     icon: Package,
+    image: reshipLogo.url,
     to: "/pengiriman-ulang",
     accent: "ready",
   },
@@ -71,6 +75,7 @@ const CARDS: ServiceCard[] = [
     title: "FU Taskforce Dispatched",
     description: "Request yang sudah dapat nomor resi baru dari Tim Gudang, PIC akun Anda.",
     icon: Truck,
+    image: dispatchedLogo.url,
     to: "/dispatched",
     accent: "sent",
   },
@@ -78,6 +83,7 @@ const CARDS: ServiceCard[] = [
     title: "Update JNE",
     description: "Tim JNE mengisi nama penerima, nomor resi terbaru, dan ongkir.",
     icon: FileText,
+    image: jneLogo.url,
     to: "/update-jne",
     accent: "done",
   },
