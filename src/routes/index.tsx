@@ -36,6 +36,7 @@ type ServiceCard = {
   description: string;
   icon: LucideIcon;
   to?: string;
+  accent: "brand" | "process" | "ready" | "sent" | "done";
 };
 
 const CARDS: ServiceCard[] = [
@@ -44,32 +45,63 @@ const CARDS: ServiceCard[] = [
     description: "Tindak lanjut kasus oleh tim task force hingga tuntas.",
     icon: ClipboardList,
     to: "/task-force",
+    accent: "brand",
   },
   {
     title: "Follow Up Case Heron & CCTV",
     description: "Penelusuran kasus melalui tim Heron dan bukti rekaman CCTV.",
     icon: Cctv,
     to: "/heron",
+    accent: "process",
   },
   {
     title: "Pengiriman Ulang",
     description: "Ajukan dan pantau pengiriman ulang barang ke pembeli.",
     icon: Package,
     to: "/pengiriman-ulang",
+    accent: "ready",
   },
   {
     title: "FU Taskforce Dispatched",
     description: "Request yang sudah dapat nomor resi baru dari Tim Gudang, PIC akun Anda.",
     icon: Truck,
     to: "/dispatched",
+    accent: "sent",
   },
   {
     title: "Update JNE",
     description: "Tim JNE mengisi nama penerima, nomor resi terbaru, dan ongkir.",
     icon: FileText,
     to: "/update-jne",
+    accent: "done",
   },
 ];
+
+const ACCENT_STYLES: Record<
+  ServiceCard["accent"],
+  { icon: string; glow: string }
+> = {
+  brand: {
+    icon: "bg-brand/10 text-brand",
+    glow: "bg-brand/10",
+  },
+  process: {
+    icon: "bg-status-process/10 text-status-process",
+    glow: "bg-status-process/10",
+  },
+  ready: {
+    icon: "bg-status-ready/10 text-status-ready",
+    glow: "bg-status-ready/10",
+  },
+  sent: {
+    icon: "bg-status-sent/10 text-status-sent",
+    glow: "bg-status-sent/10",
+  },
+  done: {
+    icon: "bg-status-done/10 text-status-done",
+    glow: "bg-status-done/10",
+  },
+};
 
 function HomePage() {
   const [query, setQuery] = useState("");
@@ -81,59 +113,78 @@ function HomePage() {
     : CARDS;
 
   return (
-    <div className="min-h-screen bg-surface pb-12">
-      <section className="border-b border-border bg-background px-6 py-8 text-center md:py-12">
-        <BrandLogo className="mx-auto h-28 w-64 md:h-32 md:w-72" />
-        <h1 className="mt-3 text-2xl font-bold md:text-3xl">How Can We Help You ?</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Komplain lagi ? Yukk Tarik Nafas</p>
-        <label className="mx-auto mt-6 flex w-full max-w-xl items-center gap-2 rounded-lg border border-input bg-background px-4 py-3 shadow-sm focus-within:border-brand focus-within:ring-2 focus-within:ring-brand-soft">
-          <Search className="size-4 shrink-0 text-muted-foreground" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari layanan atau form"
-            className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-          />
-        </label>
+    <div className="min-h-screen bg-surface pb-16">
+      <section className="relative overflow-hidden border-b border-border bg-background px-6 py-10 text-center md:py-16">
+        <div className="absolute -left-20 -top-20 size-64 rounded-full bg-brand/5 blur-3xl" />
+        <div className="absolute -right-16 top-10 size-56 rounded-full bg-status-ready/5 blur-3xl" />
+        <div className="relative">
+          <BrandLogo className="mx-auto h-28 w-64 md:h-32 md:w-72" />
+          <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+            How Can We Help You ?
+          </h1>
+          <p className="mx-auto mt-3 max-w-md text-base text-muted-foreground">
+            Komplain lagi ? Yukk Tarik Nafas
+          </p>
+          <label className="mx-auto mt-8 flex w-full max-w-xl items-center gap-3 rounded-xl border border-input bg-background px-5 py-3.5 shadow-sm transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+            <Search className="size-5 shrink-0 text-muted-foreground" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Cari layanan atau form"
+              className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            />
+          </label>
+        </div>
       </section>
 
-      <section className="mx-auto grid w-full max-w-5xl gap-4 px-4 pt-8 sm:grid-cols-2 lg:grid-cols-3">
-        {cards.map((card) => {
-          const body = (
-            <>
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
-                <card.icon className="size-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1.5 text-sm font-semibold">
-                  {card.title}
-                  {card.to && <ArrowRight className="size-3.5 text-brand" />}
+      <section className="mx-auto w-full max-w-6xl px-4 pt-10">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {cards.map((card) => {
+            const style = ACCENT_STYLES[card.accent];
+            const body = (
+              <>
+                <div
+                  className={`absolute -right-8 -top-8 size-32 rounded-full ${style.glow} blur-2xl transition-opacity duration-500 opacity-0 group-hover:opacity-100`}
+                />
+                <span
+                  className={`relative flex size-14 shrink-0 items-center justify-center rounded-2xl ${style.icon} transition-transform duration-300 group-hover:scale-110`}
+                >
+                  <card.icon className="size-7" />
                 </span>
-                <span className="mt-1 block text-xs text-muted-foreground">
-                  {card.description}
+                <div className="relative mt-5 min-w-0 flex-1">
+                  <h3 className="text-base font-semibold text-card-foreground leading-snug">
+                    {card.title}
+                  </h3>
+                  <p className="mt-2 line-clamp-2 text-sm text-muted-foreground leading-relaxed">
+                    {card.description}
+                  </p>
+                </div>
+                <span className="relative mt-5 flex items-center gap-1 text-sm font-medium text-primary opacity-80 transition-all group-hover:opacity-100">
+                  Buka
+                  <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </span>
-              </span>
-            </>
-          );
-          return card.to ? (
-            <Link
-              key={card.title}
-              to={card.to}
-              className="group flex min-h-32 items-start gap-3 rounded-lg border border-border bg-background p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-brand hover:shadow-md"
-            >
-              {body}
-            </Link>
-          ) : (
-            <div
-              key={card.title}
-              className="flex items-start gap-3 rounded-xl border border-border bg-background p-5 opacity-80"
-            >
-              {body}
-            </div>
-          );
-        })}
+              </>
+            );
+            return card.to ? (
+              <Link
+                key={card.title}
+                to={card.to}
+                className="group relative flex min-h-52 flex-col rounded-2xl border border-border bg-card p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-lg"
+              >
+                {body}
+              </Link>
+            ) : (
+              <div
+                key={card.title}
+                className="group relative flex min-h-52 flex-col rounded-2xl border border-border bg-card p-6 opacity-80"
+              >
+                {body}
+              </div>
+            );
+          })}
+        </div>
         {cards.length === 0 && (
-          <p className="col-span-full py-8 text-center text-sm text-muted-foreground">
+          <p className="col-span-full py-10 text-center text-sm text-muted-foreground">
             Tidak ada layanan yang cocok dengan pencarian.
           </p>
         )}
