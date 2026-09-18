@@ -44,7 +44,7 @@ const schema = z.object({
 const initial = { orderNo: "", marketplace: "", brand: "", agentName: "" };
 
 function CreateHeronCase() {
-  const { createCase } = useHeron();
+  const { createCase, findHeronByOrderNo } = useHeron();
   const navigate = useNavigate();
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
