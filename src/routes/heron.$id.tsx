@@ -48,6 +48,7 @@ function HeronDetail() {
   const item = cases.find((c) => c.id === id);
 
   const [link, setLink] = useState("");
+  const [adminName, setAdminName] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [text, setText] = useState("");
@@ -90,6 +91,10 @@ function HeronDetail() {
 
   const submitAnswer = async () => {
     const trimmed = link.trim();
+    if (!adminName.trim()) {
+      toast.error("Nama admin gudang wajib diisi");
+      return;
+    }
     if (!trimmed && !file) {
       toast.error("Isi history Heron atau unggah video CCTV terlebih dahulu");
       return;
@@ -116,6 +121,7 @@ function HeronDetail() {
         heronLink: trimmed || undefined,
         cctvPath: path,
         cctvName: name,
+        adminName: adminName.trim(),
       });
       setLink("");
       setFile(null);
@@ -216,6 +222,16 @@ function HeronDetail() {
 
         {role === "gudang" ? (
           <div className="space-y-4">
+            <div>
+              <Label htmlFor="adminName">Nama Admin Gudang *</Label>
+              <Input
+                id="adminName"
+                className="mt-1.5"
+                placeholder="Contoh: Rizky"
+                value={adminName}
+                onChange={(e) => setAdminName(e.target.value)}
+              />
+            </div>
             <div>
               <Label htmlFor="heronLink">History Heron (link)</Label>
               <Input

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Send, Warehouse } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,7 +49,7 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
 
 function CaseDetail() {
   const { id } = Route.useParams();
-  const { cases, answerCase, sendTfMessage } = useTaskForce();
+  const { cases, answerCase, sendTfMessage, acceptTfCase, setTfProgress } = useTaskForce();
   const { role } = useStore();
   const item = cases.find((c) => c.id === id);
 
@@ -77,6 +78,10 @@ function CaseDetail() {
   const submitAnswer = () => {
     if (!status) {
       toast.error("Status wajib dipilih");
+      return;
+    }
+    if (!item.adminName) {
+      toast.error("Terima case dulu dan cantumkan nama admin");
       return;
     }
     answerCase(item.id, { sku, notes, status: status as TfStatus });
@@ -109,16 +114,29 @@ function CaseDetail() {
             Dibuat {formatDateTime(item.createdAt)} oleh {item.createdByName}
           </p>
         </div>
-        <span
-          className={cn(
-            "rounded-full px-3 py-1 text-xs font-medium",
-            item.status
-              ? "bg-status-done-soft text-status-done"
-              : "bg-status-wait-soft text-status-wait",
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={cn(
+              "rounded-full px-3 py-1 text-xs font-medium",
+              (item.progress ?? "Menunggu Diterima") === "Selesai"
+                ? "bg-status-done-soft text-status-done"
+                : "bg-status-wait-soft text-status-wait",
+            )}
+          >
+            {item.progress ?? "Menunggu Diterima"}
+          </span>
+          {role === "gudang" && !item.adminName && (
+            <AcceptAdminDialog
+              ticket={item.id}
+              onAccept={(admin) => acceptTfCase(item.id, admin)}
+            />
           )}
-        >
-          {item.status ?? "Menunggu Gudang"}
-        </span>
+          {role === "gudang" && item.adminName && item.progress === "Diterima" && (
+            <Button size="sm" variant="outline" onClick={() => setTfProgress(item.id, "Sedang Diproses")}>
+              Mulai Proses
+            </Button>
+          )}
+        </div>
       </div>
 
       <section className="grid gap-4 rounded-xl border border-border bg-background p-5 sm:grid-cols-3">
@@ -128,6 +146,8 @@ function CaseDetail() {
         <Row label="Nama Agent" value={item.agentName} />
         <Row label="Kategori Case" value={item.caseCategory} />
         <Row label="Notes CS" value={item.notes} />
+        <Row label="Tanggal Request" value={formatDateTime(item.createdAt)} />
+        <Row label="Admin Gudang" value={item.adminName} />
       </section>
 
       <section className="space-y-4 rounded-xl border border-border bg-background p-5">

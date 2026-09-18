@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { useStore } from "./store";
+import { makeTicketNo } from "./ticket";
 import type { Role } from "./types";
 
 export const HERON_MARKETPLACES = ["Shopee", "Lazada", "TikTok", "Tokopedia"] as const;
@@ -63,6 +64,8 @@ export type HeronAnswerInput = {
   heronLink?: string | undefined;
   cctvPath?: string | undefined;
   cctvName?: string | undefined;
+  /** Nama admin gudang yang menangani case — wajib. */
+  adminName: string;
 };
 
 type HeronValue = {
@@ -70,6 +73,7 @@ type HeronValue = {
   createCase: (input: NewHeronCaseInput) => string;
   answerCase: (id: string, input: HeronAnswerInput) => void;
   sendHeronMessage: (id: string, text: string) => void;
+  findHeronByOrderNo: (orderNo: string) => HeronCase | null;
 };
 
 const STORAGE_KEY = "heron-cases-v1";
@@ -81,14 +85,13 @@ const g = globalThis as typeof globalThis & {
 const HeronContext: React.Context<HeronValue | null> = (g.__heronContext ??=
   createContext<HeronValue | null>(null));
 
-function pad(n: number, len = 2) {
-  return String(n).padStart(len, "0");
-}
-
-function makeId(existing: HeronCase[], now: Date) {
-  const key = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
-  const count = existing.filter((c) => c.id.startsWith(`HC-${key}-`)).length;
-  return `HC-${key}-${pad(count + 1, 3)}`;
+function makeId(existing: HeronCase[], now: Date, agentName: string) {
+  return makeTicketNo(
+    agentName,
+    "HC",
+    now,
+    existing.map((c) => c.id),
+  );
 }
 
 export function HeronProvider({ children }: { children: ReactNode }) {
@@ -140,7 +143,7 @@ export function HeronProvider({ children }: { children: ReactNode }) {
       const now = new Date();
       let id = "";
       setCases((prev) => {
-        id = makeId(prev, now);
+        id = makeId(prev, now, input.agentName || actorName);
         const item: HeronCase = {
           ...input,
           id,
@@ -161,18 +164,28 @@ export function HeronProvider({ children }: { children: ReactNode }) {
       setCases((prev) =>
         prev.map((c) => {
           if (c.id !== id) return c;
+          const admin = input.adminName.trim();
           const text =
-            "Jawaban Tim Gudang" +
+            `Jawaban Tim Gudang oleh Admin ${admin}` +
             (input.heronLink?.trim() ? ` | History Heron: ${input.heronLink.trim()}` : "") +
             (input.cctvName ? ` | Video CCTV: ${input.cctvName}` : "");
           return {
             ...c,
             answeredAt: now,
-            answeredBy: actorName,
+            answeredBy: admin,
             heronLink: input.heronLink ?? c.heronLink,
             cctvPath: input.cctvPath ?? c.cctvPath,
             cctvName: input.cctvName ?? c.cctvName,
-            chat: [...c.chat, msg(text, "gudang")],
+            chat: [
+              ...c.chat,
+              {
+                id: `${Date.now()}-answer`,
+                at: now,
+                role: "gudang" as Role,
+                actor: admin,
+                text,
+              },
+            ],
           };
         }),
       );
@@ -189,9 +202,18 @@ export function HeronProvider({ children }: { children: ReactNode }) {
     [msg, role],
   );
 
+  const findHeronByOrderNo = useCallback<HeronValue["findHeronByOrderNo"]>(
+    (orderNo) => {
+      const key = orderNo.trim().toLowerCase();
+      if (!key) return null;
+      return cases.find((c) => c.orderNo.trim().toLowerCase() === key) ?? null;
+    },
+    [cases],
+  );
+
   const value = useMemo<HeronValue>(
-    () => ({ cases, createCase, answerCase, sendHeronMessage }),
-    [cases, createCase, answerCase, sendHeronMessage],
+    () => ({ cases, createCase, answerCase, sendHeronMessage, findHeronByOrderNo }),
+    [cases, createCase, answerCase, sendHeronMessage, findHeronByOrderNo],
   );
 
   return <HeronContext.Provider value={value}>{children}</HeronContext.Provider>;

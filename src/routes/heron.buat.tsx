@@ -44,7 +44,7 @@ const schema = z.object({
 const initial = { orderNo: "", marketplace: "", brand: "", agentName: "" };
 
 function CreateHeronCase() {
-  const { createCase } = useHeron();
+  const { createCase, findHeronByOrderNo } = useHeron();
   const navigate = useNavigate();
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -95,6 +95,13 @@ function CreateHeronCase() {
       return;
     }
     setErrors({});
+    const dup = findHeronByOrderNo(parsed.data.orderNo);
+    if (dup) {
+      toast.error("Case ditolak: nomor order sudah pernah dibuat", {
+        description: `No. order ${dup.orderNo} sudah ada di tiket ${dup.id} dengan status ${dup.answeredAt ? "Sudah Dijawab" : "Menunggu Gudang"}.`,
+      });
+      return;
+    }
     const id = createCase(parsed.data);
     toast.success(`Case dibuat dengan nomor ${id}`);
     setForm(initial);

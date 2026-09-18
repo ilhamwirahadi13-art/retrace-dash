@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { StatusActions } from "@/components/StatusActions";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LiveChat } from "@/components/LiveChat";
@@ -83,15 +84,11 @@ function RequestDetail() {
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
           <span>Request sudah terkirim ke Tim Gudang dan menunggu konfirmasi penerimaan.</span>
           {role === "gudang" && (
-            <Button
-              size="sm"
-              onClick={() => {
-                acceptRequest(request.ticket);
-                toast.success("Request diterima Tim Gudang");
-              }}
-            >
-              Terima Request
-            </Button>
+            <AcceptAdminDialog
+              ticket={request.ticket}
+              onAccept={(admin) => acceptRequest(request.ticket, admin)}
+              trigger={<Button size="sm">Terima Request</Button>}
+            />
           )}
         </div>
       ) : (
@@ -132,10 +129,24 @@ function RequestDetail() {
             {request.warehouse ? <Field label="Warehouse" value={request.warehouse} /> : null}
             {request.agentName ? <Field label="Nama Agent" value={request.agentName} /> : null}
             {request.poNumber ? <Field label="PO Number" value={request.poNumber} /> : null}
-            <Field label="No. Pesanan" value={request.orderNo} />
+            {request.reshipReason ? (
+              <Field label="Pengiriman Ulang Karena" value={request.reshipReason} />
+            ) : null}
+            {request.complaintLink ? (
+              <div className="flex justify-between gap-3 py-1 text-sm">
+                <span className="text-muted-foreground">Bukti Komplain</span>
+                <a
+                  href={request.complaintLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="max-w-[60%] truncate text-right font-medium text-brand underline"
+                >
+                  Buka link
+                </a>
+              </div>
+            ) : null}
             {request.sku ? <Field label="SKU" value={request.sku} /> : null}
             {request.erpCode ? <Field label="ERP Code" value={request.erpCode} /> : null}
-            <Field label="Produk" value={request.product} />
             <Field label="QTY" value={`${request.qty} pcs`} />
             {request.courier ? <Field label="Kurir" value={request.courier} /> : null}
             {request.awb ? <Field label="No. AWB" value={request.awb} /> : null}

@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { MetricCards } from "@/components/MetricCards";
 import { StatusBadge } from "@/components/StatusBadge";
 import { StatusActions } from "@/components/StatusActions";
@@ -117,16 +118,10 @@ function WarehouseDashboard() {
                   <TableCell>
                     <div className="flex justify-end gap-2">
                       {!r.acceptedAt && role === "gudang" ? (
-                        <Button
-                          size="sm"
-                          onClick={() => {
-                            acceptRequest(r.ticket);
-                            toast.success(`Request ${r.ticket} diterima Tim Gudang`);
-                          }}
-                        >
-                          <Check className="size-4" />
-                          Terima
-                        </Button>
+                        <AcceptAdminDialog
+                          ticket={r.ticket}
+                          onAccept={(admin) => acceptRequest(r.ticket, admin)}
+                        />
                       ) : (
                         <StatusActions request={r} compact />
                       )}

@@ -17,7 +17,14 @@ import {
 import { downloadCsv, requestTemplateCsv } from "@/lib/csv";
 import { citiesOf, districtsOf, PROVINCES } from "@/lib/regions";
 import { useStore } from "@/lib/store";
-import { BUDGET_TYPES, COURIERS, ORDER_TYPES, WAREHOUSES } from "@/lib/types";
+import {
+  autoAwb,
+  BUDGET_TYPES,
+  COURIERS,
+  ORDER_TYPES,
+  RESHIP_REASONS,
+  WAREHOUSES,
+} from "@/lib/types";
 
 export const Route = createFileRoute("/cs/buat-request")({
   head: () => ({
@@ -39,6 +46,12 @@ export const Route = createFileRoute("/cs/buat-request")({
 });
 
 const base = z.object({
+  reshipReason: z.string().min(1, "Pengiriman ulang karena apa wajib dipilih"),
+  complaintLink: z
+    .string()
+    .trim()
+    .min(1, "Link bukti komplain wajib diisi")
+    .url("Gunakan link lengkap, contoh https://drive.google.com/..."),
   orderType: z.string().min(1, "Tipe pesanan wajib dipilih"),
   warehouse: z.string().min(1, "Warehouse wajib dipilih"),
   agentName: z.string().trim().min(2, "Nama agent wajib diisi").max(100),
@@ -56,20 +69,14 @@ const base = z.object({
   city: z.string().min(1, "Kota/Kabupaten wajib dipilih"),
   district: z.string().min(1, "Kecamatan wajib dipilih"),
   courier: z.string().min(1, "Kurir wajib dipilih"),
-  awb: z.string().trim().max(60).optional(),
   sku: z.string().trim().min(2, "SKU wajib diisi").max(60),
-  erpCode: z.string().trim().min(2, "ERP code wajib diisi").max(60),
+  erpCode: z.string().trim().max(60).optional(),
   qty: z.coerce.number().int().min(1, "QTY minimal 1").max(999),
-  product: z.string().trim().max(100).optional(),
-  orderNo: z.string().trim().max(60).optional(),
   budgetType: z.string().trim().max(60).optional(),
   budgetCode: z.string().trim().max(60).optional(),
 });
 
 const schema = base.superRefine((v, ctx) => {
-  if (v.courier !== "SPX" && !v.awb?.trim()) {
-    ctx.addIssue({ code: "custom", path: ["awb"], message: "No. AWB wajib diisi selain kurir SPX" });
-  }
   if (v.orderType === "Manual Order") {
     if (!v.budgetType?.trim())
       ctx.addIssue({
@@ -87,6 +94,8 @@ const schema = base.superRefine((v, ctx) => {
 });
 
 const initial = {
+  reshipReason: "",
+  complaintLink: "",
   orderType: "Manual Order",
   warehouse: "DC Ecommerce Tegal",
   agentName: "",
@@ -137,8 +146,8 @@ function CreateRequest() {
       customerName: d.customerName,
       phone: d.phone,
       address: `${d.address}, ${d.district}, ${d.city}, ${d.province}`,
-      orderNo: d.orderNo?.trim() || d.poNumber,
-      product: d.product?.trim() || d.sku,
+      orderNo: d.poNumber,
+      product: d.sku,
       qty: d.qty,
       orderType: d.orderType,
       warehouse: d.warehouse,
@@ -149,17 +158,19 @@ function CreateRequest() {
       city: d.city,
       district: d.district,
       courier: d.courier,
-      awb: d.awb ?? "",
+      awb: autoAwb(d.reshipReason, d.poNumber),
       sku: d.sku,
-      erpCode: d.erpCode,
+      erpCode: d.erpCode ?? "",
       budgetType: d.budgetType ?? "",
       budgetCode: d.budgetCode ?? "",
+      reshipReason: d.reshipReason,
+      complaintLink: d.complaintLink,
     };
 
     const duplicate = findDuplicate(payload);
     if (duplicate) {
-      toast.error("Request ditolak: duplikat", {
-        description: `Isian ini sama persis dengan request ${duplicate.ticket}. Silakan cek request tersebut.`,
+      toast.error("Request ditolak: nomor order sudah pernah dibuat", {
+        description: `Nomor order ${payload.orderNo} sudah ada di tiket ${duplicate.ticket} dengan status ${duplicate.status}.`,
         duration: 9000,
         action: {
           label: "Lihat Request",
@@ -223,7 +234,7 @@ function CreateRequest() {
         <div>
           <h1 className="text-xl font-bold">Form Pembuatan Request</h1>
           <p className="text-sm text-muted-foreground">
-            Nomor tiket dibuat otomatis dengan format RU-YYYYMMDD-XXX setelah request dikirim.
+            Nomor tiket dibuat otomatis, contoh INK-260918-PU-0001.
           </p>
         </div>
         <Button
@@ -245,8 +256,30 @@ function CreateRequest() {
       >
         <div className="flex items-center gap-2 text-brand">
           <PackagePlus className="size-5" />
-          <h2 className="text-base font-semibold text-foreground">Data Pesanan</h2>
+          <h2 className="text-base font-semibold text-foreground">Alasan Pengiriman Ulang</h2>
         </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          {renderPick({
+            label: "Pengiriman ulang karena apa? *",
+            field: "reshipReason",
+            options: RESHIP_REASONS,
+            placeholder: "Pilih alasan",
+          })}
+          <div>
+            <Label htmlFor="complaintLink">Link Bukti Customer Complain *</Label>
+            <Input
+              id="complaintLink"
+              className="mt-1.5"
+              placeholder="https://drive.google.com/..."
+              value={form.complaintLink}
+              onChange={(e) => set("complaintLink", e.target.value)}
+            />
+            {err("complaintLink")}
+          </div>
+        </div>
+
+        <h2 className="border-t border-border pt-5 text-base font-semibold">Data Pesanan</h2>
 
         <div className="grid gap-4 md:grid-cols-3">
           {renderPick({
@@ -317,16 +350,6 @@ function CreateRequest() {
             />
             {err("email")}
           </div>
-          <div>
-            <Label htmlFor="orderNo">No. Pesanan / Resi Awal</Label>
-            <Input
-              id="orderNo"
-              className="mt-1.5"
-              placeholder="#INV123456 (opsional)"
-              value={form.orderNo}
-              onChange={(e) => set("orderNo", e.target.value)}
-            />
-          </div>
         </div>
 
         <div className="border-t border-border pt-5">
@@ -377,16 +400,17 @@ function CreateRequest() {
           <div className="grid gap-4 md:grid-cols-3">
             {renderPick({ label: "Kurir *", field: "courier", options: COURIERS, placeholder: "Pilih kurir" })}
             <div>
-              <Label htmlFor="awb">No. AWB {isSpx ? "(kosongkan untuk SPX)" : "*"}</Label>
+              <Label htmlFor="awb">No. AWB (otomatis)</Label>
               <Input
                 id="awb"
-                className="mt-1.5"
-                placeholder={isSpx ? "Dikosongkan untuk kurir SPX" : "Nomor AWB"}
-                value={form.awb}
-                disabled={isSpx}
-                onChange={(e) => set("awb", e.target.value)}
+                className="mt-1.5 font-medium"
+                placeholder="Terisi dari alasan + PO Number"
+                value={autoAwb(form.reshipReason, form.poNumber)}
+                readOnly
               />
-              {err("awb")}
+              <p className="mt-1 text-xs text-muted-foreground">
+                Kode alasan (K/S/R/H/Q) + PO Number.
+              </p>
             </div>
             <div>
               <Label htmlFor="sku">SKU *</Label>
@@ -400,11 +424,11 @@ function CreateRequest() {
               {err("sku")}
             </div>
             <div>
-              <Label htmlFor="erpCode">ERP Code *</Label>
+              <Label htmlFor="erpCode">ERP Code (opsional)</Label>
               <Input
                 id="erpCode"
                 className="mt-1.5"
-                placeholder="ERP-001"
+                placeholder="ERP-001 (opsional)"
                 value={form.erpCode}
                 onChange={(e) => set("erpCode", e.target.value)}
               />
@@ -421,16 +445,6 @@ function CreateRequest() {
                 onChange={(e) => set("qty", e.target.value)}
               />
               {err("qty")}
-            </div>
-            <div>
-              <Label htmlFor="product">Nama Produk</Label>
-              <Input
-                id="product"
-                className="mt-1.5"
-                placeholder="Nama produk / varian (opsional)"
-                value={form.product}
-                onChange={(e) => set("product", e.target.value)}
-              />
             </div>
           </div>
         </div>

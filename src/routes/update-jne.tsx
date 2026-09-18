@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Check, Download, Upload } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -76,9 +76,11 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
             <p className="text-xs text-muted-foreground">Nama Penerima Paket</p>
             <p className="text-sm font-medium">{entry.jne.receiverName}</p>
           </div>
-          <div>
+          <div className="sm:col-span-2">
             <p className="text-xs text-muted-foreground">No. Resi Terbaru</p>
-            <p className="text-sm font-medium">{entry.jne.newAwb}</p>
+            <p className="text-2xl font-bold tracking-wide text-brand break-all">
+              {entry.jne.newAwb}
+            </p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Ongkir</p>
@@ -106,6 +108,7 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
             <Label htmlFor={`awb-${entry.ticket}`}>No. Resi Terbaru</Label>
             <Input
               id={`awb-${entry.ticket}`}
+              className="h-12 text-lg font-semibold tracking-wide"
               value={newAwb}
               onChange={(e) => setNewAwb(e.target.value)}
               placeholder="Contoh: JNE0012345678"
@@ -134,7 +137,45 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
 }
 
 function UpdateJnePage() {
-  const { entries } = useDispatchFlow();
+  const { entries, submitJne } = useDispatchFlow();
+  const pending = entries.filter((e) => !e.jne);
+
+  /** Template hanya berisi tiket yang belum selesai diupdate. */
+  const downloadTemplate = () => {
+    const rows = [
+      ["No Tiket", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir"],
+      ...pending.map((e) => [e.ticket, "", "", ""]),
+    ];
+    const csv = rows.map((r) => r.join(";")).join("\n");
+    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "template-update-jne.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const upload = async (file: File) => {
+    const text = await file.text();
+    const lines = text.replace(/^\uFEFF/, "").trim().split(/\r?\n/).slice(1);
+    let ok = 0;
+    let skip = 0;
+    for (const line of lines) {
+      if (!line.trim()) continue;
+      const cols = line.split(line.includes(";") ? ";" : ",").map((c) => c.trim().replace(/^"|"$/g, ""));
+      const [ticket, receiverName, newAwb, ongkirRaw] = cols;
+      const target = pending.find((e) => e.ticket === ticket);
+      const ongkir = Number((ongkirRaw ?? "").replace(/[^\d]/g, ""));
+      if (!target || !receiverName || !newAwb || !ongkir) {
+        skip++;
+        continue;
+      }
+      submitJne(target.ticket, { receiverName, newAwb, ongkir });
+      ok++;
+    }
+    if (ok) toast.success(`${ok} resi JNE berhasil diupdate`);
+    if (skip) toast.error(`${skip} baris dilewati (tiket tidak ditemukan/sudah selesai atau data kurang)`);
+  };
 
   return (
     <div className="space-y-5">
@@ -152,6 +193,34 @@ function UpdateJnePage() {
           penerima paket, nomor resi terbaru, dan ongkir.
         </p>
       </div>
+
+      <section className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background p-4">
+        <p className="mr-auto text-sm font-medium">
+          Update massal resi ({pending.length} tiket belum selesai)
+        </p>
+        <Button variant="outline" size="sm" onClick={downloadTemplate}>
+          <Download className="size-4" />
+          Unduh Template
+        </Button>
+        <Label
+          htmlFor="jne-upload"
+          className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
+        >
+          <Upload className="size-4" />
+          Upload CSV
+        </Label>
+        <Input
+          id="jne-upload"
+          type="file"
+          accept=".csv,text/csv"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void upload(f);
+            e.target.value = "";
+          }}
+        />
+      </section>
 
       {entries.map((entry) => (
         <EntryCard key={entry.ticket} entry={entry} />

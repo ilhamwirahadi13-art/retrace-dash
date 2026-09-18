@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { useStore } from "./store";
+import { makeTicketNo } from "./ticket";
 import type { Role } from "./types";
 
 export const MARKETPLACES = ["Shopee", "Lazada", "TikTok", "Tokopedia"] as const;
@@ -43,6 +44,16 @@ export const TF_STATUSES = ["Done", "Kirim"] as const;
 
 export type TfStatus = (typeof TF_STATUSES)[number];
 
+/** Alur progress case: dari dibuat CS sampai selesai diproses Tim Gudang. */
+export const TF_PROGRESS = [
+  "Menunggu Diterima",
+  "Diterima",
+  "Sedang Diproses",
+  "Selesai",
+] as const;
+
+export type TfProgress = (typeof TF_PROGRESS)[number];
+
 export type TfMessage = {
   id: string;
   at: string;
@@ -54,6 +65,8 @@ export type TfMessage = {
 export type TfCase = {
   id: string;
   createdAt: string;
+  progress?: TfProgress | undefined;
+  adminName?: string | undefined;
   orderNo: string;
   marketplace: string;
   brand: string;
@@ -90,6 +103,11 @@ type TfValue = {
   createCase: (input: NewTfCaseInput) => string;
   answerCase: (id: string, input: TfAnswerInput) => void;
   sendTfMessage: (id: string, text: string) => void;
+  /** Tim Gudang menerima case, wajib mencantumkan nama admin. */
+  acceptTfCase: (id: string, adminName: string) => void;
+  /** Ubah progress case (Sedang Diproses / Selesai) — otomatis masuk live chat. */
+  setTfProgress: (id: string, progress: TfProgress) => void;
+  findTfByOrderNo: (orderNo: string) => TfCase | null;
 };
 
 const STORAGE_KEY = "taskforce-cases-v1";
@@ -101,14 +119,13 @@ const g = globalThis as typeof globalThis & {
 const TfContext: React.Context<TfValue | null> = (g.__taskForceContext ??=
   createContext<TfValue | null>(null));
 
-function pad(n: number, len = 2) {
-  return String(n).padStart(len, "0");
-}
-
-function makeId(existing: TfCase[], now: Date) {
-  const key = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
-  const count = existing.filter((c) => c.id.startsWith(`TF-${key}-`)).length;
-  return `TF-${key}-${pad(count + 1, 3)}`;
+function makeId(existing: TfCase[], now: Date, agentName: string) {
+  return makeTicketNo(
+    agentName,
+    "FU",
+    now,
+    existing.map((c) => c.id),
+  );
 }
 
 export function TaskForceProvider({ children }: { children: ReactNode }) {
@@ -160,12 +177,13 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
       const now = new Date();
       let id = "";
       setCases((prev) => {
-        id = makeId(prev, now);
+        id = makeId(prev, now, input.agentName || actorName);
         const item: TfCase = {
           ...input,
           id,
           createdAt: now.toISOString(),
           createdByName: actorName,
+          progress: "Menunggu Diterima",
           chat: [],
         };
         return [item, ...prev];
@@ -173,6 +191,63 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
       return id;
     },
     [actorName],
+  );
+
+  const acceptTfCase = useCallback<TfValue["acceptTfCase"]>((id, adminName) => {
+    const admin = adminName.trim();
+    setCases((prev) =>
+      prev.map((c) =>
+        c.id === id && !c.adminName
+          ? {
+              ...c,
+              adminName: admin,
+              progress: "Diterima" as TfProgress,
+              chat: [
+                ...c.chat,
+                {
+                  id: `${Date.now()}-accept`,
+                  at: new Date().toISOString(),
+                  role: "gudang" as Role,
+                  actor: admin,
+                  text: `Case diterima Tim Gudang oleh Admin ${admin}. Status: Diterima.`,
+                },
+              ],
+            }
+          : c,
+      ),
+    );
+  }, []);
+
+  const setTfProgress = useCallback<TfValue["setTfProgress"]>((id, progress) => {
+    setCases((prev) =>
+      prev.map((c) =>
+        c.id === id
+          ? {
+              ...c,
+              progress,
+              chat: [
+                ...c.chat,
+                {
+                  id: `${Date.now()}-progress`,
+                  at: new Date().toISOString(),
+                  role: "gudang" as Role,
+                  actor: c.adminName || "Tim Gudang",
+                  text: `Status case diperbarui menjadi ${progress}.`,
+                },
+              ],
+            }
+          : c,
+      ),
+    );
+  }, []);
+
+  const findTfByOrderNo = useCallback<TfValue["findTfByOrderNo"]>(
+    (orderNo) => {
+      const key = orderNo.trim().toLowerCase();
+      if (!key) return null;
+      return cases.find((c) => c.orderNo.trim().toLowerCase() === key) ?? null;
+    },
+    [cases],
   );
 
   const answerCase = useCallback<TfValue["answerCase"]>(
@@ -188,11 +263,21 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
           return {
             ...c,
             answeredAt: now,
-            answeredBy: actorName,
+            answeredBy: c.adminName || actorName,
             sku: input.sku,
             warehouseNotes: input.notes,
             status: input.status,
-            chat: [...c.chat, msg(text, "gudang")],
+            progress: "Selesai" as TfProgress,
+            chat: [
+              ...c.chat,
+              {
+                id: `${Date.now()}-answer`,
+                at: now,
+                role: "gudang" as Role,
+                actor: c.adminName || actorName,
+                text: `${text} | Status case: Selesai`,
+              },
+            ],
           };
         }),
       );
@@ -208,8 +293,24 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<TfValue>(
-    () => ({ cases, createCase, answerCase, sendTfMessage }),
-    [cases, createCase, answerCase, sendTfMessage],
+    () => ({
+      cases,
+      createCase,
+      answerCase,
+      sendTfMessage,
+      acceptTfCase,
+      setTfProgress,
+      findTfByOrderNo,
+    }),
+    [
+      cases,
+      createCase,
+      answerCase,
+      sendTfMessage,
+      acceptTfCase,
+      setTfProgress,
+      findTfByOrderNo,
+    ],
   );
 
   return <TfContext.Provider value={value}>{children}</TfContext.Provider>;

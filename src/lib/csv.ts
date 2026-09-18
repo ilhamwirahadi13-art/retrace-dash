@@ -1,9 +1,11 @@
-import type { ReshipRequest } from "./types";
+import { autoAwb, type ReshipRequest } from "./types";
 import { formatDateTime } from "./format";
 
 const HEADERS = [
   "No. Tiket",
   "Tanggal",
+  "Alasan Pengiriman Ulang",
+  "Link Bukti Komplain",
   "Tipe Pesanan",
   "Magpie Warehouse",
   "Nama Agent",
@@ -41,6 +43,8 @@ export function requestsToCsv(rows: ReshipRequest[]): string {
       [
         r.ticket,
         formatDateTime(r.createdAt),
+        r.reshipReason ?? "",
+        r.complaintLink ?? "",
         r.orderType ?? "",
         r.warehouse ?? "",
         r.agentName ?? "",
@@ -77,6 +81,8 @@ export function requestTemplateCsv(): string {
   const example = [
     "",
     "",
+    "Kurang",
+    "https://drive.google.com/file/contoh",
     "Manual Order",
     "DC Ecommerce Tegal",
     "Rina",
@@ -95,8 +101,8 @@ export function requestTemplateCsv(): string {
     "1",
     "Budget Customer Care",
     "BDG-001",
-    "#INV123456",
-    "Kaos Polos L",
+    "",
+    "",
     "",
     "",
   ];
@@ -148,6 +154,8 @@ export type ParsedRequestRow = {
   orderNo: string;
   product: string;
   qty: number;
+  reshipReason?: string;
+  complaintLink?: string;
   orderType?: string;
   warehouse?: string;
   agentName?: string;
@@ -165,6 +173,8 @@ export type ParsedRequestRow = {
 };
 
 const COL: Record<string, keyof ParsedRequestRow> = {
+  "alasan pengiriman ulang": "reshipReason",
+  "link bukti komplain": "complaintLink",
   "tipe pesanan": "orderType",
   "magpie warehouse": "warehouse",
   "nama agent": "agentName",
@@ -194,8 +204,9 @@ const REQUIRED: (keyof ParsedRequestRow)[] = [
   "customerName",
   "phone",
   "address",
-  "orderNo",
-  "product",
+  "poNumber",
+  "sku",
+  "reshipReason",
 ];
 
 /** Baca file CSV massal menjadi daftar request siap dibuat + daftar error per baris. */
@@ -223,8 +234,13 @@ export function parseRequestsCsv(text: string): { rows: ParsedRequestRow[]; erro
       continue;
     }
     const qty = Number(obj["qty"] || "1");
+    const po = obj["poNumber"] ?? "";
     rows.push({
       ...(obj as unknown as ParsedRequestRow),
+      // Nomor order & AWB mengikuti PO Number + kode alasan.
+      orderNo: po,
+      product: obj["sku"] ?? "",
+      awb: autoAwb(obj["reshipReason"] ?? "", po),
       qty: Number.isFinite(qty) && qty > 0 ? qty : 1,
     });
   }

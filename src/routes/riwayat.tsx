@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, Package, ClipboardCheck, Cctv } from "lucide-react";
+import { ArrowLeft, Package, ClipboardCheck, Cctv, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { RequestTable } from "@/components/RequestTable";
 import { MetricCards } from "@/components/MetricCards";
 import { formatDateTime } from "@/lib/format";
@@ -42,10 +43,16 @@ function RiwayatPage() {
   const { cases: tfCases } = useTaskForce();
   const { cases: heronCases } = useHeron();
   const [tab, setTab] = useState<ModuleKey>("pengiriman-ulang");
+  const [q, setQ] = useState("");
+  const key = q.trim().toLowerCase();
+  const matchOrder = (...values: (string | undefined)[]) =>
+    !key || values.some((v) => (v ?? "").toLowerCase().includes(key));
 
-  const mine = requests.filter(
-    (r) => (currentAccount && r.createdBy === currentAccount.id) || r.createdByName === actorName,
-  );
+  const mine = requests
+    .filter(
+      (r) => (currentAccount && r.createdBy === currentAccount.id) || r.createdByName === actorName,
+    )
+    .filter((r) => matchOrder(r.orderNo, r.poNumber, r.ticket));
 
   const activity = requests
     .flatMap((r) =>
@@ -55,10 +62,12 @@ function RiwayatPage() {
 
   const myTf = tfCases
     .filter((c) => c.createdByName === actorName)
+    .filter((c) => matchOrder(c.orderNo, c.id))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   const myHeron = heronCases
     .filter((c) => c.createdByName === actorName)
+    .filter((c) => matchOrder(c.orderNo, c.id))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return (
@@ -94,6 +103,16 @@ function RiwayatPage() {
             {t.label}
           </button>
         ))}
+      </div>
+
+      <div className="relative max-w-sm">
+        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          className="pl-9"
+          placeholder="Cari no. order / no. tiket..."
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
       </div>
 
       {tab === "pengiriman-ulang" && (
