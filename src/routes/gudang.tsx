@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { MetricCards } from "@/components/MetricCards";
 import { StatusBadge } from "@/components/StatusBadge";
 import { StatusActions } from "@/components/StatusActions";
