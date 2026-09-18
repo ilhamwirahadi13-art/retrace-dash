@@ -102,6 +102,11 @@ type TfValue = {
   createCase: (input: NewTfCaseInput) => string;
   answerCase: (id: string, input: TfAnswerInput) => void;
   sendTfMessage: (id: string, text: string) => void;
+  /** Tim Gudang menerima case, wajib mencantumkan nama admin. */
+  acceptTfCase: (id: string, adminName: string) => void;
+  /** Ubah progress case (Sedang Diproses / Selesai) — otomatis masuk live chat. */
+  setTfProgress: (id: string, progress: TfProgress) => void;
+  findTfByOrderNo: (orderNo: string) => TfCase | null;
 };
 
 const STORAGE_KEY = "taskforce-cases-v1";
