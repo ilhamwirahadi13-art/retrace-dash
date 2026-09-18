@@ -39,6 +39,12 @@ export const Route = createFileRoute("/cs/buat-request")({
 });
 
 const base = z.object({
+  reshipReason: z.string().min(1, "Pengiriman ulang karena apa wajib dipilih"),
+  complaintLink: z
+    .string()
+    .trim()
+    .min(1, "Link bukti komplain wajib diisi")
+    .url("Gunakan link lengkap, contoh https://drive.google.com/..."),
   orderType: z.string().min(1, "Tipe pesanan wajib dipilih"),
   warehouse: z.string().min(1, "Warehouse wajib dipilih"),
   agentName: z.string().trim().min(2, "Nama agent wajib diisi").max(100),
