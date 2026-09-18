@@ -144,45 +144,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCurrentAccountIdState((cur) => (cur === id ? null : cur));
   }, []);
 
-  // Request dianggap duplikat jika seluruh isian intinya sama persis
-  // dengan request yang sudah ada dan belum selesai/ditolak.
-  const findDuplicate = useCallback<StoreValue["findDuplicate"]>(
-    (input) => {
-      const norm = (v?: string | number) =>
-        String(v ?? "")
-          .trim()
-          .toLowerCase();
-      const keys = [
-        "customerName",
-        "phone",
-        "address",
-        "orderNo",
-        "product",
-        "qty",
-        "orderType",
-        "warehouse",
-        "agentName",
-        "poNumber",
-        "email",
-        "province",
-        "city",
-        "district",
-        "courier",
-        "awb",
-        "sku",
-        "erpCode",
-        "budgetType",
-        "budgetCode",
-      ] as const;
+  // Nomor order (PO number) yang sama otomatis ditolak.
+  const findByOrderNo = useCallback<StoreValue["findByOrderNo"]>(
+    (orderNo) => {
+      const key = String(orderNo ?? "")
+        .trim()
+        .toLowerCase();
+      if (!key) return null;
       return (
-        requests.find((r) =>
-          keys.every(
-            (k) => norm((input as Record<string, unknown>)[k] as string) === norm(r[k] as string),
-          ),
+        requests.find(
+          (r) =>
+            r.orderNo.trim().toLowerCase() === key ||
+            (r.poNumber ?? "").trim().toLowerCase() === key,
         ) ?? null
       );
     },
     [requests],
+  );
+
+  const findDuplicate = useCallback<StoreValue["findDuplicate"]>(
+    (input) =>
+      findByOrderNo(input.poNumber ?? input.orderNo ?? "") ??
+      findByOrderNo(input.orderNo ?? ""),
+    [findByOrderNo],
   );
 
   const createRequest = useCallback(
@@ -190,7 +174,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const now = new Date();
       let ticket = "";
       setRequests((prev) => {
-        ticket = makeTicket(prev, now);
+        ticket = makeTicket(prev, now, input.agentName ?? actorName);
         const item: ReshipRequest = {
           ...input,
           ticket,
