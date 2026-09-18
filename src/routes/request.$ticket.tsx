@@ -83,15 +83,11 @@ function RequestDetail() {
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
           <span>Request sudah terkirim ke Tim Gudang dan menunggu konfirmasi penerimaan.</span>
           {role === "gudang" && (
-            <Button
-              size="sm"
-              onClick={() => {
-                acceptRequest(request.ticket);
-                toast.success("Request diterima Tim Gudang");
-              }}
-            >
-              Terima Request
-            </Button>
+            <AcceptAdminDialog
+              ticket={request.ticket}
+              onAccept={(admin) => acceptRequest(request.ticket, admin)}
+              trigger={<Button size="sm">Terima Request</Button>}
+            />
           )}
         </div>
       ) : (
