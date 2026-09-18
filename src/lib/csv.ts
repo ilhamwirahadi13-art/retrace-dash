@@ -1,4 +1,4 @@
-import type { ReshipRequest } from "./types";
+import { autoAwb, type ReshipRequest } from "./types";
 import { formatDateTime } from "./format";
 
 const HEADERS = [
