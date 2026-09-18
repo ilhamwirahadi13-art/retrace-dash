@@ -446,16 +446,6 @@ function CreateRequest() {
               />
               {err("qty")}
             </div>
-            <div>
-              <Label htmlFor="product">Nama Produk</Label>
-              <Input
-                id="product"
-                className="mt-1.5"
-                placeholder="Nama produk / varian (opsional)"
-                value={form.product}
-                onChange={(e) => set("product", e.target.value)}
-              />
-            </div>
           </div>
         </div>
 
