@@ -17,7 +17,14 @@ import {
 import { downloadCsv, requestTemplateCsv } from "@/lib/csv";
 import { citiesOf, districtsOf, PROVINCES } from "@/lib/regions";
 import { useStore } from "@/lib/store";
-import { BUDGET_TYPES, COURIERS, ORDER_TYPES, WAREHOUSES } from "@/lib/types";
+import {
+  autoAwb,
+  BUDGET_TYPES,
+  COURIERS,
+  ORDER_TYPES,
+  RESHIP_REASONS,
+  WAREHOUSES,
+} from "@/lib/types";
 
 export const Route = createFileRoute("/cs/buat-request")({
   head: () => ({
