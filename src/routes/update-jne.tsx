@@ -137,7 +137,45 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
 }
 
 function UpdateJnePage() {
-  const { entries } = useDispatchFlow();
+  const { entries, submitJne } = useDispatchFlow();
+  const pending = entries.filter((e) => !e.jne);
+
+  /** Template hanya berisi tiket yang belum selesai diupdate. */
+  const downloadTemplate = () => {
+    const rows = [
+      ["No Tiket", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir"],
+      ...pending.map((e) => [e.ticket, "", "", ""]),
+    ];
+    const csv = rows.map((r) => r.join(";")).join("\n");
+    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "template-update-jne.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const upload = async (file: File) => {
+    const text = await file.text();
+    const lines = text.replace(/^\uFEFF/, "").trim().split(/\r?\n/).slice(1);
+    let ok = 0;
+    let skip = 0;
+    for (const line of lines) {
+      if (!line.trim()) continue;
+      const cols = line.split(line.includes(";") ? ";" : ",").map((c) => c.trim().replace(/^"|"$/g, ""));
+      const [ticket, receiverName, newAwb, ongkirRaw] = cols;
+      const target = pending.find((e) => e.ticket === ticket);
+      const ongkir = Number((ongkirRaw ?? "").replace(/[^\d]/g, ""));
+      if (!target || !receiverName || !newAwb || !ongkir) {
+        skip++;
+        continue;
+      }
+      submitJne(target.ticket, { receiverName, newAwb, ongkir });
+      ok++;
+    }
+    if (ok) toast.success(`${ok} resi JNE berhasil diupdate`);
+    if (skip) toast.error(`${skip} baris dilewati (tiket tidak ditemukan/sudah selesai atau data kurang)`);
+  };
 
   return (
     <div className="space-y-5">
