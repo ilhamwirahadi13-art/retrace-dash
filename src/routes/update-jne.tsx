@@ -76,9 +76,11 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
             <p className="text-xs text-muted-foreground">Nama Penerima Paket</p>
             <p className="text-sm font-medium">{entry.jne.receiverName}</p>
           </div>
-          <div>
+          <div className="sm:col-span-2">
             <p className="text-xs text-muted-foreground">No. Resi Terbaru</p>
-            <p className="text-sm font-medium">{entry.jne.newAwb}</p>
+            <p className="text-2xl font-bold tracking-wide text-brand break-all">
+              {entry.jne.newAwb}
+            </p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Ongkir</p>
