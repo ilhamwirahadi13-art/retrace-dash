@@ -79,6 +79,10 @@ function CaseDetail() {
       toast.error("Status wajib dipilih");
       return;
     }
+    if (!item.adminName) {
+      toast.error("Terima case dulu dan cantumkan nama admin");
+      return;
+    }
     answerCase(item.id, { sku, notes, status: status as TfStatus });
     setSku("");
     setNotes("");
