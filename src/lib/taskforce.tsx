@@ -43,6 +43,16 @@ export const TF_STATUSES = ["Done", "Kirim"] as const;
 
 export type TfStatus = (typeof TF_STATUSES)[number];
 
+/** Alur progress case: dari dibuat CS sampai selesai diproses Tim Gudang. */
+export const TF_PROGRESS = [
+  "Menunggu Diterima",
+  "Diterima",
+  "Sedang Diproses",
+  "Selesai",
+] as const;
+
+export type TfProgress = (typeof TF_PROGRESS)[number];
+
 export type TfMessage = {
   id: string;
   at: string;
