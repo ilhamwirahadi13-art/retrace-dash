@@ -204,8 +204,9 @@ const REQUIRED: (keyof ParsedRequestRow)[] = [
   "customerName",
   "phone",
   "address",
-  "orderNo",
-  "product",
+  "poNumber",
+  "sku",
+  "reshipReason",
 ];
 
 /** Baca file CSV massal menjadi daftar request siap dibuat + daftar error per baris. */
