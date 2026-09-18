@@ -154,6 +154,8 @@ export type ParsedRequestRow = {
   orderNo: string;
   product: string;
   qty: number;
+  reshipReason?: string;
+  complaintLink?: string;
   orderType?: string;
   warehouse?: string;
   agentName?: string;
