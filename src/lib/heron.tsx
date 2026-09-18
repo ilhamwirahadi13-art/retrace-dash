@@ -82,14 +82,13 @@ const g = globalThis as typeof globalThis & {
 const HeronContext: React.Context<HeronValue | null> = (g.__heronContext ??=
   createContext<HeronValue | null>(null));
 
-function pad(n: number, len = 2) {
-  return String(n).padStart(len, "0");
-}
-
-function makeId(existing: HeronCase[], now: Date) {
-  const key = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
-  const count = existing.filter((c) => c.id.startsWith(`HC-${key}-`)).length;
-  return `HC-${key}-${pad(count + 1, 3)}`;
+function makeId(existing: HeronCase[], now: Date, agentName: string) {
+  return makeTicketNo(
+    agentName,
+    "HC",
+    now,
+    existing.map((c) => c.id),
+  );
 }
 
 export function HeronProvider({ children }: { children: ReactNode }) {
