@@ -108,6 +108,7 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
             <Label htmlFor={`awb-${entry.ticket}`}>No. Resi Terbaru</Label>
             <Input
               id={`awb-${entry.ticket}`}
+              className="h-12 text-lg font-semibold tracking-wide"
               value={newAwb}
               onChange={(e) => setNewAwb(e.target.value)}
               placeholder="Contoh: JNE0012345678"
