@@ -117,16 +117,10 @@ function WarehouseDashboard() {
                   <TableCell>
                     <div className="flex justify-end gap-2">
                       {!r.acceptedAt && role === "gudang" ? (
-                        <Button
-                          size="sm"
-                          onClick={() => {
-                            acceptRequest(r.ticket);
-                            toast.success(`Request ${r.ticket} diterima Tim Gudang`);
-                          }}
-                        >
-                          <Check className="size-4" />
-                          Terima
-                        </Button>
+                        <AcceptAdminDialog
+                          ticket={r.ticket}
+                          onAccept={(admin) => acceptRequest(r.ticket, admin)}
+                        />
                       ) : (
                         <StatusActions request={r} compact />
                       )}
