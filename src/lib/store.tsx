@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ACTOR, type Account, type ChatMessage, type ReshipRequest, type Role } from "./types";
 import { StoreContext, type NewRequestInput, type StoreValue } from "./store-context";
+import { makeTicketNo } from "./ticket";
 
 export { useStore } from "./store-context";
 
@@ -15,10 +16,13 @@ function pad(n: number, len = 2) {
   return String(n).padStart(len, "0");
 }
 
-function makeTicket(existing: ReshipRequest[], now: Date) {
-  const key = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
-  const count = existing.filter((r) => r.ticket.startsWith(`RU-${key}-`)).length;
-  return `RU-${key}-${pad(count + 1, 3)}`;
+function makeTicket(existing: ReshipRequest[], now: Date, agentName: string) {
+  return makeTicketNo(
+    agentName,
+    "PU",
+    now,
+    existing.map((r) => r.ticket),
+  );
 }
 
 const DEFAULT_ACCOUNTS: Account[] = [
@@ -140,45 +144,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCurrentAccountIdState((cur) => (cur === id ? null : cur));
   }, []);
 
-  // Request dianggap duplikat jika seluruh isian intinya sama persis
-  // dengan request yang sudah ada dan belum selesai/ditolak.
-  const findDuplicate = useCallback<StoreValue["findDuplicate"]>(
-    (input) => {
-      const norm = (v?: string | number) =>
-        String(v ?? "")
-          .trim()
-          .toLowerCase();
-      const keys = [
-        "customerName",
-        "phone",
-        "address",
-        "orderNo",
-        "product",
-        "qty",
-        "orderType",
-        "warehouse",
-        "agentName",
-        "poNumber",
-        "email",
-        "province",
-        "city",
-        "district",
-        "courier",
-        "awb",
-        "sku",
-        "erpCode",
-        "budgetType",
-        "budgetCode",
-      ] as const;
+  // Nomor order (PO number) yang sama otomatis ditolak.
+  const findByOrderNo = useCallback<StoreValue["findByOrderNo"]>(
+    (orderNo) => {
+      const key = String(orderNo ?? "")
+        .trim()
+        .toLowerCase();
+      if (!key) return null;
       return (
-        requests.find((r) =>
-          keys.every(
-            (k) => norm((input as Record<string, unknown>)[k] as string) === norm(r[k] as string),
-          ),
+        requests.find(
+          (r) =>
+            r.orderNo.trim().toLowerCase() === key ||
+            (r.poNumber ?? "").trim().toLowerCase() === key,
         ) ?? null
       );
     },
     [requests],
+  );
+
+  const findDuplicate = useCallback<StoreValue["findDuplicate"]>(
+    (input) =>
+      findByOrderNo(input.poNumber ?? input.orderNo ?? "") ??
+      findByOrderNo(input.orderNo ?? ""),
+    [findByOrderNo],
   );
 
   const createRequest = useCallback(
@@ -186,7 +174,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const now = new Date();
       let ticket = "";
       setRequests((prev) => {
-        ticket = makeTicket(prev, now);
+        ticket = makeTicket(prev, now, input.agentName ?? actorName);
         const item: ReshipRequest = {
           ...input,
           ticket,
@@ -346,43 +334,41 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [role, actorName, gudangChatMsg],
   );
 
-  const acceptRequest = useCallback<StoreValue["acceptRequest"]>(
-    (ticket) => {
-      const now = new Date().toISOString();
-      setRequests((prev) =>
-        prev.map((r) =>
-          r.ticket === ticket && !r.acceptedAt
-            ? {
-                ...r,
-                acceptedAt: now,
-                acceptedBy: actorName,
-                history: [
-                  ...r.history,
-                  {
-                    at: now,
-                    status: null,
-                    actor: actorName,
-                    role: "gudang" as Role,
-                    note: "Request diterima Tim Gudang",
-                  },
-                ],
-                chat: [
-                  ...(r.chat ?? []),
-                  {
-                    id: `${Date.now()}-accept`,
-                    at: now,
-                    role: "gudang" as Role,
-                    actor: actorName,
-                    text: "Request sudah kami terima dan akan segera diproses.",
-                  },
-                ],
-              }
-            : r,
-        ),
-      );
-    },
-    [actorName],
-  );
+  const acceptRequest = useCallback<StoreValue["acceptRequest"]>((ticket, adminName) => {
+    const now = new Date().toISOString();
+    const admin = adminName.trim();
+    setRequests((prev) =>
+      prev.map((r) =>
+        r.ticket === ticket && !r.acceptedAt
+          ? {
+              ...r,
+              acceptedAt: now,
+              acceptedBy: admin,
+              history: [
+                ...r.history,
+                {
+                  at: now,
+                  status: null,
+                  actor: admin,
+                  role: "gudang" as Role,
+                  note: `Request diterima Tim Gudang oleh Admin ${admin}`,
+                },
+              ],
+              chat: [
+                ...(r.chat ?? []),
+                {
+                  id: `${Date.now()}-accept`,
+                  at: now,
+                  role: "gudang" as Role,
+                  actor: admin,
+                  text: `Request sudah diterima oleh Admin ${admin} dan akan segera diproses.`,
+                },
+              ],
+            }
+          : r,
+      ),
+    );
+  }, []);
 
   const sendMessage = useCallback<StoreValue["sendMessage"]>(
     (ticket, text) => {

@@ -22,6 +22,8 @@ export type NewRequestInput = {
   erpCode?: string;
   budgetType?: string;
   budgetCode?: string;
+  reshipReason?: string;
+  complaintLink?: string;
 };
 
 export type NewAccountInput = {
@@ -36,8 +38,9 @@ export type StoreValue = {
   role: Role;
   setRole: (role: Role) => void;
   createRequest: (input: NewRequestInput) => string;
-  // Mengembalikan request lama yang isinya sama persis (duplikat), jika ada.
-  findDuplicate: (input: NewRequestInput) => ReshipRequest | null;
+  // Request dengan nomor order (PO number) yang sama — dipakai untuk menolak duplikat.
+  findDuplicate: (input: { orderNo?: string; poNumber?: string }) => ReshipRequest | null;
+  findByOrderNo: (orderNo: string) => ReshipRequest | null;
   updateStatus: (
     ticket: string,
     status: Status,
@@ -50,7 +53,8 @@ export type StoreValue = {
     input: { receiverName: string; newAwb: string; ongkir: number },
   ) => void;
   addNote: (ticket: string, note: string) => void;
-  acceptRequest: (ticket: string) => void;
+  // Tim Gudang wajib mencantumkan nama admin saat menerima request.
+  acceptRequest: (ticket: string, adminName: string) => void;
   sendMessage: (ticket: string, text: string) => void;
   // Waktu terakhir chat per tiket dibaca oleh role aktif (key = nomor tiket).
   chatReadAt: Record<string, string>;

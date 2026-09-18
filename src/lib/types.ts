@@ -25,6 +25,27 @@ export const COURIERS = ["JNE", "J&T", "Anteraja", "Internal Kurir", "SPX"] as c
 
 export const BUDGET_TYPES = ["Budget Customer Care"] as const;
 
+/** Alasan pengiriman ulang + kode huruf untuk nomor AWB otomatis. */
+export const RESHIP_REASONS = ["Kurang", "Salah", "Rusak", "Hilang", "Quality"] as const;
+
+export type ReshipReason = (typeof RESHIP_REASONS)[number];
+
+export const REASON_CODE: Record<ReshipReason, string> = {
+  Kurang: "K",
+  Salah: "S",
+  Rusak: "R",
+  Hilang: "H",
+  Quality: "Q",
+};
+
+/** No. AWB otomatis: kode alasan + PO number awal. */
+export function autoAwb(reason: string, poNumber: string): string {
+  const code = REASON_CODE[reason as ReshipReason];
+  const po = poNumber.trim();
+  if (!code || !po) return "";
+  return `${code}${po}`;
+}
+
 export type Role = "cs" | "gudang";
 
 export const POSITIONS = ["Customer Service", "Admin", "Koordinator"] as const;
@@ -87,6 +108,8 @@ export type ReshipRequest = {
   erpCode?: string | undefined;
   budgetType?: string | undefined;
   budgetCode?: string | undefined;
+  reshipReason?: string | undefined; // Kurang / Salah / Rusak / Hilang / Quality
+  complaintLink?: string | undefined; // Link bukti komplain customer (Google Drive dll)
   createdBy?: string | undefined; // id akun pembuat
   createdByName?: string | undefined;
 };
