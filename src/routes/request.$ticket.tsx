@@ -129,10 +129,24 @@ function RequestDetail() {
             {request.warehouse ? <Field label="Warehouse" value={request.warehouse} /> : null}
             {request.agentName ? <Field label="Nama Agent" value={request.agentName} /> : null}
             {request.poNumber ? <Field label="PO Number" value={request.poNumber} /> : null}
-            <Field label="No. Pesanan" value={request.orderNo} />
+            {request.reshipReason ? (
+              <Field label="Pengiriman Ulang Karena" value={request.reshipReason} />
+            ) : null}
+            {request.complaintLink ? (
+              <div className="flex justify-between gap-3 py-1 text-sm">
+                <span className="text-muted-foreground">Bukti Komplain</span>
+                <a
+                  href={request.complaintLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="max-w-[60%] truncate text-right font-medium text-brand underline"
+                >
+                  Buka link
+                </a>
+              </div>
+            ) : null}
             {request.sku ? <Field label="SKU" value={request.sku} /> : null}
             {request.erpCode ? <Field label="ERP Code" value={request.erpCode} /> : null}
-            <Field label="Produk" value={request.product} />
             <Field label="QTY" value={`${request.qty} pcs`} />
             {request.courier ? <Field label="Kurir" value={request.courier} /> : null}
             {request.awb ? <Field label="No. AWB" value={request.awb} /> : null}
