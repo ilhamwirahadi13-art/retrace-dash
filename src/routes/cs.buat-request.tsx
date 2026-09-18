@@ -234,7 +234,7 @@ function CreateRequest() {
         <div>
           <h1 className="text-xl font-bold">Form Pembuatan Request</h1>
           <p className="text-sm text-muted-foreground">
-            Nomor tiket dibuat otomatis dengan format RU-YYYYMMDD-XXX setelah request dikirim.
+            Nomor tiket dibuat otomatis, contoh INK-260918-PU-0001.
           </p>
         </div>
         <Button
