@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ACTOR, type Account, type ChatMessage, type ReshipRequest, type Role } from "./types";
 import { StoreContext, type NewRequestInput, type StoreValue } from "./store-context";
+import { makeTicketNo } from "./ticket";
 
 export { useStore } from "./store-context";
 
@@ -15,10 +16,13 @@ function pad(n: number, len = 2) {
   return String(n).padStart(len, "0");
 }
 
-function makeTicket(existing: ReshipRequest[], now: Date) {
-  const key = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
-  const count = existing.filter((r) => r.ticket.startsWith(`RU-${key}-`)).length;
-  return `RU-${key}-${pad(count + 1, 3)}`;
+function makeTicket(existing: ReshipRequest[], now: Date, agentName: string) {
+  return makeTicketNo(
+    agentName,
+    "PU",
+    now,
+    existing.map((r) => r.ticket),
+  );
 }
 
 const DEFAULT_ACCOUNTS: Account[] = [
