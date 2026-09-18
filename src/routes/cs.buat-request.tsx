@@ -87,6 +87,8 @@ const schema = base.superRefine((v, ctx) => {
 });
 
 const initial = {
+  reshipReason: "",
+  complaintLink: "",
   orderType: "Manual Order",
   warehouse: "DC Ecommerce Tegal",
   agentName: "",
