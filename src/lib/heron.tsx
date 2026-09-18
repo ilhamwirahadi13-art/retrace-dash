@@ -140,7 +140,7 @@ export function HeronProvider({ children }: { children: ReactNode }) {
       const now = new Date();
       let id = "";
       setCases((prev) => {
-        id = makeId(prev, now);
+        id = makeId(prev, now, input.agentName || actorName);
         const item: HeronCase = {
           ...input,
           id,
