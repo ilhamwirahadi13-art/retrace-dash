@@ -151,17 +151,19 @@ function CreateRequest() {
       city: d.city,
       district: d.district,
       courier: d.courier,
-      awb: d.awb ?? "",
+      awb: autoAwb(d.reshipReason, d.poNumber),
       sku: d.sku,
-      erpCode: d.erpCode,
+      erpCode: d.erpCode ?? "",
       budgetType: d.budgetType ?? "",
       budgetCode: d.budgetCode ?? "",
+      reshipReason: d.reshipReason,
+      complaintLink: d.complaintLink,
     };
 
     const duplicate = findDuplicate(payload);
     if (duplicate) {
-      toast.error("Request ditolak: duplikat", {
-        description: `Isian ini sama persis dengan request ${duplicate.ticket}. Silakan cek request tersebut.`,
+      toast.error("Request ditolak: nomor order sudah pernah dibuat", {
+        description: `Nomor order ${payload.orderNo} sudah ada di tiket ${duplicate.ticket} dengan status ${duplicate.status}.`,
         duration: 9000,
         action: {
           label: "Lihat Request",
