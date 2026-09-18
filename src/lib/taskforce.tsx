@@ -176,12 +176,13 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
       const now = new Date();
       let id = "";
       setCases((prev) => {
-        id = makeId(prev, now);
+        id = makeId(prev, now, input.agentName || actorName);
         const item: TfCase = {
           ...input,
           id,
           createdAt: now.toISOString(),
           createdByName: actorName,
+          progress: "Menunggu Diterima",
           chat: [],
         };
         return [item, ...prev];
@@ -189,6 +190,63 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
       return id;
     },
     [actorName],
+  );
+
+  const acceptTfCase = useCallback<TfValue["acceptTfCase"]>((id, adminName) => {
+    const admin = adminName.trim();
+    setCases((prev) =>
+      prev.map((c) =>
+        c.id === id && !c.adminName
+          ? {
+              ...c,
+              adminName: admin,
+              progress: "Diterima" as TfProgress,
+              chat: [
+                ...c.chat,
+                {
+                  id: `${Date.now()}-accept`,
+                  at: new Date().toISOString(),
+                  role: "gudang" as Role,
+                  actor: admin,
+                  text: `Case diterima Tim Gudang oleh Admin ${admin}. Status: Diterima.`,
+                },
+              ],
+            }
+          : c,
+      ),
+    );
+  }, []);
+
+  const setTfProgress = useCallback<TfValue["setTfProgress"]>((id, progress) => {
+    setCases((prev) =>
+      prev.map((c) =>
+        c.id === id
+          ? {
+              ...c,
+              progress,
+              chat: [
+                ...c.chat,
+                {
+                  id: `${Date.now()}-progress`,
+                  at: new Date().toISOString(),
+                  role: "gudang" as Role,
+                  actor: c.adminName || "Tim Gudang",
+                  text: `Status case diperbarui menjadi ${progress}.`,
+                },
+              ],
+            }
+          : c,
+      ),
+    );
+  }, []);
+
+  const findTfByOrderNo = useCallback<TfValue["findTfByOrderNo"]>(
+    (orderNo) => {
+      const key = orderNo.trim().toLowerCase();
+      if (!key) return null;
+      return cases.find((c) => c.orderNo.trim().toLowerCase() === key) ?? null;
+    },
+    [cases],
   );
 
   const answerCase = useCallback<TfValue["answerCase"]>(
