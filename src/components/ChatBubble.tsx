@@ -28,23 +28,30 @@ export function ChatBubble() {
     if (pathname.startsWith("/task-force")) {
       return {
         title: "Task Force Follow Up Case",
-        threads: tfCases.map((c) => ({ id: c.id, messages: c.chat as ChatMsg[] })) as Thread[],
+        // Chat otomatis hilang saat case sudah selesai / close.
+        threads: tfCases
+          .filter((c) => c.progress !== "Selesai" && !c.answeredAt)
+          .map((c) => ({ id: c.id, messages: c.chat as ChatMsg[] })) as Thread[],
         send: sendTfMessage,
       };
     }
     if (pathname.startsWith("/heron")) {
       return {
         title: "Follow Up Case Heron & CCTV",
-        threads: heronCases.map((c) => ({ id: c.id, messages: c.chat as ChatMsg[] })) as Thread[],
+        threads: heronCases
+          .filter((c) => !c.answeredAt)
+          .map((c) => ({ id: c.id, messages: c.chat as ChatMsg[] })) as Thread[],
         send: sendHeronMessage,
       };
     }
     return {
       title: "Pengiriman Ulang",
-      threads: requests.map((r) => ({
-        id: r.ticket,
-        messages: (r.chat ?? []) as ChatMsg[],
-      })) as Thread[],
+      threads: requests
+        .filter((r) => r.status !== "Selesai")
+        .map((r) => ({
+          id: r.ticket,
+          messages: (r.chat ?? []) as ChatMsg[],
+        })) as Thread[],
       send: sendMessage,
     };
   }, [pathname, tfCases, heronCases, requests, sendTfMessage, sendHeronMessage, sendMessage]);
