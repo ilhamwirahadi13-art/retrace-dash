@@ -48,6 +48,7 @@ function HeronDetail() {
   const item = cases.find((c) => c.id === id);
 
   const [link, setLink] = useState("");
+  const [adminName, setAdminName] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [text, setText] = useState("");
