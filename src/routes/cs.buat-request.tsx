@@ -400,16 +400,17 @@ function CreateRequest() {
           <div className="grid gap-4 md:grid-cols-3">
             {renderPick({ label: "Kurir *", field: "courier", options: COURIERS, placeholder: "Pilih kurir" })}
             <div>
-              <Label htmlFor="awb">No. AWB {isSpx ? "(kosongkan untuk SPX)" : "*"}</Label>
+              <Label htmlFor="awb">No. AWB (otomatis)</Label>
               <Input
                 id="awb"
-                className="mt-1.5"
-                placeholder={isSpx ? "Dikosongkan untuk kurir SPX" : "Nomor AWB"}
-                value={form.awb}
-                disabled={isSpx}
-                onChange={(e) => set("awb", e.target.value)}
+                className="mt-1.5 font-medium"
+                placeholder="Terisi dari alasan + PO Number"
+                value={autoAwb(form.reshipReason, form.poNumber)}
+                readOnly
               />
-              {err("awb")}
+              <p className="mt-1 text-xs text-muted-foreground">
+                Kode alasan (K/S/R/H/Q) + PO Number.
+              </p>
             </div>
             <div>
               <Label htmlFor="sku">SKU *</Label>
