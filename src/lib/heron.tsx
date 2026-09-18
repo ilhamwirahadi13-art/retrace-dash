@@ -64,6 +64,8 @@ export type HeronAnswerInput = {
   heronLink?: string | undefined;
   cctvPath?: string | undefined;
   cctvName?: string | undefined;
+  /** Nama admin gudang yang menangani case — wajib. */
+  adminName: string;
 };
 
 type HeronValue = {
@@ -71,6 +73,7 @@ type HeronValue = {
   createCase: (input: NewHeronCaseInput) => string;
   answerCase: (id: string, input: HeronAnswerInput) => void;
   sendHeronMessage: (id: string, text: string) => void;
+  findHeronByOrderNo: (orderNo: string) => HeronCase | null;
 };
 
 const STORAGE_KEY = "heron-cases-v1";
