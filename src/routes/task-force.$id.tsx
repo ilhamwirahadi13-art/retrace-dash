@@ -113,16 +113,29 @@ function CaseDetail() {
             Dibuat {formatDateTime(item.createdAt)} oleh {item.createdByName}
           </p>
         </div>
-        <span
-          className={cn(
-            "rounded-full px-3 py-1 text-xs font-medium",
-            item.status
-              ? "bg-status-done-soft text-status-done"
-              : "bg-status-wait-soft text-status-wait",
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={cn(
+              "rounded-full px-3 py-1 text-xs font-medium",
+              (item.progress ?? "Menunggu Diterima") === "Selesai"
+                ? "bg-status-done-soft text-status-done"
+                : "bg-status-wait-soft text-status-wait",
+            )}
+          >
+            {item.progress ?? "Menunggu Diterima"}
+          </span>
+          {role === "gudang" && !item.adminName && (
+            <AcceptAdminDialog
+              ticket={item.id}
+              onAccept={(admin) => acceptTfCase(item.id, admin)}
+            />
           )}
-        >
-          {item.status ?? "Menunggu Gudang"}
-        </span>
+          {role === "gudang" && item.adminName && item.progress === "Diterima" && (
+            <Button size="sm" variant="outline" onClick={() => setTfProgress(item.id, "Sedang Diproses")}>
+              Mulai Proses
+            </Button>
+          )}
+        </div>
       </div>
 
       <section className="grid gap-4 rounded-xl border border-border bg-background p-5 sm:grid-cols-3">
