@@ -263,11 +263,21 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
           return {
             ...c,
             answeredAt: now,
-            answeredBy: actorName,
+            answeredBy: c.adminName || actorName,
             sku: input.sku,
             warehouseNotes: input.notes,
             status: input.status,
-            chat: [...c.chat, msg(text, "gudang")],
+            progress: "Selesai" as TfProgress,
+            chat: [
+              ...c.chat,
+              {
+                id: `${Date.now()}-answer`,
+                at: now,
+                role: "gudang" as Role,
+                actor: c.adminName || actorName,
+                text: `${text} | Status case: Selesai`,
+              },
+            ],
           };
         }),
       );
