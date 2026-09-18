@@ -202,9 +202,18 @@ export function HeronProvider({ children }: { children: ReactNode }) {
     [msg, role],
   );
 
+  const findHeronByOrderNo = useCallback<HeronValue["findHeronByOrderNo"]>(
+    (orderNo) => {
+      const key = orderNo.trim().toLowerCase();
+      if (!key) return null;
+      return cases.find((c) => c.orderNo.trim().toLowerCase() === key) ?? null;
+    },
+    [cases],
+  );
+
   const value = useMemo<HeronValue>(
-    () => ({ cases, createCase, answerCase, sendHeronMessage }),
-    [cases, createCase, answerCase, sendHeronMessage],
+    () => ({ cases, createCase, answerCase, sendHeronMessage, findHeronByOrderNo }),
+    [cases, createCase, answerCase, sendHeronMessage, findHeronByOrderNo],
   );
 
   return <HeronContext.Provider value={value}>{children}</HeronContext.Provider>;
