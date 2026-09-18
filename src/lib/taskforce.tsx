@@ -283,8 +283,24 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<TfValue>(
-    () => ({ cases, createCase, answerCase, sendTfMessage }),
-    [cases, createCase, answerCase, sendTfMessage],
+    () => ({
+      cases,
+      createCase,
+      answerCase,
+      sendTfMessage,
+      acceptTfCase,
+      setTfProgress,
+      findTfByOrderNo,
+    }),
+    [
+      cases,
+      createCase,
+      answerCase,
+      sendTfMessage,
+      acceptTfCase,
+      setTfProgress,
+      findTfByOrderNo,
+    ],
   );
 
   return <TfContext.Provider value={value}>{children}</TfContext.Provider>;
