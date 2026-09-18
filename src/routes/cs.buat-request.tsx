@@ -350,16 +350,6 @@ function CreateRequest() {
             />
             {err("email")}
           </div>
-          <div>
-            <Label htmlFor="orderNo">No. Pesanan / Resi Awal</Label>
-            <Input
-              id="orderNo"
-              className="mt-1.5"
-              placeholder="#INV123456 (opsional)"
-              value={form.orderNo}
-              onChange={(e) => set("orderNo", e.target.value)}
-            />
-          </div>
         </div>
 
         <div className="border-t border-border pt-5">
