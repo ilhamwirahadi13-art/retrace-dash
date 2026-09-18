@@ -424,11 +424,11 @@ function CreateRequest() {
               {err("sku")}
             </div>
             <div>
-              <Label htmlFor="erpCode">ERP Code *</Label>
+              <Label htmlFor="erpCode">ERP Code (opsional)</Label>
               <Input
                 id="erpCode"
                 className="mt-1.5"
-                placeholder="ERP-001"
+                placeholder="ERP-001 (opsional)"
                 value={form.erpCode}
                 onChange={(e) => set("erpCode", e.target.value)}
               />
