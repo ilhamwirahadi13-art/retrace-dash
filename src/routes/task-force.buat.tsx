@@ -54,7 +54,7 @@ const initial = {
 };
 
 function CreateCase() {
-  const { createCase } = useTaskForce();
+  const { createCase, findTfByOrderNo } = useTaskForce();
   const navigate = useNavigate();
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
