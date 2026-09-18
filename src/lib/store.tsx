@@ -421,6 +421,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setRole,
       createRequest,
       findDuplicate,
+      findByOrderNo,
       updateStatus,
       saveTracking,
       applyJneUpdate,
