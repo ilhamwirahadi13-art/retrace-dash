@@ -4,6 +4,8 @@ import { formatDateTime } from "./format";
 const HEADERS = [
   "No. Tiket",
   "Tanggal",
+  "Alasan Pengiriman Ulang",
+  "Link Bukti Komplain",
   "Tipe Pesanan",
   "Magpie Warehouse",
   "Nama Agent",
