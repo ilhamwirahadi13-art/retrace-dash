@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, Package, ClipboardCheck, Cctv } from "lucide-react";
+import { ArrowLeft, Package, ClipboardCheck, Cctv, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { RequestTable } from "@/components/RequestTable";
 import { MetricCards } from "@/components/MetricCards";
 import { formatDateTime } from "@/lib/format";
