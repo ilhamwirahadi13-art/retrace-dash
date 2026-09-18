@@ -81,6 +81,8 @@ export function requestTemplateCsv(): string {
   const example = [
     "",
     "",
+    "Kurang",
+    "https://drive.google.com/file/contoh",
     "Manual Order",
     "DC Ecommerce Tegal",
     "Rina",
