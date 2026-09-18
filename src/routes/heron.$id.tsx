@@ -117,6 +117,7 @@ function HeronDetail() {
         heronLink: trimmed || undefined,
         cctvPath: path,
         cctvName: name,
+        adminName: adminName.trim(),
       });
       setLink("");
       setFile(null);
