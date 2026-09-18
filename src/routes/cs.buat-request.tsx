@@ -62,20 +62,14 @@ const base = z.object({
   city: z.string().min(1, "Kota/Kabupaten wajib dipilih"),
   district: z.string().min(1, "Kecamatan wajib dipilih"),
   courier: z.string().min(1, "Kurir wajib dipilih"),
-  awb: z.string().trim().max(60).optional(),
   sku: z.string().trim().min(2, "SKU wajib diisi").max(60),
-  erpCode: z.string().trim().min(2, "ERP code wajib diisi").max(60),
+  erpCode: z.string().trim().max(60).optional(),
   qty: z.coerce.number().int().min(1, "QTY minimal 1").max(999),
-  product: z.string().trim().max(100).optional(),
-  orderNo: z.string().trim().max(60).optional(),
   budgetType: z.string().trim().max(60).optional(),
   budgetCode: z.string().trim().max(60).optional(),
 });
 
 const schema = base.superRefine((v, ctx) => {
-  if (v.courier !== "SPX" && !v.awb?.trim()) {
-    ctx.addIssue({ code: "custom", path: ["awb"], message: "No. AWB wajib diisi selain kurir SPX" });
-  }
   if (v.orderType === "Manual Order") {
     if (!v.budgetType?.trim())
       ctx.addIssue({
