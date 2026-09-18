@@ -101,8 +101,8 @@ export function requestTemplateCsv(): string {
     "1",
     "Budget Customer Care",
     "BDG-001",
-    "#INV123456",
-    "Kaos Polos L",
+    "",
+    "",
     "",
     "",
   ];
