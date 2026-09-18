@@ -64,6 +64,8 @@ export type TfMessage = {
 export type TfCase = {
   id: string;
   createdAt: string;
+  progress?: TfProgress | undefined;
+  adminName?: string | undefined;
   orderNo: string;
   marketplace: string;
   brand: string;
