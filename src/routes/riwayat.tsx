@@ -42,10 +42,16 @@ function RiwayatPage() {
   const { cases: tfCases } = useTaskForce();
   const { cases: heronCases } = useHeron();
   const [tab, setTab] = useState<ModuleKey>("pengiriman-ulang");
+  const [q, setQ] = useState("");
+  const key = q.trim().toLowerCase();
+  const matchOrder = (...values: (string | undefined)[]) =>
+    !key || values.some((v) => (v ?? "").toLowerCase().includes(key));
 
-  const mine = requests.filter(
-    (r) => (currentAccount && r.createdBy === currentAccount.id) || r.createdByName === actorName,
-  );
+  const mine = requests
+    .filter(
+      (r) => (currentAccount && r.createdBy === currentAccount.id) || r.createdByName === actorName,
+    )
+    .filter((r) => matchOrder(r.orderNo, r.poNumber, r.ticket));
 
   const activity = requests
     .flatMap((r) =>
