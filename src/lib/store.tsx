@@ -334,43 +334,41 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [role, actorName, gudangChatMsg],
   );
 
-  const acceptRequest = useCallback<StoreValue["acceptRequest"]>(
-    (ticket) => {
-      const now = new Date().toISOString();
-      setRequests((prev) =>
-        prev.map((r) =>
-          r.ticket === ticket && !r.acceptedAt
-            ? {
-                ...r,
-                acceptedAt: now,
-                acceptedBy: actorName,
-                history: [
-                  ...r.history,
-                  {
-                    at: now,
-                    status: null,
-                    actor: actorName,
-                    role: "gudang" as Role,
-                    note: "Request diterima Tim Gudang",
-                  },
-                ],
-                chat: [
-                  ...(r.chat ?? []),
-                  {
-                    id: `${Date.now()}-accept`,
-                    at: now,
-                    role: "gudang" as Role,
-                    actor: actorName,
-                    text: "Request sudah kami terima dan akan segera diproses.",
-                  },
-                ],
-              }
-            : r,
-        ),
-      );
-    },
-    [actorName],
-  );
+  const acceptRequest = useCallback<StoreValue["acceptRequest"]>((ticket, adminName) => {
+    const now = new Date().toISOString();
+    const admin = adminName.trim();
+    setRequests((prev) =>
+      prev.map((r) =>
+        r.ticket === ticket && !r.acceptedAt
+          ? {
+              ...r,
+              acceptedAt: now,
+              acceptedBy: admin,
+              history: [
+                ...r.history,
+                {
+                  at: now,
+                  status: null,
+                  actor: admin,
+                  role: "gudang" as Role,
+                  note: `Request diterima Tim Gudang oleh Admin ${admin}`,
+                },
+              ],
+              chat: [
+                ...(r.chat ?? []),
+                {
+                  id: `${Date.now()}-accept`,
+                  at: now,
+                  role: "gudang" as Role,
+                  actor: admin,
+                  text: `Request sudah diterima oleh Admin ${admin} dan akan segera diproses.`,
+                },
+              ],
+            }
+          : r,
+      ),
+    );
+  }, []);
 
   const sendMessage = useCallback<StoreValue["sendMessage"]>(
     (ticket, text) => {
