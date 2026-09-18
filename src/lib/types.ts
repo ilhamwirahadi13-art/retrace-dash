@@ -108,6 +108,8 @@ export type ReshipRequest = {
   erpCode?: string | undefined;
   budgetType?: string | undefined;
   budgetCode?: string | undefined;
+  reshipReason?: string | undefined; // Kurang / Salah / Rusak / Hilang / Quality
+  complaintLink?: string | undefined; // Link bukti komplain customer (Google Drive dll)
   createdBy?: string | undefined; // id akun pembuat
   createdByName?: string | undefined;
 };
