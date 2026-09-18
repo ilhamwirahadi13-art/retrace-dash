@@ -256,8 +256,30 @@ function CreateRequest() {
       >
         <div className="flex items-center gap-2 text-brand">
           <PackagePlus className="size-5" />
-          <h2 className="text-base font-semibold text-foreground">Data Pesanan</h2>
+          <h2 className="text-base font-semibold text-foreground">Alasan Pengiriman Ulang</h2>
         </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          {renderPick({
+            label: "Pengiriman ulang karena apa? *",
+            field: "reshipReason",
+            options: RESHIP_REASONS,
+            placeholder: "Pilih alasan",
+          })}
+          <div>
+            <Label htmlFor="complaintLink">Link Bukti Customer Complain *</Label>
+            <Input
+              id="complaintLink"
+              className="mt-1.5"
+              placeholder="https://drive.google.com/..."
+              value={form.complaintLink}
+              onChange={(e) => set("complaintLink", e.target.value)}
+            />
+            {err("complaintLink")}
+          </div>
+        </div>
+
+        <h2 className="border-t border-border pt-5 text-base font-semibold">Data Pesanan</h2>
 
         <div className="grid gap-4 md:grid-cols-3">
           {renderPick({
