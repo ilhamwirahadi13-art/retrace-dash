@@ -43,6 +43,8 @@ export function requestsToCsv(rows: ReshipRequest[]): string {
       [
         r.ticket,
         formatDateTime(r.createdAt),
+        r.reshipReason ?? "",
+        r.complaintLink ?? "",
         r.orderType ?? "",
         r.warehouse ?? "",
         r.agentName ?? "",
