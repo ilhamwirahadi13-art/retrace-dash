@@ -173,6 +173,8 @@ export type ParsedRequestRow = {
 };
 
 const COL: Record<string, keyof ParsedRequestRow> = {
+  "alasan pengiriman ulang": "reshipReason",
+  "link bukti komplain": "complaintLink",
   "tipe pesanan": "orderType",
   "magpie warehouse": "warehouse",
   "nama agent": "agentName",
