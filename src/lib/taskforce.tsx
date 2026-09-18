@@ -118,14 +118,13 @@ const g = globalThis as typeof globalThis & {
 const TfContext: React.Context<TfValue | null> = (g.__taskForceContext ??=
   createContext<TfValue | null>(null));
 
-function pad(n: number, len = 2) {
-  return String(n).padStart(len, "0");
-}
-
-function makeId(existing: TfCase[], now: Date) {
-  const key = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
-  const count = existing.filter((c) => c.id.startsWith(`TF-${key}-`)).length;
-  return `TF-${key}-${pad(count + 1, 3)}`;
+function makeId(existing: TfCase[], now: Date, agentName: string) {
+  return makeTicketNo(
+    agentName,
+    "FU",
+    now,
+    existing.map((c) => c.id),
+  );
 }
 
 export function TaskForceProvider({ children }: { children: ReactNode }) {
