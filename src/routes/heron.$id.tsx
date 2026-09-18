@@ -91,6 +91,10 @@ function HeronDetail() {
 
   const submitAnswer = async () => {
     const trimmed = link.trim();
+    if (!adminName.trim()) {
+      toast.error("Nama admin gudang wajib diisi");
+      return;
+    }
     if (!trimmed && !file) {
       toast.error("Isi history Heron atau unggah video CCTV terlebih dahulu");
       return;
