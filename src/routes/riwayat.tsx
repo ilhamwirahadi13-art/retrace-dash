@@ -61,10 +61,12 @@ function RiwayatPage() {
 
   const myTf = tfCases
     .filter((c) => c.createdByName === actorName)
+    .filter((c) => matchOrder(c.orderNo, c.id))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   const myHeron = heronCases
     .filter((c) => c.createdByName === actorName)
+    .filter((c) => matchOrder(c.orderNo, c.id))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return (
