@@ -48,7 +48,7 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
 
 function CaseDetail() {
   const { id } = Route.useParams();
-  const { cases, answerCase, sendTfMessage } = useTaskForce();
+  const { cases, answerCase, sendTfMessage, acceptTfCase, setTfProgress } = useTaskForce();
   const { role } = useStore();
   const item = cases.find((c) => c.id === id);
 
