@@ -217,6 +217,16 @@ function HeronDetail() {
         {role === "gudang" ? (
           <div className="space-y-4">
             <div>
+              <Label htmlFor="adminName">Nama Admin Gudang *</Label>
+              <Input
+                id="adminName"
+                className="mt-1.5"
+                placeholder="Contoh: Rizky"
+                value={adminName}
+                onChange={(e) => setAdminName(e.target.value)}
+              />
+            </div>
+            <div>
               <Label htmlFor="heronLink">History Heron (link)</Label>
               <Input
                 id="heronLink"
