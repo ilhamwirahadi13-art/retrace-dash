@@ -164,18 +164,28 @@ export function HeronProvider({ children }: { children: ReactNode }) {
       setCases((prev) =>
         prev.map((c) => {
           if (c.id !== id) return c;
+          const admin = input.adminName.trim();
           const text =
-            "Jawaban Tim Gudang" +
+            `Jawaban Tim Gudang oleh Admin ${admin}` +
             (input.heronLink?.trim() ? ` | History Heron: ${input.heronLink.trim()}` : "") +
             (input.cctvName ? ` | Video CCTV: ${input.cctvName}` : "");
           return {
             ...c,
             answeredAt: now,
-            answeredBy: actorName,
+            answeredBy: admin,
             heronLink: input.heronLink ?? c.heronLink,
             cctvPath: input.cctvPath ?? c.cctvPath,
             cctvName: input.cctvName ?? c.cctvName,
-            chat: [...c.chat, msg(text, "gudang")],
+            chat: [
+              ...c.chat,
+              {
+                id: `${Date.now()}-answer`,
+                at: now,
+                role: "gudang" as Role,
+                actor: admin,
+                text,
+              },
+            ],
           };
         }),
       );
