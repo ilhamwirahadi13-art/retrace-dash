@@ -234,8 +234,13 @@ export function parseRequestsCsv(text: string): { rows: ParsedRequestRow[]; erro
       continue;
     }
     const qty = Number(obj["qty"] || "1");
+    const po = obj["poNumber"] ?? "";
     rows.push({
       ...(obj as unknown as ParsedRequestRow),
+      // Nomor order & AWB mengikuti PO Number + kode alasan.
+      orderNo: po,
+      product: obj["sku"] ?? "",
+      awb: autoAwb(obj["reshipReason"] ?? "", po),
       qty: Number.isFinite(qty) && qty > 0 ? qty : 1,
     });
   }
