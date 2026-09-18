@@ -194,6 +194,34 @@ function UpdateJnePage() {
         </p>
       </div>
 
+      <section className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background p-4">
+        <p className="mr-auto text-sm font-medium">
+          Update massal resi ({pending.length} tiket belum selesai)
+        </p>
+        <Button variant="outline" size="sm" onClick={downloadTemplate}>
+          <Download className="size-4" />
+          Unduh Template
+        </Button>
+        <Label
+          htmlFor="jne-upload"
+          className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
+        >
+          <Upload className="size-4" />
+          Upload CSV
+        </Label>
+        <Input
+          id="jne-upload"
+          type="file"
+          accept=".csv,text/csv"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void upload(f);
+            e.target.value = "";
+          }}
+        />
+      </section>
+
       {entries.map((entry) => (
         <EntryCard key={entry.ticket} entry={entry} />
       ))}
