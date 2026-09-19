@@ -31,11 +31,11 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-import taskforceLogo from "@/assets/taskforce-logo.png.asset.json";
-import heronLogo from "@/assets/heron-cctv-logo.png.asset.json";
-import reshipLogo from "@/assets/reship-logo.png.asset.json";
-import dispatchedLogo from "@/assets/dispatched-logo.png.asset.json";
-import jneLogo from "@/assets/jne-logo.png.asset.json";
+import taskforceLogo from "@/assets/opt/taskforce-logo.webp";
+import heronLogo from "@/assets/opt/heron-cctv-logo.webp";
+import reshipLogo from "@/assets/opt/reship-logo.webp";
+import dispatchedLogo from "@/assets/opt/dispatched-logo.webp";
+import jneLogo from "@/assets/opt/jne-logo.webp";
 
 type ServiceCard = {
   title: string;

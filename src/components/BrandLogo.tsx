@@ -1,12 +1,15 @@
-import logoAsset from "@/assets/provio-care-cropped.png.asset.json";
+import logoUrl from "@/assets/opt/provio-care-cropped.webp";
 import { cn } from "@/lib/utils";
 
 export function BrandLogo({ className }: { className?: string }) {
   return (
     <img
-      src={logoAsset.url}
+      src={logoUrl}
       alt="Provio Care"
       className={cn("object-contain", className)}
+      loading="eager"
+      fetchPriority="high"
+      decoding="async"
     />
   );
 }
