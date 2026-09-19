@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Plus, ArrowLeft } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { BulkImport } from "@/components/BulkImport";
 import { MetricCards } from "@/components/MetricCards";
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/pengiriman-ulang")({
 function CsDashboard() {
   const { requests } = useStore();
   const [filters, setFilters] = useState(emptyFilters);
-  const rows = applyFilters(requests, filters);
+  const rows = useMemo(() => applyFilters(requests, filters), [requests, filters]);
 
   return (
     <div className="space-y-5">

@@ -7,7 +7,7 @@ import {
   History,
   Home,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -39,10 +39,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     useStore();
   // Tim Gudang: badge lonceng hanya menghitung request masuk yang belum dilihat;
   // begitu lonceng diklik, notifikasi dianggap sudah dibaca.
-  const notifCount =
-    role === "gudang"
-      ? requests.filter((r) => !gudangSeenAt || r.createdAt > gudangSeenAt).length
-      : requests.filter((r) => r.acceptedAt && r.status === "Menunggu Diproses").length;
+  const notifCount = useMemo(
+    () =>
+      role === "gudang"
+        ? requests.filter((r) => !gudangSeenAt || r.createdAt > gudangSeenAt).length
+        : requests.filter((r) => r.acceptedAt && r.status === "Menunggu Diproses").length,
+    [role, requests, gudangSeenAt],
+  );
   const notifTarget = role === "gudang" ? "/gudang" : "/pengiriman-ulang";
 
   const navigate = useNavigate();
