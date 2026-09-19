@@ -127,8 +127,8 @@ function HomePage() {
   return (
     <div className="min-h-screen bg-surface pb-16">
       <section className="relative overflow-hidden border-b border-border bg-background px-6 py-14 text-center md:py-24">
-        <div className="absolute -left-28 -top-28 size-80 rounded-full bg-brand/10 blur-3xl" />
-        <div className="absolute -right-24 top-14 size-72 rounded-full bg-status-ready/10 blur-3xl" />
+        <div className="pointer-events-none absolute -left-28 -top-28 size-80 rounded-full bg-brand/10 blur-2xl [transform:translateZ(0)]" />
+        <div className="pointer-events-none absolute -right-24 top-14 size-72 rounded-full bg-status-ready/10 blur-2xl [transform:translateZ(0)]" />
         <div className="relative">
           <BrandLogo className="mx-auto h-40 w-80 md:h-52 md:w-[28rem]" />
           <h1 className="mt-8 text-5xl font-extrabold tracking-tight text-foreground md:text-6xl">
@@ -154,7 +154,7 @@ function HomePage() {
           {cards.map((card) => {
             const style = ACCENT_STYLES[card.accent];
             const body = (
-              <div className="group flex h-40 flex-row overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl">
+              <div className="group flex h-40 flex-row overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-[transform,box-shadow,border-color] duration-200 will-change-transform hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg">
                 <div
                   className={`relative flex w-40 shrink-0 items-center justify-center ${style.glow}`}
                 >
@@ -162,8 +162,9 @@ function HomePage() {
                     <img
                       src={card.image}
                       alt={card.title}
-                      className="h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-105"
+                      className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-105"
                       loading="lazy"
+                      decoding="async"
                     />
                   ) : (
                     <card.icon className="size-14 text-brand/70" />
