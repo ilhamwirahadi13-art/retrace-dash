@@ -31,11 +31,11 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-import taskforceLogo from "@/assets/taskforce-logo.png.asset.json";
-import heronLogo from "@/assets/heron-cctv-logo.png.asset.json";
-import reshipLogo from "@/assets/reship-logo.png.asset.json";
-import dispatchedLogo from "@/assets/dispatched-logo.png.asset.json";
-import jneLogo from "@/assets/jne-logo.png.asset.json";
+import taskforceLogo from "@/assets/opt/taskforce-logo.webp";
+import heronLogo from "@/assets/opt/heron-cctv-logo.webp";
+import reshipLogo from "@/assets/opt/reship-logo.webp";
+import dispatchedLogo from "@/assets/opt/dispatched-logo.webp";
+import jneLogo from "@/assets/opt/jne-logo.webp";
 
 type ServiceCard = {
   title: string;
@@ -51,7 +51,7 @@ const CARDS: ServiceCard[] = [
     title: "Task Force Follow Up Case",
     description: "Tindak lanjut kasus oleh tim task force hingga tuntas.",
     icon: ClipboardList,
-    image: taskforceLogo.url,
+    image: taskforceLogo,
     to: "/task-force",
     accent: "brand",
   },
@@ -59,7 +59,7 @@ const CARDS: ServiceCard[] = [
     title: "Follow Up Case Heron & CCTV",
     description: "Penelusuran kasus melalui tim Heron dan bukti rekaman CCTV.",
     icon: Cctv,
-    image: heronLogo.url,
+    image: heronLogo,
     to: "/heron",
     accent: "process",
   },
@@ -67,7 +67,7 @@ const CARDS: ServiceCard[] = [
     title: "Pengiriman Ulang",
     description: "Ajukan dan pantau pengiriman ulang barang ke pembeli.",
     icon: Package,
-    image: reshipLogo.url,
+    image: reshipLogo,
     to: "/pengiriman-ulang",
     accent: "ready",
   },
@@ -75,7 +75,7 @@ const CARDS: ServiceCard[] = [
     title: "FU Taskforce Dispatched",
     description: "Request yang sudah dapat nomor resi baru dari Tim Gudang, PIC akun Anda.",
     icon: Truck,
-    image: dispatchedLogo.url,
+    image: dispatchedLogo,
     to: "/dispatched",
     accent: "sent",
   },
@@ -83,7 +83,7 @@ const CARDS: ServiceCard[] = [
     title: "Update JNE",
     description: "Tim JNE mengisi nama penerima, nomor resi terbaru, dan ongkir.",
     icon: FileText,
-    image: jneLogo.url,
+    image: jneLogo,
     to: "/update-jne",
     accent: "done",
   },
