@@ -50,7 +50,7 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
 function CaseDetail() {
   const { id } = Route.useParams();
   const router = useRouter();
-  const { cases, answerCase, sendTfMessage, acceptTfCase, setTfProgress } = useTaskForce();
+  const { cases, hydrated, answerCase, sendTfMessage, acceptTfCase, setTfProgress } = useTaskForce();
   const { role } = useStore();
   const item = cases.find((c) => c.id === id);
 
@@ -64,6 +64,15 @@ function CaseDetail() {
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "nearest" });
   }, [chatLen]);
+
+  if (!hydrated) {
+    return (
+      <div className="flex items-center gap-2 text-sm text-muted-foreground py-8">
+        <Loader2 className="size-4 animate-spin" />
+        Memuat data case...
+      </div>
+    );
+  }
 
   if (!item) {
     return (
