@@ -49,6 +49,7 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
 
 function CaseDetail() {
   const { id } = Route.useParams();
+  const router = useRouter();
   const { cases, answerCase, sendTfMessage, acceptTfCase, setTfProgress } = useTaskForce();
   const { role } = useStore();
   const item = cases.find((c) => c.id === id);
@@ -71,6 +72,27 @@ function CaseDetail() {
         <Button asChild variant="outline">
           <Link to="/task-force">Kembali ke Daftar Case</Link>
         </Button>
+      </div>
+    );
+  }
+
+  if (role === "gudang" && !item.adminName) {
+    return (
+      <div className="flex flex-col items-center gap-4 py-16 text-center">
+        <Button variant="ghost" size="sm" asChild className="w-fit">
+          <Link to="/task-force">
+            <ArrowLeft className="size-4" />
+            Kembali ke Daftar Case
+          </Link>
+        </Button>
+        <div className="rounded-xl border border-status-wait/30 bg-status-wait-soft px-6 py-5 text-sm text-status-wait">
+          <p className="font-semibold">Case {item.id} belum dikerjakan.</p>
+          <p className="mt-1">Tekan tombol Kerjakan untuk membuka detail case ini.</p>
+        </div>
+        <AcceptAdminDialog
+          ticket={item.id}
+          onAccept={(admin) => acceptTfCase(item.id, admin)}
+        />
       </div>
     );
   }
