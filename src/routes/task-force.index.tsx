@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Plus } from "lucide-react";
 import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { Button } from "@/components/ui/button";
