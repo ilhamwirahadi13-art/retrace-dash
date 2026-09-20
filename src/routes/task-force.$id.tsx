@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { ArrowLeft, Send, Warehouse } from "lucide-react";
+import { ArrowLeft, Loader2, Send, Warehouse } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
