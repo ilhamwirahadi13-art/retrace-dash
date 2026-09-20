@@ -53,13 +53,31 @@ function WarehouseDashboard() {
         </p>
       </div>
 
-      {incoming.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
-          <BellRing className="size-4" />
-          <span>
-            <strong>{incoming.length} request baru</strong> dari Customer Service menunggu
-            diterima Tim Gudang.
-          </span>
+      {incoming.length > 0 && role === "gudang" && (
+        <div className="space-y-3 rounded-xl border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
+          <div className="flex items-center gap-3">
+            <BellRing className="size-4" />
+            <span>
+              <strong>{incoming.length} request baru</strong> dari Customer Service menunggu
+              dikerjakan Tim Gudang.
+            </span>
+          </div>
+          <ul className="space-y-2">
+            {incoming.map((r) => (
+              <li
+                key={r.ticket}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background/70 px-3 py-2"
+              >
+                <span className="text-xs">
+                  <strong>{r.ticket}</strong> — {r.customerName} ({r.product})
+                </span>
+                <AcceptAdminDialog
+                  ticket={r.ticket}
+                  onAccept={(admin) => acceptRequest(r.ticket, admin)}
+                />
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
@@ -98,8 +116,17 @@ function WarehouseDashboard() {
                 </TableRow>
               )}
               {rows.map((r) => (
-                <TableRow key={r.ticket}>
-                  <TableCell className="font-medium whitespace-nowrap">{r.ticket}</TableCell>
+                <TableRow key={r.ticket} className={!r.acceptedAt ? "bg-status-wait-soft/40" : undefined}>
+                  <TableCell className="font-medium whitespace-nowrap">
+                    <span className="inline-flex items-center gap-2">
+                      {r.ticket}
+                      {!r.acceptedAt && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-status-issue px-2 py-0.5 text-[10px] font-semibold text-white">
+                          <BellRing className="size-3" /> Baru
+                        </span>
+                      )}
+                    </span>
+                  </TableCell>
                   <TableCell className="whitespace-nowrap">{formatDate(r.createdAt)}</TableCell>
                   <TableCell className="whitespace-nowrap">{r.customerName}</TableCell>
                   <TableCell className="whitespace-nowrap">{r.product}</TableCell>

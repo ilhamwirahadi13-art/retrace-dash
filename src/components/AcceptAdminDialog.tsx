@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Check } from "lucide-react";
+import { Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,9 +47,13 @@ export function AcceptAdminDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {trigger ?? (
-          <Button size="sm">
-            <Check className="size-4" />
-            Terima
+          <Button size="sm" className="relative">
+            <Wrench className="size-4" />
+            Kerjakan
+            <span className="absolute -top-1 -right-1 flex size-2.5">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-status-issue opacity-75" />
+              <span className="relative inline-flex size-2.5 rounded-full bg-status-issue" />
+            </span>
           </Button>
         )}
       </DialogTrigger>
