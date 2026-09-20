@@ -71,6 +71,7 @@ export type HeronAnswerInput = {
 
 type HeronValue = {
   cases: HeronCase[];
+  hydrated: boolean;
   createCase: (input: NewHeronCaseInput) => string;
   answerCase: (id: string, input: HeronAnswerInput) => void;
   sendHeronMessage: (id: string, text: string) => void;
