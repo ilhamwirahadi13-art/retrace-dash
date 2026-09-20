@@ -66,15 +66,9 @@ function WarehouseDashboard() {
             {incoming.map((r) => (
               <li
                 key={r.ticket}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background/70 px-3 py-2"
+                className="rounded-lg bg-background/70 px-3 py-2 text-xs"
               >
-                <span className="text-xs">
-                  <strong>{r.ticket}</strong> — {r.customerName} ({r.product})
-                </span>
-                <AcceptAdminDialog
-                  ticket={r.ticket}
-                  onAccept={(admin) => acceptRequest(r.ticket, admin)}
-                />
+                <strong>{r.ticket}</strong> — {r.customerName} ({r.product})
               </li>
             ))}
           </ul>
@@ -145,23 +139,30 @@ function WarehouseDashboard() {
                   <TableCell>
                     <div className="flex justify-end gap-2">
                       {!r.acceptedAt && role === "gudang" ? (
-                        <AcceptAdminDialog
-                          ticket={r.ticket}
-                          onAccept={(admin) => acceptRequest(r.ticket, admin)}
-                        />
+                        <>
+                          <Button size="sm" variant="outline" disabled title="Kerjakan dulu untuk membuka detail">
+                            Detail
+                          </Button>
+                          <AcceptAdminDialog
+                            ticket={r.ticket}
+                            onAccept={(admin) => acceptRequest(r.ticket, admin)}
+                          />
+                        </>
                       ) : (
-                        <StatusActions request={r} compact />
+                        <>
+                          <StatusActions request={r} compact />
+                          <Button asChild size="sm" variant="ghost">
+                            <Link to="/request/$ticket" params={{ ticket: r.ticket }} hash="chat">
+                              <MessageSquare className="size-4" />
+                            </Link>
+                          </Button>
+                          <Button asChild size="sm" variant="outline">
+                            <Link to="/request/$ticket" params={{ ticket: r.ticket }}>
+                              Detail
+                            </Link>
+                          </Button>
+                        </>
                       )}
-                      <Button asChild size="sm" variant="ghost">
-                        <Link to="/request/$ticket" params={{ ticket: r.ticket }} hash="chat">
-                          <MessageSquare className="size-4" />
-                        </Link>
-                      </Button>
-                      <Button asChild size="sm" variant="outline">
-                        <Link to="/request/$ticket" params={{ ticket: r.ticket }}>
-                          Lihat
-                        </Link>
-                      </Button>
                     </div>
                   </TableCell>
                 </TableRow>
