@@ -1,7 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { ArrowLeft, ExternalLink, Send, Upload, Warehouse } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -43,12 +44,12 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
 
 function HeronDetail() {
   const { id } = Route.useParams();
-  const { cases, answerCase, sendHeronMessage } = useHeron();
+  const router = useRouter();
+  const { cases, answerCase, sendHeronMessage, acceptHeronCase } = useHeron();
   const { role } = useStore();
   const item = cases.find((c) => c.id === id);
 
   const [link, setLink] = useState("");
-  const [adminName, setAdminName] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [text, setText] = useState("");
@@ -85,6 +86,27 @@ function HeronDetail() {
         <Button asChild variant="outline">
           <Link to="/heron">Kembali ke Daftar Case</Link>
         </Button>
+      </div>
+    );
+  }
+
+  if (role === "gudang" && !item.adminName) {
+    return (
+      <div className="flex flex-col items-center gap-4 py-16 text-center">
+        <Button variant="ghost" size="sm" asChild className="w-fit">
+          <Link to="/heron">
+            <ArrowLeft className="size-4" />
+            Kembali ke Daftar Case
+          </Link>
+        </Button>
+        <div className="rounded-xl border border-status-wait/30 bg-status-wait-soft px-6 py-5 text-sm text-status-wait">
+          <p className="font-semibold">Case {item.id} belum dikerjakan.</p>
+          <p className="mt-1">Tekan tombol Kerjakan untuk membuka detail case ini.</p>
+        </div>
+        <AcceptAdminDialog
+          ticket={item.id}
+          onAccept={(admin) => acceptHeronCase(item.id, admin)}
+        />
       </div>
     );
   }
