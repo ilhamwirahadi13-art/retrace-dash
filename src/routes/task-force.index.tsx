@@ -28,6 +28,7 @@ export const Route = createFileRoute("/task-force/")({
 function TaskForceList() {
   const { cases, acceptTfCase } = useTaskForce();
   const { role } = useStore();
+  const navigate = useNavigate();
 
   return (
     <div className="space-y-5">
@@ -103,7 +104,10 @@ function TaskForceList() {
                         <>
                           <AcceptAdminDialog
                             ticket={c.id}
-                            onAccept={(admin) => acceptTfCase(c.id, admin)}
+                            onAccept={(admin) => {
+                              acceptTfCase(c.id, admin);
+                              navigate({ to: "/task-force/$id", params: { id: c.id } });
+                            }}
                           />
                           <Button size="sm" variant="outline" disabled title="Kerjakan dulu untuk membuka detail">
                             Detail

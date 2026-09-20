@@ -28,6 +28,7 @@ export const Route = createFileRoute("/heron/")({
 function HeronList() {
   const { cases, acceptHeronCase } = useHeron();
   const { role } = useStore();
+  const navigate = useNavigate();
 
   return (
     <div className="space-y-5">
@@ -101,7 +102,10 @@ function HeronList() {
                         <>
                           <AcceptAdminDialog
                             ticket={c.id}
-                            onAccept={(admin) => acceptHeronCase(c.id, admin)}
+                            onAccept={(admin) => {
+                              acceptHeronCase(c.id, admin);
+                              navigate({ to: "/heron/$id", params: { id: c.id } });
+                            }}
                           />
                           <Button size="sm" variant="outline" disabled title="Kerjakan dulu untuk membuka detail">
                             Detail
