@@ -44,6 +44,7 @@ export type HeronCase = {
   brand: string;
   agentName: string;
   createdByName: string;
+  adminName?: string | undefined;
   // Jawaban Tim Gudang
   answeredAt?: string | undefined;
   answeredBy?: string | undefined;
@@ -70,9 +71,12 @@ export type HeronAnswerInput = {
 
 type HeronValue = {
   cases: HeronCase[];
+  hydrated: boolean;
   createCase: (input: NewHeronCaseInput) => string;
   answerCase: (id: string, input: HeronAnswerInput) => void;
   sendHeronMessage: (id: string, text: string) => void;
+  /** Tim Gudang menerima case, wajib mencantumkan nama admin. */
+  acceptHeronCase: (id: string, adminName: string) => void;
   findHeronByOrderNo: (orderNo: string) => HeronCase | null;
 };
 
@@ -158,6 +162,30 @@ export function HeronProvider({ children }: { children: ReactNode }) {
     [actorName],
   );
 
+  const acceptHeronCase = useCallback<HeronValue["acceptHeronCase"]>((id, adminName) => {
+    const admin = adminName.trim();
+    setCases((prev) =>
+      prev.map((c) =>
+        c.id === id && !c.adminName
+          ? {
+              ...c,
+              adminName: admin,
+              chat: [
+                ...c.chat,
+                {
+                  id: `${Date.now()}-accept`,
+                  at: new Date().toISOString(),
+                  role: "gudang" as Role,
+                  actor: admin,
+                  text: `Case diterima Tim Gudang oleh Admin ${admin}.`,
+                },
+              ],
+            }
+          : c,
+      ),
+    );
+  }, []);
+
   const answerCase = useCallback<HeronValue["answerCase"]>(
     (id, input) => {
       const now = new Date().toISOString();
@@ -212,8 +240,8 @@ export function HeronProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<HeronValue>(
-    () => ({ cases, createCase, answerCase, sendHeronMessage, findHeronByOrderNo }),
-    [cases, createCase, answerCase, sendHeronMessage, findHeronByOrderNo],
+    () => ({ cases, hydrated, createCase, answerCase, sendHeronMessage, acceptHeronCase, findHeronByOrderNo }),
+    [cases, hydrated, createCase, answerCase, sendHeronMessage, acceptHeronCase, findHeronByOrderNo],
   );
 
   return <HeronContext.Provider value={value}>{children}</HeronContext.Provider>;

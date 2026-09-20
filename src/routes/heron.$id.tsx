@@ -1,7 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ExternalLink, Send, Upload, Warehouse } from "lucide-react";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { ArrowLeft, ExternalLink, Loader2, Send, Upload, Warehouse } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -43,12 +44,12 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
 
 function HeronDetail() {
   const { id } = Route.useParams();
-  const { cases, answerCase, sendHeronMessage } = useHeron();
+  const router = useRouter();
+  const { cases, hydrated, answerCase, sendHeronMessage, acceptHeronCase } = useHeron();
   const { role } = useStore();
   const item = cases.find((c) => c.id === id);
 
   const [link, setLink] = useState("");
-  const [adminName, setAdminName] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [text, setText] = useState("");
@@ -78,6 +79,15 @@ function HeronDetail() {
     };
   }, [cctvPath]);
 
+  if (!hydrated) {
+    return (
+      <div className="flex items-center gap-2 text-sm text-muted-foreground py-8">
+        <Loader2 className="size-4 animate-spin" />
+        Memuat data case...
+      </div>
+    );
+  }
+
   if (!item) {
     return (
       <div className="space-y-4">
@@ -89,10 +99,31 @@ function HeronDetail() {
     );
   }
 
+  if (role === "gudang" && !item.adminName) {
+    return (
+      <div className="flex flex-col items-center gap-4 py-16 text-center">
+        <Button variant="ghost" size="sm" asChild className="w-fit">
+          <Link to="/heron">
+            <ArrowLeft className="size-4" />
+            Kembali ke Daftar Case
+          </Link>
+        </Button>
+        <div className="rounded-xl border border-status-wait/30 bg-status-wait-soft px-6 py-5 text-sm text-status-wait">
+          <p className="font-semibold">Case {item.id} belum dikerjakan.</p>
+          <p className="mt-1">Tekan tombol Kerjakan untuk membuka detail case ini.</p>
+        </div>
+        <AcceptAdminDialog
+          ticket={item.id}
+          onAccept={(admin) => acceptHeronCase(item.id, admin)}
+        />
+      </div>
+    );
+  }
+
   const submitAnswer = async () => {
     const trimmed = link.trim();
-    if (!adminName.trim()) {
-      toast.error("Nama admin gudang wajib diisi");
+    if (!item.adminName) {
+      toast.error("Terima case dulu dan cantumkan nama admin");
       return;
     }
     if (!trimmed && !file) {
@@ -121,7 +152,7 @@ function HeronDetail() {
         heronLink: trimmed || undefined,
         cctvPath: path,
         cctvName: name,
-        adminName: adminName.trim(),
+        adminName: item.adminName,
       });
       setLink("");
       setFile(null);
@@ -222,15 +253,9 @@ function HeronDetail() {
 
         {role === "gudang" ? (
           <div className="space-y-4">
-            <div>
-              <Label htmlFor="adminName">Nama Admin Gudang *</Label>
-              <Input
-                id="adminName"
-                className="mt-1.5"
-                placeholder="Contoh: Rizky"
-                value={adminName}
-                onChange={(e) => setAdminName(e.target.value)}
-              />
+            <div className="rounded-lg bg-muted/50 px-3 py-2">
+              <p className="text-xs text-muted-foreground">Admin Gudang</p>
+              <p className="text-sm font-medium">{item.adminName}</p>
             </div>
             <div>
               <Label htmlFor="heronLink">History Heron (link)</Label>
