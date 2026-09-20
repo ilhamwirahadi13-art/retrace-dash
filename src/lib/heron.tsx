@@ -240,8 +240,8 @@ export function HeronProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<HeronValue>(
-    () => ({ cases, createCase, answerCase, sendHeronMessage, acceptHeronCase, findHeronByOrderNo }),
-    [cases, createCase, answerCase, sendHeronMessage, acceptHeronCase, findHeronByOrderNo],
+    () => ({ cases, hydrated, createCase, answerCase, sendHeronMessage, acceptHeronCase, findHeronByOrderNo }),
+    [cases, hydrated, createCase, answerCase, sendHeronMessage, acceptHeronCase, findHeronByOrderNo],
   );
 
   return <HeronContext.Provider value={value}>{children}</HeronContext.Provider>;
