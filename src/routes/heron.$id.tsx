@@ -45,7 +45,7 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
 function HeronDetail() {
   const { id } = Route.useParams();
   const router = useRouter();
-  const { cases, answerCase, sendHeronMessage, acceptHeronCase } = useHeron();
+  const { cases, hydrated, answerCase, sendHeronMessage, acceptHeronCase } = useHeron();
   const { role } = useStore();
   const item = cases.find((c) => c.id === id);
 
@@ -78,6 +78,15 @@ function HeronDetail() {
       active = false;
     };
   }, [cctvPath]);
+
+  if (!hydrated) {
+    return (
+      <div className="flex items-center gap-2 text-sm text-muted-foreground py-8">
+        <Loader2 className="size-4 animate-spin" />
+        Memuat data case...
+      </div>
+    );
+  }
 
   if (!item) {
     return (
