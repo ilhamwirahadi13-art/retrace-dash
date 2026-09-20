@@ -100,6 +100,7 @@ export type TfAnswerInput = {
 
 type TfValue = {
   cases: TfCase[];
+  hydrated: boolean;
   createCase: (input: NewTfCaseInput) => string;
   answerCase: (id: string, input: TfAnswerInput) => void;
   sendTfMessage: (id: string, text: string) => void;
@@ -295,6 +296,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
   const value = useMemo<TfValue>(
     () => ({
       cases,
+      hydrated,
       createCase,
       answerCase,
       sendTfMessage,
@@ -304,6 +306,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
     }),
     [
       cases,
+      hydrated,
       createCase,
       answerCase,
       sendTfMessage,
