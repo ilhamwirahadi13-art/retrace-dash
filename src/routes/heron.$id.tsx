@@ -113,8 +113,8 @@ function HeronDetail() {
 
   const submitAnswer = async () => {
     const trimmed = link.trim();
-    if (!adminName.trim()) {
-      toast.error("Nama admin gudang wajib diisi");
+    if (!item.adminName) {
+      toast.error("Terima case dulu dan cantumkan nama admin");
       return;
     }
     if (!trimmed && !file) {
@@ -143,7 +143,7 @@ function HeronDetail() {
         heronLink: trimmed || undefined,
         cctvPath: path,
         cctvName: name,
-        adminName: adminName.trim(),
+        adminName: item.adminName,
       });
       setLink("");
       setFile(null);
@@ -244,15 +244,9 @@ function HeronDetail() {
 
         {role === "gudang" ? (
           <div className="space-y-4">
-            <div>
-              <Label htmlFor="adminName">Nama Admin Gudang *</Label>
-              <Input
-                id="adminName"
-                className="mt-1.5"
-                placeholder="Contoh: Rizky"
-                value={adminName}
-                onChange={(e) => setAdminName(e.target.value)}
-              />
+            <div className="rounded-lg bg-muted/50 px-3 py-2">
+              <p className="text-xs text-muted-foreground">Admin Gudang</p>
+              <p className="text-sm font-medium">{item.adminName}</p>
             </div>
             <div>
               <Label htmlFor="heronLink">History Heron (link)</Label>
