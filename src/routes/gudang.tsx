@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { BellRing, Check, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
@@ -40,6 +40,7 @@ export const Route = createFileRoute("/gudang")({
 
 function WarehouseDashboard() {
   const { requests, role, acceptRequest } = useStore();
+  const navigate = useNavigate();
   const incoming = requests.filter((r) => !r.acceptedAt);
   const [filters, setFilters] = useState(emptyFilters);
   const rows = applyFilters(requests, filters);
@@ -142,7 +143,10 @@ function WarehouseDashboard() {
                         <>
                           <AcceptAdminDialog
                             ticket={r.ticket}
-                            onAccept={(admin) => acceptRequest(r.ticket, admin)}
+                            onAccept={(admin) => {
+                              acceptRequest(r.ticket, admin);
+                              navigate({ to: "/request/$ticket", params: { ticket: r.ticket } });
+                            }}
                           />
                           <Button size="sm" variant="outline" disabled title="Kerjakan dulu untuk membuka detail">
                             Detail
