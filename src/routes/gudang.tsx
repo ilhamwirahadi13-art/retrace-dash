@@ -140,13 +140,13 @@ function WarehouseDashboard() {
                     <div className="flex justify-end gap-2">
                       {!r.acceptedAt && role === "gudang" ? (
                         <>
-                          <Button size="sm" variant="outline" disabled title="Kerjakan dulu untuk membuka detail">
-                            Detail
-                          </Button>
                           <AcceptAdminDialog
                             ticket={r.ticket}
                             onAccept={(admin) => acceptRequest(r.ticket, admin)}
                           />
+                          <Button size="sm" variant="outline" disabled title="Kerjakan dulu untuk membuka detail">
+                            Detail
+                          </Button>
                         </>
                       ) : (
                         <>

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Plus } from "lucide-react";
+import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/task-force/")({
 });
 
 function TaskForceList() {
-  const { cases } = useTaskForce();
+  const { cases, acceptTfCase } = useTaskForce();
   const { role } = useStore();
 
   return (
@@ -97,11 +98,25 @@ function TaskForceList() {
                     {formatDateTime(c.createdAt)}
                   </td>
                   <td className="py-2.5">
-                    <Button variant="outline" size="sm" asChild>
-                      <Link to="/task-force/$id" params={{ id: c.id }}>
-                        Detail
-                      </Link>
-                    </Button>
+                    <div className="flex items-center justify-end gap-2">
+                      {role === "gudang" && !c.adminName ? (
+                        <>
+                          <AcceptAdminDialog
+                            ticket={c.id}
+                            onAccept={(admin) => acceptTfCase(c.id, admin)}
+                          />
+                          <Button size="sm" variant="outline" disabled title="Kerjakan dulu untuk membuka detail">
+                            Detail
+                          </Button>
+                        </>
+                      ) : (
+                        <Button variant="outline" size="sm" asChild>
+                          <Link to="/task-force/$id" params={{ id: c.id }}>
+                            Detail
+                          </Link>
+                        </Button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
