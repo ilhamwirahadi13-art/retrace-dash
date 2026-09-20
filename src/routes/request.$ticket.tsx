@@ -62,6 +62,24 @@ function RequestDetail() {
     );
   }
 
+  if (role === "gudang" && !request.acceptedAt) {
+    return (
+      <div className="flex flex-col items-center gap-4 py-16 text-center">
+        <div className="rounded-xl border border-status-wait/30 bg-status-wait-soft px-6 py-5 text-sm text-status-wait">
+          <p className="font-semibold">Request {request.ticket} belum dikerjakan.</p>
+          <p className="mt-1">Tekan tombol Kerjakan untuk membuka detail request ini.</p>
+        </div>
+        <AcceptAdminDialog
+          ticket={request.ticket}
+          onAccept={(admin) => acceptRequest(request.ticket, admin)}
+        />
+        <Button variant="outline" size="sm" onClick={() => router.history.back()}>
+          <ArrowLeft className="size-4" /> Kembali
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
