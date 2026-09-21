@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Check, Download, Upload } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import * as XLSX from "xlsx";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -141,7 +142,7 @@ function UpdateJnePage() {
   const { requests } = useStore();
   const pending = entries.filter((e) => !e.jne);
 
-  /** Template berisi resi pengiriman ulang dari CS dan nama penerima, bukan nomor tiket. */
+  /** Template Excel berisi resi pengiriman ulang dari CS dan nama penerima, bukan nomor tiket. */
   const downloadTemplate = () => {
     const rows = [
       ["No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir"],
@@ -150,23 +151,36 @@ function UpdateJnePage() {
         return [r?.awb ?? "", r?.customerName ?? "", "", ""];
       }),
     ];
-    const csv = rows.map((r) => r.join(";")).join("\n");
-    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "template-update-jne.csv";
-    a.click();
-    URL.revokeObjectURL(url);
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws["!cols"] = [{ wch: 28 }, { wch: 24 }, { wch: 20 }, { wch: 12 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Update JNE");
+    XLSX.writeFile(wb, "template-update-jne.xlsx");
   };
 
   const upload = async (file: File) => {
-    const text = await file.text();
-    const lines = text.replace(/^\uFEFF/, "").trim().split(/\r?\n/).slice(1);
+    let lines: string[][];
+    if (/\.xlsx?$/i.test(file.name)) {
+      const wb = XLSX.read(await file.arrayBuffer());
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      lines = (XLSX.utils.sheet_to_json(ws, { header: 1 }) as unknown[][])
+        .slice(1)
+        .map((row) => (row as unknown[]).map((c) => String(c ?? "").trim()));
+    } else {
+      const text = await file.text();
+      lines = text
+        .replace(/^﻿/, "")
+        .trim()
+        .split(/\r?\n/)
+        .slice(1)
+        .map((line) =>
+          line.split(line.includes(";") ? ";" : ",").map((c) => c.trim().replace(/^"|"$/g, "")),
+        );
+    }
     let ok = 0;
     let skip = 0;
-    for (const line of lines) {
-      if (!line.trim()) continue;
-      const cols = line.split(line.includes(";") ? ";" : ",").map((c) => c.trim().replace(/^"|"$/g, ""));
+    for (const cols of lines) {
+      if (!cols || !cols.some((c) => c)) continue;
       const [resiPengirimanUlang, receiverName, newAwb, ongkirRaw] = cols;
       const target = pending.find((e) => {
         const r = requests.find((req) => req.ticket === e.ticket);
@@ -214,12 +228,12 @@ function UpdateJnePage() {
           className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
         >
           <Upload className="size-4" />
-          Upload CSV
+          Upload Excel / CSV
         </Label>
         <Input
           id="jne-upload"
           type="file"
-          accept=".csv,text/csv"
+          accept=".xlsx,.xls,.csv"
           className="hidden"
           onChange={(e) => {
             const f = e.target.files?.[0];
