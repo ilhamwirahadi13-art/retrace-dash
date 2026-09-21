@@ -358,7 +358,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                   at: now,
                   role: "gudang" as Role,
                   actor: admin,
-                  text: `Request sudah diterima oleh Admin ${admin} dan akan segera diproses.`,
+                  text: `Last Update By ${admin}`,
+                },
+                {
+                  id: `${Date.now()}-progress`,
+                  at: now,
+                  role: "gudang" as Role,
+                  actor: admin,
+                  text: `On progres by ${admin}`,
                 },
               ],
             }
