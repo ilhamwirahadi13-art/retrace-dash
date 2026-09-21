@@ -415,7 +415,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => ({
       requests,
       role,
-      setRole,
       createRequest,
       findDuplicate,
       findByOrderNo,
@@ -439,7 +438,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [
       requests,
       role,
-      setRole,
       createRequest,
       updateStatus,
       saveTracking,
