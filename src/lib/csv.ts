@@ -136,7 +136,7 @@ export function requestTemplateCsv(): string {
   const example = [
     "",
     "",
-    "Kurang",
+    "Produk Kurang",
     "https://drive.google.com/file/contoh",
     "Manual Order",
     "DC Ecommerce Tegal",
@@ -154,7 +154,7 @@ export function requestTemplateCsv(): string {
     "SKU-001",
     "ERP-001",
     "1",
-    "Budget Customer Care",
+    "Customer Care",
     "BDG-001",
     "",
     "",

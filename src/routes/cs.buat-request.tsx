@@ -114,7 +114,7 @@ const initial = {
   qty: "1",
   product: "",
   orderNo: "",
-  budgetType: "Budget Customer Care",
+  budgetType: "Customer Care",
   budgetCode: "",
 };
 
