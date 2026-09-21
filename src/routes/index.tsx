@@ -83,7 +83,7 @@ const CARDS: ServiceCard[] = [
   },
   {
     title: "FU Taskforce Dispatched",
-    description: "Request yang sudah dapat nomor resi baru dari Tim Gudang, PIC akun Anda.",
+    description: "Sudah Terdispatch! Jangan Terlewat",
     icon: Truck,
     image: dispatchedLogo,
     to: "/dispatched",
