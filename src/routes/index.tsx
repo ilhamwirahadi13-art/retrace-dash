@@ -92,7 +92,7 @@ const CARDS: ServiceCard[] = [
   },
   {
     title: "Update JNE",
-    description: "Tim JNE mengisi nama penerima, nomor resi terbaru, dan ongkir.",
+    description: "No Update? No Problem, Kita Pantau!",
     icon: FileText,
     image: jneLogo,
     to: "/update-jne",
