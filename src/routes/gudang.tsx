@@ -49,7 +49,7 @@ function WarehouseDashboard() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-bold">Dashboard Gudang</h1>
+        <h1 className="text-xl font-bold">Dashboard Operasional</h1>
         <p className="text-sm text-muted-foreground">
           Melihat request yang masuk dan melakukan proses pengiriman ulang.
         </p>
