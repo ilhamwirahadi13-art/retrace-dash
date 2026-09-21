@@ -51,7 +51,7 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
       return;
     }
     submitJne(entry.ticket, {
-      receiverName: receiverName.trim(),
+      receiverName: receiver,
       newAwb: newAwb.trim(),
       ongkir: nominal,
     });
