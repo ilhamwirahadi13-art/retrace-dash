@@ -409,7 +409,7 @@ function CreateRequest() {
                 readOnly
               />
               <p className="mt-1 text-xs text-muted-foreground">
-                Kode alasan (K/S/R/H/Q) + PO Number.
+                {"\n"}
               </p>
             </div>
             <div>
