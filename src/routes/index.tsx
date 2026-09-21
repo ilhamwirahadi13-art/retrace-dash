@@ -74,7 +74,7 @@ const CARDS: ServiceCard[] = [
   },
   {
     title: "Pengiriman Ulang",
-    description: "Ajukan dan pantau pengiriman ulang barang ke pembeli.",
+    description: "Paket Balik? Kita Balikin Lagi!",
     icon: Package,
     image: reshipLogo,
     to: "/pengiriman-ulang",
