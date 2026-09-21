@@ -61,7 +61,7 @@ function DispatchedPage() {
               <tr className="border-b border-border text-left text-xs text-muted-foreground">
                 <th className="py-2 pr-3 font-medium">No. Tiket</th>
                 <th className="py-2 pr-3 font-medium">Pembeli</th>
-                <th className="py-2 pr-3 font-medium">No. Resi Baru</th>
+                <th className="py-2 pr-3 text-lg font-semibold">No. Resi Baru</th>
                 <th className="py-2 pr-3 font-medium">PIC</th>
                 <th className="py-2 pr-3 font-medium">Status</th>
                 <th className="py-2 pr-3 font-medium">Dibuat</th>
@@ -75,7 +75,7 @@ function DispatchedPage() {
                   <tr key={r.ticket} className="border-b border-border/60 last:border-0">
                     <td className="py-2.5 pr-3 font-medium">{r.ticket}</td>
                     <td className="py-2.5 pr-3">{r.customerName}</td>
-                    <td className="py-2.5 pr-3">{r.trackingNo}</td>
+                    <td className="py-2.5 pr-3 text-lg font-bold">{r.trackingNo}</td>
                     <td className="py-2.5 pr-3">{entry?.pic ?? actorName}</td>
                     <td className="py-2.5 pr-3">
                       <span className="rounded-full bg-status-done-soft px-2.5 py-1 text-xs font-medium text-status-done">
