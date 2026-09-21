@@ -8,7 +8,7 @@ import { useStore } from "@/lib/store";
 import type { ReshipRequest } from "@/lib/types";
 
 export function LiveChat({ request }: { request: ReshipRequest }) {
-  const { role, sendMessage } = useStore();
+  const { role, sendMessage, actorName } = useStore();
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const messages = request.chat ?? [];
@@ -33,7 +33,7 @@ export function LiveChat({ request }: { request: ReshipRequest }) {
         </div>
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <span className="size-2 rounded-full bg-status-done" />
-          Anda sebagai {role === "cs" ? "Customer Service" : "Tim Gudang"}
+          Anda sebagai {actorName}
         </span>
       </div>
 

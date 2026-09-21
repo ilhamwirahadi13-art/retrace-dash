@@ -51,7 +51,7 @@ function CaseDetail() {
   const { id } = Route.useParams();
   const router = useRouter();
   const { cases, hydrated, answerCase, sendTfMessage, acceptTfCase, setTfProgress } = useTaskForce();
-  const { role } = useStore();
+  const { role, actorName } = useStore();
   const item = cases.find((c) => c.id === id);
 
   const [sku, setSku] = useState("");
@@ -260,7 +260,7 @@ function CaseDetail() {
           </div>
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span className="size-2 rounded-full bg-status-done" />
-            Anda sebagai {role === "cs" ? "Customer Service" : "Tim Gudang"}
+            Anda sebagai {actorName}
           </span>
         </div>
 
