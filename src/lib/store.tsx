@@ -218,7 +218,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             role === "gudang"
               ? `Status diperbarui: ${status}` +
                 (opts?.note ? ` — ${opts.note}` : "") +
-                (opts?.trackingNo ? ` (Resi: ${opts.trackingNo})` : "")
+                (opts?.trackingNo ? ` (Resi: ${opts.trackingNo})` : "") +
+                ` — Last Update By ${actorName}`
               : null;
           return {
             ...r,
@@ -265,7 +266,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                   role === "gudang"
                     ? [
                         ...(r.chat ?? []),
-                        gudangChatMsg(`Nomor resi pengiriman ulang disimpan: ${trackingNo}`),
+                        gudangChatMsg(
+                          `Nomor resi pengiriman ulang disimpan: ${trackingNo} — Last Update By ${actorName}`,
+                        ),
                       ]
                     : r.chat,
               }
@@ -281,7 +284,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const now = new Date().toISOString();
       const text =
         `Update dari Tim JNE — Nama penerima: ${input.receiverName} | ` +
-        `No. resi terbaru: ${input.newAwb} | Ongkir: Rp${input.ongkir.toLocaleString("id-ID")}`;
+        `No. resi terbaru: ${input.newAwb} | Ongkir: Rp${input.ongkir.toLocaleString("id-ID")}` +
+        ` — Last Update By ${actorName}`;
       setRequests((prev) =>
         prev.map((r) =>
           r.ticket === ticket
@@ -355,13 +359,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 ...(r.chat ?? []),
                 {
                   id: `${Date.now()}-accept`,
-                  at: now,
-                  role: "gudang" as Role,
-                  actor: admin,
-                  text: `Last Update By ${admin}`,
-                },
-                {
-                  id: `${Date.now()}-progress`,
                   at: now,
                   role: "gudang" as Role,
                   actor: admin,

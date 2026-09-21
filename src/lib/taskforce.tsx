@@ -210,13 +210,6 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
                   at: new Date().toISOString(),
                   role: "gudang" as Role,
                   actor: admin,
-                  text: `Last Update By ${admin}`,
-                },
-                {
-                  id: `${Date.now()}-progress`,
-                  at: new Date().toISOString(),
-                  role: "gudang" as Role,
-                  actor: admin,
                   text: `On progres by ${admin}`,
                 },
               ],
@@ -240,7 +233,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
                   at: new Date().toISOString(),
                   role: "gudang" as Role,
                   actor: c.adminName || "Tim Gudang",
-                  text: `Status case diperbarui menjadi ${progress}.`,
+                  text: `Status case diperbarui menjadi ${progress} — Last Update By ${c.adminName || "Tim Gudang"}`,
                 },
               ],
             }
@@ -283,7 +276,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
                 at: now,
                 role: "gudang" as Role,
                 actor: c.adminName || actorName,
-                text: `${text} | Status case: Selesai`,
+                text: `${text} | Status case: Selesai — Last Update By ${c.adminName || actorName}`,
               },
             ],
           };
