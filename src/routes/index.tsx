@@ -7,10 +7,20 @@ import {
   FileText,
   Search,
   ArrowRight,
+  UserRound,
 } from "lucide-react";
 import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { useStore } from "@/lib/store";
+import type { Position } from "@/lib/types";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export const Route = createFileRoute("/")({
   head: () => ({
