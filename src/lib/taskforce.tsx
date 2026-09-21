@@ -210,13 +210,6 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
                   at: new Date().toISOString(),
                   role: "gudang" as Role,
                   actor: admin,
-                  text: `Last Update By ${admin}`,
-                },
-                {
-                  id: `${Date.now()}-progress`,
-                  at: new Date().toISOString(),
-                  role: "gudang" as Role,
-                  actor: admin,
                   text: `On progres by ${admin}`,
                 },
               ],
