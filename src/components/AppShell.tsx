@@ -59,7 +59,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="border-b border-sidebar-border px-4 py-4">
           <BrandLogo className="h-16 w-40 object-left" />
           <p className="mt-1 pl-2 text-xs font-medium text-muted-foreground">
-            {role === "cs" ? "Customer Service" : "Tim Gudang"}
+            {role === "cs" ? "Customer Service" : "Admin Fulfillment"}
           </p>
         </div>
         <nav className="flex flex-col gap-1 px-3 py-2">
