@@ -138,13 +138,17 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
 
 function UpdateJnePage() {
   const { entries, submitJne } = useDispatchFlow();
+  const { requests } = useStore();
   const pending = entries.filter((e) => !e.jne);
 
-  /** Template hanya berisi tiket yang belum selesai diupdate. */
+  /** Template berisi resi pengiriman ulang dari CS dan nama penerima, bukan nomor tiket. */
   const downloadTemplate = () => {
     const rows = [
-      ["No Tiket", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir"],
-      ...pending.map((e) => [e.ticket, "", "", ""]),
+      ["No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir"],
+      ...pending.map((e) => {
+        const r = requests.find((req) => req.ticket === e.ticket);
+        return [r?.awb ?? "", r?.customerName ?? "", "", ""];
+      }),
     ];
     const csv = rows.map((r) => r.join(";")).join("\n");
     const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }));
@@ -163,8 +167,11 @@ function UpdateJnePage() {
     for (const line of lines) {
       if (!line.trim()) continue;
       const cols = line.split(line.includes(";") ? ";" : ",").map((c) => c.trim().replace(/^"|"$/g, ""));
-      const [ticket, receiverName, newAwb, ongkirRaw] = cols;
-      const target = pending.find((e) => e.ticket === ticket);
+      const [resiPengirimanUlang, receiverName, newAwb, ongkirRaw] = cols;
+      const target = pending.find((e) => {
+        const r = requests.find((req) => req.ticket === e.ticket);
+        return r?.awb === resiPengirimanUlang;
+      });
       const ongkir = Number((ongkirRaw ?? "").replace(/[^\d]/g, ""));
       if (!target || !receiverName || !newAwb || !ongkir) {
         skip++;
@@ -174,7 +181,7 @@ function UpdateJnePage() {
       ok++;
     }
     if (ok) toast.success(`${ok} resi JNE berhasil diupdate`);
-    if (skip) toast.error(`${skip} baris dilewati (tiket tidak ditemukan/sudah selesai atau data kurang)`);
+    if (skip) toast.error(`${skip} baris dilewati (resi tidak ditemukan/sudah selesai atau data kurang)`);
   };
 
   return (
