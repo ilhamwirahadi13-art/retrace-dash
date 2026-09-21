@@ -41,7 +41,7 @@ function TaskForceList() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold">Task Force Follow Up Case</h1>
+          <h1 className="text-xl font-bold">Follow Up Case Customer</h1>
           <p className="text-sm text-muted-foreground">
             {role === "cs"
               ? "Buat case baru dan pantau disini yaa."
@@ -70,7 +70,7 @@ function TaskForceList() {
                 <th className="py-2 pr-3 font-medium">Brand</th>
                 <th className="py-2 pr-3 font-medium">Agent</th>
                 <th className="py-2 pr-3 font-medium">Kategori</th>
-                <th className="py-2 pr-3 font-medium">Status Gudang</th>
+                <th className="py-2 pr-3 font-medium">Warehouse Status</th>
                 <th className="py-2 pr-3 font-medium">Dibuat</th>
                 <th className="py-2 font-medium" />
               </tr>
