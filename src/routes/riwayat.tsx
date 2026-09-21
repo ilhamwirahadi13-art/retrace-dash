@@ -15,7 +15,7 @@ type ModuleKey = "pengiriman-ulang" | "task-force" | "heron";
 
 export const Route = createFileRoute("/riwayat")({
   validateSearch: (search: Record<string, unknown>): { modul?: ModuleKey } => {
-    const m = search.modul;
+    const m = search["modul"];
     return m === "pengiriman-ulang" || m === "task-force" || m === "heron"
       ? { modul: m }
       : {};
