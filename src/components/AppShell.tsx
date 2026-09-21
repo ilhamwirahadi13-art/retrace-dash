@@ -4,8 +4,9 @@ import { useMemo, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { BrandLogo } from "@/components/BrandLogo";
+import type { Role } from "@/lib/types";
 
-const MENUS: Record<Role, { label: string; to: string; icon: typeof LayoutDashboard }[]> = {
+const MENUS: Record<Role, { label: string; to: string; icon: typeof Home }[]> = {
   cs: [
     { label: "Halaman Utama", to: "/", icon: Home },
     { label: "Riwayat Saya", to: "/riwayat", icon: History },
@@ -95,28 +96,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               <div className="leading-tight">
                 <p className="text-sm font-medium">{actorName}</p>
                 <p className="text-[11px] text-muted-foreground">
-                  {currentAccount?.position ?? (role === "cs" ? "Customer Service" : "Tim Gudang")}
+                  {currentAccount?.position ?? (role === "cs" ? "Customer Service" : "Admin Fulfillment")}
                 </p>
               </div>
             </div>
-            <Select
-              value={role}
-              onValueChange={(v) => {
-                const next = v as Role;
-                setRole(next);
-                // Tetap di halaman utama jika sedang di sana; selain itu arahkan ke dashboard peran.
-                const target = pathname === "/" ? "/" : next === "cs" ? "/pengiriman-ulang" : "/gudang";
-                navigate({ to: target });
-              }}
-            >
-              <SelectTrigger className="w-[170px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="cs">Customer Service</SelectItem>
-                <SelectItem value="gudang">Tim Gudang</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
         </header>
 
