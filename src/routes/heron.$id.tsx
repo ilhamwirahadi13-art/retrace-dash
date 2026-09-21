@@ -285,7 +285,7 @@ function HeronDetail() {
             <div className="flex justify-end">
               <Button onClick={submitAnswer} disabled={saving}>
                 <Upload className="size-4" />
-                {saving ? "Mengunggah..." : "Submit Jawaban"}
+                {saving ? "Mengunggah..." : "Submit Attachment"}
               </Button>
             </div>
           </div>
