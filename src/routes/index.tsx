@@ -48,6 +48,7 @@ import dispatchedLogo from "@/assets/opt/dispatched-logo.webp";
 import jneLogo from "@/assets/opt/jne-logo.webp";
 
 type ServiceCard = {
+  key: CardKey;
   title: string;
   description: string;
   icon: LucideIcon;
