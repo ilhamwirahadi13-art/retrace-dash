@@ -34,6 +34,7 @@ function AccountForm({ position }: { position: Position }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
 
   function submit() {
     if (name.trim().length < 3) {
