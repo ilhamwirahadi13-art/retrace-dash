@@ -32,6 +32,12 @@ export function StatusActions({
   if (role !== "gudang") return null;
 
   const target = request.status === "Kendala" ? "Sedang Diproses" : nextStatus(request.status);
+  const nextButtonClass: Record<string, string> = {
+    "Sedang Diproses": "bg-status-process text-primary-foreground hover:bg-status-process/90",
+    "Siap Kirim": "bg-status-ready text-primary-foreground hover:bg-status-ready/90",
+    Dikirim: "bg-status-sent text-primary-foreground hover:bg-status-sent/90",
+    Selesai: "bg-status-done text-primary-foreground hover:bg-status-done/90",
+  };
   const needsTracking = target === "Dikirim";
 
   const confirmNext = () => {
@@ -65,13 +71,22 @@ export function StatusActions({
   return (
     <>
       {target && (
-        <Button size="sm" onClick={() => setOpenNext(true)}>
+        <Button
+          size="sm"
+          className={nextButtonClass[target] ?? ""}
+          onClick={() => setOpenNext(true)}
+        >
           {compact ? "Proses" : `Ubah ke ${target}`}
           <ArrowRight className="size-4" />
         </Button>
       )}
       {request.status !== "Kendala" && request.status !== "Selesai" && (
-        <Button size="sm" variant="outline" onClick={() => setOpenIssue(true)}>
+        <Button
+          size="sm"
+          variant="outline"
+          className="border-status-issue/40 text-status-issue hover:bg-status-issue-soft hover:text-status-issue"
+          onClick={() => setOpenIssue(true)}
+        >
           <AlertTriangle className="size-4" />
           {compact ? "" : "Kendala"}
         </Button>
