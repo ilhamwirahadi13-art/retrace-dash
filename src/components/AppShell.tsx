@@ -102,6 +102,18 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </p>
               </div>
             </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Keluar"
+              title="Keluar"
+              onClick={() => {
+                setCurrentAccountId(null);
+                navigate({ to: "/login", replace: true });
+              }}
+            >
+              <LogOut className="size-4" />
+            </Button>
           </div>
         </header>
 
