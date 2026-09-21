@@ -74,7 +74,12 @@ export function StatusActions({
         <Button
           size="sm"
           className={nextButtonClass[target] ?? ""}
-          onClick={() => setOpenNext(true)}
+          onClick={() => {
+            if (needsTracking && !tracking.trim()) {
+              setTracking(request.trackingNo ?? request.awb ?? "");
+            }
+            setOpenNext(true);
+          }}
         >
           {compact ? "Proses" : `Ubah ke ${target}`}
           <ArrowRight className="size-4" />
@@ -110,6 +115,12 @@ export function StatusActions({
                 value={tracking}
                 onChange={(e) => setTracking(e.target.value)}
               />
+              {request.awb && (
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  Otomatis terisi dari AWB ({request.awb}) — kode alasan + PO Number. Ubah jika
+                  resi berbeda.
+                </p>
+              )}
             </div>
           )}
           <DialogFooter>
