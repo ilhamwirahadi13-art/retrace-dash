@@ -30,6 +30,7 @@ export type NewAccountInput = {
   name: string;
   email: string;
   phone?: string | undefined;
+  password?: string | undefined;
   position: Position;
 };
 

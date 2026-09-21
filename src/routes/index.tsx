@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import {
   ClipboardList,
   Cctv,
@@ -149,6 +149,11 @@ function HomePage() {
   const [query, setQuery] = useState("");
   const { accounts, currentAccount, setCurrentAccountId } = useStore();
   const q = query.trim().toLowerCase();
+
+  // Belum login -> tampilan awal adalah halaman masuk email & password.
+  if (!currentAccount) {
+    return <Navigate to="/login" />;
+  }
 
   // Kartu yang tampil mengikuti hak akses posisi akun aktif.
   const allowed = currentAccount ? POSITION_ACCESS[currentAccount.position] : null;

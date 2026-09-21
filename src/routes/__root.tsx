@@ -135,8 +135,8 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  // Hanya Halaman Utama yang tampil polos tanpa sidebar/header.
-  const bare = pathname === "/";
+  // Halaman Utama & Login tampil polos tanpa sidebar/header.
+  const bare = pathname === "/" || pathname === "/login";
 
   return (
     <QueryClientProvider client={queryClient}>
