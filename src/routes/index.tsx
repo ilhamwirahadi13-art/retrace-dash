@@ -56,7 +56,7 @@ type ServiceCard = {
 const CARDS: ServiceCard[] = [
   {
     title: "Task Force Follow Up Case",
-    description: "Tindak lanjut kasus oleh tim task force hingga tuntas.",
+    description: "Case Belum Close? Gas follow Up!",
     icon: ClipboardList,
     image: taskforceLogo,
     to: "/task-force",
