@@ -69,7 +69,7 @@ function HeronList() {
                 <th className="py-2 pr-3 font-medium">Marketplace</th>
                 <th className="py-2 pr-3 font-medium">Brand</th>
                 <th className="py-2 pr-3 font-medium">Agent</th>
-                <th className="py-2 pr-3 font-medium">Status</th>
+                <th className="py-2 pr-3 font-medium">Status Case</th>
                 <th className="py-2 pr-3 font-medium">Dibuat</th>
                 <th className="py-2 font-medium" />
               </tr>
