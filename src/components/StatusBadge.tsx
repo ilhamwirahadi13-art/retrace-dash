@@ -2,6 +2,8 @@ import { cn } from "@/lib/utils";
 import { statusClass, type Status } from "@/lib/types";
 
 export function StatusBadge({ status, className }: { status: Status; className?: string }) {
+  const label = status === "Menunggu Diproses" ? "Waiting" : status === "Selesai" ? "Done" : status;
+
   return (
     <span
       className={cn(
@@ -10,7 +12,7 @@ export function StatusBadge({ status, className }: { status: Status; className?:
         className,
       )}
     >
-      {status}
+      {label}
     </span>
   );
 }
