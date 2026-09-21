@@ -74,7 +74,12 @@ export function StatusActions({
         <Button
           size="sm"
           className={nextButtonClass[target] ?? ""}
-          onClick={() => setOpenNext(true)}
+          onClick={() => {
+            if (needsTracking && !tracking.trim()) {
+              setTracking(request.trackingNo ?? request.awb ?? "");
+            }
+            setOpenNext(true);
+          }}
         >
           {compact ? "Proses" : `Ubah ke ${target}`}
           <ArrowRight className="size-4" />
