@@ -103,16 +103,24 @@ const CARDS: ServiceCard[] = [
     accent: "done",
     key: "jne",
   },
+  {
+    title: "Monitoring Akun",
+    description: "Pantau dan kelola akun Provio Care beserta posisi dan hak aksesnya.",
+    icon: UserRound,
+    to: "/akun",
+    accent: "brand",
+    key: "monitoring",
+  },
 ];
 
-type CardKey = "task-force" | "heron" | "reship" | "dispatched" | "jne";
+type CardKey = "task-force" | "heron" | "reship" | "dispatched" | "jne" | "monitoring";
 
 const POSITION_ACCESS: Record<Position, CardKey[]> = {
   "Customer Service": ["task-force", "heron", "reship"],
   "Admin Fulfillment": ["task-force", "heron", "reship", "dispatched", "jne"],
   Dispatched: ["dispatched"],
   JNE: ["jne"],
-  Koordinator: ["task-force", "heron", "reship", "dispatched", "jne"],
+  Koordinator: ["task-force", "heron", "reship", "dispatched", "jne", "monitoring"],
 };
 
 const ACCENT_STYLES: Record<
