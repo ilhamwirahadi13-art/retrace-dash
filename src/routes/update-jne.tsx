@@ -162,7 +162,7 @@ function UpdateJnePage() {
     let lines: string[][];
     if (/\.xlsx?$/i.test(file.name)) {
       const wb = XLSX.read(await file.arrayBuffer());
-      const ws = wb.Sheets[wb.SheetNames[0]];
+      const ws = wb.Sheets[wb.SheetNames[0]!]!;
       lines = (XLSX.utils.sheet_to_json(ws, { header: 1 }) as unknown[][])
         .slice(1)
         .map((row) => (row as unknown[]).map((c) => String(c ?? "").trim()));
