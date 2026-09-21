@@ -73,7 +73,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <BrandLogo className="h-11 w-28 object-left" />
           </div>
           <span className="hidden text-sm text-muted-foreground md:block">
-            FOLLOW UP CASE HERON & CCTV
+            FOLLOW UP CASE PENGIRIMAN ULANG, HERON & CCTV
           </span>
           <div className="flex items-center gap-3">
             <Link
