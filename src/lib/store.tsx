@@ -37,7 +37,7 @@ const DEFAULT_ACCOUNTS: Account[] = [
     id: "acc-admin-andi",
     name: "Gudang - Andi",
     email: "andi@magpie.id",
-    position: "Admin",
+    position: "Admin Fulfillment",
     createdAt: "2025-09-01T08:05:00.000Z",
   },
 ];

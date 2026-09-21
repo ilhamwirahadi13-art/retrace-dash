@@ -7,10 +7,20 @@ import {
   FileText,
   Search,
   ArrowRight,
+  UserRound,
 } from "lucide-react";
 import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { useStore } from "@/lib/store";
+import type { Position } from "@/lib/types";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -38,6 +48,7 @@ import dispatchedLogo from "@/assets/opt/dispatched-logo.webp";
 import jneLogo from "@/assets/opt/jne-logo.webp";
 
 type ServiceCard = {
+  key: CardKey;
   title: string;
   description: string;
   icon: LucideIcon;
@@ -54,6 +65,7 @@ const CARDS: ServiceCard[] = [
     image: taskforceLogo,
     to: "/task-force",
     accent: "brand",
+    key: "task-force",
   },
   {
     title: "Follow Up Case Heron & CCTV",
@@ -62,6 +74,7 @@ const CARDS: ServiceCard[] = [
     image: heronLogo,
     to: "/heron",
     accent: "process",
+    key: "heron",
   },
   {
     title: "Pengiriman Ulang",
@@ -70,6 +83,7 @@ const CARDS: ServiceCard[] = [
     image: reshipLogo,
     to: "/pengiriman-ulang",
     accent: "ready",
+    key: "reship",
   },
   {
     title: "FU Taskforce Dispatched",
@@ -78,6 +92,7 @@ const CARDS: ServiceCard[] = [
     image: dispatchedLogo,
     to: "/dispatched",
     accent: "sent",
+    key: "dispatched",
   },
   {
     title: "Update JNE",
@@ -86,8 +101,19 @@ const CARDS: ServiceCard[] = [
     image: jneLogo,
     to: "/update-jne",
     accent: "done",
+    key: "jne",
   },
 ];
+
+type CardKey = "task-force" | "heron" | "reship" | "dispatched" | "jne";
+
+const POSITION_ACCESS: Record<Position, CardKey[]> = {
+  "Customer Service": ["task-force", "heron", "reship"],
+  "Admin Fulfillment": ["task-force", "heron", "reship", "dispatched", "jne"],
+  Dispatched: ["dispatched"],
+  JNE: ["jne"],
+  Koordinator: ["task-force", "heron", "reship", "dispatched", "jne"],
+};
 
 const ACCENT_STYLES: Record<
   ServiceCard["accent"],
@@ -117,12 +143,17 @@ const ACCENT_STYLES: Record<
 
 function HomePage() {
   const [query, setQuery] = useState("");
+  const { accounts, currentAccount, setCurrentAccountId } = useStore();
   const q = query.trim().toLowerCase();
+
+  // Kartu yang tampil mengikuti hak akses posisi akun aktif.
+  const allowed = currentAccount ? POSITION_ACCESS[currentAccount.position] : null;
+  const visible = allowed ? CARDS.filter((c) => allowed.includes(c.key)) : CARDS;
   const cards = q
-    ? CARDS.filter(
+    ? visible.filter(
         (c) => c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q),
       )
-    : CARDS;
+    : visible;
 
   return (
     <div className="min-h-screen bg-surface pb-16">
@@ -137,7 +168,32 @@ function HomePage() {
           <p className="mx-auto mt-5 max-w-xl text-xl text-muted-foreground">
             Komplain lagi ? Yukk Tarik Nafas
           </p>
-          <label className="mx-auto mt-12 flex w-full max-w-2xl items-center gap-4 rounded-2xl border border-input bg-background px-7 py-4 shadow-sm transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+          <div className="mx-auto mt-8 flex w-full max-w-md items-center gap-3 rounded-2xl border border-input bg-background px-5 py-3 shadow-sm">
+            <UserRound className="size-5 shrink-0 text-muted-foreground" />
+            <Select
+              value={currentAccount?.id ?? "all"}
+              onValueChange={(v) => setCurrentAccountId(v === "all" ? null : v)}
+            >
+              <SelectTrigger className="h-auto flex-1 border-0 p-0 text-left shadow-none focus:ring-0">
+                <SelectValue placeholder="Pilih akun untuk monitoring" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Semua Akun (tanpa filter)</SelectItem>
+                {accounts.map((a) => (
+                  <SelectItem key={a.id} value={a.id}>
+                    {a.name} — {a.position}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          {currentAccount && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Monitoring sebagai <span className="font-semibold text-foreground">{currentAccount.name}</span>{" "}
+              ({currentAccount.position})
+            </p>
+          )}
+          <label className="mx-auto mt-8 flex w-full max-w-2xl items-center gap-4 rounded-2xl border border-input bg-background px-7 py-4 shadow-sm transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
             <Search className="size-6 shrink-0 text-muted-foreground" />
             <input
               value={query}

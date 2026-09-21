@@ -17,12 +17,12 @@ export const Route = createFileRoute("/akun")({
       {
         name: "description",
         content:
-          "Buat dan kelola akun pengguna untuk posisi Customer Service, Admin, dan Koordinator pada aplikasi pengiriman ulang barang.",
+          "Buat dan kelola akun pengguna untuk posisi Customer Service, Admin Fulfillment, Dispatched, JNE, dan Koordinator pada aplikasi pengiriman ulang barang.",
       },
       { property: "og:title", content: "Kelola Akun — Pengiriman Ulang Barang" },
       {
         property: "og:description",
-        content: "Buat akun Customer Service, Admin, dan Koordinator beserta hak aksesnya.",
+        content: "Buat akun Customer Service, Admin Fulfillment, Dispatched, JNE, dan Koordinator beserta hak aksesnya.",
       },
     ],
   }),
@@ -170,7 +170,7 @@ function AkunPage() {
       <div>
         <h1 className="text-xl font-bold">Kelola Akun</h1>
         <p className="text-sm text-muted-foreground">
-          Buat akun untuk posisi Customer Service, Admin, dan Koordinator.
+          Buat akun untuk posisi Customer Service, Admin Fulfillment, Dispatched, JNE, dan Koordinator.
         </p>
       </div>
 

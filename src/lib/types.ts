@@ -48,7 +48,13 @@ export function autoAwb(reason: string, poNumber: string): string {
 
 export type Role = "cs" | "gudang";
 
-export const POSITIONS = ["Customer Service", "Admin", "Koordinator"] as const;
+export const POSITIONS = [
+  "Customer Service",
+  "Admin Fulfillment",
+  "Dispatched",
+  "JNE",
+  "Koordinator",
+] as const;
 
 export type Position = (typeof POSITIONS)[number];
 
