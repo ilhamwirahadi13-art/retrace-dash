@@ -101,7 +101,7 @@ const CARDS: ServiceCard[] = [
   },
   {
     title: "Monitoring Akun",
-    description: "Pantau dan kelola akun Provio Care beserta posisi dan hak aksesnya.",
+    description: "Mau buat akun? Disini Aja.",
     icon: UserRound,
     to: "/akun",
     accent: "brand",
