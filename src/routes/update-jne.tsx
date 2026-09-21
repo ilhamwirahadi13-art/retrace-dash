@@ -34,12 +34,14 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
   const { submitJne } = useDispatchFlow();
   const request = requests.find((r) => r.ticket === entry.ticket);
 
-  const [receiverName, setReceiverName] = useState("");
+  // Nama penerima otomatis terisi dari nama pembeli pada case, tetap bisa diubah manual.
+  const [receiverName, setReceiverName] = useState(request?.customerName ?? "");
   const [newAwb, setNewAwb] = useState("");
   const [ongkir, setOngkir] = useState("");
 
   const submit = () => {
-    if (!receiverName.trim() || !newAwb.trim() || !ongkir.trim()) {
+    const receiver = receiverName.trim() || request?.customerName?.trim() || "";
+    if (!receiver || !newAwb.trim() || !ongkir.trim()) {
       toast.error("Nama penerima, no. resi terbaru, dan ongkir wajib diisi");
       return;
     }
