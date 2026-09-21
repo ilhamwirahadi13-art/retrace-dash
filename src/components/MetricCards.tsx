@@ -20,7 +20,7 @@ export function MetricCards({
       tone: "text-brand bg-brand-soft",
     },
     {
-      label: "Menunggu Diproses",
+      label: "Waiting",
       status: "Menunggu Diproses",
       value: count("Menunggu Diproses"),
       icon: Clock,
