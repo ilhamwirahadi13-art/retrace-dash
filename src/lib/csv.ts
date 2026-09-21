@@ -77,52 +77,26 @@ export function requestsToCsv(rows: ReshipRequest[]): string {
 }
 
 const REKAP_HEADERS = [
-  "Identifier",
-  "Tipe Pesanan",
-  "Magpie Warehouse",
-  "PO Number",
-  "Nama Pembeli",
-  "No. HP",
-  "Email",
-  "Alamat Pengiriman",
-  "Provinsi Pengiriman",
-  "Kota Pengiriman",
-  "Kecamatan Pengiriman",
-  "Kurir",
-  "AWB",
-  "SKU no.",
-  "ERP Code",
-  "Qty",
-  "Tipe Budget",
-  "Kode Budget",
-  "Tipe B2B",
+  "No. Tiket",
+  "Tanggal",
+  "No. Pesanan",
+  "Produk",
+  "Status",
+  "No. Resi Baru",
 ];
 
-/** Rekap case masuk untuk Tim Gudang (kolom 1-19, identifier = no urut). */
+/** Rekap case masuk untuk Tim Operasional. */
 export function requestsToRekapCsv(rows: ReshipRequest[]): string {
   const lines = [REKAP_HEADERS.map(escape).join(";")];
-  rows.forEach((r, i) => {
+  rows.forEach((r) => {
     lines.push(
       [
-        i + 1,
-        r.orderType ?? "",
-        r.warehouse ?? "",
-        r.poNumber ?? "",
-        r.customerName,
-        r.phone,
-        r.email ?? "",
-        r.address,
-        r.province ?? "",
-        r.city ?? "",
-        r.district ?? "",
-        r.courier ?? "",
-        r.courier === "SPX" ? "" : (r.awb ?? ""),
-        r.sku ?? "",
-        r.erpCode ?? "",
-        r.qty,
-        r.budgetType ?? "",
-        r.budgetCode ?? "",
-        "",
+        r.ticket,
+        formatDateTime(r.createdAt),
+        r.orderNo ?? "",
+        r.product,
+        r.status,
+        r.trackingNo ?? "",
       ]
         .map(escape)
         .join(";"),
