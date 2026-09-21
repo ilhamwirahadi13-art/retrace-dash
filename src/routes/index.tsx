@@ -150,6 +150,11 @@ function HomePage() {
   const { accounts, currentAccount, setCurrentAccountId } = useStore();
   const q = query.trim().toLowerCase();
 
+  // Belum login -> tampilan awal adalah halaman masuk email & password.
+  if (!currentAccount) {
+    return <Navigate to="/login" />;
+  }
+
   // Kartu yang tampil mengikuti hak akses posisi akun aktif.
   const allowed = currentAccount ? POSITION_ACCESS[currentAccount.position] : null;
   const visible = allowed ? CARDS.filter((c) => allowed.includes(c.key)) : CARDS;
