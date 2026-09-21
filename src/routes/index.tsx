@@ -169,6 +169,28 @@ function HomePage() {
       <section className="relative overflow-hidden border-b border-border bg-background px-6 py-14 text-center md:py-24">
         <div className="pointer-events-none absolute -left-28 -top-28 size-80 rounded-full bg-brand/10 blur-2xl [transform:translateZ(0)]" />
         <div className="pointer-events-none absolute -right-24 top-14 size-72 rounded-full bg-status-ready/10 blur-2xl [transform:translateZ(0)]" />
+        <div className="absolute right-4 top-4 z-10 flex items-center gap-2 md:right-6 md:top-6">
+          {currentAccount ? (
+            <>
+              <span className="hidden inline-flex items-center gap-2 rounded-full border border-input bg-background/90 px-3 py-1.5 text-xs backdrop-blur sm:inline-flex">
+                <UserRound className="size-3.5 text-muted-foreground" />
+                <span className="font-semibold text-foreground">{currentAccount.name}</span>
+                <span className="text-muted-foreground">({currentAccount.position})</span>
+              </span>
+              <Button variant="outline" size="sm" onClick={() => setCurrentAccountId(null)}>
+                <LogOut className="size-4" />
+                Keluar
+              </Button>
+            </>
+          ) : (
+            <Button asChild size="sm">
+              <Link to="/login">
+                <LogIn className="size-4" />
+                Masuk
+              </Link>
+            </Button>
+          )}
+        </div>
         <div className="relative">
           <BrandLogo className="mx-auto h-40 w-80 md:h-52 md:w-[28rem]" />
           <h1 className="mt-8 text-5xl font-extrabold tracking-tight text-foreground md:text-6xl">
@@ -177,28 +199,6 @@ function HomePage() {
           <p className="mx-auto mt-5 max-w-xl text-xl text-muted-foreground">
             Komplain lagi ? Yukk Tarik Nafas
           </p>
-          <div className="mt-8 flex items-center justify-center gap-3">
-            {currentAccount ? (
-              <>
-                <span className="inline-flex items-center gap-2 rounded-full border border-input bg-background px-4 py-2 text-sm">
-                  <UserRound className="size-4 text-muted-foreground" />
-                  <span className="font-semibold text-foreground">{currentAccount.name}</span>
-                  <span className="text-muted-foreground">({currentAccount.position})</span>
-                </span>
-                <Button variant="outline" onClick={() => setCurrentAccountId(null)}>
-                  <LogOut className="size-4" />
-                  Keluar
-                </Button>
-              </>
-            ) : (
-              <Button asChild>
-                <Link to="/login">
-                  <LogIn className="size-4" />
-                  Masuk dengan Email
-                </Link>
-              </Button>
-            )}
-          </div>
           <label className="mx-auto mt-8 flex w-full max-w-2xl items-center gap-4 rounded-2xl border border-input bg-background px-7 py-4 shadow-sm transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
             <Search className="size-6 shrink-0 text-muted-foreground" />
             <input
