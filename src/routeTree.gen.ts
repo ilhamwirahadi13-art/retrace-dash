@@ -14,6 +14,7 @@ import { Route as AkunRouteImport } from './routes/akun'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DispatchedRouteImport } from './routes/dispatched'
 import { Route as GudangRouteImport } from './routes/gudang'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as PengirimanUlangRouteImport } from './routes/pengiriman-ulang'
 import { Route as RiwayatRouteImport } from './routes/riwayat'
 import { Route as UpdateJneRouteImport } from './routes/update-jne'
@@ -49,6 +50,11 @@ const DispatchedRoute = DispatchedRouteImport.update({
 const GudangRoute = GudangRouteImport.update({
   id: '/gudang',
   path: '/gudang',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PengirimanUlangRoute = PengirimanUlangRouteImport.update({
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/dispatched': typeof DispatchedRoute
   '/gudang': typeof GudangRoute
+  '/login': typeof LoginRoute
   '/pengiriman-ulang': typeof PengirimanUlangRoute
   '/riwayat': typeof RiwayatRoute
   '/update-jne': typeof UpdateJneRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/dispatched': typeof DispatchedRoute
   '/gudang': typeof GudangRoute
+  '/login': typeof LoginRoute
   '/pengiriman-ulang': typeof PengirimanUlangRoute
   '/riwayat': typeof RiwayatRoute
   '/update-jne': typeof UpdateJneRoute
@@ -150,6 +158,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/dispatched': typeof DispatchedRoute
   '/gudang': typeof GudangRoute
+  '/login': typeof LoginRoute
   '/pengiriman-ulang': typeof PengirimanUlangRoute
   '/riwayat': typeof RiwayatRoute
   '/update-jne': typeof UpdateJneRoute
@@ -170,6 +179,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dispatched'
     | '/gudang'
+    | '/login'
     | '/pengiriman-ulang'
     | '/riwayat'
     | '/update-jne'
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dispatched'
     | '/gudang'
+    | '/login'
     | '/pengiriman-ulang'
     | '/riwayat'
     | '/update-jne'
@@ -206,6 +217,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dispatched'
     | '/gudang'
+    | '/login'
     | '/pengiriman-ulang'
     | '/riwayat'
     | '/update-jne'
@@ -225,6 +237,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   DispatchedRoute: typeof DispatchedRoute
   GudangRoute: typeof GudangRoute
+  LoginRoute: typeof LoginRoute
   PengirimanUlangRoute: typeof PengirimanUlangRoute
   RiwayatRoute: typeof RiwayatRoute
   UpdateJneRoute: typeof UpdateJneRoute
@@ -273,6 +286,13 @@ declare module '@tanstack/react-router' {
       path: '/gudang'
       fullPath: '/gudang'
       preLoaderRoute: typeof GudangRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pengiriman-ulang': {
@@ -361,6 +381,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   DispatchedRoute: DispatchedRoute,
   GudangRoute: GudangRoute,
+  LoginRoute: LoginRoute,
   PengirimanUlangRoute: PengirimanUlangRoute,
   RiwayatRoute: RiwayatRoute,
   UpdateJneRoute: UpdateJneRoute,
