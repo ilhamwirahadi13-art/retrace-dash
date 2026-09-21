@@ -8,19 +8,15 @@ import {
   Search,
   ArrowRight,
   UserRound,
+  LogIn,
+  LogOut,
 } from "lucide-react";
 import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useStore } from "@/lib/store";
 import type { Position } from "@/lib/types";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -103,16 +99,24 @@ const CARDS: ServiceCard[] = [
     accent: "done",
     key: "jne",
   },
+  {
+    title: "Monitoring Akun",
+    description: "Pantau dan kelola akun Provio Care beserta posisi dan hak aksesnya.",
+    icon: UserRound,
+    to: "/akun",
+    accent: "brand",
+    key: "monitoring",
+  },
 ];
 
-type CardKey = "task-force" | "heron" | "reship" | "dispatched" | "jne";
+type CardKey = "task-force" | "heron" | "reship" | "dispatched" | "jne" | "monitoring";
 
 const POSITION_ACCESS: Record<Position, CardKey[]> = {
   "Customer Service": ["task-force", "heron", "reship"],
   "Admin Fulfillment": ["task-force", "heron", "reship", "dispatched", "jne"],
   Dispatched: ["dispatched"],
   JNE: ["jne"],
-  Koordinator: ["task-force", "heron", "reship", "dispatched", "jne"],
+  Koordinator: ["task-force", "heron", "reship", "dispatched", "jne", "monitoring"],
 };
 
 const ACCENT_STYLES: Record<
@@ -168,31 +172,28 @@ function HomePage() {
           <p className="mx-auto mt-5 max-w-xl text-xl text-muted-foreground">
             Komplain lagi ? Yukk Tarik Nafas
           </p>
-          <div className="mx-auto mt-8 flex w-full max-w-md items-center gap-3 rounded-2xl border border-input bg-background px-5 py-3 shadow-sm">
-            <UserRound className="size-5 shrink-0 text-muted-foreground" />
-            <Select
-              value={currentAccount?.id ?? "all"}
-              onValueChange={(v) => setCurrentAccountId(v === "all" ? null : v)}
-            >
-              <SelectTrigger className="h-auto flex-1 border-0 p-0 text-left shadow-none focus:ring-0">
-                <SelectValue placeholder="Pilih akun untuk monitoring" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Semua Akun (tanpa filter)</SelectItem>
-                {accounts.map((a) => (
-                  <SelectItem key={a.id} value={a.id}>
-                    {a.name} — {a.position}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <div className="mt-8 flex items-center justify-center gap-3">
+            {currentAccount ? (
+              <>
+                <span className="inline-flex items-center gap-2 rounded-full border border-input bg-background px-4 py-2 text-sm">
+                  <UserRound className="size-4 text-muted-foreground" />
+                  <span className="font-semibold text-foreground">{currentAccount.name}</span>
+                  <span className="text-muted-foreground">({currentAccount.position})</span>
+                </span>
+                <Button variant="outline" onClick={() => setCurrentAccountId(null)}>
+                  <LogOut className="size-4" />
+                  Keluar
+                </Button>
+              </>
+            ) : (
+              <Button asChild>
+                <Link to="/login">
+                  <LogIn className="size-4" />
+                  Masuk dengan Email
+                </Link>
+              </Button>
+            )}
           </div>
-          {currentAccount && (
-            <p className="mt-3 text-sm text-muted-foreground">
-              Monitoring sebagai <span className="font-semibold text-foreground">{currentAccount.name}</span>{" "}
-              ({currentAccount.position})
-            </p>
-          )}
           <label className="mx-auto mt-8 flex w-full max-w-2xl items-center gap-4 rounded-2xl border border-input bg-background px-7 py-4 shadow-sm transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
             <Search className="size-6 shrink-0 text-muted-foreground" />
             <input
