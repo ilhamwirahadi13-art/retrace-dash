@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { HERON_BRANDS, HERON_MARKETPLACES, useHeron } from "@/lib/heron";
+import { useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/heron/buat")({
   head: () => ({
@@ -38,13 +39,13 @@ const schema = z.object({
   orderNo: z.string().trim().min(2, "No. Order wajib diisi").max(60),
   marketplace: z.string().min(1, "Marketplace wajib dipilih"),
   brand: z.string().min(1, "Brand wajib dipilih"),
-  agentName: z.string().trim().min(2, "Nama agent wajib diisi").max(100),
 });
 
-const initial = { orderNo: "", marketplace: "", brand: "", agentName: "" };
+const initial = { orderNo: "", marketplace: "", brand: "" };
 
 function CreateHeronCase() {
   const { createCase, findHeronByOrderNo } = useHeron();
+  const { actorName } = useStore();
   const navigate = useNavigate();
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -102,7 +103,7 @@ function CreateHeronCase() {
       });
       return;
     }
-    const id = createCase(parsed.data);
+    const id = createCase({ ...parsed.data, agentName: actorName });
     toast.success(`Case dibuat dengan nomor ${id}`);
     setForm(initial);
     navigate({ to: "/heron/$id", params: { id } });
@@ -158,15 +159,8 @@ function CreateHeronCase() {
             placeholder: "Pilih brand",
           })}
           <div>
-            <Label htmlFor="agentName">Nama Agent *</Label>
-            <Input
-              id="agentName"
-              className="mt-1.5"
-              placeholder="Nama agent CS"
-              value={form.agentName}
-              onChange={(e) => set("agentName", e.target.value)}
-            />
-            {err("agentName")}
+            <Label htmlFor="agentName">Nama Agent</Label>
+            <Input id="agentName" className="mt-1.5" value={actorName} readOnly disabled />
           </div>
         </div>
 

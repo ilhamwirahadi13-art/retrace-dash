@@ -54,7 +54,6 @@ const base = z.object({
     .url("Gunakan link lengkap, contoh https://drive.google.com/..."),
   orderType: z.string().min(1, "Tipe pesanan wajib dipilih"),
   warehouse: z.string().min(1, "Warehouse wajib dipilih"),
-  agentName: z.string().trim().min(2, "Nama agent wajib diisi").max(100),
   poNumber: z.string().trim().min(2, "PO Number wajib diisi").max(60),
   customerName: z.string().trim().min(3, "Nama pembeli minimal 3 karakter").max(100),
   phone: z
@@ -98,7 +97,6 @@ const initial = {
   complaintLink: "",
   orderType: "Manual Order",
   warehouse: "DC Ecommerce Tegal",
-  agentName: "",
   poNumber: "",
   customerName: "",
   phone: "",
@@ -119,7 +117,7 @@ const initial = {
 };
 
 function CreateRequest() {
-  const { createRequest, findDuplicate } = useStore();
+  const { createRequest, findDuplicate, actorName } = useStore();
   const navigate = useNavigate();
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -151,7 +149,7 @@ function CreateRequest() {
       qty: d.qty,
       orderType: d.orderType,
       warehouse: d.warehouse,
-      agentName: d.agentName,
+      agentName: actorName,
       poNumber: d.poNumber,
       email: d.email,
       province: d.province,
@@ -295,15 +293,8 @@ function CreateRequest() {
             placeholder: "Pilih warehouse",
           })}
           <div>
-            <Label htmlFor="agentName">Nama Agent *</Label>
-            <Input
-              id="agentName"
-              className="mt-1.5"
-              placeholder="Nama agent CS"
-              value={form.agentName}
-              onChange={(e) => set("agentName", e.target.value)}
-            />
-            {err("agentName")}
+            <Label htmlFor="agentName">Nama Agent</Label>
+            <Input id="agentName" className="mt-1.5" value={actorName} readOnly disabled />
           </div>
           <div>
             <Label htmlFor="poNumber">PO Number *</Label>
