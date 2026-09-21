@@ -36,6 +36,19 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
+  // Riwayat Saya menyesuaikan kartu/halaman yang sedang dibuka.
+  const riwayatModul =
+    pathname.startsWith("/task-force")
+      ? ("task-force" as const)
+      : pathname.startsWith("/heron")
+        ? ("heron" as const)
+        : pathname.startsWith("/pengiriman-ulang") ||
+            pathname.startsWith("/request") ||
+            pathname.startsWith("/cs") ||
+            pathname.startsWith("/gudang")
+          ? ("pengiriman-ulang" as const)
+          : undefined;
+
   const menu = MENUS[role];
 
   return (
@@ -54,6 +67,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 key={item.label}
                 to={item.to}
+                {...(item.to === "/riwayat"
+                  ? { search: riwayatModul ? { modul: riwayatModul } : {} }
+                  : {})}
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-brand-soft hover:text-brand",
                   active && "bg-brand-soft font-medium text-brand hover:bg-brand-soft",

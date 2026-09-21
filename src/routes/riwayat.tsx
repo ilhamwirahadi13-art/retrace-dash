@@ -11,7 +11,15 @@ import { useHeron } from "@/lib/heron";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
+type ModuleKey = "pengiriman-ulang" | "task-force" | "heron";
+
 export const Route = createFileRoute("/riwayat")({
+  validateSearch: (search: Record<string, unknown>): { modul?: ModuleKey } => {
+    const m = search["modul"];
+    return m === "pengiriman-ulang" || m === "task-force" || m === "heron"
+      ? { modul: m }
+      : {};
+  },
   head: () => ({
     meta: [
       { title: "Riwayat Akun Saya — Pengiriman Ulang Barang" },
@@ -30,8 +38,6 @@ export const Route = createFileRoute("/riwayat")({
   component: RiwayatPage,
 });
 
-type ModuleKey = "pengiriman-ulang" | "task-force" | "heron";
-
 const MODULE_TABS: { key: ModuleKey; label: string; icon: typeof Package }[] = [
   { key: "pengiriman-ulang", label: "Pengiriman Ulang", icon: Package },
   { key: "task-force", label: "Task Force", icon: ClipboardCheck },
@@ -39,10 +45,12 @@ const MODULE_TABS: { key: ModuleKey; label: string; icon: typeof Package }[] = [
 ];
 
 function RiwayatPage() {
+  const { modul } = Route.useSearch();
   const { requests, currentAccount, actorName } = useStore();
   const { cases: tfCases } = useTaskForce();
   const { cases: heronCases } = useHeron();
-  const [tab, setTab] = useState<ModuleKey>("pengiriman-ulang");
+  const [tabState, setTab] = useState<ModuleKey>(modul ?? "pengiriman-ulang");
+  const tab = modul ?? tabState;
   const [q, setQ] = useState("");
   const key = q.trim().toLowerCase();
   const matchOrder = (...values: (string | undefined)[]) =>
@@ -80,14 +88,22 @@ function RiwayatPage() {
             {currentAccount ? ` (${currentAccount.position})` : ""} — dipisah per halaman.
           </p>
         </div>
-        <Button asChild variant="outline" size="sm">
-          <Link to="/">
-            <ArrowLeft className="size-4" />
-            Kembali ke Halaman Utama
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+          {modul && (
+            <Button asChild variant="outline" size="sm">
+              <Link to="/riwayat">Semua Riwayat</Link>
+            </Button>
+          )}
+          <Button asChild variant="outline" size="sm">
+            <Link to="/">
+              <ArrowLeft className="size-4" />
+              Kembali ke Halaman Utama
+            </Link>
+          </Button>
+        </div>
       </div>
 
+      {!modul && (
       <div className="flex flex-wrap gap-2">
         {MODULE_TABS.map((t) => (
           <button
@@ -104,6 +120,8 @@ function RiwayatPage() {
           </button>
         ))}
       </div>
+      )}
+
 
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
