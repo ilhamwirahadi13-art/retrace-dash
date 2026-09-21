@@ -177,7 +177,7 @@ export function HeronProvider({ children }: { children: ReactNode }) {
                   at: new Date().toISOString(),
                   role: "gudang" as Role,
                   actor: admin,
-                  text: `Case diterima Tim Gudang oleh Admin ${admin}.`,
+                  text: `Case diterima Operasional oleh Admin ${admin}.`,
                 },
               ],
             }
