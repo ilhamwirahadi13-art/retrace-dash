@@ -88,14 +88,22 @@ function RiwayatPage() {
             {currentAccount ? ` (${currentAccount.position})` : ""} — dipisah per halaman.
           </p>
         </div>
-        <Button asChild variant="outline" size="sm">
-          <Link to="/">
-            <ArrowLeft className="size-4" />
-            Kembali ke Halaman Utama
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+          {modul && (
+            <Button asChild variant="outline" size="sm">
+              <Link to="/riwayat">Semua Riwayat</Link>
+            </Button>
+          )}
+          <Button asChild variant="outline" size="sm">
+            <Link to="/">
+              <ArrowLeft className="size-4" />
+              Kembali ke Halaman Utama
+            </Link>
+          </Button>
+        </div>
       </div>
 
+      {!modul && (
       <div className="flex flex-wrap gap-2">
         {MODULE_TABS.map((t) => (
           <button
