@@ -105,16 +105,35 @@ export function requestsToRekapCsv(rows: ReshipRequest[]): string {
   return "\uFEFF" + lines.join("\r\n");
 }
 
+/** Header template massal — hanya kolom isian sesuai form terkini. */
+const TEMPLATE_HEADERS = [
+  "Alasan Pengiriman Ulang",
+  "Link Bukti Komplain",
+  "Tipe Pesanan",
+  "Magpie Warehouse",
+  "PO Number",
+  "Nama Pembeli",
+  "No. HP",
+  "Email",
+  "Alamat Pengiriman",
+  "Provinsi",
+  "Kota/Kabupaten",
+  "Kecamatan",
+  "Kurir",
+  "SKU",
+  "ERP Code",
+  "QTY",
+  "Tipe Budget",
+  "Kode Budget",
+];
+
 /** Template kosong untuk pengisian request secara massal. */
 export function requestTemplateCsv(): string {
   const example = [
-    "",
-    "",
-    "Produk Kurang",
+    "Kurang",
     "https://drive.google.com/file/contoh",
     "Manual Order",
     "DC Ecommerce Tegal",
-    "Rina",
     "PO-2026-0001",
     "Budi Santoso",
     "021-5551234",
@@ -124,18 +143,15 @@ export function requestTemplateCsv(): string {
     "Kota Tegal",
     "Tegal Barat",
     "JNE",
-    "JNE0099887766",
     "SKU-001",
     "ERP-001",
     "1",
     "Customer Care",
     "BDG-001",
-    "",
-    "",
-    "",
-    "",
   ];
-  return "\uFEFF" + [HEADERS.map(escape).join(";"), example.map(escape).join(";")].join("\r\n");
+  return (
+    "\uFEFF" + [TEMPLATE_HEADERS.map(escape).join(";"), example.map(escape).join(";")].join("\r\n")
+  );
 }
 
 /** Pecah satu file CSV menjadi baris-baris sel (mendukung tanda kutip & pemisah ; atau ,). */
