@@ -301,7 +301,7 @@ function HeronDetail() {
       <section className="flex max-w-2xl flex-col rounded-xl border border-border bg-background">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <div>
-            <h2 className="text-sm font-semibold">Live Chat CS &amp; Tim Gudang</h2>
+            <h2 className="text-sm font-semibold">Live Chat</h2>
             <p className="text-xs text-muted-foreground">Case {item.id}</p>
           </div>
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">

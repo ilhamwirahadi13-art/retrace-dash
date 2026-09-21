@@ -194,7 +194,7 @@ export function HeronProvider({ children }: { children: ReactNode }) {
           if (c.id !== id) return c;
           const admin = input.adminName.trim();
           const text =
-            `Jawaban Tim Gudang oleh Admin ${admin}` +
+            `Operational Response oleh Admin ${admin}` +
             (input.heronLink?.trim() ? ` | History Heron: ${input.heronLink.trim()}` : "") +
             (input.cctvName ? ` | Video CCTV: ${input.cctvName}` : "");
           return {
