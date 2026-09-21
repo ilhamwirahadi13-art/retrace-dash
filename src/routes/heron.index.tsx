@@ -44,7 +44,7 @@ function HeronList() {
           <h1 className="text-xl font-bold">Follow Up Case Heron &amp; CCTV</h1>
           <p className="text-sm text-muted-foreground">
             {role === "cs"
-              ? "Buat case baru dan pantau hasil penelusuran Tim Gudang."
+              ? "Buat case baru dan pantau disini yaa"
               : "\n"}
           </p>
         </div>
