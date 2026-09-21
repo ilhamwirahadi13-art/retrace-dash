@@ -11,7 +11,15 @@ import { useHeron } from "@/lib/heron";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
+type ModuleKey = "pengiriman-ulang" | "task-force" | "heron";
+
 export const Route = createFileRoute("/riwayat")({
+  validateSearch: (search: Record<string, unknown>): { modul?: ModuleKey } => {
+    const m = search.modul;
+    return m === "pengiriman-ulang" || m === "task-force" || m === "heron"
+      ? { modul: m }
+      : {};
+  },
   head: () => ({
     meta: [
       { title: "Riwayat Akun Saya — Pengiriman Ulang Barang" },
