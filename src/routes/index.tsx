@@ -42,6 +42,7 @@ import heronLogo from "@/assets/opt/heron-cctv-logo.webp";
 import reshipLogo from "@/assets/opt/reship-logo.webp";
 import dispatchedLogo from "@/assets/opt/dispatched-logo.webp";
 import jneLogo from "@/assets/opt/jne-logo.webp";
+import monitoringLogo from "@/assets/opt/monitoring-logo.png.asset.json";
 
 type ServiceCard = {
   key: CardKey;
@@ -103,6 +104,7 @@ const CARDS: ServiceCard[] = [
     title: "Monitoring Akun",
     description: "Mau buat akun? Disini Aja.",
     icon: UserRound,
+    image: monitoringLogo.url,
     to: "/akun",
     accent: "brand",
     key: "monitoring",
