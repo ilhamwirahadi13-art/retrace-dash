@@ -45,16 +45,22 @@ function AccountForm({ position }: { position: Position }) {
       toast.error("Email tidak valid");
       return;
     }
+    if (password.trim().length > 0 && password.trim().length < 6) {
+      toast.error("Password minimal 6 karakter");
+      return;
+    }
     const acc = addAccount({
       name: name.trim(),
       email: email.trim(),
       phone: phone.trim() || undefined,
+      password: password.trim() || undefined,
       position,
     });
     setCurrentAccountId(acc.id);
     setName("");
     setEmail("");
     setPhone("");
+    setPassword("");
     toast.success(`Akun ${position} berhasil dibuat`);
   }
 
@@ -94,6 +100,17 @@ function AccountForm({ position }: { position: Position }) {
           value={phone}
           placeholder="0812 3456 7890"
           onChange={(e) => setPhone(e.target.value)}
+        />
+      </div>
+      <div>
+        <Label htmlFor={`password-${position}`}>Password</Label>
+        <Input
+          id={`password-${position}`}
+          className="mt-1.5"
+          type="password"
+          value={password}
+          placeholder="Minimal 6 karakter (opsional)"
+          onChange={(e) => setPassword(e.target.value)}
         />
       </div>
       <div className="md:col-span-3">
