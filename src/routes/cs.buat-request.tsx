@@ -256,12 +256,12 @@ function CreateRequest() {
       >
         <div className="flex items-center gap-2 text-brand">
           <PackagePlus className="size-5" />
-          <h2 className="text-base font-semibold text-foreground">Alasan Pengiriman Ulang</h2>
+          <h2 className="text-base font-semibold text-foreground">Pengiriman Ulang</h2>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
           {renderPick({
-            label: "Pengiriman ulang karena apa? *",
+            label: "Alasan *",
             field: "reshipReason",
             options: RESHIP_REASONS,
             placeholder: "Pilih alasan",
