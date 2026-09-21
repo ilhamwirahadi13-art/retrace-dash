@@ -48,8 +48,7 @@ function DispatchedPage() {
       <div>
         <h1 className="text-xl font-bold">FU Taskforce Dispatched</h1>
         <p className="text-sm text-muted-foreground">
-          Request yang sudah mendapat nomor resi baru dari Tim Gudang. PIC adalah pemilik akun ini:{" "}
-          <span className="font-medium text-foreground">{actorName}</span>.
+          {"\n"}
         </p>
       </div>
 
