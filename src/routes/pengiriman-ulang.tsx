@@ -45,7 +45,7 @@ function CsDashboard() {
         <div>
           <h1 className="text-xl font-bold">Dashboard CS</h1>
           <p className="text-sm text-muted-foreground">
-            Membuat request dan memantau progress pengiriman ulang.
+            {"\n"}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
