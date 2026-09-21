@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { ACTOR, type Account, type ChatMessage, type ReshipRequest, type Role } from "./types";
+import {
+  ACTOR,
+  positionToRole,
+  type Account,
+  type ChatMessage,
+  type ReshipRequest,
+  type Role,
+} from "./types";
 import { StoreContext, type NewRequestInput, type StoreValue } from "./store-context";
 import { makeTicketNo } from "./ticket";
 
 export { useStore } from "./store-context";
 
 const STORAGE_KEY = "reship-requests-v2";
-const ROLE_KEY = "reship-role-v1";
 const ACCOUNTS_KEY = "reship-accounts-v1";
 const CURRENT_ACCOUNT_KEY = "reship-current-account-v1";
 const CHAT_READ_KEY = "reship-chat-read-v1";
@@ -44,7 +50,6 @@ const DEFAULT_ACCOUNTS: Account[] = [
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [requests, setRequests] = useState<ReshipRequest[]>([]);
-  const [role, setRoleState] = useState<Role>("cs");
   const [accounts, setAccounts] = useState<Account[]>(DEFAULT_ACCOUNTS);
   const [currentAccountId, setCurrentAccountIdState] = useState<string | null>(null);
   // Key = `${role}:${ticket}` -> ISO waktu terakhir dibaca.
@@ -56,8 +61,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) setRequests(JSON.parse(raw) as ReshipRequest[]);
-      const savedRole = localStorage.getItem(ROLE_KEY);
-      if (savedRole === "cs" || savedRole === "gudang") setRoleState(savedRole);
       const rawAccounts = localStorage.getItem(ACCOUNTS_KEY);
       if (rawAccounts) setAccounts(JSON.parse(rawAccounts) as Account[]);
       const savedCurrent = localStorage.getItem(CURRENT_ACCOUNT_KEY);
@@ -100,19 +103,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  const setRole = useCallback((next: Role) => {
-    setRoleState(next);
-    try {
-      localStorage.setItem(ROLE_KEY, next);
-    } catch {
-      /* noop */
-    }
-  }, []);
-
   const currentAccount = useMemo(
     () => accounts.find((a) => a.id === currentAccountId) ?? null,
     [accounts, currentAccountId],
   );
+
+  const role = useMemo<Role>(() => positionToRole(currentAccount?.position), [currentAccount]);
 
   const actorName = currentAccount?.name ?? ACTOR[role];
 
@@ -419,7 +415,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => ({
       requests,
       role,
-      setRole,
       createRequest,
       findDuplicate,
       findByOrderNo,
@@ -443,7 +438,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [
       requests,
       role,
-      setRole,
       createRequest,
       updateStatus,
       saveTracking,
