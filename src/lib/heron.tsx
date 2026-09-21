@@ -196,7 +196,8 @@ export function HeronProvider({ children }: { children: ReactNode }) {
           const text =
             `Operational Response oleh Admin ${admin}` +
             (input.heronLink?.trim() ? ` | History Heron: ${input.heronLink.trim()}` : "") +
-            (input.cctvName ? ` | Video CCTV: ${input.cctvName}` : "");
+            (input.cctvName ? ` | Video CCTV: ${input.cctvName}` : "") +
+            ` — Last Update By ${admin}`;
           return {
             ...c,
             answeredAt: now,
