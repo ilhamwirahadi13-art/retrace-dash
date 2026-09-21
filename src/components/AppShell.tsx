@@ -1,9 +1,10 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { UserRound, Bell, Users, History, Home } from "lucide-react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { UserRound, Bell, Users, History, Home, LogOut } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { BrandLogo } from "@/components/BrandLogo";
+import { Button } from "@/components/ui/button";
 import type { Role } from "@/lib/types";
 
 const MENUS: Record<Role, { label: string; to: string; icon: typeof Home }[]> = {
@@ -20,7 +21,8 @@ const MENUS: Record<Role, { label: string; to: string; icon: typeof Home }[]> = 
 };
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { role, requests, actorName, currentAccount, gudangSeenAt, markGudangSeen } = useStore();
+  const navigate = useNavigate();
+  const { role, requests, actorName, currentAccount, gudangSeenAt, markGudangSeen, setCurrentAccountId } = useStore();
   // Admin Fulfillment / Gudang: badge lonceng hanya menghitung request masuk yang belum dilihat;
   // begitu lonceng diklik, notifikasi dianggap sudah dibaca.
   const notifCount = useMemo(
@@ -100,6 +102,18 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </p>
               </div>
             </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Keluar"
+              title="Keluar"
+              onClick={() => {
+                setCurrentAccountId(null);
+                navigate({ to: "/login", replace: true });
+              }}
+            >
+              <LogOut className="size-4" />
+            </Button>
           </div>
         </header>
 
