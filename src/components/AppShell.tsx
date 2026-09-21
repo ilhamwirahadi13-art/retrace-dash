@@ -1,9 +1,10 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { UserRound, Bell, Users, History, Home } from "lucide-react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { UserRound, Bell, Users, History, Home, LogOut } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { BrandLogo } from "@/components/BrandLogo";
+import { Button } from "@/components/ui/button";
 import type { Role } from "@/lib/types";
 
 const MENUS: Record<Role, { label: string; to: string; icon: typeof Home }[]> = {
