@@ -21,7 +21,8 @@ const MENUS: Record<Role, { label: string; to: string; icon: typeof Home }[]> = 
 };
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { role, requests, actorName, currentAccount, gudangSeenAt, markGudangSeen } = useStore();
+  const navigate = useNavigate();
+  const { role, requests, actorName, currentAccount, gudangSeenAt, markGudangSeen, setCurrentAccountId } = useStore();
   // Admin Fulfillment / Gudang: badge lonceng hanya menghitung request masuk yang belum dilihat;
   // begitu lonceng diklik, notifikasi dianggap sudah dibaca.
   const notifCount = useMemo(
