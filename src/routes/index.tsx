@@ -8,6 +8,8 @@ import {
   Search,
   ArrowRight,
   UserRound,
+  LogIn,
+  LogOut,
 } from "lucide-react";
 import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
