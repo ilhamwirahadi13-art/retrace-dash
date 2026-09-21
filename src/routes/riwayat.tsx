@@ -45,10 +45,12 @@ const MODULE_TABS: { key: ModuleKey; label: string; icon: typeof Package }[] = [
 ];
 
 function RiwayatPage() {
+  const { modul } = Route.useSearch();
   const { requests, currentAccount, actorName } = useStore();
   const { cases: tfCases } = useTaskForce();
   const { cases: heronCases } = useHeron();
-  const [tab, setTab] = useState<ModuleKey>("pengiriman-ulang");
+  const [tabState, setTab] = useState<ModuleKey>(modul ?? "pengiriman-ulang");
+  const tab = modul ?? tabState;
   const [q, setQ] = useState("");
   const key = q.trim().toLowerCase();
   const matchOrder = (...values: (string | undefined)[]) =>
