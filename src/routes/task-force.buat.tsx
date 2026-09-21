@@ -3,6 +3,7 @@ import { ArrowLeft, ClipboardList } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,7 +40,6 @@ const schema = z.object({
   orderNo: z.string().trim().min(2, "No. Order wajib diisi").max(60),
   marketplace: z.string().min(1, "Marketplace wajib dipilih"),
   brand: z.string().min(1, "Brand wajib dipilih"),
-  agentName: z.string().trim().min(2, "Nama agent wajib diisi").max(100),
   caseCategory: z.string().min(1, "Kategori case wajib dipilih"),
   notes: z.string().trim().max(500).optional(),
 });
@@ -48,13 +48,13 @@ const initial = {
   orderNo: "",
   marketplace: "",
   brand: "",
-  agentName: "",
   caseCategory: "",
   notes: "",
 };
 
 function CreateCase() {
   const { createCase, findTfByOrderNo } = useTaskForce();
+  const { actorName } = useStore();
   const navigate = useNavigate();
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -112,7 +112,7 @@ function CreateCase() {
       });
       return;
     }
-    const id = createCase(parsed.data);
+    const id = createCase({ ...parsed.data, agentName: actorName });
     toast.success(`Case dibuat dengan nomor ${id}`);
     setForm(initial);
     navigate({ to: "/task-force/$id", params: { id } });
@@ -168,15 +168,8 @@ function CreateCase() {
             placeholder: "Pilih brand",
           })}
           <div>
-            <Label htmlFor="agentName">Nama Agent *</Label>
-            <Input
-              id="agentName"
-              className="mt-1.5"
-              placeholder="Nama agent CS"
-              value={form.agentName}
-              onChange={(e) => set("agentName", e.target.value)}
-            />
-            {err("agentName")}
+            <Label htmlFor="agentName">Nama Agent</Label>
+            <Input id="agentName" className="mt-1.5" value={actorName} readOnly disabled />
           </div>
           {renderPick({
             label: "Kategori Case *",
