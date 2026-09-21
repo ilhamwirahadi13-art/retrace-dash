@@ -63,6 +63,7 @@ export type Account = {
   name: string;
   email: string;
   phone?: string | undefined;
+  password?: string | undefined;
   position: Position;
   createdAt: string; // ISO
 };

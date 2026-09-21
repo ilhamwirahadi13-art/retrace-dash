@@ -132,6 +132,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       name: input.name,
       email: input.email,
       phone: input.phone,
+      password: input.password,
       position: input.position,
       createdAt: new Date().toISOString(),
     };
