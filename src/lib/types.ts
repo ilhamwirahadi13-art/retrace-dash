@@ -58,6 +58,11 @@ export const POSITIONS = [
 
 export type Position = (typeof POSITIONS)[number];
 
+export function positionToRole(position: Position | undefined | null): Role {
+  if (position === "Customer Service") return "cs";
+  return "gudang";
+}
+
 export type Account = {
   id: string;
   name: string;

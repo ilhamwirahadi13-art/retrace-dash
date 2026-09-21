@@ -37,7 +37,6 @@ export type NewAccountInput = {
 export type StoreValue = {
   requests: ReshipRequest[];
   role: Role;
-  setRole: (role: Role) => void;
   createRequest: (input: NewRequestInput) => string;
   // Request dengan nomor order (PO number) yang sama — dipakai untuk menolak duplikat.
   findDuplicate: (input: { orderNo?: string; poNumber?: string }) => ReshipRequest | null;
