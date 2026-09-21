@@ -46,7 +46,7 @@ function HeronDetail() {
   const { id } = Route.useParams();
   const router = useRouter();
   const { cases, hydrated, answerCase, sendHeronMessage, acceptHeronCase } = useHeron();
-  const { role } = useStore();
+  const { role, actorName } = useStore();
   const item = cases.find((c) => c.id === id);
 
   const [link, setLink] = useState("");
@@ -306,7 +306,7 @@ function HeronDetail() {
           </div>
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span className="size-2 rounded-full bg-status-done" />
-            Anda sebagai {role === "cs" ? "Customer Service" : "Tim Gudang"}
+            Anda sebagai {actorName}
           </span>
         </div>
 
