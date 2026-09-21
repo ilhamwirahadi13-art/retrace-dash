@@ -64,6 +64,7 @@ const CARDS: ServiceCard[] = [
     image: taskforceLogo,
     to: "/task-force",
     accent: "brand",
+    key: "task-force",
   },
   {
     title: "Follow Up Case Heron & CCTV",
@@ -72,6 +73,7 @@ const CARDS: ServiceCard[] = [
     image: heronLogo,
     to: "/heron",
     accent: "process",
+    key: "heron",
   },
   {
     title: "Pengiriman Ulang",
@@ -80,6 +82,7 @@ const CARDS: ServiceCard[] = [
     image: reshipLogo,
     to: "/pengiriman-ulang",
     accent: "ready",
+    key: "reship",
   },
   {
     title: "FU Taskforce Dispatched",
@@ -88,6 +91,7 @@ const CARDS: ServiceCard[] = [
     image: dispatchedLogo,
     to: "/dispatched",
     accent: "sent",
+    key: "dispatched",
   },
   {
     title: "Update JNE",
@@ -96,8 +100,19 @@ const CARDS: ServiceCard[] = [
     image: jneLogo,
     to: "/update-jne",
     accent: "done",
+    key: "jne",
   },
 ];
+
+type CardKey = "task-force" | "heron" | "reship" | "dispatched" | "jne";
+
+const POSITION_ACCESS: Record<Position, CardKey[]> = {
+  "Customer Service": ["task-force", "heron", "reship"],
+  "Admin Fulfillment": ["task-force", "heron", "reship", "dispatched", "jne"],
+  Dispatched: ["dispatched"],
+  JNE: ["jne"],
+  Koordinator: ["task-force", "heron", "reship", "dispatched", "jne"],
+};
 
 const ACCENT_STYLES: Record<
   ServiceCard["accent"],
