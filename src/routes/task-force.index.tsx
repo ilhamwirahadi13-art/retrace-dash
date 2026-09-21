@@ -44,7 +44,7 @@ function TaskForceList() {
           <h1 className="text-xl font-bold">Task Force Follow Up Case</h1>
           <p className="text-sm text-muted-foreground">
             {role === "cs"
-              ? "Buat case baru dan pantau jawaban Tim Operasional."
+              ? "Buat case baru disini."
               : "\n"}
           </p>
         </div>
