@@ -17,6 +17,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { StatusActions } from "@/components/StatusActions";
 import { RequestFilters, applyFilters, emptyFilters } from "@/components/RequestFilters";
 import { formatDate } from "@/lib/format";
+import { downloadCsv, requestsToRekapCsv } from "@/lib/csv";
 import { useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/gudang")({
@@ -79,7 +80,23 @@ function WarehouseDashboard() {
       <MetricCards rows={requests} />
 
       <section className="space-y-3 rounded-xl border border-border bg-background p-4">
-        <h2 className="text-base font-semibold">Daftar Request Pengiriman Ulang (Gudang)</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-semibold">Daftar Request Pengiriman Ulang (Gudang)</h2>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              downloadCsv(
+                `rekap-pengiriman-ulang-${new Date().toISOString().slice(0, 10)}.csv`,
+                requestsToRekapCsv(rows),
+              );
+              toast.success(`${rows.length} case diunduh sebagai rekap.`);
+            }}
+          >
+            <Download className="size-4" />
+            Unduh Rekap
+          </Button>
+        </div>
         <RequestFilters value={filters} onChange={setFilters} />
 
         {role !== "gudang" && (
