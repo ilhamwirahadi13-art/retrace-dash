@@ -119,12 +119,7 @@ function LoginPage() {
         <p className="mt-3 text-center text-xs text-muted-foreground">
           Belum punya akun? Hubungi Koordinator yang bertugas
         </p>
-        <p className="mt-2 text-center text-xs text-muted-foreground">
-          Koordinator dapat membuat akun di{" "}
-          <Link to="/akun" className="font-medium text-primary underline">
-            Kelola Akun
-          </Link>
-        </p>
+        <p className="mt-2 text-center text-xs text-muted-foreground">{"\n"}</p>
       </div>
     </div>
   );
