@@ -45,7 +45,7 @@ function TaskForceList() {
           <p className="text-sm text-muted-foreground">
             {role === "cs"
               ? "Buat case baru dan pantau jawaban Tim Gudang."
-              : "Jawab case yang dikirim Customer Service."}
+              : "\n"}
           </p>
         </div>
         {role === "cs" && (
