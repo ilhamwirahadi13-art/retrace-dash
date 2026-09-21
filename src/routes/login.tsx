@@ -113,7 +113,7 @@ function LoginPage() {
               )
             }
           >
-            Lupa sandi? inget inget 
+            Lupa sandi? inget inget makanya
           </button>
         </p>
         <p className="mt-3 text-center text-xs text-muted-foreground">
