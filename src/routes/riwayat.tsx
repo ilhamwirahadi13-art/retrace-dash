@@ -38,8 +38,6 @@ export const Route = createFileRoute("/riwayat")({
   component: RiwayatPage,
 });
 
-type ModuleKey = "pengiriman-ulang" | "task-force" | "heron";
-
 const MODULE_TABS: { key: ModuleKey; label: string; icon: typeof Package }[] = [
   { key: "pengiriman-ulang", label: "Pengiriman Ulang", icon: Package },
   { key: "task-force", label: "Task Force", icon: ClipboardCheck },
