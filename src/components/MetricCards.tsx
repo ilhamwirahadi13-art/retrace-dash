@@ -27,14 +27,14 @@ export function MetricCards({
       tone: "text-status-wait bg-status-wait-soft",
     },
     {
-      label: "Diproses",
+      label: "On Progres",
       status: "Sedang Diproses",
       value: count("Sedang Diproses"),
       icon: Loader2,
       tone: "text-status-process bg-status-process-soft",
     },
     {
-      label: "Dikirim",
+      label: "Delivered",
       status: "Dikirim",
       value: count("Dikirim"),
       icon: Truck,
@@ -48,7 +48,7 @@ export function MetricCards({
       tone: "text-status-issue bg-status-issue-soft",
     },
     {
-      label: "Selesai",
+      label: "Done",
       status: "Selesai",
       value: count("Selesai"),
       icon: CheckCircle2,
