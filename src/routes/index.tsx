@@ -104,6 +104,7 @@ const CARDS: ServiceCard[] = [
     title: "Monitoring Akun",
     description: "Mau buat akun? Disini Aja.",
     icon: UserRound,
+    image: monitoringLogo.url,
     to: "/akun",
     accent: "brand",
     key: "monitoring",
