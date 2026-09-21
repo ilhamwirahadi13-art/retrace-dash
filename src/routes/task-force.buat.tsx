@@ -130,7 +130,7 @@ function CreateCase() {
       <div>
         <h1 className="text-xl font-bold">Buat Task Force Follow Up Case</h1>
         <p className="text-sm text-muted-foreground">
-          Nomor case dibuat otomatis dengan format TF-YYYYMMDD-XXX setelah dikirim.
+          Nomor case dibuat otomatis.
         </p>
       </div>
 
