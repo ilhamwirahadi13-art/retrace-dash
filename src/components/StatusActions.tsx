@@ -71,13 +71,22 @@ export function StatusActions({
   return (
     <>
       {target && (
-        <Button size="sm" onClick={() => setOpenNext(true)}>
+        <Button
+          size="sm"
+          className={nextButtonClass[target] ?? ""}
+          onClick={() => setOpenNext(true)}
+        >
           {compact ? "Proses" : `Ubah ke ${target}`}
           <ArrowRight className="size-4" />
         </Button>
       )}
       {request.status !== "Kendala" && request.status !== "Selesai" && (
-        <Button size="sm" variant="outline" onClick={() => setOpenIssue(true)}>
+        <Button
+          size="sm"
+          variant="outline"
+          className="border-status-issue/40 text-status-issue hover:bg-status-issue-soft hover:text-status-issue"
+          onClick={() => setOpenIssue(true)}
+        >
           <AlertTriangle className="size-4" />
           {compact ? "" : "Kendala"}
         </Button>
