@@ -5,7 +5,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { POSITIONS, type Position } from "@/lib/types";
@@ -29,12 +35,12 @@ export const Route = createFileRoute("/akun")({
   component: AkunPage,
 });
 
-function AccountForm({ position }: { position: Position }) {
+function AccountForm() {
   const { addAccount, setCurrentAccountId } = useStore();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [position, setPosition] = useState<Position>(POSITIONS[0]);
 
   function submit() {
     if (name.trim().length < 3) {
@@ -52,30 +58,28 @@ function AccountForm({ position }: { position: Position }) {
     const acc = addAccount({
       name: name.trim(),
       email: email.trim(),
-      phone: phone.trim() || undefined,
       password: password.trim() || undefined,
       position,
     });
     setCurrentAccountId(acc.id);
     setName("");
     setEmail("");
-    setPhone("");
     setPassword("");
     toast.success(`Akun ${position} berhasil dibuat`);
   }
 
   return (
-    <div className="grid gap-3 rounded-xl border border-border bg-background p-5 md:grid-cols-3">
-      <div className="md:col-span-3">
-        <h2 className="text-sm font-semibold">Buat Akun {position}</h2>
+    <div className="grid gap-3 rounded-xl border border-border bg-background p-5 md:grid-cols-2">
+      <div className="md:col-span-2">
+        <h2 className="text-sm font-semibold">Buat Akun Baru</h2>
         <p className="text-xs text-muted-foreground">
           Akun baru langsung dipakai sebagai pengguna aktif.
         </p>
       </div>
       <div>
-        <Label htmlFor={`nama-${position}`}>Nama Lengkap *</Label>
+        <Label htmlFor="nama-akun">Nama Lengkap *</Label>
         <Input
-          id={`nama-${position}`}
+          id="nama-akun"
           className="mt-1.5"
           value={name}
           placeholder="Contoh: Rina Kusuma"
@@ -83,9 +87,9 @@ function AccountForm({ position }: { position: Position }) {
         />
       </div>
       <div>
-        <Label htmlFor={`email-${position}`}>Email *</Label>
+        <Label htmlFor="email-akun">Email *</Label>
         <Input
-          id={`email-${position}`}
+          id="email-akun"
           className="mt-1.5"
           value={email}
           placeholder="nama@perusahaan.id"
@@ -93,19 +97,9 @@ function AccountForm({ position }: { position: Position }) {
         />
       </div>
       <div>
-        <Label htmlFor={`hp-${position}`}>No. HP</Label>
+        <Label htmlFor="password-akun">Password</Label>
         <Input
-          id={`hp-${position}`}
-          className="mt-1.5"
-          value={phone}
-          placeholder="0812 3456 7890"
-          onChange={(e) => setPhone(e.target.value)}
-        />
-      </div>
-      <div>
-        <Label htmlFor={`password-${position}`}>Password</Label>
-        <Input
-          id={`password-${position}`}
+          id="password-akun"
           className="mt-1.5"
           type="password"
           value={password}
@@ -113,7 +107,22 @@ function AccountForm({ position }: { position: Position }) {
           onChange={(e) => setPassword(e.target.value)}
         />
       </div>
-      <div className="md:col-span-3">
+      <div>
+        <Label htmlFor="posisi-akun">Posisi *</Label>
+        <Select value={position} onValueChange={(v) => setPosition(v as Position)}>
+          <SelectTrigger id="posisi-akun" className="mt-1.5">
+            <SelectValue placeholder="Pilih posisi" />
+          </SelectTrigger>
+          <SelectContent>
+            {POSITIONS.map((p) => (
+              <SelectItem key={p} value={p}>
+                {p}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="md:col-span-2">
         <Button onClick={submit}>
           <UserPlus className="size-4" />
           Simpan Akun
@@ -123,18 +132,17 @@ function AccountForm({ position }: { position: Position }) {
   );
 }
 
-function AccountList({ position }: { position: Position }) {
+function AccountList() {
   const { accounts, currentAccount, setCurrentAccountId, removeAccount } = useStore();
-  const rows = accounts.filter((a) => a.position === position);
 
   return (
     <div className="rounded-xl border border-border bg-background p-5">
-      <h2 className="mb-3 text-sm font-semibold">Daftar Akun {position}</h2>
-      {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Belum ada akun untuk posisi ini.</p>
+      <h2 className="mb-3 text-sm font-semibold">Daftar Akun</h2>
+      {accounts.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Belum ada akun.</p>
       ) : (
         <ul className="divide-y divide-border">
-          {rows.map((a) => (
+          {accounts.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div>
                 <p className="text-sm font-medium">
@@ -146,8 +154,7 @@ function AccountList({ position }: { position: Position }) {
                   )}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {a.email}
-                  {a.phone ? ` — ${a.phone}` : ""} — dibuat {formatDateTime(a.createdAt)}
+                  {a.email} — {a.position} — dibuat {formatDateTime(a.createdAt)}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -192,21 +199,8 @@ function AkunPage() {
         </p>
       </div>
 
-      <Tabs defaultValue={POSITIONS[0]}>
-        <TabsList>
-          {POSITIONS.map((p) => (
-            <TabsTrigger key={p} value={p}>
-              {p}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {POSITIONS.map((p) => (
-          <TabsContent key={p} value={p} className="mt-4 space-y-4">
-            <AccountForm position={p} />
-            <AccountList position={p} />
-          </TabsContent>
-        ))}
-      </Tabs>
+      <AccountForm />
+      <AccountList />
     </div>
   );
 }
