@@ -67,9 +67,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 key={item.label}
                 to={item.to}
-                search={
-                  item.to === "/riwayat" && riwayatModul ? { modul: riwayatModul } : undefined
-                }
+                {...(item.to === "/riwayat"
+                  ? { search: riwayatModul ? { modul: riwayatModul } : {} }
+                  : {})}
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-brand-soft hover:text-brand",
                   active && "bg-brand-soft font-medium text-brand hover:bg-brand-soft",
