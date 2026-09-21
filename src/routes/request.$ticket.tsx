@@ -100,7 +100,7 @@ function RequestDetail() {
 
       {!request.acceptedAt ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
-          <span>Request sudah terkirim ke Tim Gudang dan menunggu konfirmasi penerimaan.</span>
+          <span>Request sudah terkirim ke Tim Operasional dan menunggu konfirmasi penerimaan.</span>
           {role === "gudang" && (
             <AcceptAdminDialog
               ticket={request.ticket}
