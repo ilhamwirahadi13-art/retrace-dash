@@ -46,7 +46,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [requests, setRequests] = useState<ReshipRequest[]>([]);
   const [role, setRoleState] = useState<Role>("cs");
   const [accounts, setAccounts] = useState<Account[]>(DEFAULT_ACCOUNTS);
-  const [currentAccountId, setCurrentAccountIdState] = useState<string | null>("acc-cs-rina");
+  const [currentAccountId, setCurrentAccountIdState] = useState<string | null>(null);
   // Key = `${role}:${ticket}` -> ISO waktu terakhir dibaca.
   const [readMap, setReadMap] = useState<Record<string, string>>({});
   const [gudangSeenAt, setGudangSeenAt] = useState<string | null>(null);
