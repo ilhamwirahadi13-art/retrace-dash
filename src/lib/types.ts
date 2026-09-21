@@ -23,18 +23,18 @@ export const WAREHOUSES = ["DC Ecommerce Tegal"] as const;
 
 export const COURIERS = ["JNE", "J&T", "Anteraja", "Internal Kurir", "SPX"] as const;
 
-export const BUDGET_TYPES = ["Budget Customer Care"] as const;
+export const BUDGET_TYPES = ["Customer Care", "Operasional"] as const;
 
 /** Alasan pengiriman ulang + kode huruf untuk nomor AWB otomatis. */
-export const RESHIP_REASONS = ["Kurang", "Salah", "Rusak", "Hilang", "Quality"] as const;
+export const RESHIP_REASONS = ["Produk Kurang", "Produk Salah", "Produk Rusak", "Produk Hilang", "Quality"] as const;
 
 export type ReshipReason = (typeof RESHIP_REASONS)[number];
 
 export const REASON_CODE: Record<ReshipReason, string> = {
-  Kurang: "K",
-  Salah: "S",
-  Rusak: "R",
-  Hilang: "H",
+  "Produk Kurang": "K",
+  "Produk Salah": "S",
+  "Produk Rusak": "R",
+  "Produk Hilang": "H",
   Quality: "Q",
 };
 
