@@ -91,7 +91,7 @@ function TaskForceList() {
                       </span>
                     ) : (
                       <span className="rounded-full bg-status-wait-soft px-2 py-0.5 text-xs font-medium text-status-wait">
-                        Menunggu Gudang
+                         Waiting 
                       </span>
                     )}
                   </td>
