@@ -1,25 +1,9 @@
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import {
-  LayoutDashboard,
-  UserRound,
-  Bell,
-  Users,
-  History,
-  Home,
-} from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { UserRound, Bell, Users, History, Home } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { BrandLogo } from "@/components/BrandLogo";
-
-import type { Role } from "@/lib/types";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 const MENUS: Record<Role, { label: string; to: string; icon: typeof LayoutDashboard }[]> = {
   cs: [
@@ -35,9 +19,8 @@ const MENUS: Record<Role, { label: string; to: string; icon: typeof LayoutDashbo
 };
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { role, setRole, requests, actorName, currentAccount, gudangSeenAt, markGudangSeen } =
-    useStore();
-  // Tim Gudang: badge lonceng hanya menghitung request masuk yang belum dilihat;
+  const { role, requests, actorName, currentAccount, gudangSeenAt, markGudangSeen } = useStore();
+  // Admin Fulfillment / Gudang: badge lonceng hanya menghitung request masuk yang belum dilihat;
   // begitu lonceng diklik, notifikasi dianggap sudah dibaca.
   const notifCount = useMemo(
     () =>
@@ -48,7 +31,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
   const notifTarget = role === "gudang" ? "/gudang" : "/pengiriman-ulang";
 
-  const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const menu = MENUS[role];
