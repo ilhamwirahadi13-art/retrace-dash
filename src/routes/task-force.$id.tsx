@@ -184,7 +184,7 @@ function CaseDetail() {
       <section className="space-y-4 rounded-xl border border-border bg-background p-5">
         <div className="flex items-center gap-2 text-brand">
           <Warehouse className="size-5" />
-          <h2 className="text-base font-semibold text-foreground">Operasional</h2>
+          <h2 className="text-base font-semibold text-foreground">Operasional Response</h2>
         </div>
 
         {item.answeredAt && (
