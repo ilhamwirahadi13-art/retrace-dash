@@ -175,11 +175,16 @@ function UpdateJnePage() {
 
   /** Template Excel berisi resi pengiriman ulang dari CS dan nama penerima, bukan nomor tiket. */
   const downloadTemplate = () => {
+    if (!pending.length) {
+      toast.error("Tidak ada resi yang belum diupdate");
+      return;
+    }
+    // Semua yang belum keupdate masuk template, dengan fallback resi dari trackingNo.
     const rows = [
       ["No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir"],
       ...pending.map((e) => {
         const r = requests.find((req) => req.ticket === e.ticket);
-        return [r?.awb ?? "", r?.customerName ?? "", "", ""];
+        return [r?.awb || e.trackingNo, r?.customerName ?? "", "", ""];
       }),
     ];
     const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -215,7 +220,7 @@ function UpdateJnePage() {
       const [resiPengirimanUlang, receiverName, newAwb, ongkirRaw] = cols;
       const target = pending.find((e) => {
         const r = requests.find((req) => req.ticket === e.ticket);
-        return r?.awb === resiPengirimanUlang;
+        return r?.awb === resiPengirimanUlang || e.trackingNo === resiPengirimanUlang;
       });
       const ongkir = Number((ongkirRaw ?? "").replace(/[^\d]/g, ""));
       if (!target || !receiverName || !newAwb || !ongkir) {
