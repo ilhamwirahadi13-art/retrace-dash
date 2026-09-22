@@ -1,7 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, Send, X } from "lucide-react";
+import { ArrowLeft, CheckCheck, Send, X } from "lucide-react";
+import { toast } from "sonner";
 import livechatLogo from "@/assets/livechat-logo.webp";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -14,7 +26,7 @@ type ChatMsg = { id: string; at: string; role: string; actor: string; text: stri
 type Thread = { id: string; messages: ChatMsg[] };
 
 export function ChatBubble() {
-  const { requests, role, sendMessage, chatReadAt, markChatRead, actorName, currentAccount } = useStore();
+  const { requests, role, sendMessage, chatReadAt, markChatRead, chatClosedAt, closeChat, actorName, currentAccount } = useStore();
   const { cases: tfCases, sendTfMessage } = useTaskForce();
   const { cases: heronCases, sendHeronMessage } = useHeron();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -72,8 +84,9 @@ export function ChatBubble() {
   }, [pathname, tfCases, heronCases, requests, sendTfMessage, sendHeronMessage, sendMessage, mine]);
 
   const threads = useMemo(
-    () => module.threads.filter((t) => t.messages.length > 0),
-    [module.threads],
+    // Chat yang sudah dikonfirmasi ditutup (tidak ada pertanyaan lagi) otomatis hilang.
+    () => module.threads.filter((t) => t.messages.length > 0 && !chatClosedAt[t.id]),
+    [module.threads, chatClosedAt],
   );
 
   const unreadOf = (t: Thread) => {
@@ -114,10 +127,24 @@ export function ChatBubble() {
     setOpen(false);
   }, [module.title]);
 
+  // Jika thread aktif ditutup (oleh pihak lain / konfirmasi), kembali ke daftar.
+  useEffect(() => {
+    if (threadId && chatClosedAt[threadId]) setThreadId(null);
+  }, [threadId, chatClosedAt]);
+
   // Balon chat hanya muncul kalau sudah ada percakapan di modul ini.
   // Live chat tidak muncul sebelum login.
   if (!currentAccount) return null;
   if (pathname === "/" || threads.length === 0) return null;
+
+  function confirmCloseChat() {
+    if (!active) return;
+    closeChat(active.id);
+    toast.success(`Percakapan ${active.id} ditutup`, {
+      description: "Tidak ada pertanyaan lagi. Chat ini otomatis disembunyikan.",
+    });
+    setThreadId(null);
+  }
 
   function toggle() {
     setOpen((v) => {
@@ -161,14 +188,45 @@ export function ChatBubble() {
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              aria-label="Tutup chat"
-              onClick={() => setOpen(false)}
-              className="rounded-md p-1 hover:bg-white/15"
-            >
-              <X className="size-4" />
-            </button>
+            <div className="flex shrink-0 items-center gap-1">
+              {active && (
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label="Tutup percakapan"
+                      title="Tutup percakapan"
+                      className="rounded-md p-1 hover:bg-white/15"
+                    >
+                      <CheckCheck className="size-4" />
+                    </button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Tutup percakapan ini?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Jika tidak ada pertanyaan lagi, chat {active.id} akan ditutup dan otomatis
+                        disembunyikan dari daftar live chat.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Batal</AlertDialogCancel>
+                      <AlertDialogAction onClick={confirmCloseChat}>
+                        Ya, Tutup Chat
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              )}
+              <button
+                type="button"
+                aria-label="Tutup chat"
+                onClick={() => setOpen(false)}
+                className="rounded-md p-1 hover:bg-white/15"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
           </div>
 
           {!active ? (

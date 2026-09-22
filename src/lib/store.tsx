@@ -17,6 +17,7 @@ const ACCOUNTS_KEY = "reship-accounts-v1";
 const CURRENT_ACCOUNT_KEY = "reship-current-account-v1";
 const CHAT_READ_KEY = "reship-chat-read-v1";
 const GUDANG_SEEN_KEY = "reship-gudang-seen-v1";
+const CHAT_CLOSED_KEY = "reship-chat-closed-v1";
 
 function pad(n: number, len = 2) {
   return String(n).padStart(len, "0");
@@ -54,6 +55,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [currentAccountId, setCurrentAccountIdState] = useState<string | null>(null);
   // Key = `${role}:${ticket}` -> ISO waktu terakhir dibaca.
   const [readMap, setReadMap] = useState<Record<string, string>>({});
+  const [closedMap, setClosedMap] = useState<Record<string, string>>({});
   const [gudangSeenAt, setGudangSeenAt] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
@@ -67,6 +69,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (savedCurrent) setCurrentAccountIdState(savedCurrent);
       const rawRead = localStorage.getItem(CHAT_READ_KEY);
       if (rawRead) setReadMap(JSON.parse(rawRead) as Record<string, string>);
+      const rawClosed = localStorage.getItem(CHAT_CLOSED_KEY);
+      if (rawClosed) setClosedMap(JSON.parse(rawClosed) as Record<string, string>);
       setGudangSeenAt(localStorage.getItem(GUDANG_SEEN_KEY));
     } catch {
       /* abaikan data rusak */
@@ -88,6 +92,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!hydrated) return;
     localStorage.setItem(CHAT_READ_KEY, JSON.stringify(readMap));
   }, [readMap, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem(CHAT_CLOSED_KEY, JSON.stringify(closedMap));
+  }, [closedMap, hydrated]);
 
   useEffect(() => {
     function onStorage(e: StorageEvent) {
@@ -408,6 +417,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [role],
   );
 
+  const closeChat = useCallback((threadId: string) => {
+    const now = new Date().toISOString();
+    setClosedMap((prev) => ({ ...prev, [threadId]: now }));
+  }, []);
+
   const markGudangSeen = useCallback(() => {
     const now = new Date().toISOString();
     setGudangSeenAt(now);
@@ -438,6 +452,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       sendMessage,
       chatReadAt,
       markChatRead,
+      chatClosedAt: closedMap,
+      closeChat,
       gudangSeenAt,
       markGudangSeen,
       accounts,
@@ -460,6 +476,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       sendMessage,
       chatReadAt,
       markChatRead,
+      closedMap,
+      closeChat,
       gudangSeenAt,
       markGudangSeen,
       accounts,
