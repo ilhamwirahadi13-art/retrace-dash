@@ -154,7 +154,7 @@ function CaseDetail() {
                 : "bg-status-wait-soft text-status-wait",
             )}
           >
-            {item.progress ?? "Menunggu Diterima"}
+            {item.progress === "Sedang Diproses" ? "Waiting" : item.progress ?? "Menunggu Diterima"}
           </span>
           {role === "gudang" && !item.adminName && (
             <AcceptAdminDialog
