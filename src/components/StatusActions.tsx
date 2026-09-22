@@ -14,7 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useStore } from "@/lib/store";
-import { nextStatus, statusLabel, type ReshipRequest } from "@/lib/types";
+import { nextStatus, statusDesc, statusLabel, type ReshipRequest } from "@/lib/types";
 
 export function StatusActions({
   request,
@@ -103,6 +103,11 @@ export function StatusActions({
             <DialogTitle>Ubah status ke {target ? statusLabel(target) : ""}</DialogTitle>
             <DialogDescription>
               Tiket {request.ticket} — {request.customerName}
+              {target && (
+                <span className="mt-1 block font-medium text-foreground">
+                  {statusLabel(target)}: {statusDesc(target)}
+                </span>
+              )}
             </DialogDescription>
           </DialogHeader>
           {needsTracking && (

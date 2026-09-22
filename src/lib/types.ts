@@ -22,6 +22,20 @@ export function statusLabel(status: string): string {
   return STATUS_LABEL[status as Status] ?? status;
 }
 
+/** Keterangan arti tiap status dalam alur pengiriman ulang. */
+export const STATUS_DESC: Record<Status, string> = {
+  "Menunggu Diproses": "Menunggu proses tiket di Admin Fulfillment",
+  "Sedang Diproses": "Sedang diproses tiket di Admin Fulfillment",
+  Dispatched: "Sudah di-scan Tim Dispatched",
+  Dikirim: "Sudah dikirim ke JNE",
+  Selesai: "Sudah update resi oleh Tim JNE",
+  Kendala: "Ada kendala — menunggu diproses kembali",
+};
+
+export function statusDesc(status: string): string {
+  return STATUS_DESC[status as Status] ?? "";
+}
+
 export const FLOW: Status[] = [
   "Menunggu Diproses",
   "Sedang Diproses",
