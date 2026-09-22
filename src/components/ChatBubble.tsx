@@ -1,7 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, Send, X } from "lucide-react";
+import { ArrowLeft, CheckCheck, Send, X } from "lucide-react";
+import { toast } from "sonner";
 import livechatLogo from "@/assets/livechat-logo.webp";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -14,7 +26,7 @@ type ChatMsg = { id: string; at: string; role: string; actor: string; text: stri
 type Thread = { id: string; messages: ChatMsg[] };
 
 export function ChatBubble() {
-  const { requests, role, sendMessage, chatReadAt, markChatRead, actorName, currentAccount } = useStore();
+  const { requests, role, sendMessage, chatReadAt, markChatRead, chatClosedAt, closeChat, actorName, currentAccount } = useStore();
   const { cases: tfCases, sendTfMessage } = useTaskForce();
   const { cases: heronCases, sendHeronMessage } = useHeron();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -72,8 +84,9 @@ export function ChatBubble() {
   }, [pathname, tfCases, heronCases, requests, sendTfMessage, sendHeronMessage, sendMessage, mine]);
 
   const threads = useMemo(
-    () => module.threads.filter((t) => t.messages.length > 0),
-    [module.threads],
+    // Chat yang sudah dikonfirmasi ditutup (tidak ada pertanyaan lagi) otomatis hilang.
+    () => module.threads.filter((t) => t.messages.length > 0 && !chatClosedAt[t.id]),
+    [module.threads, chatClosedAt],
   );
 
   const unreadOf = (t: Thread) => {
