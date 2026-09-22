@@ -32,7 +32,8 @@ export function LiveChat({ request }: { request: ReshipRequest }) {
           <img src={livechatLogo} alt="Provio Live Chat" className="size-10 rounded-full border border-border bg-white object-contain p-0.5" />
           <div>
             <h2 className="text-sm font-semibold">Live Chat CS &amp; Tim Operasional</h2>
-          <p className="text-xs text-muted-foreground">Tiket {request.ticket}</p>
+            <p className="text-xs text-muted-foreground">Tiket {request.ticket}</p>
+          </div>
         </div>
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <span className="size-2 rounded-full bg-status-done" />
