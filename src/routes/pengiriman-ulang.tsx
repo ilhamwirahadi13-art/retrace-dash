@@ -6,6 +6,7 @@ import { MetricCards } from "@/components/MetricCards";
 import { RequestTable } from "@/components/RequestTable";
 import { RequestFilters, applyFilters, emptyFilters } from "@/components/RequestFilters";
 import { useStore } from "@/lib/store";
+import { canViewCase } from "@/lib/access";
 
 export const Route = createFileRoute("/pengiriman-ulang")({
   head: () => ({
