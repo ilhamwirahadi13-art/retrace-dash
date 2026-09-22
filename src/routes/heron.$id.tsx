@@ -192,16 +192,11 @@ function HeronDetail() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={cn(
-              "rounded-full px-3 py-1 text-xs font-medium",
-              item.answeredAt
-                ? "bg-status-done-soft text-status-done"
-                : "bg-status-wait-soft text-status-wait",
-            )}
-          >
-            {item.answeredAt ? "Sudah Dijawab" : "Menunggu Gudang"}
-          </span>
+          <ProcessBadge
+            kind="heron"
+            status={heronStatusOf(item)}
+            className="px-3 py-1"
+          />
           <DeleteCaseButton caseLabel={item.id} onDelete={() => deleteHeronCase(item.id)} />
         </div>
       </div>
