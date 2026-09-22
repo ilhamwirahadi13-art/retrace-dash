@@ -5,12 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { DeleteCaseButton } from "@/components/DeleteCaseButton";
+import { ProcessBadge } from "@/components/ProcessBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { useHeron } from "@/lib/heron";
+import { heronStatusOf, useHeron } from "@/lib/heron";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 
