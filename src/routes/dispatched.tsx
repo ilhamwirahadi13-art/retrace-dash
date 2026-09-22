@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ScanBarcode, Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ProcessBadge } from "@/components/ProcessBadge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
