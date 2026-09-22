@@ -77,19 +77,29 @@ export function ChatNotifier() {
   }, [requests, role]);
 
   useEffect(() => {
-    const incoming: { ticket: string; actor: string; text: string; id: string }[] = [];
+    const incoming: { ticket: string; actor: string; text: string; href: string }[] = [];
     const first = seen.current === null;
     if (!seen.current) seen.current = new Set<string>();
+    const store = seen.current;
 
-    for (const r of requests) {
-      for (const m of r.chat ?? []) {
-        if (seen.current.has(m.id)) continue;
-        seen.current.add(m.id);
-        if (!first && m.role !== role) {
-          incoming.push({ ticket: r.ticket, actor: m.actor, text: m.text, id: m.id });
+    const collect = (
+      key: string,
+      href: string,
+      chat: { id: string; role: string; actor: string; text: string }[] | undefined,
+      owned: boolean,
+    ) => {
+      for (const m of chat ?? []) {
+        if (store.has(m.id)) continue;
+        store.add(m.id);
+        if (!first && owned && m.role !== role) {
+          incoming.push({ ticket: key, actor: m.actor, text: m.text, href });
         }
       }
-    }
+    };
+
+    for (const r of requests) collect(r.ticket, `/request/${r.ticket}`, r.chat, mine(r));
+    for (const c of tfCases) collect(c.id, `/task-force/${c.id}`, c.chat, mine(c));
+    for (const c of heronCases) collect(c.id, `/heron/${c.id}`, c.chat, mine(c));
 
     if (incoming.length === 0) return;
     playBeep();
@@ -100,12 +110,12 @@ export function ChatNotifier() {
         action: {
           label: "Buka Chat",
           onClick: () => {
-            window.location.href = `/request/${m.ticket}`;
+            window.location.href = m.href;
           },
         },
       });
     }
-  }, [requests, role]);
+  }, [requests, tfCases, heronCases, role, mine]);
 
   return null;
 }
