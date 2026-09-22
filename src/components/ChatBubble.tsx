@@ -23,7 +23,10 @@ import { useTaskForce } from "@/lib/taskforce";
 import { useHeron } from "@/lib/heron";
 
 type ChatMsg = { id: string; at: string; role: string; actor: string; text: string };
-type Thread = { id: string; messages: ChatMsg[] };
+type Thread = { id: string; messages: ChatMsg[]; doneAt?: string | undefined };
+
+/** Jeda sebelum bot menanyakan konfirmasi penutupan chat setelah status Done. */
+const BOT_DELAY_MS = 5 * 60 * 1000;
 
 export function ChatBubble() {
   const { requests, role, sendMessage, chatReadAt, markChatRead, chatClosedAt, closeChat, actorName, currentAccount } = useStore();
@@ -34,7 +37,16 @@ export function ChatBubble() {
   const [open, setOpen] = useState(false);
   const [threadId, setThreadId] = useState<string | null>(null);
   const [text, setText] = useState("");
+  const [now, setNow] = useState(() => Date.now());
+  const [snoozed, setSnoozed] = useState<Record<string, number>>({});
   const endRef = useRef<HTMLDivElement>(null);
+
+  // Jam internal supaya pertanyaan bot muncul otomatis tanpa reload.
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 20_000);
+    return () => clearInterval(t);
+  }, []);
+
 
   // Chat hanya untuk akun yang terlibat: CS pemilik case, atau admin yang menangani case.
   const mine = useMemo(
