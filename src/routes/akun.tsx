@@ -166,23 +166,16 @@ function AccountList() {
               </div>
               <div className="flex items-center gap-2">
                 <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={currentAccount?.id === a.id}
-                  onClick={() => {
-                    setCurrentAccountId(a.id);
-                    toast.success(`Masuk sebagai ${a.name}`);
-                  }}
-                >
-                  Gunakan Akun
-                </Button>
-                <Button
                   size="icon"
                   variant="outline"
                   aria-label={`Hapus ${a.name}`}
+                  disabled={currentAccount?.id === a.id}
                   onClick={() => {
-                    removeAccount(a.id);
-                    toast.success("Akun dihapus");
+                    void removeAccount(a.id)
+                      .then(() => toast.success("Akun dihapus"))
+                      .catch((err: unknown) =>
+                        toast.error(err instanceof Error ? err.message : "Gagal menghapus akun"),
+                      );
                   }}
                 >
                   <Trash2 className="size-4" />
