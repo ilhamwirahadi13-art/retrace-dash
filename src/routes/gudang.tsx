@@ -158,13 +158,22 @@ function WarehouseDashboard() {
                     <div className="flex justify-end gap-2">
                       {!r.acceptedAt && role === "gudang" ? (
                         <>
-                          <AcceptAdminDialog
-                            ticket={r.ticket}
-                            onAccept={(admin) => {
-                              acceptRequest(r.ticket, admin);
+                          <Button
+                            size="sm"
+                            className="relative"
+                            onClick={() => {
+                              acceptRequest(r.ticket, actorName);
+                              toast.success(`${r.ticket} diterima oleh ${actorName}`);
                               navigate({ to: "/request/$ticket", params: { ticket: r.ticket } });
                             }}
-                          />
+                          >
+                            <Wrench className="size-4" />
+                            Kerjakan
+                            <span className="absolute -top-1 -right-1 flex size-2.5">
+                              <span className="absolute inline-flex size-full animate-ping rounded-full bg-status-issue opacity-75" />
+                              <span className="relative inline-flex size-2.5 rounded-full bg-status-issue" />
+                            </span>
+                          </Button>
                           <Button size="sm" variant="outline" disabled title="Kerjakan dulu untuk membuka detail">
                             Detail
                           </Button>
