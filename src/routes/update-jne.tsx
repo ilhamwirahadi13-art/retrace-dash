@@ -238,10 +238,7 @@ function UpdateJnePage() {
 
       <div>
         <h1 className="text-xl font-bold">Update JNE</h1>
-        <p className="text-sm text-muted-foreground">
-          Berisi request yang sudah di-submit dari FU Taskforce Dispatched. Tim JNE mengisi nama
-          penerima paket, nomor resi terbaru, dan ongkir.
-        </p>
+        <p className="text-sm text-muted-foreground">Tim JNE Update nama penerima paket, nomor resi terbaru, dan ongkir.</p>
       </div>
 
       <section className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background p-4">
