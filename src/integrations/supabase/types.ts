@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_accounts: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          name: string
+          password_hash: string
+          position_name: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          name: string
+          password_hash: string
+          position_name: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string
+          password_hash?: string
+          position_name?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -46,7 +73,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      app_account_create: {
+        Args: {
+          p_email: string
+          p_name: string
+          p_password: string
+          p_position: string
+        }
+        Returns: Json
+      }
+      app_account_login: {
+        Args: { p_email: string; p_password: string }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

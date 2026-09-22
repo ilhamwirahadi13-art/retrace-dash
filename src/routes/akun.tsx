@@ -36,13 +36,14 @@ export const Route = createFileRoute("/akun")({
 });
 
 function AccountForm() {
-  const { addAccount, setCurrentAccountId } = useStore();
+  const { addAccount } = useStore();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [position, setPosition] = useState<Position>(POSITIONS[0]);
+  const [saving, setSaving] = useState(false);
 
-  function submit() {
+  async function submit() {
     if (name.trim().length < 3) {
       toast.error("Nama minimal 3 karakter");
       return;
@@ -51,21 +52,27 @@ function AccountForm() {
       toast.error("Email tidak valid");
       return;
     }
-    if (password.trim().length > 0 && password.trim().length < 6) {
+    if (password.trim().length < 6) {
       toast.error("Password minimal 6 karakter");
       return;
     }
-    const acc = addAccount({
-      name: name.trim(),
-      email: email.trim(),
-      password: password.trim() || undefined,
-      position,
-    });
-    setCurrentAccountId(acc.id);
-    setName("");
-    setEmail("");
-    setPassword("");
-    toast.success(`Akun ${position} berhasil dibuat`);
+    setSaving(true);
+    try {
+      await addAccount({
+        name: name.trim(),
+        email: email.trim(),
+        password: password.trim(),
+        position,
+      });
+      setName("");
+      setEmail("");
+      setPassword("");
+      toast.success(`Akun ${position} berhasil dibuat dan bisa login di perangkat mana pun`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal membuat akun");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -123,9 +130,9 @@ function AccountForm() {
         </Select>
       </div>
       <div className="md:col-span-2">
-        <Button onClick={submit}>
+        <Button onClick={() => void submit()} disabled={saving}>
           <UserPlus className="size-4" />
-          Simpan Akun
+          {saving ? "Menyimpan..." : "Simpan Akun"}
         </Button>
       </div>
     </div>
@@ -133,7 +140,7 @@ function AccountForm() {
 }
 
 function AccountList() {
-  const { accounts, currentAccount, setCurrentAccountId, removeAccount } = useStore();
+  const { accounts, currentAccount, removeAccount } = useStore();
 
   return (
     <div className="rounded-xl border border-border bg-background p-5">
@@ -159,23 +166,16 @@ function AccountList() {
               </div>
               <div className="flex items-center gap-2">
                 <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={currentAccount?.id === a.id}
-                  onClick={() => {
-                    setCurrentAccountId(a.id);
-                    toast.success(`Masuk sebagai ${a.name}`);
-                  }}
-                >
-                  Gunakan Akun
-                </Button>
-                <Button
                   size="icon"
                   variant="outline"
                   aria-label={`Hapus ${a.name}`}
+                  disabled={currentAccount?.id === a.id}
                   onClick={() => {
-                    removeAccount(a.id);
-                    toast.success("Akun dihapus");
+                    void removeAccount(a.id)
+                      .then(() => toast.success("Akun dihapus"))
+                      .catch((err: unknown) =>
+                        toast.error(err instanceof Error ? err.message : "Gagal menghapus akun"),
+                      );
                   }}
                 >
                   <Trash2 className="size-4" />
