@@ -220,7 +220,7 @@ function UpdateJnePage() {
       const [resiPengirimanUlang, receiverName, newAwb, ongkirRaw] = cols;
       const target = pending.find((e) => {
         const r = requests.find((req) => req.ticket === e.ticket);
-        return r?.awb === resiPengirimanUlang;
+        return r?.awb === resiPengirimanUlang || e.trackingNo === resiPengirimanUlang;
       });
       const ongkir = Number((ongkirRaw ?? "").replace(/[^\d]/g, ""));
       if (!target || !receiverName || !newAwb || !ongkir) {
