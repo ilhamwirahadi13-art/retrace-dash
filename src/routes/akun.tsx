@@ -140,7 +140,7 @@ function AccountForm() {
 }
 
 function AccountList() {
-  const { accounts, currentAccount, setCurrentAccountId, removeAccount } = useStore();
+  const { accounts, currentAccount, removeAccount } = useStore();
 
   return (
     <div className="rounded-xl border border-border bg-background p-5">
