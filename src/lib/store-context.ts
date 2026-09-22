@@ -70,9 +70,12 @@ export type StoreValue = {
   accounts: Account[];
   currentAccount: Account | null;
   actorName: string;
-  addAccount: (input: NewAccountInput) => Account;
-  removeAccount: (id: string) => void;
+  addAccount: (input: NewAccountInput) => Promise<Account>;
+  removeAccount: (id: string) => Promise<void>;
   setCurrentAccountId: (id: string | null) => void;
+  // Dipakai halaman login setelah email & password diverifikasi di server.
+  signIn: (account: Account) => void;
+  refreshAccounts: () => Promise<void>;
 };
 
 // Simpan context di globalThis agar tetap satu identitas walau modul dimuat
