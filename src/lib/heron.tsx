@@ -69,6 +69,35 @@ export type HeronAnswerInput = {
   adminName: string;
 };
 
+export type HeronDisplayStatus = "waiting" | "progress" | "done";
+
+export function heronStatusOf(c: { answeredAt?: string | undefined; adminName?: string | undefined }): HeronDisplayStatus {
+  if (c.answeredAt) return "done";
+  if (c.adminName) return "progress";
+  return "waiting";
+}
+
+export const HERON_STATUS_LABEL: Record<HeronDisplayStatus, string> = {
+  waiting: "Waiting",
+  progress: "On Progress",
+  done: "Done",
+};
+
+export function heronStatusLabel(status: HeronDisplayStatus): string {
+  return HERON_STATUS_LABEL[status];
+}
+
+export function heronStatusClass(status: HeronDisplayStatus): string {
+  switch (status) {
+    case "waiting":
+      return "bg-status-wait-soft text-status-wait";
+    case "progress":
+      return "bg-status-process-soft text-status-process";
+    case "done":
+      return "bg-status-done-soft text-status-done";
+  }
+}
+
 type HeronValue = {
   cases: HeronCase[];
   hydrated: boolean;
