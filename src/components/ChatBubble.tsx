@@ -178,6 +178,18 @@ export function ChatBubble() {
     setThreadId(null);
   }
 
+  function botAnswer(yes: boolean) {
+    if (!active) return;
+    if (yes) {
+      module.send(active.id, "Ya, pertanyaan saya sudah terjawab. Silakan tutup percakapan ini.");
+      confirmCloseChat();
+      return;
+    }
+    module.send(active.id, "Belum, saya masih ada pertanyaan.");
+    setSnoozed((s) => ({ ...s, [active.id]: Date.now() + BOT_DELAY_MS }));
+  }
+
+
   function toggle() {
     setOpen((v) => {
       const next = !v;
