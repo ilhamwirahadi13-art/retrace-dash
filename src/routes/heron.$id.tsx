@@ -24,7 +24,7 @@ export const Route = createFileRoute("/heron/$id")({
       { property: "og:title", content: "Detail Case Heron & CCTV" },
       {
         property: "og:description",
-        content: "Lihat data case, hasil penelusuran Tim Gudang, dan percakapan live chat.",
+        content: "Lihat data case, hasil penelusuran Tim Operasional, dan percakapan live chat.",
       },
     ],
   }),
@@ -156,7 +156,7 @@ function HeronDetail() {
       });
       setLink("");
       setFile(null);
-      toast.success("Jawaban Tim Gudang terkirim");
+      toast.success("Jawaban Tim Operasional terkirim");
     } catch {
       toast.error("Video gagal diunggah. Coba lagi atau gunakan file lebih kecil (maks 50 MB).");
     } finally {
@@ -292,7 +292,7 @@ function HeronDetail() {
         ) : (
           !item.answeredAt && (
             <p className="text-sm text-muted-foreground">
-              Menunggu history Heron dan rekaman CCTV dari Tim Gudang.
+              Menunggu history Heron dan rekaman CCTV dari Tim Operasional.
             </p>
           )
         )}

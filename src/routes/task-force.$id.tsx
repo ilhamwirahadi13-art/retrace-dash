@@ -26,12 +26,12 @@ export const Route = createFileRoute("/task-force/$id")({
       {
         name: "description",
         content:
-          "Detail case follow up: data dari Customer Service, jawaban Tim Gudang, dan live chat koordinasi.",
+          "Detail case follow up: data dari Customer Service, jawaban Tim Operasional, dan live chat koordinasi.",
       },
       { property: "og:title", content: "Detail Task Force Follow Up Case" },
       {
         property: "og:description",
-        content: "Lihat data case, jawaban Tim Gudang, dan percakapan live chat.",
+        content: "Lihat data case, jawaban Tim Operasional, dan percakapan live chat.",
       },
     ],
   }),
@@ -119,7 +119,7 @@ function CaseDetail() {
     setSku("");
     setNotes("");
     setStatus("");
-    toast.success("Jawaban Tim Gudang terkirim");
+    toast.success("Jawaban Tim Operasional terkirim");
   };
 
   const submitChat = () => {
@@ -234,7 +234,7 @@ function CaseDetail() {
                 id="whNotes"
                 rows={3}
                 className="mt-1.5"
-                placeholder="Keterangan dari Tim Gudang"
+                placeholder="Keterangan dari Tim Operasional"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />
@@ -246,7 +246,7 @@ function CaseDetail() {
         ) : (
           !item.answeredAt && (
             <p className="text-sm text-muted-foreground">
-              Menunggu jawaban dari Tim Gudang untuk case ini.
+              Menunggu jawaban dari Tim Operasional untuk case ini.
             </p>
           )
         )}

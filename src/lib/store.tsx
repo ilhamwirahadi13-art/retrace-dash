@@ -196,7 +196,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [currentAccount, actorName],
   );
 
-  // Update dari Tim Gudang otomatis dikirim juga sebagai pesan live chat
+  // Update dari Tim Operasional otomatis dikirim juga sebagai pesan live chat
   // supaya CS langsung melihatnya tanpa membuka riwayat.
   const gudangChatMsg = useCallback(
     (text: string): ChatMessage => ({
@@ -352,7 +352,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                   status: null,
                   actor: admin,
                   role: "gudang" as Role,
-                  note: `Request diterima Tim Gudang oleh Admin ${admin}`,
+                  note: `Request diterima Tim Operasional oleh Admin ${admin}`,
                 },
               ],
               chat: [

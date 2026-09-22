@@ -45,7 +45,7 @@ export type HeronCase = {
   agentName: string;
   createdByName: string;
   adminName?: string | undefined;
-  // Jawaban Tim Gudang
+  // Jawaban Tim Operasional
   answeredAt?: string | undefined;
   answeredBy?: string | undefined;
   heronLink?: string | undefined;
@@ -75,7 +75,7 @@ type HeronValue = {
   createCase: (input: NewHeronCaseInput) => string;
   answerCase: (id: string, input: HeronAnswerInput) => void;
   sendHeronMessage: (id: string, text: string) => void;
-  /** Tim Gudang menerima case, wajib mencantumkan nama admin. */
+  /** Tim Operasional menerima case, wajib mencantumkan nama admin. */
   acceptHeronCase: (id: string, adminName: string) => void;
   findHeronByOrderNo: (orderNo: string) => HeronCase | null;
 };

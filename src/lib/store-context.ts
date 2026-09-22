@@ -53,13 +53,13 @@ export type StoreValue = {
     input: { receiverName: string; newAwb: string; ongkir: number },
   ) => void;
   addNote: (ticket: string, note: string) => void;
-  // Tim Gudang wajib mencantumkan nama admin saat menerima request.
+  // Tim Operasional wajib mencantumkan nama admin saat menerima request.
   acceptRequest: (ticket: string, adminName: string) => void;
   sendMessage: (ticket: string, text: string) => void;
   // Waktu terakhir chat per tiket dibaca oleh role aktif (key = nomor tiket).
   chatReadAt: Record<string, string>;
   markChatRead: (ticket: string) => void;
-  // Waktu terakhir Tim Gudang melihat notifikasi request masuk.
+  // Waktu terakhir Tim Operasional melihat notifikasi request masuk.
   gudangSeenAt: string | null;
   markGudangSeen: () => void;
   accounts: Account[];

@@ -28,7 +28,7 @@ export const Route = createFileRoute("/heron/buat")({
       { property: "og:title", content: "Buat Case Heron & CCTV" },
       {
         property: "og:description",
-        content: "Isi data case untuk diteruskan ke Tim Gudang.",
+        content: "Isi data case untuk diteruskan ke Tim Operasional.",
       },
     ],
   }),

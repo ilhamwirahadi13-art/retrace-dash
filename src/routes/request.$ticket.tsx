@@ -256,7 +256,7 @@ function RequestDetail() {
             />
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs text-muted-foreground">
-                Catatan tersimpan di riwayat tiket sebagai {role === "cs" ? "CS" : "Tim Gudang"}.
+                Catatan tersimpan di riwayat tiket sebagai {role === "cs" ? "CS" : "Tim Operasional"}.
               </p>
               <Button
                 onClick={() => {

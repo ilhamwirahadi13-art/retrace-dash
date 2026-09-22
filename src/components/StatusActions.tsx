@@ -51,7 +51,7 @@ export function StatusActions({
       target,
       needsTracking
         ? { trackingNo: tracking.trim(), note: `Nomor resi: ${tracking.trim()}` }
-        : { note: "Status diperbarui oleh Tim Gudang" },
+        : { note: "Status diperbarui oleh Tim Operasional" },
     );
     setOpenNext(false);
     toast.success(`Status ${request.ticket} menjadi ${target}`);

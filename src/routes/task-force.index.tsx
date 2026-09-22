@@ -13,12 +13,12 @@ export const Route = createFileRoute("/task-force/")({
       {
         name: "description",
         content:
-          "Daftar Task Force Follow Up Case: nomor order, marketplace, brand, kategori case, dan jawaban Tim Gudang.",
+          "Daftar Task Force Follow Up Case: nomor order, marketplace, brand, kategori case, dan jawaban Tim Operasional.",
       },
       { property: "og:title", content: "Task Force Follow Up Case" },
       {
         property: "og:description",
-        content: "Kelola follow up case antara Customer Service dan Tim Gudang dalam satu halaman.",
+        content: "Kelola follow up case antara Customer Service dan Tim Operasional dalam satu halaman.",
       },
     ],
   }),

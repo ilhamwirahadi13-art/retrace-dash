@@ -31,7 +31,7 @@ export function ChatNotifier() {
   const seen = useRef<Set<string> | null>(null);
   const seenRequests = useRef<Set<string> | null>(null);
 
-  // Notifikasi request masuk khusus Tim Gudang.
+  // Notifikasi request masuk khusus Tim Operasional.
   useEffect(() => {
     const first = seenRequests.current === null;
     if (!seenRequests.current) seenRequests.current = new Set<string>();

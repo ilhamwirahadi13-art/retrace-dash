@@ -27,12 +27,12 @@ export const Route = createFileRoute("/gudang")({
       {
         name: "description",
         content:
-          "Tim Gudang memproses request pengiriman ulang: perbarui status, catat kendala, dan input nomor resi pengiriman baru.",
+          "Tim Operasional memproses request pengiriman ulang: perbarui status, catat kendala, dan input nomor resi pengiriman baru.",
       },
       { property: "og:title", content: "Dashboard Gudang — Proses Pengiriman Ulang" },
       {
         property: "og:description",
-        content: "Antarmuka Tim Gudang untuk memproses request pengiriman ulang barang.",
+        content: "Antarmuka Tim Operasional untuk memproses request pengiriman ulang barang.",
       },
     ],
   }),
@@ -61,7 +61,7 @@ function WarehouseDashboard() {
             <BellRing className="size-4" />
             <span>
               <strong>{incoming.length} request baru</strong> dari Customer Service menunggu
-              dikerjakan Tim Gudang.
+              dikerjakan Tim Operasional.
             </span>
           </div>
           <ul className="space-y-2">
