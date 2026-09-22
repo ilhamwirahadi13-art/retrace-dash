@@ -23,7 +23,10 @@ import { useTaskForce } from "@/lib/taskforce";
 import { useHeron } from "@/lib/heron";
 
 type ChatMsg = { id: string; at: string; role: string; actor: string; text: string };
-type Thread = { id: string; messages: ChatMsg[] };
+type Thread = { id: string; messages: ChatMsg[]; doneAt?: string | undefined };
+
+/** Jeda sebelum bot menanyakan konfirmasi penutupan chat setelah status Done. */
+const BOT_DELAY_MS = 5 * 60 * 1000;
 
 export function ChatBubble() {
   const { requests, role, sendMessage, chatReadAt, markChatRead, chatClosedAt, closeChat, actorName, currentAccount } = useStore();
@@ -34,7 +37,16 @@ export function ChatBubble() {
   const [open, setOpen] = useState(false);
   const [threadId, setThreadId] = useState<string | null>(null);
   const [text, setText] = useState("");
+  const [now, setNow] = useState(() => Date.now());
+  const [snoozed, setSnoozed] = useState<Record<string, number>>({});
   const endRef = useRef<HTMLDivElement>(null);
+
+  // Jam internal supaya pertanyaan bot muncul otomatis tanpa reload.
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 20_000);
+    return () => clearInterval(t);
+  }, []);
+
 
   // Chat hanya untuk akun yang terlibat: CS pemilik case, atau admin yang menangani case.
   const mine = useMemo(
@@ -55,10 +67,14 @@ export function ChatBubble() {
     if (pathname.startsWith("/task-force")) {
       return {
         title: "Task Force Follow Up Case",
-        // Chat otomatis hilang saat case sudah selesai / close.
+        // Case selesai tetap tampil sampai bot mengonfirmasi penutupan chat.
         threads: tfCases
-          .filter((c) => c.progress !== "Selesai" && !c.answeredAt && mine(c))
-          .map((c) => ({ id: c.id, messages: c.chat as ChatMsg[] })) as Thread[],
+          .filter(mine)
+          .map((c) => ({
+            id: c.id,
+            messages: c.chat as ChatMsg[],
+            doneAt: c.progress === "Selesai" || c.answeredAt ? (c.answeredAt ?? undefined) : undefined,
+          })) as Thread[],
         send: sendTfMessage,
       };
     }
@@ -66,22 +82,29 @@ export function ChatBubble() {
       return {
         title: "Follow Up Case Heron & CCTV",
         threads: heronCases
-          .filter((c) => !c.answeredAt && mine(c))
-          .map((c) => ({ id: c.id, messages: c.chat as ChatMsg[] })) as Thread[],
+          .filter(mine)
+          .map((c) => ({
+            id: c.id,
+            messages: c.chat as ChatMsg[],
+            doneAt: c.answeredAt ?? undefined,
+          })) as Thread[],
         send: sendHeronMessage,
       };
     }
     return {
       title: "Pengiriman Ulang",
-      threads: requests
-        .filter((r) => r.status !== "Selesai" && mine(r))
-        .map((r) => ({
-          id: r.ticket,
-          messages: (r.chat ?? []) as ChatMsg[],
-        })) as Thread[],
+      threads: requests.filter(mine).map((r) => ({
+        id: r.ticket,
+        messages: (r.chat ?? []) as ChatMsg[],
+        doneAt:
+          r.status === "Selesai"
+            ? ([...r.history].reverse().find((h) => h.status === "Selesai")?.at ?? r.createdAt)
+            : undefined,
+      })) as Thread[],
       send: sendMessage,
     };
   }, [pathname, tfCases, heronCases, requests, sendTfMessage, sendHeronMessage, sendMessage, mine]);
+
 
   const threads = useMemo(
     // Chat yang sudah dikonfirmasi ditutup (tidak ada pertanyaan lagi) otomatis hilang.
@@ -112,6 +135,15 @@ export function ChatBubble() {
 
   const active = threadId ? (threads.find((t) => t.id === threadId) ?? null) : null;
   const messages = active?.messages ?? [];
+
+  // Bot bertanya 5 menit setelah case berstatus Done.
+  const askBot = useMemo(() => {
+    if (!active?.doneAt) return false;
+    const due = new Date(active.doneAt).getTime() + BOT_DELAY_MS;
+    const snooze = snoozed[active.id] ?? 0;
+    return now >= Math.max(due, snooze);
+  }, [active, now, snoozed]);
+
 
   useEffect(() => {
     if (open && active) {
@@ -145,6 +177,18 @@ export function ChatBubble() {
     });
     setThreadId(null);
   }
+
+  function botAnswer(yes: boolean) {
+    if (!active) return;
+    if (yes) {
+      module.send(active.id, "Ya, pertanyaan saya sudah terjawab. Silakan tutup percakapan ini.");
+      confirmCloseChat();
+      return;
+    }
+    module.send(active.id, "Belum, saya masih ada pertanyaan.");
+    setSnoozed((s) => ({ ...s, [active.id]: Date.now() + BOT_DELAY_MS }));
+  }
+
 
   function toggle() {
     setOpen((v) => {
@@ -286,7 +330,27 @@ export function ChatBubble() {
                     </div>
                   );
                 })}
+                {askBot && (
+                  <div className="flex justify-start">
+                    <div className="max-w-[90%] rounded-2xl rounded-bl-sm border border-primary/30 bg-background px-3 py-2.5">
+                      <p className="text-sm">
+                        Case ini sudah berstatus <b>Done</b>. Apakah pertanyaan Anda sudah terjawab
+                        dan percakapan ini boleh ditutup?
+                      </p>
+                      <div className="mt-2 flex gap-2">
+                        <Button size="sm" onClick={() => botAnswer(true)}>
+                          Ya
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => botAnswer(false)}>
+                          Tidak
+                        </Button>
+                      </div>
+                      <p className="mt-1.5 text-[10px] text-muted-foreground">Provio Bot</p>
+                    </div>
+                  </div>
+                )}
                 <div ref={endRef} />
+
               </div>
 
               <div className="flex items-center gap-2 border-t border-border px-2 py-2">
