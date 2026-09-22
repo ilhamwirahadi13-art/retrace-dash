@@ -48,15 +48,12 @@ function CsDashboard() {
           </p>
         </div>
         {role === "cs" && (
-          <div className="flex flex-wrap items-center gap-2">
-            <BulkImport />
-            <Button asChild>
-              <Link to="/cs/buat-request">
-                <Plus className="size-4" />
-                Buat Request
-              </Link>
-            </Button>
-          </div>
+          <Button asChild>
+            <Link to="/cs/buat-request">
+              <Plus className="size-4" />
+              Buat Request
+            </Link>
+          </Button>
         )}
       </div>
 
