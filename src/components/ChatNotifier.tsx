@@ -35,10 +35,9 @@ export function ChatNotifier() {
   const seen = useRef<Set<string> | null>(null);
   const seenRequests = useRef<Set<string> | null>(null);
 
-  // Notifikasi chat tidak muncul sebelum login.
-  if (!currentAccount) return null;
 
   // Hanya case milik akun ini: CS pembuat case, atau admin yang menangani.
+  const active = !!currentAccount;
   const mine = useMemo(
     () =>
       (c: {
