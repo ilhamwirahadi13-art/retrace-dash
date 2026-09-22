@@ -34,6 +34,7 @@ export function StatusActions({
   const target = request.status === "Kendala" ? "Sedang Diproses" : nextStatus(request.status);
   const nextButtonClass: Record<string, string> = {
     "Sedang Diproses": "bg-status-process text-primary-foreground hover:bg-status-process/90",
+    Dispatched: "bg-status-dispatched text-primary-foreground hover:bg-status-dispatched/90",
     Dikirim: "bg-status-sent text-primary-foreground hover:bg-status-sent/90",
     Selesai: "bg-status-done text-primary-foreground hover:bg-status-done/90",
   };

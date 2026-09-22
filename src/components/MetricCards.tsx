@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, Clock, Loader2, PackageCheck, Truck } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock, Loader2, PackageCheck, Send, Truck } from "lucide-react";
 import type { ReshipRequest } from "@/lib/types";
 
 export function MetricCards({
@@ -34,6 +34,13 @@ export function MetricCards({
       tone: "text-status-process bg-status-process-soft",
     },
     {
+      label: "Dispatched",
+      status: "Dispatched",
+      value: count("Dispatched"),
+      icon: Send,
+      tone: "text-status-dispatched bg-status-dispatched-soft",
+    },
+    {
       label: "Delivered",
       status: "Dikirim",
       value: count("Dikirim"),
@@ -57,7 +64,7 @@ export function MetricCards({
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-7">
       {items.map((it) => (
         <button
           key={it.label}

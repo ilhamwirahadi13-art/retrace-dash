@@ -110,6 +110,12 @@ function RequestDetail() {
         </div>
       )}
 
+      {request.dispatchedAt && request.dispatchedBy && (
+        <div className="rounded-xl border border-status-dispatched/30 bg-status-dispatched-soft px-4 py-3 text-sm text-status-dispatched">
+          Dispatched pada {formatDateTime(request.dispatchedAt)} — PIC: {request.dispatchedBy}.
+        </div>
+      )}
+
       {request.status === "Kendala" && request.issueReason && (
         <div className="rounded-xl border border-status-issue/30 bg-status-issue-soft px-4 py-3 text-sm text-status-issue">
           <strong>Kendala:</strong> {request.issueReason}
