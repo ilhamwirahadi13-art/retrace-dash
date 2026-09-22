@@ -275,9 +275,24 @@ function UpdateJnePage() {
         />
       </section>
 
-      {entries.map((entry) => (
+      {pending.map((entry) => (
         <EntryCard key={entry.ticket} entry={entry} />
       ))}
+
+      {done.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background p-4">
+            <p className="mr-auto text-sm font-medium">Hasil scan JNE ({done.length} selesai)</p>
+            <Button variant="outline" size="sm" onClick={downloadResults}>
+              <Download className="size-4" />
+              Unduh Hasil Scan
+            </Button>
+          </div>
+          {done.map((entry) => (
+            <EntryCard key={entry.ticket} entry={entry} />
+          ))}
+        </section>
+      )}
 
       {entries.length === 0 && (
         <p className="rounded-xl border border-border bg-background p-8 text-center text-sm text-muted-foreground">
