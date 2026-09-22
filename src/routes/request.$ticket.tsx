@@ -9,6 +9,8 @@ import { LiveChat } from "@/components/LiveChat";
 import { DeleteCaseButton } from "@/components/DeleteCaseButton";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { canViewCase, canWorkCase } from "@/lib/access";
+import { CaseLocked } from "@/components/CaseLocked";
 
 export const Route = createFileRoute("/request/$ticket")({
   head: ({ params }) => ({
@@ -41,7 +43,7 @@ function Field({ label, value }: { label: string; value: string | number }) {
 
 function RequestDetail() {
   const { ticket } = Route.useParams();
-  const { requests, role, acceptRequest, deleteRequest } = useStore();
+  const { requests, role, acceptRequest, deleteRequest, actorName, currentAccount } = useStore();
   const router = useRouter();
   const request = requests.find((r) => r.ticket === ticket);
 
