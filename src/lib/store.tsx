@@ -36,26 +36,11 @@ function makeTicket(existing: ReshipRequest[], now: Date, agentName: string) {
   );
 }
 
-const DEFAULT_ACCOUNTS: Account[] = [
-  {
-    id: "acc-cs-rina",
-    name: "CS - Rina",
-    email: "rina@magpie.id",
-    position: "Customer Service",
-    createdAt: "2025-09-01T08:00:00.000Z",
-  },
-  {
-    id: "acc-admin-andi",
-    name: "Gudang - Andi",
-    email: "andi@magpie.id",
-    position: "Admin Fulfillment",
-    createdAt: "2025-09-01T08:05:00.000Z",
-  },
-];
-
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [requests, setRequests] = useState<ReshipRequest[]>([]);
-  const [accounts, setAccounts] = useState<Account[]>(DEFAULT_ACCOUNTS);
+  // Daftar akun disimpan di database Lovable Cloud supaya bisa dipakai
+  // dari perangkat/browser mana pun.
+  const [accounts, setAccounts] = useState<Account[]>([]);
   const [currentAccountId, setCurrentAccountIdState] = useState<string | null>(null);
   // Key = `${role}:${ticket}` -> ISO waktu terakhir dibaca.
   const [readMap, setReadMap] = useState<Record<string, string>>({});
@@ -67,10 +52,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) setRequests(JSON.parse(raw) as ReshipRequest[]);
-      const rawAccounts = localStorage.getItem(ACCOUNTS_KEY);
-      if (rawAccounts) setAccounts(JSON.parse(rawAccounts) as Account[]);
       const savedCurrent = localStorage.getItem(CURRENT_ACCOUNT_KEY);
-      if (savedCurrent) setCurrentAccountIdState(savedCurrent);
+      if (savedCurrent) {
+        const acc = JSON.parse(savedCurrent) as Account;
+        setAccounts((prev) => (prev.some((a) => a.id === acc.id) ? prev : [acc, ...prev]));
+        setCurrentAccountIdState(acc.id);
+      }
       const rawRead = localStorage.getItem(CHAT_READ_KEY);
       if (rawRead) setReadMap(JSON.parse(rawRead) as Record<string, string>);
       const rawClosed = localStorage.getItem(CHAT_CLOSED_KEY);
@@ -82,15 +69,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setHydrated(true);
   }, []);
 
+  const refreshAccounts = useCallback(async () => {
+    try {
+      const list = await listAccountsFn();
+      setAccounts((prev) => {
+        const cur = prev.find((a) => a.id === currentAccountId);
+        return cur && !list.some((a) => a.id === cur.id) ? [cur, ...list] : list;
+      });
+    } catch {
+      /* offline / gagal ambil daftar akun */
+    }
+  }, [currentAccountId]);
+
+  useEffect(() => {
+    void refreshAccounts();
+    // hanya sekali saat aplikasi dibuka
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     if (!hydrated) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(requests));
   }, [requests, hydrated]);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
-  }, [accounts, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -107,7 +107,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!e.newValue) return;
       try {
         if (e.key === STORAGE_KEY) setRequests(JSON.parse(e.newValue) as ReshipRequest[]);
-        if (e.key === ACCOUNTS_KEY) setAccounts(JSON.parse(e.newValue) as Account[]);
       } catch {
         /* abaikan */
       }
@@ -125,31 +124,46 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const actorName = currentAccount?.name ?? ACTOR[role];
 
-  const setCurrentAccountId = useCallback((id: string | null) => {
-    setCurrentAccountIdState(id);
+  const setCurrentAccountId = useCallback(
+    (id: string | null) => {
+      setCurrentAccountIdState(id);
+      try {
+        const acc = id ? accounts.find((a) => a.id === id) : null;
+        if (acc) localStorage.setItem(CURRENT_ACCOUNT_KEY, JSON.stringify(acc));
+        else localStorage.removeItem(CURRENT_ACCOUNT_KEY);
+      } catch {
+        /* noop */
+      }
+    },
+    [accounts],
+  );
+
+  // Dipakai halaman login setelah email & password diverifikasi di server.
+  const signIn = useCallback((account: Account) => {
+    setAccounts((prev) => [account, ...prev.filter((a) => a.id !== account.id)]);
+    setCurrentAccountIdState(account.id);
     try {
-      if (id) localStorage.setItem(CURRENT_ACCOUNT_KEY, id);
-      else localStorage.removeItem(CURRENT_ACCOUNT_KEY);
+      localStorage.setItem(CURRENT_ACCOUNT_KEY, JSON.stringify(account));
     } catch {
       /* noop */
     }
   }, []);
 
-  const addAccount = useCallback<StoreValue["addAccount"]>((input) => {
-    const account: Account = {
-      id: `acc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      name: input.name,
-      email: input.email,
-      phone: input.phone,
-      password: input.password,
-      position: input.position,
-      createdAt: new Date().toISOString(),
-    };
-    setAccounts((prev) => [account, ...prev]);
+  const addAccount = useCallback<StoreValue["addAccount"]>(async (input) => {
+    const account = await createAccountFn({
+      data: {
+        name: input.name,
+        email: input.email,
+        password: input.password ?? "",
+        position: input.position,
+      },
+    });
+    setAccounts((prev) => [account, ...prev.filter((a) => a.id !== account.id)]);
     return account;
   }, []);
 
-  const removeAccount = useCallback((id: string) => {
+  const removeAccount = useCallback(async (id: string) => {
+    await deleteAccountFn({ data: { id } });
     setAccounts((prev) => prev.filter((a) => a.id !== id));
     setCurrentAccountIdState((cur) => (cur === id ? null : cur));
   }, []);
