@@ -1,7 +1,6 @@
 export const STATUSES = [
   "Menunggu Diproses",
   "Sedang Diproses",
-  "Siap Kirim",
   "Dikirim",
   "Selesai",
   "Kendala",
@@ -12,7 +11,6 @@ export type Status = (typeof STATUSES)[number];
 export const STATUS_LABEL: Record<Status, string> = {
   "Menunggu Diproses": "Waiting",
   "Sedang Diproses": "On Progress",
-  "Siap Kirim": "Ready to Ship",
   Dikirim: "Delivered",
   Selesai: "Done",
   Kendala: "Issues",
@@ -25,7 +23,6 @@ export function statusLabel(status: string): string {
 export const FLOW: Status[] = [
   "Menunggu Diproses",
   "Sedang Diproses",
-  "Siap Kirim",
   "Dikirim",
   "Selesai",
 ];
@@ -156,8 +153,6 @@ export function statusClass(status: Status): string {
       return "bg-status-wait-soft text-status-wait";
     case "Sedang Diproses":
       return "bg-status-process-soft text-status-process";
-    case "Siap Kirim":
-      return "bg-status-ready-soft text-status-ready";
     case "Dikirim":
       return "bg-status-sent-soft text-status-sent";
     case "Selesai":
