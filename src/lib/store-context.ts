@@ -61,6 +61,9 @@ export type StoreValue = {
   // Waktu terakhir chat per tiket dibaca oleh role aktif (key = nomor tiket).
   chatReadAt: Record<string, string>;
   markChatRead: (ticket: string) => void;
+  // Chat yang sudah ditutup manual (tidak ada pertanyaan lagi). Key = id thread.
+  chatClosedAt: Record<string, string>;
+  closeChat: (threadId: string) => void;
   // Waktu terakhir Tim Operasional melihat notifikasi request masuk.
   gudangSeenAt: string | null;
   markGudangSeen: () => void;
