@@ -36,13 +36,14 @@ export const Route = createFileRoute("/akun")({
 });
 
 function AccountForm() {
-  const { addAccount, setCurrentAccountId } = useStore();
+  const { addAccount } = useStore();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [position, setPosition] = useState<Position>(POSITIONS[0]);
+  const [saving, setSaving] = useState(false);
 
-  function submit() {
+  async function submit() {
     if (name.trim().length < 3) {
       toast.error("Nama minimal 3 karakter");
       return;
@@ -51,21 +52,27 @@ function AccountForm() {
       toast.error("Email tidak valid");
       return;
     }
-    if (password.trim().length > 0 && password.trim().length < 6) {
+    if (password.trim().length < 6) {
       toast.error("Password minimal 6 karakter");
       return;
     }
-    const acc = addAccount({
-      name: name.trim(),
-      email: email.trim(),
-      password: password.trim() || undefined,
-      position,
-    });
-    setCurrentAccountId(acc.id);
-    setName("");
-    setEmail("");
-    setPassword("");
-    toast.success(`Akun ${position} berhasil dibuat`);
+    setSaving(true);
+    try {
+      await addAccount({
+        name: name.trim(),
+        email: email.trim(),
+        password: password.trim(),
+        position,
+      });
+      setName("");
+      setEmail("");
+      setPassword("");
+      toast.success(`Akun ${position} berhasil dibuat dan bisa login di perangkat mana pun`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal membuat akun");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
