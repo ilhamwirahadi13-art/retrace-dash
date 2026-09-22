@@ -72,7 +72,7 @@ function HeronList() {
         <div className="flex items-center gap-3 rounded-xl border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
           <BellRing className="size-4" />
           <span>
-            <strong>{incoming.length} case baru</strong> dari Customer Service menunggu
+            <strong>{incoming.length} case baru</strong> dari Customer Care menunggu
             dikerjakan Tim Operasional.
           </span>
         </div>
