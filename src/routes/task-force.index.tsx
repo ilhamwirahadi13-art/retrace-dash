@@ -5,6 +5,7 @@ import { ProcessBadge } from "@/components/ProcessBadge";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { canViewCase } from "@/lib/access";
 import { useTaskForce } from "@/lib/taskforce";
 
 export const Route = createFileRoute("/task-force/")({
@@ -28,9 +29,15 @@ export const Route = createFileRoute("/task-force/")({
 
 function TaskForceList() {
   const { cases, acceptTfCase } = useTaskForce();
-  const { role, actorName } = useStore();
+  const { role, actorName, currentAccount } = useStore();
   const navigate = useNavigate();
-  const incoming = cases.filter((c) => !c.adminName);
+  const visible = cases.filter((c) =>
+    canViewCase(
+      { createdByName: c.createdByName, handledBy: c.adminName },
+      { role, actorName, position: currentAccount?.position },
+    ),
+  );
+  const incoming = visible.filter((c) => !c.adminName);
 
   return (
     <div className="space-y-5">
@@ -88,7 +95,7 @@ function TaskForceList() {
               </tr>
             </thead>
             <tbody>
-              {cases.map((c) => (
+              {visible.map((c) => (
                 <tr key={c.id} className={`border-b border-border/60 last:border-0${!c.adminName ? " bg-status-wait-soft/40" : ""}`}>
                   <td className="py-2.5 pr-3 font-medium">
                     <span className="inline-flex items-center gap-2">
@@ -149,7 +156,7 @@ function TaskForceList() {
                   </td>
                 </tr>
               ))}
-              {cases.length === 0 && (
+              {visible.length === 0 && (
                 <tr>
                   <td colSpan={9} className="py-8 text-center text-sm text-muted-foreground">
                     Belum ada case.
