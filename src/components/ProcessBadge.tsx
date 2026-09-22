@@ -20,7 +20,7 @@ export function ProcessBadge({
   className,
 }: {
   kind: ProcessBadgeKind;
-  status?: string | null;
+  status?: string | null | undefined;
   className?: string;
 }) {
   let label = status ?? "-";
