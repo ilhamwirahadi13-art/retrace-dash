@@ -40,7 +40,7 @@ export const CASE_CATEGORIES = [
   "Postponed",
 ] as const;
 
-export const TF_STATUSES = ["Done", "Kirim"] as const;
+export const TF_STATUSES = ["Done", "Cancel"] as const;
 
 export type TfStatus = (typeof TF_STATUSES)[number];
 
