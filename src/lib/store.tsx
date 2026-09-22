@@ -69,6 +69,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (savedCurrent) setCurrentAccountIdState(savedCurrent);
       const rawRead = localStorage.getItem(CHAT_READ_KEY);
       if (rawRead) setReadMap(JSON.parse(rawRead) as Record<string, string>);
+      const rawClosed = localStorage.getItem(CHAT_CLOSED_KEY);
+      if (rawClosed) setClosedMap(JSON.parse(rawClosed) as Record<string, string>);
       setGudangSeenAt(localStorage.getItem(GUDANG_SEEN_KEY));
     } catch {
       /* abaikan data rusak */
@@ -90,6 +92,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!hydrated) return;
     localStorage.setItem(CHAT_READ_KEY, JSON.stringify(readMap));
   }, [readMap, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem(CHAT_CLOSED_KEY, JSON.stringify(closedMap));
+  }, [closedMap, hydrated]);
 
   useEffect(() => {
     function onStorage(e: StorageEvent) {
