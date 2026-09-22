@@ -506,6 +506,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addAccount,
       removeAccount,
       setCurrentAccountId,
+      signIn,
+      refreshAccounts,
     ],
   );
 
