@@ -127,10 +127,24 @@ export function ChatBubble() {
     setOpen(false);
   }, [module.title]);
 
+  // Jika thread aktif ditutup (oleh pihak lain / konfirmasi), kembali ke daftar.
+  useEffect(() => {
+    if (threadId && chatClosedAt[threadId]) setThreadId(null);
+  }, [threadId, chatClosedAt]);
+
   // Balon chat hanya muncul kalau sudah ada percakapan di modul ini.
   // Live chat tidak muncul sebelum login.
   if (!currentAccount) return null;
   if (pathname === "/" || threads.length === 0) return null;
+
+  function confirmCloseChat() {
+    if (!active) return;
+    closeChat(active.id);
+    toast.success(`Percakapan ${active.id} ditutup`, {
+      description: "Tidak ada pertanyaan lagi. Chat ini otomatis disembunyikan.",
+    });
+    setThreadId(null);
+  }
 
   function toggle() {
     setOpen((v) => {
