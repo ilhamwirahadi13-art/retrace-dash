@@ -27,7 +27,7 @@ export function MetricCards({
       tone: "text-status-wait bg-status-wait-soft",
     },
     {
-      label: "On Progres",
+      label: "On Progress",
       status: "Sedang Diproses",
       value: count("Sedang Diproses"),
       icon: Loader2,
