@@ -476,6 +476,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       sendMessage,
       chatReadAt,
       markChatRead,
+      closedMap,
+      closeChat,
       gudangSeenAt,
       markGudangSeen,
       accounts,
