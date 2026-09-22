@@ -86,14 +86,14 @@ function WarehouseDashboard() {
             size="sm"
             onClick={() => {
               downloadCsv(
-                `rekap-pengiriman-ulang-${new Date().toISOString().slice(0, 10)}.csv`,
+                `magpie-pengiriman-ulang-${new Date().toISOString().slice(0, 10)}.csv`,
                 requestsToRekapCsv(rows),
               );
-              toast.success(`${rows.length} case diunduh sebagai rekap.`);
+              toast.success(`${rows.length} case diunduh sebagai file Magpie.`);
             }}
           >
             <Download className="size-4" />
-            Unduh Rekap
+            Unduh Magpie
           </Button>
         </div>
         <RequestFilters value={filters} onChange={setFilters} />
