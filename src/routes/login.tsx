@@ -85,7 +85,7 @@ function LoginPage() {
               placeholder="nama@perusahaan.com"
               onChange={(e) => setEmail(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") submit();
+                if (e.key === "Enter") void submit();
               }}
             />
           </div>
