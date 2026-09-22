@@ -1,10 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, BellRing, Plus, Wrench } from "lucide-react";
 import { toast } from "sonner";
+import { ProcessBadge } from "@/components/ProcessBadge";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { useHeron } from "@/lib/heron";
+import { heronStatusOf, useHeron } from "@/lib/heron";
 
 export const Route = createFileRoute("/heron/")({
   head: () => ({
