@@ -100,7 +100,7 @@ export function StatusActions({
       <Dialog open={openNext} onOpenChange={setOpenNext}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Ubah status ke {statusLabel(target)}</DialogTitle>
+            <DialogTitle>Ubah status ke {target ? statusLabel(target) : ""}</DialogTitle>
             <DialogDescription>
               Tiket {request.ticket} — {request.customerName}
             </DialogDescription>
