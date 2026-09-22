@@ -9,6 +9,19 @@ export const STATUSES = [
 
 export type Status = (typeof STATUSES)[number];
 
+export const STATUS_LABEL: Record<Status, string> = {
+  "Menunggu Diproses": "Waiting",
+  "Sedang Diproses": "On Progress",
+  "Siap Kirim": "Ready to Ship",
+  Dikirim: "Delivered",
+  Selesai: "Done",
+  Kendala: "Issues",
+};
+
+export function statusLabel(status: string): string {
+  return STATUS_LABEL[status as Status] ?? status;
+}
+
 export const FLOW: Status[] = [
   "Menunggu Diproses",
   "Sedang Diproses",

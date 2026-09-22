@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { STATUSES } from "@/lib/types";
+import { STATUSES, statusLabel } from "@/lib/types";
 
 export type Filters = {
   q: string;
@@ -44,7 +44,7 @@ export function RequestFilters({
           <SelectItem value="all">Semua Status</SelectItem>
           {STATUSES.map((s) => (
             <SelectItem key={s} value={s}>
-              {s}
+              {statusLabel(s)}
             </SelectItem>
           ))}
         </SelectContent>
