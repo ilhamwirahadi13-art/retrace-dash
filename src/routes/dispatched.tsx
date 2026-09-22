@@ -78,9 +78,7 @@ function DispatchedPage() {
                     <td className="py-2.5 pr-3 text-lg font-bold">{r.trackingNo}</td>
                     <td className="py-2.5 pr-3">{entry?.pic ?? actorName}</td>
                     <td className="py-2.5 pr-3">
-                      <span className="rounded-full bg-status-done-soft px-2.5 py-1 text-xs font-medium text-status-done">
-                        Done
-                      </span>
+                      <ProcessBadge kind="reship" status={r.status} />
                     </td>
                     <td className="py-2.5 pr-3 text-muted-foreground">
                       {formatDateTime(r.createdAt)}
