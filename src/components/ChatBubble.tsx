@@ -310,7 +310,7 @@ export function ChatBubble() {
                       <div className="max-w-[85%]">
                         <div
                           className={cn(
-                            "rounded-2xl px-3 py-2 text-sm",
+                            "break-words rounded-2xl px-3 py-2 text-sm",
                             mine
                               ? "rounded-br-sm bg-primary text-primary-foreground"
                               : "rounded-bl-sm border border-border bg-background",
