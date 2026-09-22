@@ -80,7 +80,7 @@ export function ChatNotifier() {
         },
       });
     }
-  }, [requests, role]);
+  }, [requests, role, active]);
 
   useEffect(() => {
     if (!active) return;
@@ -122,7 +122,7 @@ export function ChatNotifier() {
         },
       });
     }
-  }, [requests, tfCases, heronCases, role, mine]);
+  }, [requests, tfCases, heronCases, role, mine, active]);
 
   return null;
 }
