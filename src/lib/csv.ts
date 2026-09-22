@@ -103,7 +103,7 @@ export function requestsToRekapCsv(rows: ReshipRequest[]): string {
   const lines = [REKAP_HEADERS.map(escape).join(";")];
   rows.forEach((r, i) => {
     const isSpx = (r.courier ?? "").toUpperCase().includes("SPX");
-    const awb = isSpx ? "" : (r.awb ?? autoAwb(r.reshipReason, r.poNumber) ?? "");
+    const awb = isSpx ? "" : (r.awb ?? autoAwb(r.reshipReason ?? "", r.poNumber ?? ""));
     lines.push(
       [
         i + 1,
