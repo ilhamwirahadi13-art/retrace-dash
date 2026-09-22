@@ -289,7 +289,11 @@ function UpdateJnePage() {
           </div>
 
           {(() => {
-            const groups = Object.groupBy(done, (e) => toDateKey(e.jne!.at));
+            const groups = done.reduce<Record<string, DispatchEntry[]>>((acc, entry) => {
+              const key = toDateKey(entry.jne!.at);
+              (acc[key] ||= []).push(entry);
+              return acc;
+            }, {});
             const dates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
             return dates.map((date) => {
               const list = groups[date]!;
@@ -318,7 +322,7 @@ function UpdateJnePage() {
                   </Button>
                   {isOpen && (
                     <div className="space-y-3 border-t border-border p-4">
-                      {list
+                      {[...list]
                         .sort((a, b) => b.jne!.at.localeCompare(a.jne!.at))
                         .map((entry) => (
                           <EntryCard key={entry.ticket} entry={entry} />
