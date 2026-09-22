@@ -255,10 +255,6 @@ function UpdateJnePage() {
           <Download className="size-4" />
           Unduh Template
         </Button>
-        <Button variant="outline" size="sm" onClick={downloadResults} disabled={!done.length}>
-          <Download className="size-4" />
-          Unduh Hasil Scan ({done.length})
-        </Button>
         <Label
           htmlFor="jne-upload"
           className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
