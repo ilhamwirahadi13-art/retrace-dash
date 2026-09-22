@@ -188,14 +188,45 @@ export function ChatBubble() {
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              aria-label="Tutup chat"
-              onClick={() => setOpen(false)}
-              className="rounded-md p-1 hover:bg-white/15"
-            >
-              <X className="size-4" />
-            </button>
+            <div className="flex shrink-0 items-center gap-1">
+              {active && (
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label="Tutup percakapan"
+                      title="Tutup percakapan"
+                      className="rounded-md p-1 hover:bg-white/15"
+                    >
+                      <CheckCheck className="size-4" />
+                    </button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Tutup percakapan ini?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Jika tidak ada pertanyaan lagi, chat {active.id} akan ditutup dan otomatis
+                        disembunyikan dari daftar live chat.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Batal</AlertDialogCancel>
+                      <AlertDialogAction onClick={confirmCloseChat}>
+                        Ya, Tutup Chat
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              )}
+              <button
+                type="button"
+                aria-label="Tutup chat"
+                onClick={() => setOpen(false)}
+                className="rounded-md p-1 hover:bg-white/15"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
           </div>
 
           {!active ? (
