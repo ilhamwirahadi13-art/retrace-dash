@@ -62,9 +62,9 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
     <section className="space-y-4 rounded-xl border border-border bg-background p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-semibold">{entry.ticket}</h3>
+          <h3 className="text-base font-semibold">{entry.trackingNo}</h3>
           <p className="text-xs text-muted-foreground">
-            PIC {entry.pic} · Resi dari Gudang {entry.trackingNo} ·{" "}
+            No Tiket {entry.ticket} · PIC {entry.pic} ·{" "}
             {request?.customerName ?? "Pembeli tidak ditemukan"}
           </p>
         </div>
