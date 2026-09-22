@@ -57,6 +57,21 @@ function RequestDetail() {
     );
   }
 
+  const owner = { createdByName: request.createdByName, handledBy: request.acceptedBy };
+  const access = { role, actorName, position: currentAccount?.position };
+  if (!canViewCase(owner, access) || !canWorkCase(owner, access)) {
+    return (
+      <CaseLocked
+        caseLabel={request.ticket}
+        handledBy={request.acceptedBy}
+        backTo={role === "cs" ? "/pengiriman-ulang" : "/gudang"}
+        {...(!canViewCase(owner, access)
+          ? { reason: "Case ini milik akun Customer Care lain." }
+          : {})}
+      />
+    );
+  }
+
   if (role === "gudang" && !request.acceptedAt) {
     return (
       <div className="flex flex-col items-center gap-4 py-16 text-center">
