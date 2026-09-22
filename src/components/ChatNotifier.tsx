@@ -84,7 +84,7 @@ export function ChatNotifier() {
         },
       });
     }
-  }, [requests, role, active]);
+  }, [requests, isAdminFulfillment, active]);
 
   useEffect(() => {
     if (!active) return;
