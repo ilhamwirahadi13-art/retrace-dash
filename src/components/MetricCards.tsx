@@ -34,6 +34,13 @@ export function MetricCards({
       tone: "text-status-process bg-status-process-soft",
     },
     {
+      label: "Dispatched",
+      status: "Dispatched",
+      value: count("Dispatched"),
+      icon: Send,
+      tone: "text-status-dispatched bg-status-dispatched-soft",
+    },
+    {
       label: "Delivered",
       status: "Dikirim",
       value: count("Dikirim"),

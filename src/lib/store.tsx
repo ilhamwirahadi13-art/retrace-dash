@@ -219,11 +219,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               ? `Status diperbarui: ${status}` +
                 (opts?.note ? ` — ${opts.note}` : "") +
                 (opts?.trackingNo ? ` (Resi: ${opts.trackingNo})` : "") +
+                (status === "Dispatched" ? ` — PIC Dispatched: ${actorName}` : "") +
                 ` — Last Update By ${actorName}`
               : null;
           return {
             ...r,
             status,
+            dispatchedAt: status === "Dispatched" ? new Date().toISOString() : r.dispatchedAt,
+            dispatchedBy: status === "Dispatched" ? actorName : r.dispatchedBy,
             trackingNo: opts?.trackingNo ?? r.trackingNo,
             issueReason: status === "Kendala" ? opts?.note : r.issueReason,
             history: [
