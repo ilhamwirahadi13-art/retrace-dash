@@ -101,7 +101,6 @@ function RequestDetail() {
             <AcceptAdminDialog
               ticket={request.ticket}
               onAccept={(admin) => acceptRequest(request.ticket, admin)}
-              trigger={<Button size="sm">Terima Request</Button>}
             />
           )}
         </div>
