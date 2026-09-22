@@ -191,7 +191,7 @@ function CaseDetail() {
           <div className="grid gap-4 rounded-lg bg-muted/40 p-4 sm:grid-cols-3">
             <Row label="SKU" value={item.sku} />
             <Row label="Notes Gudang" value={item.warehouseNotes} />
-            <Row label="Status" value={item.status} />
+            <Row label="Status" value={tfStatusLabel(item.status)} />
             <Row
               label="Dijawab"
               value={`${formatDateTime(item.answeredAt)} — ${item.answeredBy ?? "-"}`}
