@@ -14,7 +14,7 @@ type ChatMsg = { id: string; at: string; role: string; actor: string; text: stri
 type Thread = { id: string; messages: ChatMsg[] };
 
 export function ChatBubble() {
-  const { requests, role, sendMessage, chatReadAt, markChatRead, actorName } = useStore();
+  const { requests, role, sendMessage, chatReadAt, markChatRead, actorName, currentAccount } = useStore();
   const { cases: tfCases, sendTfMessage } = useTaskForce();
   const { cases: heronCases, sendHeronMessage } = useHeron();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -23,6 +23,9 @@ export function ChatBubble() {
   const [threadId, setThreadId] = useState<string | null>(null);
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
+
+  // Live chat tidak muncul sebelum login.
+  if (!currentAccount) return null;
 
   // Chat hanya untuk akun yang terlibat: CS pemilik case, atau admin yang menangani case.
   const mine = useMemo(
