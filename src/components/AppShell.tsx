@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { UserRound, Bell, Users, History, Home, LogOut } from "lucide-react";
-import { useMemo, type ReactNode } from "react";
+import { UserRound, Bell, Users, History, Home, LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -49,10 +49,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           ? ("pengiriman-ulang" as const)
           : undefined;
 
-  const menu = MENUS[role];
+  const isKoordinator = currentAccount?.position === "Koordinator";
+  const menu = useMemo(
+    () => MENUS[role].filter((item) => item.to !== "/akun" || isKoordinator),
+    [role, isKoordinator],
+  );
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   return (
     <div className="flex min-h-screen bg-surface">
+      {sidebarOpen && (
       <aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex">
         <div className="border-b border-sidebar-border px-4 py-4">
           <BrandLogo className="h-16 w-40 object-left" />
@@ -82,11 +88,22 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </nav>
       </aside>
+      )}
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between gap-4 border-b border-border bg-background px-4 py-3 md:px-6">
-          <div className="flex items-center gap-2 md:hidden">
-            <BrandLogo className="h-11 w-28 object-left" />
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={sidebarOpen ? "Tutup menu" : "Buka menu"}
+              title={sidebarOpen ? "Tutup menu" : "Buka menu"}
+              className="hidden md:inline-flex"
+              onClick={() => setSidebarOpen((v) => !v)}
+            >
+              {sidebarOpen ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
+            </Button>
+            <BrandLogo className="h-11 w-28 object-left md:hidden" />
           </div>
           <span className="hidden text-sm text-muted-foreground md:block">
             PROVIO - CUSTOMER CARE
