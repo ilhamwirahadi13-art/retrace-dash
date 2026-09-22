@@ -59,7 +59,7 @@ function WarehouseDashboard() {
           <div className="flex items-center gap-3">
             <BellRing className="size-4" />
             <span>
-              <strong>{incoming.length} request baru</strong> dari Customer Service menunggu
+              <strong>{incoming.length} request baru</strong> dari Customer Care menunggu
               dikerjakan Tim Operasional.
             </span>
           </div>
