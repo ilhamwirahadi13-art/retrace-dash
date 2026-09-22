@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import livechatLogo from "@/assets/livechat-logo.webp";
 import { ArrowLeft, ExternalLink, Loader2, Send, Upload, Warehouse } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
