@@ -187,84 +187,8 @@ function RequestDetail() {
           </div>
         </TabsContent>
 
-        <TabsContent value="resi" className="mt-4">
-          <div className="max-w-md space-y-3 rounded-xl border border-border bg-background p-5">
-            <h2 className="text-sm font-semibold">Nomor Resi Pengiriman Ulang</h2>
-            <Field label="Resi saat ini" value={request.trackingNo ?? "Belum ada"} />
-            <div>
-              <Label htmlFor="resi">Masukkan / perbarui nomor resi</Label>
-              <Input
-                id="resi"
-                className="mt-1.5"
-                placeholder="Contoh: JNE0099887766"
-                value={tracking}
-                onChange={(e) => setTracking(e.target.value)}
-              />
-            </div>
-            <Button
-              onClick={() => {
-                if (tracking.trim().length < 5) {
-                  toast.error("Nomor resi minimal 5 karakter");
-                  return;
-                }
-                saveTracking(request.ticket, tracking.trim());
-                setTracking("");
-                toast.success("Nomor resi tersimpan");
-              }}
-            >
-              <Save className="size-4" />
-              Simpan
-            </Button>
-          </div>
-        </TabsContent>
-
         <TabsContent value="chat" className="mt-4">
           <LiveChat request={request} />
-        </TabsContent>
-
-        <TabsContent value="catatan" className="mt-4">
-          <div className="max-w-2xl space-y-3 rounded-xl border border-border bg-background p-5">
-            <h2 className="text-sm font-semibold">Catatan Koordinasi Internal (CS ↔ Gudang)</h2>
-            <div className="space-y-3">
-              {request.history.filter((h) => h.status === null).length === 0 && (
-                <p className="text-sm text-muted-foreground">Belum ada catatan koordinasi.</p>
-              )}
-              {request.history
-                .filter((h) => h.status === null)
-                .map((h, i) => (
-                  <div key={i} className="rounded-lg bg-muted/60 px-3 py-2">
-                    <p className="text-xs text-muted-foreground">
-                      {h.actor} — {formatDateTime(h.at)}
-                    </p>
-                    <p className="text-sm">{h.note}</p>
-                  </div>
-                ))}
-            </div>
-            <Textarea
-              rows={3}
-              placeholder="Tambahkan catatan..."
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-            />
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs text-muted-foreground">
-                Catatan tersimpan di riwayat tiket sebagai {role === "cs" ? "CS" : "Tim Operasional"}.
-              </p>
-              <Button
-                onClick={() => {
-                  if (note.trim().length < 3) {
-                    toast.error("Catatan terlalu pendek");
-                    return;
-                  }
-                  addNote(request.ticket, note.trim());
-                  setNote("");
-                  toast.success("Catatan ditambahkan");
-                }}
-              >
-                Simpan Catatan
-              </Button>
-            </div>
-          </div>
         </TabsContent>
       </Tabs>
     </div>
