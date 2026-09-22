@@ -31,12 +31,13 @@ export const Route = createFileRoute("/login")({
 });
 
 function LoginPage() {
-  const { accounts, setCurrentAccountId } = useStore();
+  const { signIn, refreshAccounts } = useStore();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function submit() {
+  async function submit() {
     const value = email.trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(value)) {
       toast.error("Email tidak valid");
@@ -46,20 +47,22 @@ function LoginPage() {
       toast.error("Password wajib diisi");
       return;
     }
-    const acc = accounts.find((a) => a.email.trim().toLowerCase() === value);
-    if (!acc) {
-      toast.error("Email belum terdaftar. Hubungi Koordinator yang bertugas.");
-      return;
+    setLoading(true);
+    try {
+      const acc = await loginAccount({ data: { email: value, password } });
+      if (!acc) {
+        toast.error("Email atau password salah");
+        return;
+      }
+      signIn(acc);
+      void refreshAccounts();
+      toast.success(`Selamat datang, ${acc.name} (${acc.position})`);
+      navigate({ to: "/" });
+    } catch {
+      toast.error("Gagal masuk. Periksa koneksi internet Anda.");
+    } finally {
+      setLoading(false);
     }
-    // Akun lama tanpa password memakai password default.
-    const expected = acc.password ?? DEFAULT_ACCOUNT_PASSWORD;
-    if (password !== expected) {
-      toast.error("Password salah");
-      return;
-    }
-    setCurrentAccountId(acc.id);
-    toast.success(`Selamat datang, ${acc.name} (${acc.position})`);
-    navigate({ to: "/" });
   }
 
   return (
