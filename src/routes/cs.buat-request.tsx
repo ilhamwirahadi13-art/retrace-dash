@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Download, PackagePlus } from "lucide-react";
+import { PackagePlus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -14,7 +14,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { downloadCsv, requestTemplateCsv } from "@/lib/csv";
 import { citiesOf, districtsOf, PROVINCES } from "@/lib/regions";
 import { useStore } from "@/lib/store";
 import {
