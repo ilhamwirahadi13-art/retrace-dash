@@ -1,6 +1,7 @@
 export const STATUSES = [
   "Menunggu Diproses",
   "Sedang Diproses",
+  "Dispatched",
   "Dikirim",
   "Selesai",
   "Kendala",
@@ -11,6 +12,7 @@ export type Status = (typeof STATUSES)[number];
 export const STATUS_LABEL: Record<Status, string> = {
   "Menunggu Diproses": "Waiting",
   "Sedang Diproses": "On Progress",
+  Dispatched: "Dispatched",
   Dikirim: "Delivered",
   Selesai: "Done",
   Kendala: "Issues",
@@ -23,6 +25,7 @@ export function statusLabel(status: string): string {
 export const FLOW: Status[] = [
   "Menunggu Diproses",
   "Sedang Diproses",
+  "Dispatched",
   "Dikirim",
   "Selesai",
 ];
@@ -114,6 +117,8 @@ export type ReshipRequest = {
   history: HistoryEntry[];
   acceptedAt?: string | undefined;
   acceptedBy?: string | undefined;
+  dispatchedAt?: string | undefined;
+  dispatchedBy?: string | undefined; // PIC dispatched = akun yang login
   chat?: ChatMessage[] | undefined;
   // Data tambahan formulir request
   orderType?: string | undefined;
@@ -153,6 +158,8 @@ export function statusClass(status: Status): string {
       return "bg-status-wait-soft text-status-wait";
     case "Sedang Diproses":
       return "bg-status-process-soft text-status-process";
+    case "Dispatched":
+      return "bg-status-dispatched-soft text-status-dispatched";
     case "Dikirim":
       return "bg-status-sent-soft text-status-sent";
     case "Selesai":

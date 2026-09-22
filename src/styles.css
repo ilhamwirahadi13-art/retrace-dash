@@ -158,6 +158,8 @@
   --color-status-process-soft: oklch(0.93 0.05 245);
   --color-status-ready: oklch(0.55 0.16 165);
   --color-status-ready-soft: oklch(0.94 0.05 165);
+  --color-status-dispatched: oklch(0.6 0.15 195);
+  --color-status-dispatched-soft: oklch(0.94 0.04 195);
   --color-status-sent: oklch(0.55 0.16 150);
   --color-status-sent-soft: oklch(0.93 0.05 150);
   --color-status-done: oklch(0.55 0.22 285);
