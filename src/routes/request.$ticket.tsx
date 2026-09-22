@@ -119,9 +119,7 @@ function RequestDetail() {
         <TabsList>
           <TabsTrigger value="informasi">Informasi</TabsTrigger>
           <TabsTrigger value="riwayat">Proses &amp; Riwayat</TabsTrigger>
-          <TabsTrigger value="resi">Resi &amp; Pengiriman</TabsTrigger>
           <TabsTrigger value="chat">Live Chat</TabsTrigger>
-          <TabsTrigger value="catatan">Catatan</TabsTrigger>
         </TabsList>
 
         <TabsContent value="informasi" className="mt-4 grid gap-4 md:grid-cols-2">
