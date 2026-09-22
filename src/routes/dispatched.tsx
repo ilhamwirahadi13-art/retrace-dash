@@ -53,9 +53,9 @@ function DispatchedPage() {
         </p>
       </div>
 
-      <section className="space-y-3 rounded-xl border border-border bg-background p-4">
+      <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
         <h2 className="text-base font-semibold">Daftar Dispatched</h2>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs text-muted-foreground">
@@ -90,7 +90,7 @@ function DispatchedPage() {
                         </span>
                       ) : (
                         <form
-                          className="flex items-center gap-2"
+                           className="flex min-w-[18rem] items-center gap-2"
                           onSubmit={(e) => {
                             e.preventDefault();
                             const scan = (scans[r.ticket] ?? "").trim();

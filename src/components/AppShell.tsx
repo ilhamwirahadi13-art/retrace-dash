@@ -152,7 +152,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <main className="min-w-0 flex-1 p-3 pb-24 sm:p-4 sm:pb-24 md:p-6 md:pb-6">{children}</main>
 
-        <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-border bg-background/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-4px_16px_oklch(0_0_0/0.06)] backdrop-blur md:hidden">
+        <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-background/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-4px_16px_oklch(0_0_0/0.06)] backdrop-blur md:hidden">
           {menu.map((item) => {
             const active = pathname === item.to;
             return (
@@ -163,7 +163,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   ? { search: riwayatModul ? { modul: riwayatModul } : {} }
                   : {})}
                 className={cn(
-                  "flex min-h-12 flex-col items-center justify-center gap-1 rounded-md px-2 text-[11px] font-medium text-muted-foreground",
+                  "flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md px-2 text-[11px] font-medium text-muted-foreground",
                   active && "bg-brand-soft text-brand",
                 )}
               >

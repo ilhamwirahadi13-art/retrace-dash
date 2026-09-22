@@ -60,7 +60,7 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
   };
 
   return (
-    <section className="space-y-4 rounded-xl border border-border bg-background p-5">
+    <section className="space-y-4 rounded-lg border border-border bg-background p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-base font-semibold">{entry.trackingNo}</h3>
@@ -126,7 +126,7 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
             />
           </div>
           <div className="sm:col-span-3">
-            <Button onClick={submit}>
+            <Button className="h-11 w-full sm:w-auto" onClick={submit}>
               <Check className="size-4" />
               Submit
             </Button>
@@ -264,17 +264,17 @@ function UpdateJnePage() {
         <p className="text-sm text-muted-foreground">Tim JNE Update nama penerima paket, nomor resi terbaru, dan ongkir.</p>
       </div>
 
-      <section className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background p-4">
-        <p className="mr-auto text-sm font-medium">
+      <section className="grid gap-3 rounded-lg border border-border bg-background p-4 sm:grid-cols-2 lg:flex lg:items-center">
+        <p className="text-sm font-medium sm:col-span-2 lg:mr-auto lg:col-span-1">
           Update massal resi ({pending.length} tiket belum selesai)
         </p>
-        <Button variant="outline" size="sm" onClick={downloadTemplate}>
+        <Button variant="outline" size="sm" className="h-11 w-full lg:w-auto" onClick={downloadTemplate}>
           <Download className="size-4" />
           Unduh Template
         </Button>
         <Label
           htmlFor="jne-upload"
-          className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
+          className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground lg:w-auto"
         >
           <Upload className="size-4" />
           Upload Excel / CSV

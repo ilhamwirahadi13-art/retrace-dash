@@ -57,8 +57,8 @@ function WarehouseDashboard() {
 
       {incoming.length > 0 && showIncomingNotice && (
         <div className="space-y-3 rounded-xl border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
-          <div className="flex items-center gap-3">
-            <BellRing className="size-4" />
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
+            <BellRing className="mt-0.5 size-4 shrink-0" />
             <span>
               <strong>{incoming.length} request baru</strong> dari Customer Care menunggu
               dikerjakan Tim Operasional.
@@ -79,8 +79,8 @@ function WarehouseDashboard() {
 
       <MetricCards rows={requests} />
 
-      <section className="space-y-3 rounded-xl border border-border bg-background p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
           <h2 className="text-base font-semibold">Daftar Request Pengiriman Ulang</h2>
           <Button
             variant="outline"
@@ -106,7 +106,7 @@ function WarehouseDashboard() {
           </p>
         )}
 
-        <div className="overflow-x-auto rounded-xl border border-border">
+        <div className="overflow-x-auto overscroll-x-contain rounded-lg border border-border">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/60">
