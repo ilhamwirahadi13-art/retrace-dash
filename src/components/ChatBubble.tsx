@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, MessageCircle, Send, X } from "lucide-react";
+import { ArrowLeft, Send, X } from "lucide-react";
+import livechatLogo from "@/assets/livechat-logo.webp";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -134,6 +135,7 @@ export function ChatBubble() {
                   <ArrowLeft className="size-4" />
                 </button>
               )}
+              <img src={livechatLogo} alt="Provio Live Chat" className="size-9 shrink-0 rounded-full bg-white object-contain p-0.5" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">
                   {active ? `Chat ${active.id}` : `Live Chat — ${module.title}`}
@@ -243,7 +245,11 @@ export function ChatBubble() {
           "bg-primary text-primary-foreground",
         )}
       >
-        {open ? <X className="size-6" /> : <MessageCircle className="size-6" />}
+        {open ? (
+          <X className="size-6" />
+        ) : (
+          <img src={livechatLogo} alt="Provio Live Chat" className="size-12 rounded-full bg-white object-contain p-1" />
+        )}
         {!open && unread.count > 0 && (
           <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-destructive text-[10px] font-semibold text-destructive-foreground">
             {unread.count > 9 ? "9+" : unread.count}

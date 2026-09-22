@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
+import livechatLogo from "@/assets/livechat-logo.webp";
 import { useStore } from "@/lib/store";
 import type { ReshipRequest } from "@/lib/types";
 
@@ -27,9 +28,12 @@ export function LiveChat({ request }: { request: ReshipRequest }) {
   return (
     <div className="flex max-w-2xl flex-col rounded-xl border border-border bg-background">
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
-        <div>
-          <h2 className="text-sm font-semibold">Live Chat CS &amp; Tim Operasional</h2>
-          <p className="text-xs text-muted-foreground">Tiket {request.ticket}</p>
+        <div className="flex items-center gap-2.5">
+          <img src={livechatLogo} alt="Provio Live Chat" className="size-10 rounded-full border border-border bg-white object-contain p-0.5" />
+          <div>
+            <h2 className="text-sm font-semibold">Live Chat CS &amp; Tim Operasional</h2>
+            <p className="text-xs text-muted-foreground">Tiket {request.ticket}</p>
+          </div>
         </div>
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <span className="size-2 rounded-full bg-status-done" />
