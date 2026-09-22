@@ -11,6 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { canViewCase, canWorkCase } from "@/lib/access";
+import { CaseLocked } from "@/components/CaseLocked";
 import { heronStatusOf, useHeron } from "@/lib/heron";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -50,7 +52,7 @@ function HeronDetail() {
   const router = useRouter();
   const { cases, hydrated, answerCase, sendHeronMessage, acceptHeronCase, deleteHeronCase } =
     useHeron();
-  const { role, actorName } = useStore();
+  const { role, actorName, currentAccount } = useStore();
   const item = cases.find((c) => c.id === id);
 
   const [link, setLink] = useState("");
@@ -100,6 +102,21 @@ function HeronDetail() {
           <Link to="/heron">Kembali ke Daftar Case</Link>
         </Button>
       </div>
+    );
+  }
+
+  const owner = { createdByName: item.createdByName, handledBy: item.adminName };
+  const access = { role, actorName, position: currentAccount?.position };
+  if (!canViewCase(owner, access) || !canWorkCase(owner, access)) {
+    return (
+      <CaseLocked
+        caseLabel={item.id}
+        handledBy={item.adminName}
+        backTo="/heron"
+        {...(!canViewCase(owner, access)
+          ? { reason: "Case ini milik akun Customer Care lain." }
+          : {})}
+      />
     );
   }
 

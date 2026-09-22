@@ -19,6 +19,8 @@ import {
 } from "@/components/ui/select";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { canViewCase, canWorkCase } from "@/lib/access";
+import { CaseLocked } from "@/components/CaseLocked";
 import { TF_STATUSES, tfStatusLabel, useTaskForce, type TfStatus } from "@/lib/taskforce";
 import { cn } from "@/lib/utils";
 
@@ -55,7 +57,7 @@ function CaseDetail() {
   const router = useRouter();
   const { cases, hydrated, answerCase, sendTfMessage, acceptTfCase, setTfProgress, deleteTfCase } =
     useTaskForce();
-  const { role, actorName } = useStore();
+  const { role, actorName, currentAccount } = useStore();
   const item = cases.find((c) => c.id === id);
 
   const [sku, setSku] = useState("");
@@ -86,6 +88,21 @@ function CaseDetail() {
           <Link to="/task-force">Kembali ke Daftar Case</Link>
         </Button>
       </div>
+    );
+  }
+
+  const owner = { createdByName: item.createdByName, handledBy: item.adminName };
+  const access = { role, actorName, position: currentAccount?.position };
+  if (!canViewCase(owner, access) || !canWorkCase(owner, access)) {
+    return (
+      <CaseLocked
+        caseLabel={item.id}
+        handledBy={item.adminName}
+        backTo="/task-force"
+        {...(!canViewCase(owner, access)
+          ? { reason: "Case ini milik akun Customer Care lain." }
+          : {})}
+      />
     );
   }
 
