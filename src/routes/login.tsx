@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useStore } from "@/lib/store";
+import { loginAccount } from "@/lib/accounts.functions";
 
 export const DEFAULT_ACCOUNT_PASSWORD = "provio123";
 
