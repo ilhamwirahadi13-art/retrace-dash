@@ -136,6 +136,15 @@ export function ChatBubble() {
   const active = threadId ? (threads.find((t) => t.id === threadId) ?? null) : null;
   const messages = active?.messages ?? [];
 
+  // Bot bertanya 5 menit setelah case berstatus Done.
+  const askBot = useMemo(() => {
+    if (!active?.doneAt) return false;
+    const due = new Date(active.doneAt).getTime() + BOT_DELAY_MS;
+    const snooze = snoozed[active.id] ?? 0;
+    return now >= Math.max(due, snooze);
+  }, [active, now, snoozed]);
+
+
   useEffect(() => {
     if (open && active) {
       endRef.current?.scrollIntoView({ block: "nearest" });
