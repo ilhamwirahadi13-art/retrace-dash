@@ -29,9 +29,26 @@ function playBeep() {
 }
 
 export function ChatNotifier() {
-  const { requests, role } = useStore();
+  const { requests, role, actorName } = useStore();
+  const { cases: tfCases } = useTaskForce();
+  const { cases: heronCases } = useHeron();
   const seen = useRef<Set<string> | null>(null);
   const seenRequests = useRef<Set<string> | null>(null);
+
+  // Hanya case milik akun ini: CS pembuat case, atau admin yang menangani.
+  const mine = useMemo(
+    () =>
+      (c: {
+        createdByName?: string | undefined;
+        agentName?: string | undefined;
+        adminName?: string | undefined;
+      }) => {
+        if (role === "cs") return c.createdByName === actorName || c.agentName === actorName;
+        return !c.adminName || c.adminName === actorName;
+      },
+    [role, actorName],
+  );
+
 
   // Notifikasi request masuk khusus Tim Operasional.
   useEffect(() => {
