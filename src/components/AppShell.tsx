@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { UserRound, Bell, Users, History, Home, LogOut } from "lucide-react";
-import { useMemo, type ReactNode } from "react";
+import { UserRound, Bell, Users, History, Home, LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { BrandLogo } from "@/components/BrandLogo";
