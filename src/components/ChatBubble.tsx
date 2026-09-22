@@ -330,7 +330,27 @@ export function ChatBubble() {
                     </div>
                   );
                 })}
+                {askBot && (
+                  <div className="flex justify-start">
+                    <div className="max-w-[90%] rounded-2xl rounded-bl-sm border border-primary/30 bg-background px-3 py-2.5">
+                      <p className="text-sm">
+                        Case ini sudah berstatus <b>Done</b>. Apakah pertanyaan Anda sudah terjawab
+                        dan percakapan ini boleh ditutup?
+                      </p>
+                      <div className="mt-2 flex gap-2">
+                        <Button size="sm" onClick={() => botAnswer(true)}>
+                          Ya
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => botAnswer(false)}>
+                          Tidak
+                        </Button>
+                      </div>
+                      <p className="mt-1.5 text-[10px] text-muted-foreground">Provio Bot</p>
+                    </div>
+                  </div>
+                )}
                 <div ref={endRef} />
+
               </div>
 
               <div className="flex items-center gap-2 border-t border-border px-2 py-2">
