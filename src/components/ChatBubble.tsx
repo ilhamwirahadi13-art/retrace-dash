@@ -24,9 +24,6 @@ export function ChatBubble() {
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
 
-  // Live chat tidak muncul sebelum login.
-  if (!currentAccount) return null;
-
   // Chat hanya untuk akun yang terlibat: CS pemilik case, atau admin yang menangani case.
   const mine = useMemo(
     () =>
@@ -118,6 +115,8 @@ export function ChatBubble() {
   }, [module.title]);
 
   // Balon chat hanya muncul kalau sudah ada percakapan di modul ini.
+  // Live chat tidak muncul sebelum login.
+  if (!currentAccount) return null;
   if (pathname === "/" || threads.length === 0) return null;
 
   function toggle() {
