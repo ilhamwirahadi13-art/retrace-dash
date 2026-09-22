@@ -168,10 +168,10 @@ function HomePage() {
 
   return (
     <div className="min-h-screen bg-surface pb-16">
-      <section className="relative overflow-hidden border-b border-border bg-background px-6 py-14 text-center md:py-24">
+      <section className="relative overflow-hidden border-b border-border bg-background px-4 py-10 text-center sm:px-6 md:py-20">
         <div className="pointer-events-none absolute -left-28 -top-28 size-80 rounded-full bg-brand/10 blur-2xl [transform:translateZ(0)]" />
         <div className="pointer-events-none absolute -right-24 top-14 size-72 rounded-full bg-status-ready/10 blur-2xl [transform:translateZ(0)]" />
-        <div className="absolute right-4 top-4 z-10 flex items-center gap-2 md:right-6 md:top-6">
+         <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5 sm:right-4 sm:top-4 sm:gap-2 md:right-6 md:top-6">
           {currentAccount ? (
             <>
               <span className="hidden inline-flex items-center gap-2 rounded-full border border-input bg-background/90 px-3 py-1.5 text-xs backdrop-blur sm:inline-flex">
@@ -194,14 +194,14 @@ function HomePage() {
           )}
         </div>
         <div className="relative">
-          <BrandLogo className="mx-auto h-40 w-80 md:h-52 md:w-[28rem]" />
-          <h1 className="mt-8 text-5xl font-extrabold tracking-tight text-foreground md:text-6xl">
+           <BrandLogo className="mx-auto h-28 w-56 sm:h-40 sm:w-80 md:h-48 md:w-[28rem]" />
+           <h1 className="mt-6 text-3xl font-extrabold text-foreground sm:mt-8 sm:text-5xl md:text-6xl">
             How Can We Help You ?
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-xl text-muted-foreground">
+           <p className="mx-auto mt-3 max-w-xl text-base text-muted-foreground sm:mt-5 sm:text-xl">
             Komplain lagi ? Yukk Tarik Nafas
           </p>
-          <label className="mx-auto mt-8 flex w-full max-w-2xl items-center gap-4 rounded-2xl border border-input bg-background px-7 py-4 shadow-sm transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+           <label className="mx-auto mt-6 flex w-full max-w-2xl items-center gap-3 rounded-lg border border-input bg-background px-4 py-3 shadow-sm transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 sm:mt-8 sm:gap-4 sm:px-7 sm:py-4">
             <Search className="size-6 shrink-0 text-muted-foreground" />
             <input
               value={query}
@@ -213,14 +213,14 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-4 pt-10">
+       <section className="mx-auto w-full max-w-6xl px-3 pt-6 sm:px-4 sm:pt-10">
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {cards.map((card) => {
             const style = ACCENT_STYLES[card.accent];
             const body = (
-              <div className="group flex h-40 flex-row overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-[transform,box-shadow,border-color] duration-200 will-change-transform hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg">
+               <div className="group flex min-h-36 flex-row overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-[transform,box-shadow,border-color] duration-200 will-change-transform hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg sm:h-40">
                 <div
-                  className={`relative flex w-40 shrink-0 items-center justify-center ${style.glow}`}
+                   className={`relative flex w-28 shrink-0 items-center justify-center sm:w-40 ${style.glow}`}
                 >
                   {card.image ? (
                     <img
@@ -234,7 +234,7 @@ function HomePage() {
                     <card.icon className="size-14 text-brand/70" />
                   )}
                 </div>
-                <div className="flex flex-1 flex-col justify-center p-5">
+                 <div className="flex min-w-0 flex-1 flex-col justify-center p-4 sm:p-5">
                   <h3 className="text-base font-semibold leading-snug text-foreground">
                     {card.title}
                   </h3>

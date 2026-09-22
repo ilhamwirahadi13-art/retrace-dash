@@ -47,7 +47,7 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
   return (
     <div>
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-sm font-medium">{value?.trim() ? value : "-"}</p>
+      <p className="break-words text-sm font-medium">{value?.trim() ? value : "-"}</p>
     </div>
   );
 }
@@ -297,7 +297,7 @@ function CaseDetail() {
                 <div className="max-w-[80%]">
                   <div
                     className={cn(
-                      "rounded-2xl px-3.5 py-2 text-sm",
+                      "break-words rounded-2xl px-3.5 py-2 text-sm",
                       mine
                         ? "rounded-br-sm bg-primary text-primary-foreground"
                         : "rounded-bl-sm border border-border bg-background",

@@ -208,11 +208,11 @@ function CreateCaseForm() {
           {err("notes")}
         </div>
 
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={() => setForm(initial)}>
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
+          <Button type="button" variant="outline" className="h-11" onClick={() => setForm(initial)}>
             Batal
           </Button>
-          <Button type="submit">Kirim Case</Button>
+          <Button type="submit" className="h-11">Kirim Case</Button>
         </div>
       </form>
     </div>

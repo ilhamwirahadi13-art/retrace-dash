@@ -209,7 +209,7 @@ export function ChatBubble() {
   return (
     <>
       {open && (
-        <div className="fixed bottom-24 right-5 z-50 flex h-[28rem] w-[22rem] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl">
+        <div className="fixed inset-x-3 bottom-24 z-50 flex h-[min(32rem,calc(100dvh-7rem))] flex-col overflow-hidden rounded-lg border border-border bg-background shadow-2xl sm:inset-x-auto sm:right-5 sm:h-[28rem] sm:w-[22rem]">
           <div className="flex items-center justify-between gap-2 border-b border-border bg-primary px-3 py-2.5 text-primary-foreground">
             <div className="flex min-w-0 items-center gap-2">
               {active && (
@@ -310,7 +310,7 @@ export function ChatBubble() {
                       <div className="max-w-[85%]">
                         <div
                           className={cn(
-                            "rounded-2xl px-3 py-2 text-sm",
+                            "break-words rounded-2xl px-3 py-2 text-sm",
                             mine
                               ? "rounded-br-sm bg-primary text-primary-foreground"
                               : "rounded-bl-sm border border-border bg-background",
@@ -379,7 +379,7 @@ export function ChatBubble() {
         onClick={toggle}
         aria-label={open ? "Tutup chat" : "Buka chat"}
         className={cn(
-          "fixed bottom-5 right-5 z-50 flex size-14 items-center justify-center rounded-full shadow-lg transition-transform hover:scale-105 active:scale-95",
+          "fixed bottom-20 right-4 z-50 flex size-14 items-center justify-center rounded-full shadow-lg transition-transform hover:scale-105 active:scale-95 md:bottom-5 md:right-5",
           "bg-primary text-primary-foreground",
         )}
       >

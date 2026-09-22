@@ -34,7 +34,7 @@ export const Route = createFileRoute("/request/$ticket")({
 
 function Field({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="grid grid-cols-[110px_1fr] gap-2 py-1.5 text-sm">
+    <div className="grid gap-0.5 py-1.5 text-sm sm:grid-cols-[110px_minmax(0,1fr)] sm:gap-2">
       <span className="text-muted-foreground">{label}</span>
       <span className="font-medium break-words">{value}</span>
     </div>
@@ -94,17 +94,17 @@ function RequestDetail() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        <div className="flex min-w-0 items-center gap-3">
           <Button variant="outline" size="icon" onClick={() => router.history.back()}>
             <ArrowLeft className="size-4" />
           </Button>
-          <div>
+          <div className="min-w-0">
             <h1 className="text-xl font-bold">Detail Request</h1>
-            <p className="text-sm text-muted-foreground">{request.ticket}</p>
+            <p className="truncate text-sm text-muted-foreground">{request.ticket}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={request.status} />
           <StatusActions request={request} />
           <DeleteCaseButton caseLabel={request.ticket} onDelete={() => deleteRequest(request.ticket)} />
@@ -138,7 +138,7 @@ function RequestDetail() {
       )}
 
       <Tabs defaultValue="informasi">
-        <TabsList>
+        <TabsList className="grid h-auto w-full grid-cols-3">
           <TabsTrigger value="informasi">Informasi</TabsTrigger>
           <TabsTrigger value="riwayat">Proses &amp; Riwayat</TabsTrigger>
           <TabsTrigger value="chat">Live Chat</TabsTrigger>
@@ -165,13 +165,13 @@ function RequestDetail() {
               <Field label="Pengiriman Ulang Karena" value={request.reshipReason} />
             ) : null}
             {request.complaintLink ? (
-              <div className="flex justify-between gap-3 py-1 text-sm">
+               <div className="grid gap-0.5 py-1 text-sm sm:grid-cols-[110px_minmax(0,1fr)] sm:gap-2">
                 <span className="text-muted-foreground">Bukti Komplain</span>
                 <a
                   href={request.complaintLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="max-w-[60%] truncate text-right font-medium text-brand underline"
+                   className="font-medium text-brand underline sm:text-right"
                 >
                   Buka link
                 </a>

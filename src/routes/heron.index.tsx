@@ -49,8 +49,8 @@ function HeronList() {
         </Link>
       </Button>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <div className="min-w-0">
           <h1 className="text-xl font-bold">Follow Up Case Heron &amp; CCTV</h1>
           <p className="text-sm text-muted-foreground">
             {role === "cs"
@@ -69,8 +69,8 @@ function HeronList() {
       </div>
 
       {incoming.length > 0 && showIncomingNotice && (
-        <div className="flex items-center gap-3 rounded-xl border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
-          <BellRing className="size-4" />
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-lg border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
+          <BellRing className="mt-0.5 size-4 shrink-0" />
           <span>
             <strong>{incoming.length} case baru</strong> dari Customer Care menunggu
             dikerjakan Tim Operasional.
@@ -78,9 +78,9 @@ function HeronList() {
         </div>
       )}
 
-      <section className="space-y-3 rounded-xl border border-border bg-background p-4">
+      <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
         <h2 className="text-base font-semibold">Daftar Case</h2>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs text-muted-foreground">

@@ -76,7 +76,7 @@ function AccountForm() {
   }
 
   return (
-    <div className="grid gap-3 rounded-xl border border-border bg-background p-5 md:grid-cols-2">
+    <div className="grid gap-4 rounded-lg border border-border bg-background p-4 sm:p-5 md:grid-cols-2">
       <div className="md:col-span-2">
         <h2 className="text-sm font-semibold">Buat Akun Baru</h2>
         <p className="text-xs text-muted-foreground">
@@ -130,7 +130,7 @@ function AccountForm() {
         </Select>
       </div>
       <div className="md:col-span-2">
-        <Button onClick={() => void submit()} disabled={saving}>
+        <Button className="h-11 w-full sm:w-auto" onClick={() => void submit()} disabled={saving}>
           <UserPlus className="size-4" />
           {saving ? "Menyimpan..." : "Simpan Akun"}
         </Button>
@@ -143,15 +143,15 @@ function AccountList() {
   const { accounts, currentAccount, removeAccount } = useStore();
 
   return (
-    <div className="rounded-xl border border-border bg-background p-5">
+    <div className="rounded-lg border border-border bg-background p-4 sm:p-5">
       <h2 className="mb-3 text-sm font-semibold">Daftar Akun</h2>
       {accounts.length === 0 ? (
         <p className="text-sm text-muted-foreground">Belum ada akun.</p>
       ) : (
         <ul className="divide-y divide-border">
           {accounts.map((a) => (
-            <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <div>
+            <li key={a.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3">
+              <div className="min-w-0">
                 <p className="text-sm font-medium">
                   {a.name}
                   {currentAccount?.id === a.id && (
@@ -160,7 +160,7 @@ function AccountList() {
                     </span>
                   )}
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="break-words text-xs text-muted-foreground">
                   {a.email} — {a.position} — dibuat {formatDateTime(a.createdAt)}
                 </p>
               </div>

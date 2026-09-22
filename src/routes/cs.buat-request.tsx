@@ -252,7 +252,7 @@ function CreateRequestForm() {
 
       <form
         onSubmit={submit}
-        className="space-y-6 rounded-xl border border-border bg-background p-5"
+        className="space-y-6 rounded-lg border border-border bg-background p-4 sm:p-5"
       >
         <div className="flex items-center gap-2 text-brand">
           <PackagePlus className="size-5" />
@@ -470,11 +470,11 @@ function CreateRequestForm() {
           </div>
         </div>
 
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={() => setForm(initial)}>
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
+          <Button type="button" variant="outline" className="h-11" onClick={() => setForm(initial)}>
             Batal
           </Button>
-          <Button type="submit">Kirim Request</Button>
+          <Button type="submit" className="h-11">Kirim Request</Button>
         </div>
       </form>
     </div>
