@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { BellRing, Check, Download, MessageSquare } from "lucide-react";
+import { BellRing, Check, Download, MessageSquare, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,7 +11,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { MetricCards } from "@/components/MetricCards";
 import { StatusBadge } from "@/components/StatusBadge";
 import { StatusActions } from "@/components/StatusActions";
@@ -40,7 +39,7 @@ export const Route = createFileRoute("/gudang")({
 });
 
 function WarehouseDashboard() {
-  const { requests, role, acceptRequest } = useStore();
+  const { requests, role, acceptRequest, actorName } = useStore();
   const navigate = useNavigate();
   const incoming = requests.filter((r) => !r.acceptedAt);
   const [filters, setFilters] = useState(emptyFilters);
