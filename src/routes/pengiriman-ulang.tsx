@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Plus, ArrowLeft } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { BulkImport } from "@/components/BulkImport";
 import { MetricCards } from "@/components/MetricCards";
 import { RequestTable } from "@/components/RequestTable";
 import { RequestFilters, applyFilters, emptyFilters } from "@/components/RequestFilters";
@@ -49,15 +48,12 @@ function CsDashboard() {
           </p>
         </div>
         {role === "cs" && (
-          <div className="flex flex-wrap items-center gap-2">
-            <BulkImport />
-            <Button asChild>
-              <Link to="/cs/buat-request">
-                <Plus className="size-4" />
-                Buat Request
-              </Link>
-            </Button>
-          </div>
+          <Button asChild>
+            <Link to="/cs/buat-request">
+              <Plus className="size-4" />
+              Buat Request
+            </Link>
+          </Button>
         )}
       </div>
 
