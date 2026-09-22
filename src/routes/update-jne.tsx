@@ -3,6 +3,7 @@ import { ArrowLeft, Check, ChevronDown, ChevronUp, Download, Upload } from "luci
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import * as XLSX from "xlsx";
+import { ProcessBadge } from "@/components/ProcessBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
