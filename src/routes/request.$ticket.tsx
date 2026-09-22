@@ -9,6 +9,8 @@ import { LiveChat } from "@/components/LiveChat";
 import { DeleteCaseButton } from "@/components/DeleteCaseButton";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { canViewCase, canWorkCase } from "@/lib/access";
+import { CaseLocked } from "@/components/CaseLocked";
 
 export const Route = createFileRoute("/request/$ticket")({
   head: ({ params }) => ({
@@ -41,7 +43,7 @@ function Field({ label, value }: { label: string; value: string | number }) {
 
 function RequestDetail() {
   const { ticket } = Route.useParams();
-  const { requests, role, acceptRequest, deleteRequest } = useStore();
+  const { requests, role, acceptRequest, deleteRequest, actorName, currentAccount } = useStore();
   const router = useRouter();
   const request = requests.find((r) => r.ticket === ticket);
 
@@ -54,6 +56,21 @@ function RequestDetail() {
           <Link to={role === "cs" ? "/pengiriman-ulang" : "/gudang"}>Kembali ke dashboard</Link>
         </Button>
       </div>
+    );
+  }
+
+  const owner = { createdByName: request.createdByName, handledBy: request.acceptedBy };
+  const access = { role, actorName, position: currentAccount?.position };
+  if (!canViewCase(owner, access) || !canWorkCase(owner, access)) {
+    return (
+      <CaseLocked
+        caseLabel={request.ticket}
+        handledBy={request.acceptedBy}
+        backTo={role === "cs" ? "/pengiriman-ulang" : "/gudang"}
+        {...(!canViewCase(owner, access)
+          ? { reason: "Case ini milik akun Customer Care lain." }
+          : {})}
+      />
     );
   }
 

@@ -6,6 +6,7 @@ import { MetricCards } from "@/components/MetricCards";
 import { RequestTable } from "@/components/RequestTable";
 import { RequestFilters, applyFilters, emptyFilters } from "@/components/RequestFilters";
 import { useStore } from "@/lib/store";
+import { canViewCase } from "@/lib/access";
 
 export const Route = createFileRoute("/pengiriman-ulang")({
   head: () => ({
@@ -27,9 +28,19 @@ export const Route = createFileRoute("/pengiriman-ulang")({
 });
 
 function CsDashboard() {
-  const { requests, role } = useStore();
+  const { requests, role, actorName, currentAccount } = useStore();
   const [filters, setFilters] = useState(emptyFilters);
-  const rows = useMemo(() => applyFilters(requests, filters), [requests, filters]);
+  const visible = useMemo(
+    () =>
+      requests.filter((r) =>
+        canViewCase(
+          { createdByName: r.createdByName, handledBy: r.acceptedBy },
+          { role, actorName, position: currentAccount?.position },
+        ),
+      ),
+    [requests, role, actorName, currentAccount],
+  );
+  const rows = useMemo(() => applyFilters(visible, filters), [visible, filters]);
 
   return (
     <div className="space-y-5">
@@ -58,7 +69,7 @@ function CsDashboard() {
       </div>
 
       <MetricCards
-        rows={requests}
+        rows={visible}
         activeStatus={filters.status}
         onSelectStatus={(status) => setFilters((f) => ({ ...f, status }))}
       />
