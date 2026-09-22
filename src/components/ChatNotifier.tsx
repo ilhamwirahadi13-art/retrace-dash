@@ -50,22 +50,25 @@ export function ChatNotifier() {
   );
 
 
-  // Notifikasi request masuk khusus Tim Operasional.
+  // Notifikasi request masuk khusus Tim Operasional — otomatis muncul saat
+  // halaman dibuka (tanpa harus klik apa pun) untuk semua request yang belum diterima.
   useEffect(() => {
+    if (role !== "gudang") return;
     const first = seenRequests.current === null;
     if (!seenRequests.current) seenRequests.current = new Set<string>();
     const fresh: { ticket: string; customerName: string }[] = [];
     for (const r of requests) {
       if (seenRequests.current.has(r.ticket)) continue;
       seenRequests.current.add(r.ticket);
-      if (!first && role === "gudang") fresh.push({ ticket: r.ticket, customerName: r.customerName });
+      // Saat pertama muat: tampilkan semua yang belum diterima; setelah itu hanya yang baru.
+      if (first ? !r.acceptedAt : true) fresh.push({ ticket: r.ticket, customerName: r.customerName });
     }
     if (fresh.length === 0) return;
     playBeep();
     for (const r of fresh) {
-      toast.message(`Request baru masuk: ${r.ticket}`, {
+      toast.warning(`Request baru masuk: ${r.ticket}`, {
         description: `Pembeli: ${r.customerName}. Segera terima dan proses.`,
-        duration: 8000,
+        duration: 10000,
         action: {
           label: "Lihat Request",
           onClick: () => {
