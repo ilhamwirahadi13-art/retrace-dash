@@ -227,6 +227,22 @@ function UpdateJnePage() {
     if (skip) toast.error(`${skip} baris dilewati (resi tidak ditemukan/sudah selesai atau data kurang)`);
   };
 
+  const dateGroups = useMemo(() => {
+    const groups = new Map<string, DispatchEntry[]>();
+    for (const entry of done) {
+      const key = toDateKey(entry.jne!.at);
+      const list = groups.get(key) ?? [];
+      list.push(entry);
+      groups.set(key, list);
+    }
+    return [...groups.entries()]
+      .sort((a, b) => b[0].localeCompare(a[0]))
+      .map(([date, list]) => ({
+        date,
+        list: [...list].sort((a, b) => b.jne!.at.localeCompare(a.jne!.at)),
+      }));
+  }, [done]);
+
   return (
     <div className="space-y-5">
       <Button variant="ghost" size="sm" asChild className="-mb-2 w-fit">
