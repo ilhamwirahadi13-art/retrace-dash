@@ -27,7 +27,11 @@ export function ChatBubble() {
   // Chat hanya untuk akun yang terlibat: CS pemilik case, atau admin yang menangani case.
   const mine = useMemo(
     () =>
-      (c: { createdByName?: string; agentName?: string; adminName?: string }) => {
+      (c: {
+        createdByName?: string | undefined;
+        agentName?: string | undefined;
+        adminName?: string | undefined;
+      }) => {
         if (role === "cs") return c.createdByName === actorName || c.agentName === actorName;
         return !c.adminName || c.adminName === actorName;
       },
