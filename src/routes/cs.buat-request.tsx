@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Download, PackagePlus } from "lucide-react";
+import { PackagePlus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -14,7 +14,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { downloadCsv, requestTemplateCsv } from "@/lib/csv";
 import { citiesOf, districtsOf, PROVINCES } from "@/lib/regions";
 import { useStore } from "@/lib/store";
 import {
@@ -244,23 +243,11 @@ function CreateRequestForm() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">Form Pembuatan Request</h1>
-          <p className="text-sm text-muted-foreground">
-            Nomor tiket dibuat otomatis
-          </p>
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => {
-            downloadCsv("template-request-pengiriman-ulang.csv", requestTemplateCsv());
-            toast.success("Template berhasil diunduh");
-          }}
-        >
-          <Download className="size-4" />
-        </Button>
+      <div>
+        <h1 className="text-xl font-bold">Form Pembuatan Request</h1>
+        <p className="text-sm text-muted-foreground">
+          Nomor tiket dibuat otomatis
+        </p>
       </div>
 
       <form
