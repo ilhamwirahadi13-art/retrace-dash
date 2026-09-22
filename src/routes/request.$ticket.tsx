@@ -40,11 +40,10 @@ function Field({ label, value }: { label: string; value: string | number }) {
 
 function RequestDetail() {
   const { ticket } = Route.useParams();
-  const { requests, saveTracking, addNote, role, acceptRequest } = useStore();
+  const { requests, role, acceptRequest } = useStore();
   const router = useRouter();
   const request = requests.find((r) => r.ticket === ticket);
-  const [tracking, setTracking] = useState("");
-  const [note, setNote] = useState("");
+
 
   if (!request) {
     return (
