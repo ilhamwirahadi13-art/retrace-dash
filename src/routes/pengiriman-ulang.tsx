@@ -69,7 +69,7 @@ function CsDashboard() {
       </div>
 
       <MetricCards
-        rows={requests}
+        rows={visible}
         activeStatus={filters.status}
         onSelectStatus={(status) => setFilters((f) => ({ ...f, status }))}
       />
