@@ -78,6 +78,8 @@ type HeronValue = {
   /** Tim Operasional menerima case, wajib mencantumkan nama admin. */
   acceptHeronCase: (id: string, adminName: string) => void;
   findHeronByOrderNo: (orderNo: string) => HeronCase | null;
+  /** Hapus case permanen — hanya untuk Koordinator. */
+  deleteHeronCase: (id: string) => void;
 };
 
 const STORAGE_KEY = "heron-cases-v1";
@@ -240,9 +242,13 @@ export function HeronProvider({ children }: { children: ReactNode }) {
     [cases],
   );
 
+  const deleteHeronCase = useCallback((id: string) => {
+    setCases((prev) => prev.filter((c) => c.id !== id));
+  }, []);
+
   const value = useMemo<HeronValue>(
-    () => ({ cases, hydrated, createCase, answerCase, sendHeronMessage, acceptHeronCase, findHeronByOrderNo }),
-    [cases, hydrated, createCase, answerCase, sendHeronMessage, acceptHeronCase, findHeronByOrderNo],
+    () => ({ cases, hydrated, createCase, answerCase, sendHeronMessage, acceptHeronCase, findHeronByOrderNo, deleteHeronCase }),
+    [cases, hydrated, createCase, answerCase, sendHeronMessage, acceptHeronCase, findHeronByOrderNo, deleteHeronCase],
   );
 
   return <HeronContext.Provider value={value}>{children}</HeronContext.Provider>;

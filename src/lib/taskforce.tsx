@@ -109,6 +109,8 @@ type TfValue = {
   /** Ubah progress case (Sedang Diproses / Selesai) — otomatis masuk live chat. */
   setTfProgress: (id: string, progress: TfProgress) => void;
   findTfByOrderNo: (orderNo: string) => TfCase | null;
+  /** Hapus case permanen — hanya untuk Koordinator. */
+  deleteTfCase: (id: string) => void;
 };
 
 const STORAGE_KEY = "taskforce-cases-v1";
@@ -293,6 +295,10 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
     [msg, role],
   );
 
+  const deleteTfCase = useCallback((id: string) => {
+    setCases((prev) => prev.filter((c) => c.id !== id));
+  }, []);
+
   const value = useMemo<TfValue>(
     () => ({
       cases,
@@ -303,6 +309,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
       acceptTfCase,
       setTfProgress,
       findTfByOrderNo,
+      deleteTfCase,
     }),
     [
       cases,
@@ -313,6 +320,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
       acceptTfCase,
       setTfProgress,
       findTfByOrderNo,
+      deleteTfCase,
     ],
   );
 
