@@ -283,51 +283,40 @@ function UpdateJnePage() {
             </Button>
           </div>
 
-          {(() => {
-            const groups = done.reduce<Record<string, DispatchEntry[]>>((acc, entry) => {
-              const key = toDateKey(entry.jne!.at);
-              (acc[key] ||= []).push(entry);
-              return acc;
-            }, {});
-            const dates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
-            return dates.map((date) => {
-              const list = groups[date]!;
-              const isOpen = openDates.has(date);
-              return (
-                <div key={date} className="overflow-hidden rounded-xl border border-border bg-background">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="h-auto w-full justify-between rounded-none px-4 py-3 text-sm font-medium"
-                    onClick={() =>
-                      setOpenDates((prev) => {
-                        const next = new Set(prev);
-                        if (next.has(date)) next.delete(date);
-                        else next.add(date);
-                        return next;
-                      })
-                    }
-                  >
-                    <span>{formatDate(date)}</span>
-                    <span className="inline-flex items-center gap-2 text-muted-foreground">
-                      {list.length} tiket
-                      {isOpen ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
-                    </span>
-                  </Button>
-                  {isOpen && (
-                    <div className="space-y-3 border-t border-border p-4">
-                      {[...list]
-                        .sort((a, b) => b.jne!.at.localeCompare(a.jne!.at))
-                        .map((entry) => (
-                          <EntryCard key={entry.ticket} entry={entry} />
-                        ))}
-                    </div>
-                  )}
-                </div>
-              );
-            });
-          })()}
+          {dateGroups.map(({ date, list }) => {
+            const isOpen = openDates.has(date);
+            return (
+              <div key={date} className="overflow-hidden rounded-xl border border-border bg-background">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-auto w-full justify-between rounded-none px-4 py-3 text-sm font-medium"
+                  onClick={() =>
+                    setOpenDates((prev) => {
+                      const next = new Set(prev);
+                      if (next.has(date)) next.delete(date);
+                      else next.add(date);
+                      return next;
+                    })
+                  }
+                >
+                  <span>{formatDate(date)}</span>
+                  <span className="inline-flex items-center gap-2 text-muted-foreground">
+                    {list.length} tiket
+                    {isOpen ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+                  </span>
+                </Button>
+                {isOpen && (
+                  <div className="space-y-3 border-t border-border p-4">
+                    {list.map((entry) => (
+                      <EntryCard key={entry.ticket} entry={entry} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </section>
       )}
 
