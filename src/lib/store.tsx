@@ -9,12 +9,16 @@ import {
 } from "./types";
 import { StoreContext, type NewRequestInput, type StoreValue } from "./store-context";
 import { makeTicketNo } from "./ticket";
+import {
+  createAccount as createAccountFn,
+  deleteAccount as deleteAccountFn,
+  listAccounts as listAccountsFn,
+} from "./accounts.functions";
 
 export { useStore } from "./store-context";
 
 const STORAGE_KEY = "reship-requests-v2";
-const ACCOUNTS_KEY = "reship-accounts-v1";
-const CURRENT_ACCOUNT_KEY = "reship-current-account-v1";
+const CURRENT_ACCOUNT_KEY = "reship-current-account-v2";
 const CHAT_READ_KEY = "reship-chat-read-v1";
 const GUDANG_SEEN_KEY = "reship-gudang-seen-v1";
 const CHAT_CLOSED_KEY = "reship-chat-closed-v1";
