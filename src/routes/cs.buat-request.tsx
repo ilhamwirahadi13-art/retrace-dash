@@ -260,7 +260,6 @@ function CreateRequestForm() {
           }}
         >
           <Download className="size-4" />
-          Unduh Template
         </Button>
       </div>
 
