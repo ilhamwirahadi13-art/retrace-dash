@@ -417,6 +417,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [role],
   );
 
+  const closeChat = useCallback((threadId: string) => {
+    const now = new Date().toISOString();
+    setClosedMap((prev) => ({ ...prev, [threadId]: now }));
+  }, []);
+
   const markGudangSeen = useCallback(() => {
     const now = new Date().toISOString();
     setGudangSeenAt(now);
@@ -447,6 +452,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       sendMessage,
       chatReadAt,
       markChatRead,
+      chatClosedAt: closedMap,
+      closeChat,
       gudangSeenAt,
       markGudangSeen,
       accounts,
