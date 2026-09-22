@@ -40,7 +40,7 @@ function Field({ label, value }: { label: string; value: string | number }) {
 
 function RequestDetail() {
   const { ticket } = Route.useParams();
-  const { requests, role, acceptRequest } = useStore();
+  const { requests, role, acceptRequest, deleteRequest } = useStore();
   const router = useRouter();
   const request = requests.find((r) => r.ticket === ticket);
 
@@ -89,6 +89,7 @@ function RequestDetail() {
         <div className="flex items-center gap-2">
           <StatusBadge status={request.status} />
           <StatusActions request={request} />
+          <DeleteCaseButton caseLabel={request.ticket} onDelete={() => deleteRequest(request.ticket)} />
         </div>
       </div>
 
