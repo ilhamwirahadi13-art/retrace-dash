@@ -1,7 +1,6 @@
 export const STATUSES = [
   "Menunggu Diproses",
   "Sedang Diproses",
-  "Siap Kirim",
   "Dikirim",
   "Selesai",
   "Kendala",
@@ -12,7 +11,6 @@ export type Status = (typeof STATUSES)[number];
 export const STATUS_LABEL: Record<Status, string> = {
   "Menunggu Diproses": "Waiting",
   "Sedang Diproses": "On Progress",
-  "Siap Kirim": "Ready to Ship",
   Dikirim: "Delivered",
   Selesai: "Done",
   Kendala: "Issues",
