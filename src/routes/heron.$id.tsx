@@ -4,6 +4,7 @@ import { ArrowLeft, ExternalLink, Loader2, Send, Upload, Warehouse } from "lucid
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
+import { DeleteCaseButton } from "@/components/DeleteCaseButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -46,7 +47,8 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
 function HeronDetail() {
   const { id } = Route.useParams();
   const router = useRouter();
-  const { cases, hydrated, answerCase, sendHeronMessage, acceptHeronCase } = useHeron();
+  const { cases, hydrated, answerCase, sendHeronMessage, acceptHeronCase, deleteHeronCase } =
+    useHeron();
   const { role, actorName } = useStore();
   const item = cases.find((c) => c.id === id);
 
@@ -188,16 +190,19 @@ function HeronDetail() {
             Dibuat {formatDateTime(item.createdAt)} oleh {item.createdByName}
           </p>
         </div>
-        <span
-          className={cn(
-            "rounded-full px-3 py-1 text-xs font-medium",
-            item.answeredAt
-              ? "bg-status-done-soft text-status-done"
-              : "bg-status-wait-soft text-status-wait",
-          )}
-        >
-          {item.answeredAt ? "Sudah Dijawab" : "Menunggu Gudang"}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={cn(
+              "rounded-full px-3 py-1 text-xs font-medium",
+              item.answeredAt
+                ? "bg-status-done-soft text-status-done"
+                : "bg-status-wait-soft text-status-wait",
+            )}
+          >
+            {item.answeredAt ? "Sudah Dijawab" : "Menunggu Gudang"}
+          </span>
+          <DeleteCaseButton caseLabel={item.id} onDelete={() => deleteHeronCase(item.id)} />
+        </div>
       </div>
 
       <section className="grid gap-4 rounded-xl border border-border bg-background p-5 sm:grid-cols-4">
