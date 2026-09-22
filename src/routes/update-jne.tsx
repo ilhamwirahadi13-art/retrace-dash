@@ -140,6 +140,7 @@ function UpdateJnePage() {
   const { requests } = useStore();
   const pending = entries.filter((e) => !e.jne);
   const done = entries.filter((e) => e.jne);
+  const [openDates, setOpenDates] = useState<Set<string>>(new Set());
 
   /** Unduh hasil resi yang sudah discan/diupdate JNE. */
   const downloadResults = () => {
