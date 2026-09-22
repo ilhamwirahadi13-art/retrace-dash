@@ -143,6 +143,36 @@ function UpdateJnePage() {
   const { entries, submitJne } = useDispatchFlow();
   const { requests } = useStore();
   const pending = entries.filter((e) => !e.jne);
+  const done = entries.filter((e) => e.jne);
+
+  /** Unduh hasil resi yang sudah discan/diupdate JNE. */
+  const downloadResults = () => {
+    if (!done.length) {
+      toast.error("Belum ada resi yang sudah discan");
+      return;
+    }
+    const rows = [
+      ["No Tiket", "No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir", "Diupdate Oleh", "Waktu Update"],
+      ...done.map((e) => {
+        const r = requests.find((req) => req.ticket === e.ticket);
+        return [
+          e.ticket,
+          r?.awb ?? "",
+          e.jne!.receiverName,
+          e.jne!.newAwb,
+          e.jne!.ongkir,
+          e.jne!.by,
+          formatDateTime(e.jne!.at),
+        ];
+      }),
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws["!cols"] = [{ wch: 22 }, { wch: 24 }, { wch: 24 }, { wch: 20 }, { wch: 12 }, { wch: 18 }, { wch: 20 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Hasil Scan JNE");
+    XLSX.writeFile(wb, "hasil-scan-jne.xlsx");
+    toast.success(`${done.length} hasil scan berhasil diunduh`);
+  };
 
   /** Template Excel berisi resi pengiriman ulang dari CS dan nama penerima, bukan nomor tiket. */
   const downloadTemplate = () => {
@@ -224,6 +254,10 @@ function UpdateJnePage() {
         <Button variant="outline" size="sm" onClick={downloadTemplate}>
           <Download className="size-4" />
           Unduh Template
+        </Button>
+        <Button variant="outline" size="sm" onClick={downloadResults} disabled={!done.length}>
+          <Download className="size-4" />
+          Unduh Hasil Scan ({done.length})
         </Button>
         <Label
           htmlFor="jne-upload"
