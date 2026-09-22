@@ -4,6 +4,7 @@ import { ArrowLeft, Loader2, Send, Warehouse } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
+import { DeleteCaseButton } from "@/components/DeleteCaseButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -51,7 +52,8 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
 function CaseDetail() {
   const { id } = Route.useParams();
   const router = useRouter();
-  const { cases, hydrated, answerCase, sendTfMessage, acceptTfCase, setTfProgress } = useTaskForce();
+  const { cases, hydrated, answerCase, sendTfMessage, acceptTfCase, setTfProgress, deleteTfCase } =
+    useTaskForce();
   const { role, actorName } = useStore();
   const item = cases.find((c) => c.id === id);
 
@@ -163,6 +165,7 @@ function CaseDetail() {
               onAccept={(admin) => acceptTfCase(item.id, admin)}
             />
           )}
+          <DeleteCaseButton caseLabel={item.id} onDelete={() => deleteTfCase(item.id)} />
           {role === "gudang" && item.adminName && item.progress === "Diterima" && (
             <Button size="sm" variant="outline" onClick={() => setTfProgress(item.id, "Sedang Diproses")}>
               Mulai Proses

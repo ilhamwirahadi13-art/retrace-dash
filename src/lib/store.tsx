@@ -415,6 +415,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const deleteRequest = useCallback((ticket: string) => {
+    setRequests((prev) => prev.filter((r) => r.ticket !== ticket));
+  }, []);
+
   const value = useMemo<StoreValue>(
     () => ({
       requests,
@@ -423,6 +427,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       findDuplicate,
       findByOrderNo,
       updateStatus,
+      deleteRequest,
       saveTracking,
       applyJneUpdate,
       addNote,
@@ -444,6 +449,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       role,
       createRequest,
       updateStatus,
+      deleteRequest,
       saveTracking,
       applyJneUpdate,
       addNote,

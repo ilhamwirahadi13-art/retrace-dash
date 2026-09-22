@@ -53,6 +53,8 @@ export type StoreValue = {
     input: { receiverName: string; newAwb: string; ongkir: number },
   ) => void;
   addNote: (ticket: string, note: string) => void;
+  // Hapus case permanen — hanya dipakai oleh Koordinator.
+  deleteRequest: (ticket: string) => void;
   // Tim Operasional wajib mencantumkan nama admin saat menerima request.
   acceptRequest: (ticket: string, adminName: string) => void;
   sendMessage: (ticket: string, text: string) => void;

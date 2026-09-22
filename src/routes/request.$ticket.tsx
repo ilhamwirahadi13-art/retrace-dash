@@ -6,6 +6,7 @@ import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { StatusActions } from "@/components/StatusActions";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LiveChat } from "@/components/LiveChat";
+import { DeleteCaseButton } from "@/components/DeleteCaseButton";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
 
@@ -40,7 +41,7 @@ function Field({ label, value }: { label: string; value: string | number }) {
 
 function RequestDetail() {
   const { ticket } = Route.useParams();
-  const { requests, role, acceptRequest } = useStore();
+  const { requests, role, acceptRequest, deleteRequest } = useStore();
   const router = useRouter();
   const request = requests.find((r) => r.ticket === ticket);
 
@@ -89,6 +90,7 @@ function RequestDetail() {
         <div className="flex items-center gap-2">
           <StatusBadge status={request.status} />
           <StatusActions request={request} />
+          <DeleteCaseButton caseLabel={request.ticket} onDelete={() => deleteRequest(request.ticket)} />
         </div>
       </div>
 
