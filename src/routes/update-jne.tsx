@@ -152,11 +152,11 @@ function UpdateJnePage() {
       return;
     }
     const rows = [
-      ["No Tiket", "No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir", "Diupdate Oleh", "Waktu Update"],
+      ["No Resi dari Admin", "No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir", "Diupdate Oleh", "Waktu Update"],
       ...done.map((e) => {
         const r = requests.find((req) => req.ticket === e.ticket);
         return [
-          e.ticket,
+          e.trackingNo,
           r?.awb ?? "",
           e.jne!.receiverName,
           e.jne!.newAwb,
