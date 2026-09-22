@@ -54,9 +54,13 @@ export function ChatNotifier() {
 
   // Notifikasi request masuk khusus Tim Operasional — otomatis muncul saat
   // halaman dibuka (tanpa harus klik apa pun) untuk semua request yang belum diterima.
+  const isAdminFulfillment = currentAccount?.position === "Admin Fulfillment";
+
   useEffect(() => {
     if (!active) return;
-    if (role !== "gudang") return;
+    // Notifikasi kuning request baru hanya untuk akun Admin Fulfillment —
+    // akun CS yang baru saja membuat case tidak perlu menerimanya.
+    if (!isAdminFulfillment) return;
     const first = seenRequests.current === null;
     if (!seenRequests.current) seenRequests.current = new Set<string>();
     const fresh: { ticket: string; customerName: string }[] = [];
@@ -80,7 +84,7 @@ export function ChatNotifier() {
         },
       });
     }
-  }, [requests, role, active]);
+  }, [requests, isAdminFulfillment, active]);
 
   useEffect(() => {
     if (!active) return;
