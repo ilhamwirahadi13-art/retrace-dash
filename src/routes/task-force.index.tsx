@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, BellRing, Plus, Wrench } from "lucide-react";
 import { toast } from "sonner";
+import { ProcessBadge } from "@/components/ProcessBadge";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -105,15 +106,10 @@ function TaskForceList() {
                   <td className="py-2.5 pr-3">{c.agentName}</td>
                   <td className="py-2.5 pr-3">{c.caseCategory}</td>
                   <td className="py-2.5 pr-3">
-                    {c.status ? (
-                      <span className="rounded-full bg-status-done-soft px-2 py-0.5 text-xs font-medium text-status-done">
-                        {c.status}
-                      </span>
-                    ) : (
-                      <span className="rounded-full bg-status-wait-soft px-2 py-0.5 text-xs font-medium text-status-wait">
-                         Waiting 
-                      </span>
-                    )}
+                    <ProcessBadge
+                      kind="tf-status"
+                      status={c.status ?? c.progress}
+                    />
                   </td>
                   <td className="py-2.5 pr-3 text-xs text-muted-foreground">
                     {formatDateTime(c.createdAt)}

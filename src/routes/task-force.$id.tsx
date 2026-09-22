@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { DeleteCaseButton } from "@/components/DeleteCaseButton";
+import { ProcessBadge } from "@/components/ProcessBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,7 +19,7 @@ import {
 } from "@/components/ui/select";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { TF_STATUSES, useTaskForce, type TfStatus } from "@/lib/taskforce";
+import { TF_STATUSES, tfStatusLabel, useTaskForce, type TfStatus } from "@/lib/taskforce";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/task-force/$id")({
@@ -149,16 +150,11 @@ function CaseDetail() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={cn(
-              "rounded-full px-3 py-1 text-xs font-medium",
-              (item.progress ?? "Menunggu Diterima") === "Selesai"
-                ? "bg-status-done-soft text-status-done"
-                : "bg-status-wait-soft text-status-wait",
-            )}
-          >
-            {item.progress === "Sedang Diproses" ? "Waiting" : item.progress ?? "Menunggu Diterima"}
-          </span>
+          <ProcessBadge
+            kind="tf-progress"
+            status={item.progress ?? "Menunggu Diterima"}
+            className="px-3 py-1"
+          />
           {role === "gudang" && !item.adminName && (
             <AcceptAdminDialog
               ticket={item.id}
@@ -195,7 +191,7 @@ function CaseDetail() {
           <div className="grid gap-4 rounded-lg bg-muted/40 p-4 sm:grid-cols-3">
             <Row label="SKU" value={item.sku} />
             <Row label="Notes Gudang" value={item.warehouseNotes} />
-            <Row label="Status" value={item.status} />
+            <Row label="Status" value={tfStatusLabel(item.status)} />
             <Row
               label="Dijawab"
               value={`${formatDateTime(item.answeredAt)} — ${item.answeredBy ?? "-"}`}

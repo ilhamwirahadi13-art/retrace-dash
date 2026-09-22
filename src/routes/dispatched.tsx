@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ScanBarcode, Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ProcessBadge } from "@/components/ProcessBadge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
@@ -77,9 +78,7 @@ function DispatchedPage() {
                     <td className="py-2.5 pr-3 text-lg font-bold">{r.trackingNo}</td>
                     <td className="py-2.5 pr-3">{entry?.pic ?? actorName}</td>
                     <td className="py-2.5 pr-3">
-                      <span className="rounded-full bg-status-done-soft px-2.5 py-1 text-xs font-medium text-status-done">
-                        Done
-                      </span>
+                      <ProcessBadge kind="reship" status={r.status} />
                     </td>
                     <td className="py-2.5 pr-3 text-muted-foreground">
                       {formatDateTime(r.createdAt)}

@@ -54,6 +54,49 @@ export const TF_PROGRESS = [
 
 export type TfProgress = (typeof TF_PROGRESS)[number];
 
+export const TF_PROGRESS_LABEL: Record<TfProgress, string> = {
+  "Menunggu Diterima": "Waiting",
+  Diterima: "On Progress",
+  "Sedang Diproses": "On Progress",
+  Selesai: "Done",
+};
+
+export function tfProgressLabel(progress?: TfProgress | string): string {
+  return (progress && TF_PROGRESS_LABEL[progress as TfProgress]) || "Waiting";
+}
+
+export function tfProgressClass(progress?: TfProgress | string): string {
+  switch (progress as TfProgress) {
+    case "Menunggu Diterima":
+      return "bg-status-wait-soft text-status-wait";
+    case "Diterima":
+    case "Sedang Diproses":
+      return "bg-status-process-soft text-status-process";
+    case "Selesai":
+      return "bg-status-done-soft text-status-done";
+    default:
+      return "bg-status-wait-soft text-status-wait";
+  }
+}
+
+export const TF_STATUS_LABEL: Record<TfStatus, string> = {
+  Done: "Done",
+  Cancel: "Issues",
+};
+
+export function tfStatusLabel(status?: TfStatus | TfProgress | string): string {
+  if (!status) return "Waiting";
+  if (status === "Done") return "Done";
+  if (status === "Cancel") return "Issues";
+  return tfProgressLabel(status);
+}
+
+export function tfStatusClass(status?: TfStatus | TfProgress | string): string {
+  if (status === "Done") return "bg-status-done-soft text-status-done";
+  if (status === "Cancel") return "bg-status-issue-soft text-status-issue";
+  return tfProgressClass(status);
+}
+
 export type TfMessage = {
   id: string;
   at: string;

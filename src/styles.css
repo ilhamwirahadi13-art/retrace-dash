@@ -152,16 +152,16 @@
   --color-navy-light: oklch(0.44 0.08 230);
   --color-surface: oklch(0.975 0.01 215);
 
-  --color-status-wait: oklch(0.55 0.13 75);
-  --color-status-wait-soft: oklch(0.95 0.05 90);
-  --color-status-process: oklch(0.52 0.19 258);
-  --color-status-process-soft: oklch(0.94 0.04 258);
-  --color-status-ready: oklch(0.5 0.14 165);
+  --color-status-wait: oklch(0.72 0.17 80);
+  --color-status-wait-soft: oklch(0.96 0.05 90);
+  --color-status-process: oklch(0.55 0.2 245);
+  --color-status-process-soft: oklch(0.93 0.05 245);
+  --color-status-ready: oklch(0.55 0.16 165);
   --color-status-ready-soft: oklch(0.94 0.05 165);
-  --color-status-sent: oklch(0.48 0.15 150);
-  --color-status-sent-soft: oklch(0.93 0.06 150);
-  --color-status-done: oklch(0.5 0.18 300);
-  --color-status-done-soft: oklch(0.95 0.04 300);
-  --color-status-issue: oklch(0.55 0.21 25);
-  --color-status-issue-soft: oklch(0.95 0.04 25);
+  --color-status-sent: oklch(0.55 0.16 150);
+  --color-status-sent-soft: oklch(0.93 0.05 150);
+  --color-status-done: oklch(0.55 0.22 285);
+  --color-status-done-soft: oklch(0.94 0.05 300);
+  --color-status-issue: oklch(0.55 0.23 15);
+  --color-status-issue-soft: oklch(0.94 0.05 15);
 }

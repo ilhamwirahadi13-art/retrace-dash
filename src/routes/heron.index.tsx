@@ -1,10 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, BellRing, Plus, Wrench } from "lucide-react";
 import { toast } from "sonner";
+import { ProcessBadge } from "@/components/ProcessBadge";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { useHeron } from "@/lib/heron";
+import { heronStatusOf, useHeron } from "@/lib/heron";
 
 export const Route = createFileRoute("/heron/")({
   head: () => ({
@@ -103,15 +104,7 @@ function HeronList() {
                   <td className="py-2.5 pr-3">{c.brand}</td>
                   <td className="py-2.5 pr-3">{c.agentName}</td>
                   <td className="py-2.5 pr-3">
-                    {c.answeredAt ? (
-                      <span className="rounded-full bg-status-done-soft px-2 py-0.5 text-xs font-medium text-status-done">
-                        Done
-                      </span>
-                    ) : (
-                      <span className="rounded-full bg-status-wait-soft px-2 py-0.5 text-xs font-medium text-status-wait">
-                        Menunggu Gudang
-                      </span>
-                    )}
+                    <ProcessBadge kind="heron" status={heronStatusOf(c)} />
                   </td>
                   <td className="py-2.5 pr-3 text-xs text-muted-foreground">
                     {formatDateTime(c.createdAt)}

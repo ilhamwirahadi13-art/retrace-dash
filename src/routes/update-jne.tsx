@@ -3,6 +3,7 @@ import { ArrowLeft, Check, ChevronDown, ChevronUp, Download, Upload } from "luci
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import * as XLSX from "xlsx";
+import { ProcessBadge } from "@/components/ProcessBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -64,9 +65,10 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
         <div>
           <h3 className="text-base font-semibold">{entry.trackingNo}</h3>
         </div>
-        <span className="rounded-full bg-status-done-soft px-2.5 py-1 text-xs font-medium text-status-done">
-          {entry.jne ? "Sudah diupdate" : "Menunggu Tim JNE"}
-        </span>
+        <ProcessBadge
+          kind="jne"
+          status={entry.jne ? "done" : "waiting"}
+        />
       </div>
 
       {entry.jne ? (
