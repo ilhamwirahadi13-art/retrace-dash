@@ -27,9 +27,17 @@ export const Route = createFileRoute("/pengiriman-ulang")({
 });
 
 function CsDashboard() {
-  const { requests, role } = useStore();
+  const { requests, role, actorName, currentAccount } = useStore();
   const [filters, setFilters] = useState(emptyFilters);
-  const rows = useMemo(() => applyFilters(requests, filters), [requests, filters]);
+  const visible = useMemo(
+    () =>
+      filterVisibleCases(
+        requests.map((r) => ({ ...r, handledBy: r.acceptedBy })),
+        { role, actorName, position: currentAccount?.position },
+      ),
+    [requests, role, actorName, currentAccount],
+  );
+  const rows = useMemo(() => applyFilters(visible, filters), [visible, filters]);
 
   return (
     <div className="space-y-5">
