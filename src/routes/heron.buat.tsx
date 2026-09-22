@@ -44,6 +44,22 @@ const schema = z.object({
 const initial = { orderNo: "", marketplace: "", brand: "" };
 
 function CreateHeronCase() {
+  const { role } = useStore();
+  if (role === "cs") return <CreateHeronCaseForm />;
+  return (
+    <div className="mx-auto max-w-md space-y-4 rounded-xl border border-border bg-background p-8 text-center">
+      <h1 className="text-lg font-bold">Khusus Customer Service</h1>
+      <p className="text-sm text-muted-foreground">
+        Akun selain Customer Service tidak bisa membuat case Heron &amp; CCTV.
+      </p>
+      <Button asChild variant="outline">
+        <Link to="/">Kembali ke Halaman Awal</Link>
+      </Button>
+    </div>
+  );
+}
+
+function CreateHeronCaseForm() {
   const { createCase, findHeronByOrderNo } = useHeron();
   const { actorName } = useStore();
   const navigate = useNavigate();
