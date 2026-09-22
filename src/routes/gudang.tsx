@@ -80,7 +80,7 @@ function WarehouseDashboard() {
 
       <section className="space-y-3 rounded-xl border border-border bg-background p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold">Daftar Request Pengiriman Ulang (Gudang)</h2>
+          <h2 className="text-base font-semibold">Daftar Request Pengiriman Ulang</h2>
           <Button
             variant="outline"
             size="sm"
