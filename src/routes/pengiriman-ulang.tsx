@@ -28,7 +28,7 @@ export const Route = createFileRoute("/pengiriman-ulang")({
 });
 
 function CsDashboard() {
-  const { requests } = useStore();
+  const { requests, role } = useStore();
   const [filters, setFilters] = useState(emptyFilters);
   const rows = useMemo(() => applyFilters(requests, filters), [requests, filters]);
 
@@ -48,15 +48,17 @@ function CsDashboard() {
             {"\n"}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <BulkImport />
-          <Button asChild>
-            <Link to="/cs/buat-request">
-              <Plus className="size-4" />
-              Buat Request
-            </Link>
-          </Button>
-        </div>
+        {role === "cs" && (
+          <div className="flex flex-wrap items-center gap-2">
+            <BulkImport />
+            <Button asChild>
+              <Link to="/cs/buat-request">
+                <Plus className="size-4" />
+                Buat Request
+              </Link>
+            </Button>
+          </div>
+        )}
       </div>
 
       <MetricCards

@@ -53,6 +53,22 @@ const initial = {
 };
 
 function CreateCase() {
+  const { role } = useStore();
+  if (role === "cs") return <CreateCaseForm />;
+  return (
+    <div className="mx-auto max-w-md space-y-4 rounded-xl border border-border bg-background p-8 text-center">
+      <h1 className="text-lg font-bold">Khusus Customer Service</h1>
+      <p className="text-sm text-muted-foreground">
+        Akun selain Customer Service tidak bisa membuat Task Force Follow Up Case.
+      </p>
+      <Button asChild variant="outline">
+        <Link to="/">Kembali ke Halaman Awal</Link>
+      </Button>
+    </div>
+  );
+}
+
+function CreateCaseForm() {
   const { createCase, findTfByOrderNo } = useTaskForce();
   const { actorName } = useStore();
   const navigate = useNavigate();
