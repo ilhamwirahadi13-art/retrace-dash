@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, BellRing, Plus } from "lucide-react";
-import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
+import { ArrowLeft, BellRing, Plus, Wrench } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/task-force/")({
 
 function TaskForceList() {
   const { cases, acceptTfCase } = useTaskForce();
-  const { role } = useStore();
+  const { role, actorName } = useStore();
   const navigate = useNavigate();
   const incoming = cases.filter((c) => !c.adminName);
 
@@ -122,13 +122,22 @@ function TaskForceList() {
                     <div className="flex items-center justify-end gap-2">
                       {role === "gudang" && !c.adminName ? (
                         <>
-                          <AcceptAdminDialog
-                            ticket={c.id}
-                            onAccept={(admin) => {
-                              acceptTfCase(c.id, admin);
+                          <Button
+                            size="sm"
+                            className="relative"
+                            onClick={() => {
+                              acceptTfCase(c.id, actorName);
+                              toast.success(`${c.id} diterima oleh ${actorName}`);
                               navigate({ to: "/task-force/$id", params: { id: c.id } });
                             }}
-                          />
+                          >
+                            <Wrench className="size-4" />
+                            Kerjakan
+                            <span className="absolute -top-1 -right-1 flex size-2.5">
+                              <span className="absolute inline-flex size-full animate-ping rounded-full bg-status-issue opacity-75" />
+                              <span className="relative inline-flex size-2.5 rounded-full bg-status-issue" />
+                            </span>
+                          </Button>
                           <Button size="sm" variant="outline" disabled title="Kerjakan dulu untuk membuka detail">
                             Detail
                           </Button>
