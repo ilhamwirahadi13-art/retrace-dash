@@ -276,18 +276,15 @@ function UpdateJnePage() {
       ))}
 
       {done.length > 0 && (
-        <section className="space-y-3">
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background p-4">
-            <p className="mr-auto text-sm font-medium">Hasil scan JNE ({done.length} selesai)</p>
-            <Button variant="outline" size="sm" onClick={downloadResults}>
-              <Download className="size-4" />
-              Unduh Hasil Scan
-            </Button>
-          </div>
-          {done.map((entry) => (
-            <EntryCard key={entry.ticket} entry={entry} />
-          ))}
-        </section>
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background p-4">
+          <p className="mr-auto text-sm font-medium">
+            {done.length} tiket sudah diupdate — disembunyikan agar fokus ke yang belum
+          </p>
+          <Button variant="outline" size="sm" onClick={downloadResults}>
+            <Download className="size-4" />
+            Unduh Hasil Scan
+          </Button>
+        </div>
       )}
 
       {entries.length === 0 && (
