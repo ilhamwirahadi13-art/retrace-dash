@@ -150,16 +150,11 @@ function CaseDetail() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={cn(
-              "rounded-full px-3 py-1 text-xs font-medium",
-              (item.progress ?? "Menunggu Diterima") === "Selesai"
-                ? "bg-status-done-soft text-status-done"
-                : "bg-status-wait-soft text-status-wait",
-            )}
-          >
-            {item.progress === "Sedang Diproses" ? "Waiting" : item.progress ?? "Menunggu Diterima"}
-          </span>
+          <ProcessBadge
+            kind="tf-progress"
+            status={item.progress ?? "Menunggu Diterima"}
+            className="px-3 py-1"
+          />
           {role === "gudang" && !item.adminName && (
             <AcceptAdminDialog
               ticket={item.id}
