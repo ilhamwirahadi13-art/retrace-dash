@@ -130,9 +130,9 @@ function AccountForm() {
         </Select>
       </div>
       <div className="md:col-span-2">
-        <Button onClick={submit}>
+        <Button onClick={() => void submit()} disabled={saving}>
           <UserPlus className="size-4" />
-          Simpan Akun
+          {saving ? "Menyimpan..." : "Simpan Akun"}
         </Button>
       </div>
     </div>
