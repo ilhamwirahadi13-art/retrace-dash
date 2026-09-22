@@ -17,6 +17,7 @@ const ACCOUNTS_KEY = "reship-accounts-v1";
 const CURRENT_ACCOUNT_KEY = "reship-current-account-v1";
 const CHAT_READ_KEY = "reship-chat-read-v1";
 const GUDANG_SEEN_KEY = "reship-gudang-seen-v1";
+const CHAT_CLOSED_KEY = "reship-chat-closed-v1";
 
 function pad(n: number, len = 2) {
   return String(n).padStart(len, "0");
@@ -54,6 +55,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [currentAccountId, setCurrentAccountIdState] = useState<string | null>(null);
   // Key = `${role}:${ticket}` -> ISO waktu terakhir dibaca.
   const [readMap, setReadMap] = useState<Record<string, string>>({});
+  const [closedMap, setClosedMap] = useState<Record<string, string>>({});
   const [gudangSeenAt, setGudangSeenAt] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
