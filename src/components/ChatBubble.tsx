@@ -67,10 +67,14 @@ export function ChatBubble() {
     if (pathname.startsWith("/task-force")) {
       return {
         title: "Task Force Follow Up Case",
-        // Chat otomatis hilang saat case sudah selesai / close.
+        // Case selesai tetap tampil sampai bot mengonfirmasi penutupan chat.
         threads: tfCases
-          .filter((c) => c.progress !== "Selesai" && !c.answeredAt && mine(c))
-          .map((c) => ({ id: c.id, messages: c.chat as ChatMsg[] })) as Thread[],
+          .filter(mine)
+          .map((c) => ({
+            id: c.id,
+            messages: c.chat as ChatMsg[],
+            doneAt: c.progress === "Selesai" || c.answeredAt ? (c.answeredAt ?? undefined) : undefined,
+          })) as Thread[],
         send: sendTfMessage,
       };
     }
@@ -78,22 +82,29 @@ export function ChatBubble() {
       return {
         title: "Follow Up Case Heron & CCTV",
         threads: heronCases
-          .filter((c) => !c.answeredAt && mine(c))
-          .map((c) => ({ id: c.id, messages: c.chat as ChatMsg[] })) as Thread[],
+          .filter(mine)
+          .map((c) => ({
+            id: c.id,
+            messages: c.chat as ChatMsg[],
+            doneAt: c.answeredAt ?? undefined,
+          })) as Thread[],
         send: sendHeronMessage,
       };
     }
     return {
       title: "Pengiriman Ulang",
-      threads: requests
-        .filter((r) => r.status !== "Selesai" && mine(r))
-        .map((r) => ({
-          id: r.ticket,
-          messages: (r.chat ?? []) as ChatMsg[],
-        })) as Thread[],
+      threads: requests.filter(mine).map((r) => ({
+        id: r.ticket,
+        messages: (r.chat ?? []) as ChatMsg[],
+        doneAt:
+          r.status === "Selesai"
+            ? ([...r.history].reverse().find((h) => h.status === "Selesai")?.at ?? r.createdAt)
+            : undefined,
+      })) as Thread[],
       send: sendMessage,
     };
   }, [pathname, tfCases, heronCases, requests, sendTfMessage, sendHeronMessage, sendMessage, mine]);
+
 
   const threads = useMemo(
     // Chat yang sudah dikonfirmasi ditutup (tidak ada pertanyaan lagi) otomatis hilang.
