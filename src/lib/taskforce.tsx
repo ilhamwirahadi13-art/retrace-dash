@@ -81,19 +81,17 @@ export function tfProgressClass(progress?: TfProgress | string): string {
 
 export const TF_STATUS_LABEL: Record<TfStatus, string> = {
   Done: "Done",
-  Cancel: "Issues",
+  Cancel: "Done",
 };
 
 export function tfStatusLabel(status?: TfStatus | TfProgress | string): string {
   if (!status) return "Waiting";
-  if (status === "Done") return "Done";
-  if (status === "Cancel") return "Issues";
+  if (status === "Done" || status === "Cancel") return "Done";
   return tfProgressLabel(status);
 }
 
 export function tfStatusClass(status?: TfStatus | TfProgress | string): string {
-  if (status === "Done") return "bg-status-done-soft text-status-done";
-  if (status === "Cancel") return "bg-status-issue-soft text-status-issue";
+  if (status === "Done" || status === "Cancel") return "bg-status-done-soft text-status-done";
   return tfProgressClass(status);
 }
 
