@@ -32,9 +32,11 @@ function CsDashboard() {
   const [filters, setFilters] = useState(emptyFilters);
   const visible = useMemo(
     () =>
-      filterVisibleCases(
-        requests.map((r) => ({ ...r, handledBy: r.acceptedBy })),
-        { role, actorName, position: currentAccount?.position },
+      requests.filter((r) =>
+        canViewCase(
+          { createdByName: r.createdByName, handledBy: r.acceptedBy },
+          { role, actorName, position: currentAccount?.position },
+        ),
       ),
     [requests, role, actorName, currentAccount],
   );
