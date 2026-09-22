@@ -14,7 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useStore } from "@/lib/store";
-import { nextStatus, type ReshipRequest } from "@/lib/types";
+import { nextStatus, statusLabel, type ReshipRequest } from "@/lib/types";
 
 export function StatusActions({
   request,
@@ -54,7 +54,7 @@ export function StatusActions({
         : { note: "Status diperbarui oleh Tim Operasional" },
     );
     setOpenNext(false);
-    toast.success(`Status ${request.ticket} menjadi ${target}`);
+    toast.success(`Status ${request.ticket} menjadi ${statusLabel(target)}`);
   };
 
   const confirmIssue = () => {
@@ -81,7 +81,7 @@ export function StatusActions({
             setOpenNext(true);
           }}
         >
-          {compact ? "Proses" : `Ubah ke ${target}`}
+          {compact ? "Proses" : `Ubah ke ${statusLabel(target)}`}
           <ArrowRight className="size-4" />
         </Button>
       )}
@@ -100,7 +100,7 @@ export function StatusActions({
       <Dialog open={openNext} onOpenChange={setOpenNext}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Ubah status ke {target}</DialogTitle>
+            <DialogTitle>Ubah status ke {statusLabel(target)}</DialogTitle>
             <DialogDescription>
               Tiket {request.ticket} — {request.customerName}
             </DialogDescription>
