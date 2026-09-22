@@ -49,10 +49,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           ? ("pengiriman-ulang" as const)
           : undefined;
 
-  const menu = MENUS[role];
+  const isKoordinator = currentAccount?.position === "Koordinator";
+  const menu = useMemo(
+    () => MENUS[role].filter((item) => item.to !== "/akun" || isKoordinator),
+    [role, isKoordinator],
+  );
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   return (
     <div className="flex min-h-screen bg-surface">
+      {sidebarOpen && (
       <aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex">
         <div className="border-b border-sidebar-border px-4 py-4">
           <BrandLogo className="h-16 w-40 object-left" />
