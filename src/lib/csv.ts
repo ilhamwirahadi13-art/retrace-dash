@@ -77,26 +77,54 @@ export function requestsToCsv(rows: ReshipRequest[]): string {
 }
 
 const REKAP_HEADERS = [
-  "No. Tiket",
-  "Tanggal",
-  "No. Pesanan",
-  "Produk",
-  "Status",
-  "No. Resi Baru",
+  "identifier",
+  "Tipe pesanan",
+  "Magpie warehouse",
+  "PO Number",
+  "Nama Pembeli",
+  "No Hp*",
+  "Email",
+  "Alamat Pengiriman*",
+  "Provinsi Pengiriman*",
+  "Kota Pengiriman*",
+  "Kecamatan Pengiriman*",
+  "Kurir*",
+  "AWB* (Kosongi untuk kurir SPX)",
+  "SKU no.*",
+  "ERP Code",
+  "Qty*",
+  "Tipe Budget (isi apabila Manual Order)",
+  "Kode Budget (isi apabila Manual Order)",
+  "Tipe B2B (isi apabila B2B Order)",
 ];
 
-/** Rekap case masuk untuk Tim Operasional. */
+/** Rekap Magpie — 19 kolom sesuai template upload Magpie. */
 export function requestsToRekapCsv(rows: ReshipRequest[]): string {
   const lines = [REKAP_HEADERS.map(escape).join(";")];
-  rows.forEach((r) => {
+  rows.forEach((r, i) => {
+    const isSpx = (r.courier ?? "").toUpperCase().includes("SPX");
+    const awb = isSpx ? "" : (r.awb ?? autoAwb(r.reshipReason ?? "", r.poNumber ?? ""));
     lines.push(
       [
-        r.ticket,
-        formatDateTime(r.createdAt),
-        r.orderNo ?? "",
-        r.product,
-        r.status,
-        r.trackingNo ?? "",
+        i + 1,
+        r.orderType ?? "",
+        r.warehouse ?? "",
+        r.poNumber ?? "",
+        r.customerName,
+        r.phone,
+        r.email ?? "",
+        r.address,
+        r.province ?? "",
+        r.city ?? "",
+        r.district ?? "",
+        r.courier ?? "",
+        awb,
+        r.sku ?? "",
+        r.erpCode ?? "",
+        r.qty,
+        r.budgetType ?? "",
+        r.budgetCode ?? "",
+        "",
       ]
         .map(escape)
         .join(";"),
@@ -104,6 +132,7 @@ export function requestsToRekapCsv(rows: ReshipRequest[]): string {
   });
   return "\uFEFF" + lines.join("\r\n");
 }
+
 
 /** Header template massal — hanya kolom isian sesuai form terkini. */
 const TEMPLATE_HEADERS = [
