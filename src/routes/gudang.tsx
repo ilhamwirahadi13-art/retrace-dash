@@ -39,8 +39,9 @@ export const Route = createFileRoute("/gudang")({
 });
 
 function WarehouseDashboard() {
-  const { requests, role, acceptRequest, actorName } = useStore();
+  const { requests, role, acceptRequest, actorName, currentAccount } = useStore();
   const navigate = useNavigate();
+  const showIncomingNotice = currentAccount?.position === "Admin Fulfillment";
   const incoming = requests.filter((r) => !r.acceptedAt);
   const [filters, setFilters] = useState(emptyFilters);
   const rows = applyFilters(requests, filters);
@@ -54,7 +55,7 @@ function WarehouseDashboard() {
         </p>
       </div>
 
-      {incoming.length > 0 && role === "gudang" && (
+      {incoming.length > 0 && showIncomingNotice && (
         <div className="space-y-3 rounded-xl border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
           <div className="flex items-center gap-3">
             <BellRing className="size-4" />
@@ -127,11 +128,11 @@ function WarehouseDashboard() {
                 </TableRow>
               )}
               {rows.map((r) => (
-                <TableRow key={r.ticket} className={!r.acceptedAt ? "bg-status-wait-soft/40" : undefined}>
+                <TableRow key={r.ticket} className={showIncomingNotice && !r.acceptedAt ? "bg-status-wait-soft/40" : undefined}>
                   <TableCell className="font-medium whitespace-nowrap">
                     <span className="inline-flex items-center gap-2">
                       {r.ticket}
-                      {!r.acceptedAt && (
+                      {showIncomingNotice && !r.acceptedAt && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-status-issue px-2 py-0.5 text-[10px] font-semibold text-white">
                           <BellRing className="size-3" /> Baru
                         </span>
