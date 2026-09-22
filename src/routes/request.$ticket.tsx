@@ -6,6 +6,7 @@ import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { StatusActions } from "@/components/StatusActions";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LiveChat } from "@/components/LiveChat";
+import { DeleteCaseButton } from "@/components/DeleteCaseButton";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
 
