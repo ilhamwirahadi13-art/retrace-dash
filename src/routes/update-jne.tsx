@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Check, Download, Upload } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, ChevronUp, Download, Upload } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import * as XLSX from "xlsx";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, toDateKey } from "@/lib/format";
 import { useDispatchFlow, type DispatchEntry } from "@/lib/dispatch";
 import { useStore } from "@/lib/store";
 
@@ -140,6 +140,7 @@ function UpdateJnePage() {
   const { requests } = useStore();
   const pending = entries.filter((e) => !e.jne);
   const done = entries.filter((e) => e.jne);
+  const [openDates, setOpenDates] = useState<Set<string>>(new Set());
 
   /** Unduh hasil resi yang sudah discan/diupdate JNE. */
   const downloadResults = () => {
@@ -276,15 +277,63 @@ function UpdateJnePage() {
       ))}
 
       {done.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background p-4">
-          <p className="mr-auto text-sm font-medium">
-            {done.length} tiket sudah diupdate — disembunyikan agar fokus ke yang belum
-          </p>
-          <Button variant="outline" size="sm" onClick={downloadResults}>
-            <Download className="size-4" />
-            Unduh Hasil Scan
-          </Button>
-        </div>
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background p-4">
+            <p className="mr-auto text-sm font-medium">
+              {done.length} tiket sudah diupdate — klik tanggal untuk membuka
+            </p>
+            <Button variant="outline" size="sm" onClick={downloadResults}>
+              <Download className="size-4" />
+              Unduh Hasil Scan
+            </Button>
+          </div>
+
+          {(() => {
+            const groups = done.reduce<Record<string, DispatchEntry[]>>((acc, entry) => {
+              const key = toDateKey(entry.jne!.at);
+              (acc[key] ||= []).push(entry);
+              return acc;
+            }, {});
+            const dates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+            return dates.map((date) => {
+              const list = groups[date]!;
+              const isOpen = openDates.has(date);
+              return (
+                <div key={date} className="overflow-hidden rounded-xl border border-border bg-background">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-auto w-full justify-between rounded-none px-4 py-3 text-sm font-medium"
+                    onClick={() =>
+                      setOpenDates((prev) => {
+                        const next = new Set(prev);
+                        if (next.has(date)) next.delete(date);
+                        else next.add(date);
+                        return next;
+                      })
+                    }
+                  >
+                    <span>{formatDate(date)}</span>
+                    <span className="inline-flex items-center gap-2 text-muted-foreground">
+                      {list.length} tiket
+                      {isOpen ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+                    </span>
+                  </Button>
+                  {isOpen && (
+                    <div className="space-y-3 border-t border-border p-4">
+                      {[...list]
+                        .sort((a, b) => b.jne!.at.localeCompare(a.jne!.at))
+                        .map((entry) => (
+                          <EntryCard key={entry.ticket} entry={entry} />
+                        ))}
+                    </div>
+                  )}
+                </div>
+              );
+            });
+          })()}
+        </section>
       )}
 
       {entries.length === 0 && (
