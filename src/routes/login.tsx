@@ -98,14 +98,18 @@ function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") submit();
+                if (e.key === "Enter") void submit();
               }}
             />
           </div>
         </div>
-        <Button className="mt-6 h-11 w-full rounded-xl text-base" onClick={submit}>
+        <Button
+          className="mt-6 h-11 w-full rounded-xl text-base"
+          disabled={loading}
+          onClick={() => void submit()}
+        >
           <LogIn className="size-4" />
-          Masuk
+          {loading ? "Memeriksa..." : "Masuk"}
         </Button>
         <p className="mt-4 text-center text-sm">
           <button
