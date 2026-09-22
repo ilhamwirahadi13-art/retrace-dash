@@ -111,21 +111,19 @@ function RequestDetail() {
         </div>
       </div>
 
-      {!request.acceptedAt ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
-          <span>Request sudah terkirim ke Tim Operasional dan menunggu konfirmasi penerimaan.</span>
-          {role === "gudang" && (
-            <AcceptAdminDialog
-              ticket={request.ticket}
-              onAccept={(admin) => acceptRequest(request.ticket, admin)}
-            />
-          )}
-        </div>
-      ) : (
+      {request.acceptedAt ? (
         <div className="rounded-xl border border-status-done/30 bg-status-done-soft px-4 py-3 text-sm text-status-done">
           Request diterima {request.acceptedBy} pada {formatDateTime(request.acceptedAt)}.
         </div>
-      )}
+      ) : role !== "cs" ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
+          <span>Request sudah terkirim ke Tim Operasional dan menunggu konfirmasi penerimaan.</span>
+          <AcceptAdminDialog
+            ticket={request.ticket}
+            onAccept={(admin) => acceptRequest(request.ticket, admin)}
+          />
+        </div>
+      ) : null}
 
       {request.dispatchedAt && request.dispatchedBy && (
         <div className="rounded-xl border border-status-dispatched/30 bg-status-dispatched-soft px-4 py-3 text-sm text-status-dispatched">
