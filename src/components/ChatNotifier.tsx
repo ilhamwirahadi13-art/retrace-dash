@@ -35,10 +35,9 @@ export function ChatNotifier() {
   const seen = useRef<Set<string> | null>(null);
   const seenRequests = useRef<Set<string> | null>(null);
 
-  // Notifikasi chat tidak muncul sebelum login.
-  if (!currentAccount) return null;
 
   // Hanya case milik akun ini: CS pembuat case, atau admin yang menangani.
+  const active = !!currentAccount;
   const mine = useMemo(
     () =>
       (c: {
@@ -56,6 +55,7 @@ export function ChatNotifier() {
   // Notifikasi request masuk khusus Tim Operasional — otomatis muncul saat
   // halaman dibuka (tanpa harus klik apa pun) untuk semua request yang belum diterima.
   useEffect(() => {
+    if (!active) return;
     if (role !== "gudang") return;
     const first = seenRequests.current === null;
     if (!seenRequests.current) seenRequests.current = new Set<string>();
@@ -80,9 +80,10 @@ export function ChatNotifier() {
         },
       });
     }
-  }, [requests, role]);
+  }, [requests, role, active]);
 
   useEffect(() => {
+    if (!active) return;
     const incoming: { ticket: string; actor: string; text: string; href: string }[] = [];
     const first = seen.current === null;
     if (!seen.current) seen.current = new Set<string>();
@@ -121,7 +122,7 @@ export function ChatNotifier() {
         },
       });
     }
-  }, [requests, tfCases, heronCases, role, mine]);
+  }, [requests, tfCases, heronCases, role, mine, active]);
 
   return null;
 }
