@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft, BellRing, Plus } from "lucide-react";
 import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
@@ -29,6 +29,7 @@ function HeronList() {
   const { cases, acceptHeronCase } = useHeron();
   const { role } = useStore();
   const navigate = useNavigate();
+  const incoming = cases.filter((c) => !c.adminName);
 
   return (
     <div className="space-y-5">
@@ -58,6 +59,16 @@ function HeronList() {
         )}
       </div>
 
+      {incoming.length > 0 && role === "gudang" && (
+        <div className="flex items-center gap-3 rounded-xl border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
+          <BellRing className="size-4" />
+          <span>
+            <strong>{incoming.length} case baru</strong> dari Customer Service menunggu
+            dikerjakan Tim Operasional.
+          </span>
+        </div>
+      )}
+
       <section className="space-y-3 rounded-xl border border-border bg-background p-4">
         <h2 className="text-base font-semibold">Daftar Case</h2>
         <div className="overflow-x-auto">
@@ -76,8 +87,17 @@ function HeronList() {
             </thead>
             <tbody>
               {cases.map((c) => (
-                <tr key={c.id} className="border-b border-border/60 last:border-0">
-                  <td className="py-2.5 pr-3 font-medium">{c.id}</td>
+                <tr key={c.id} className={`border-b border-border/60 last:border-0${!c.adminName ? " bg-status-wait-soft/40" : ""}`}>
+                  <td className="py-2.5 pr-3 font-medium">
+                    <span className="inline-flex items-center gap-2">
+                      {c.id}
+                      {!c.adminName && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-status-issue px-2 py-0.5 text-[10px] font-semibold text-white">
+                          <BellRing className="size-3" /> Baru
+                        </span>
+                      )}
+                    </span>
+                  </td>
                   <td className="py-2.5 pr-3">{c.orderNo}</td>
                   <td className="py-2.5 pr-3">{c.marketplace}</td>
                   <td className="py-2.5 pr-3">{c.brand}</td>
