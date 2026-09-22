@@ -62,9 +62,9 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
     <section className="space-y-4 rounded-xl border border-border bg-background p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-semibold">{entry.ticket}</h3>
+          <h3 className="text-base font-semibold">{entry.trackingNo}</h3>
           <p className="text-xs text-muted-foreground">
-            PIC {entry.pic} · Resi dari Gudang {entry.trackingNo} ·{" "}
+            No Tiket {entry.ticket} · PIC {entry.pic} ·{" "}
             {request?.customerName ?? "Pembeli tidak ditemukan"}
           </p>
         </div>
@@ -152,11 +152,11 @@ function UpdateJnePage() {
       return;
     }
     const rows = [
-      ["No Resi dari Admin", "No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir", "Diupdate Oleh", "Waktu Update"],
+      ["No Tiket", "No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir", "Diupdate Oleh", "Waktu Update"],
       ...done.map((e) => {
         const r = requests.find((req) => req.ticket === e.ticket);
         return [
-          e.trackingNo,
+          e.ticket,
           r?.awb ?? "",
           e.jne!.receiverName,
           e.jne!.newAwb,
