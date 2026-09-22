@@ -63,10 +63,7 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-base font-semibold">{entry.trackingNo}</h3>
-          <p className="text-xs text-muted-foreground">
-            No Tiket {entry.ticket} · PIC {entry.pic} ·{" "}
-            {request?.customerName ?? "Pembeli tidak ditemukan"}
-          </p>
+          <p className="text-xs text-muted-foreground">{"\n"}</p>
         </div>
         <span className="rounded-full bg-status-done-soft px-2.5 py-1 text-xs font-medium text-status-done">
           {entry.jne ? "Sudah diupdate" : "Menunggu Tim JNE"}
