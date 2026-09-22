@@ -14,7 +14,7 @@ type ChatMsg = { id: string; at: string; role: string; actor: string; text: stri
 type Thread = { id: string; messages: ChatMsg[] };
 
 export function ChatBubble() {
-  const { requests, role, sendMessage, chatReadAt, markChatRead } = useStore();
+  const { requests, role, sendMessage, chatReadAt, markChatRead, actorName } = useStore();
   const { cases: tfCases, sendTfMessage } = useTaskForce();
   const { cases: heronCases, sendHeronMessage } = useHeron();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -24,6 +24,16 @@ export function ChatBubble() {
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
 
+  // Chat hanya untuk akun yang terlibat: CS pemilik case, atau admin yang menangani case.
+  const mine = useMemo(
+    () =>
+      (c: { createdByName?: string; agentName?: string; adminName?: string }) => {
+        if (role === "cs") return c.createdByName === actorName || c.agentName === actorName;
+        return !c.adminName || c.adminName === actorName;
+      },
+    [role, actorName],
+  );
+
   // Setiap kartu punya live chat sendiri — ditentukan dari halaman yang sedang dibuka.
   const module = useMemo(() => {
     if (pathname.startsWith("/task-force")) {
@@ -31,7 +41,7 @@ export function ChatBubble() {
         title: "Task Force Follow Up Case",
         // Chat otomatis hilang saat case sudah selesai / close.
         threads: tfCases
-          .filter((c) => c.progress !== "Selesai" && !c.answeredAt)
+          .filter((c) => c.progress !== "Selesai" && !c.answeredAt && mine(c))
           .map((c) => ({ id: c.id, messages: c.chat as ChatMsg[] })) as Thread[],
         send: sendTfMessage,
       };
@@ -40,7 +50,7 @@ export function ChatBubble() {
       return {
         title: "Follow Up Case Heron & CCTV",
         threads: heronCases
-          .filter((c) => !c.answeredAt)
+          .filter((c) => !c.answeredAt && mine(c))
           .map((c) => ({ id: c.id, messages: c.chat as ChatMsg[] })) as Thread[],
         send: sendHeronMessage,
       };
@@ -48,14 +58,14 @@ export function ChatBubble() {
     return {
       title: "Pengiriman Ulang",
       threads: requests
-        .filter((r) => r.status !== "Selesai")
+        .filter((r) => r.status !== "Selesai" && mine(r))
         .map((r) => ({
           id: r.ticket,
           messages: (r.chat ?? []) as ChatMsg[],
         })) as Thread[],
       send: sendMessage,
     };
-  }, [pathname, tfCases, heronCases, requests, sendTfMessage, sendHeronMessage, sendMessage]);
+  }, [pathname, tfCases, heronCases, requests, sendTfMessage, sendHeronMessage, sendMessage, mine]);
 
   const threads = useMemo(
     () => module.threads.filter((t) => t.messages.length > 0),
