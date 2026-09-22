@@ -139,7 +139,7 @@ export function ChatBubble() {
                   {active ? `Chat ${active.id}` : `Live Chat — ${module.title}`}
                 </p>
                 <p className="truncate text-[11px] opacity-80">
-                  {module.title} · {role === "cs" ? "Customer Service" : "Tim Gudang"}
+                  {module.title} · {role === "cs" ? "Customer Service" : "Tim Operasional"}
                 </p>
               </div>
             </div>

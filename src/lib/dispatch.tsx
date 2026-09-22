@@ -20,7 +20,7 @@ export type JneUpdate = {
 export type DispatchEntry = {
   ticket: string;
   pic: string; // pemilik akun yang submit
-  trackingNo: string; // resi baru dari Tim Gudang
+  trackingNo: string; // resi baru dari Tim Operasional
   status: "Done";
   submittedAt: string; // ISO — waktu submit ke Update JNE
   jne?: JneUpdate | undefined;

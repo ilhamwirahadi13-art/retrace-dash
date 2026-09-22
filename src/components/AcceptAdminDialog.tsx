@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 
 /**
- * Dialog penerimaan case oleh Tim Gudang.
+ * Dialog penerimaan case oleh Tim Operasional.
  * Nama admin wajib diisi dan akan tercatat di riwayat serta live chat.
  */
 export function AcceptAdminDialog({

@@ -44,7 +44,7 @@ export const TF_STATUSES = ["Done", "Kirim"] as const;
 
 export type TfStatus = (typeof TF_STATUSES)[number];
 
-/** Alur progress case: dari dibuat CS sampai selesai diproses Tim Gudang. */
+/** Alur progress case: dari dibuat CS sampai selesai diproses Tim Operasional. */
 export const TF_PROGRESS = [
   "Menunggu Diterima",
   "Diterima",
@@ -74,7 +74,7 @@ export type TfCase = {
   caseCategory: string;
   notes?: string | undefined;
   createdByName: string;
-  // Jawaban Tim Gudang
+  // Jawaban Tim Operasional
   answeredAt?: string | undefined;
   answeredBy?: string | undefined;
   sku?: string | undefined;
@@ -104,7 +104,7 @@ type TfValue = {
   createCase: (input: NewTfCaseInput) => string;
   answerCase: (id: string, input: TfAnswerInput) => void;
   sendTfMessage: (id: string, text: string) => void;
-  /** Tim Gudang menerima case, wajib mencantumkan nama admin. */
+  /** Tim Operasional menerima case, wajib mencantumkan nama admin. */
   acceptTfCase: (id: string, adminName: string) => void;
   /** Ubah progress case (Sedang Diproses / Selesai) — otomatis masuk live chat. */
   setTfProgress: (id: string, progress: TfProgress) => void;
@@ -232,8 +232,8 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
                   id: `${Date.now()}-progress`,
                   at: new Date().toISOString(),
                   role: "gudang" as Role,
-                  actor: c.adminName || "Tim Gudang",
-                  text: `Status case diperbarui menjadi ${progress} — Last Update By ${c.adminName || "Tim Gudang"}`,
+                  actor: c.adminName || "Tim Operasional",
+                  text: `Status case diperbarui menjadi ${progress} — Last Update By ${c.adminName || "Tim Operasional"}`,
                 },
               ],
             }
@@ -258,7 +258,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
         prev.map((c) => {
           if (c.id !== id) return c;
           const text =
-            `Jawaban Tim Gudang — Status: ${input.status}` +
+            `Jawaban Tim Operasional — Status: ${input.status}` +
             (input.sku?.trim() ? ` | SKU: ${input.sku.trim()}` : "") +
             (input.notes?.trim() ? ` | Catatan: ${input.notes.trim()}` : "");
           return {

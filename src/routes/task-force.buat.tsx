@@ -29,7 +29,7 @@ export const Route = createFileRoute("/task-force/buat")({
       { property: "og:title", content: "Buat Task Force Follow Up Case" },
       {
         property: "og:description",
-        content: "Isi data case untuk diteruskan ke Tim Gudang.",
+        content: "Isi data case untuk diteruskan ke Tim Operasional.",
       },
     ],
   }),
@@ -185,7 +185,7 @@ function CreateCase() {
             id="notes"
             rows={3}
             className="mt-1.5"
-            placeholder="Keterangan tambahan untuk Tim Gudang"
+            placeholder="Keterangan tambahan untuk Tim Operasional"
             value={form.notes}
             onChange={(e) => set("notes", e.target.value)}
           />

@@ -15,12 +15,12 @@ export const Route = createFileRoute("/dispatched")({
       {
         name: "description",
         content:
-          "Daftar request pengiriman ulang yang sudah mendapat nomor resi baru dari Tim Gudang, lengkap dengan PIC dan status Done.",
+          "Daftar request pengiriman ulang yang sudah mendapat nomor resi baru dari Tim Operasional, lengkap dengan PIC dan status Done.",
       },
       { property: "og:title", content: "FU Taskforce Dispatched — Provio Care" },
       {
         property: "og:description",
-        content: "Pantau request yang sudah dikirim Tim Gudang dan teruskan ke Tim JNE.",
+        content: "Pantau request yang sudah dikirim Tim Operasional dan teruskan ke Tim JNE.",
       },
     ],
   }),
@@ -30,10 +30,10 @@ export const Route = createFileRoute("/dispatched")({
 function DispatchedPage() {
   const { requests, actorName } = useStore();
   const { entryOf, submitDispatch } = useDispatchFlow();
-  // Hasil scan resi per tiket — dibandingkan dengan resi dari Tim Gudang.
+  // Hasil scan resi per tiket — dibandingkan dengan resi dari Tim Operasional.
   const [scans, setScans] = useState<Record<string, string>>({});
 
-  // Masuk tab ini jika Tim Gudang/Admin sudah mengirim nomor resi baru.
+  // Masuk tab ini jika Tim Operasional/Admin sudah mengirim nomor resi baru.
   const items = requests.filter((r) => r.trackingNo?.trim());
 
   return (
@@ -102,7 +102,7 @@ function DispatchedPage() {
                             if (
                               scan.toLowerCase() !== (r.trackingNo ?? "").trim().toLowerCase()
                             ) {
-                              toast.error("Resi ditolak: tidak sama dengan resi dari Tim Gudang", {
+                              toast.error("Resi ditolak: tidak sama dengan resi dari Tim Operasional", {
                                 description: `Resi seharusnya ${r.trackingNo}. Periksa kembali paket sebelum submit.`,
                               });
                               return;
@@ -139,7 +139,7 @@ function DispatchedPage() {
               {items.length === 0 && (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-sm text-muted-foreground">
-                    Belum ada request dengan nomor resi baru dari Tim Gudang.
+                    Belum ada request dengan nomor resi baru dari Tim Operasional.
                   </td>
                 </tr>
               )}

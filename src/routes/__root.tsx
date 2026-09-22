@@ -92,7 +92,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Aplikasi internal untuk mengelola request pengiriman ulang barang antara Customer Service dan Tim Gudang.",
+          "Aplikasi internal untuk mengelola request pengiriman ulang barang antara Customer Service dan Tim Operasional.",
       },
       { property: "og:title", content: "Web Customer Service — Pengiriman Ulang Barang" },
       {
