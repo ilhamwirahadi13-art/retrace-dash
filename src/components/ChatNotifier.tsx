@@ -55,6 +55,7 @@ export function ChatNotifier() {
   // Notifikasi request masuk khusus Tim Operasional — otomatis muncul saat
   // halaman dibuka (tanpa harus klik apa pun) untuk semua request yang belum diterima.
   useEffect(() => {
+    if (!active) return;
     if (role !== "gudang") return;
     const first = seenRequests.current === null;
     if (!seenRequests.current) seenRequests.current = new Set<string>();
@@ -82,6 +83,7 @@ export function ChatNotifier() {
   }, [requests, role]);
 
   useEffect(() => {
+    if (!active) return;
     const incoming: { ticket: string; actor: string; text: string; href: string }[] = [];
     const first = seen.current === null;
     if (!seen.current) seen.current = new Set<string>();
