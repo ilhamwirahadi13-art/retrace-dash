@@ -91,8 +91,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-4 border-b border-border bg-background px-4 py-3 md:px-6">
-          <div className="flex items-center gap-2">
+        <header className="sticky top-0 z-40 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-background/95 px-3 py-2.5 backdrop-blur md:flex md:justify-between md:px-6 md:py-3">
+          <div className="flex min-w-0 items-center gap-2">
             <Button
               variant="ghost"
               size="icon"
@@ -103,19 +103,19 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               {sidebarOpen ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
             </Button>
-            <BrandLogo className="h-11 w-28 object-left md:hidden" />
+            <BrandLogo className="h-10 w-24 object-left md:hidden" />
           </div>
           <span className="hidden text-sm text-muted-foreground md:block">
             PROVIO - CUSTOMER CARE
           </span>
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <Link
               to={notifTarget}
               aria-label="Notifikasi"
               onClick={() => {
                 if (role === "gudang") markGudangSeen();
               }}
-              className="relative flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+              className="relative flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted md:size-9"
             >
               <Bell className="size-4" />
               {notifCount > 0 && (
@@ -150,7 +150,29 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 p-4 md:p-6">{children}</main>
+        <main className="min-w-0 flex-1 p-3 pb-24 sm:p-4 sm:pb-24 md:p-6 md:pb-6">{children}</main>
+
+        <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-border bg-background/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-4px_16px_oklch(0_0_0/0.06)] backdrop-blur md:hidden">
+          {menu.map((item) => {
+            const active = pathname === item.to;
+            return (
+              <Link
+                key={item.label}
+                to={item.to}
+                {...(item.to === "/riwayat"
+                  ? { search: riwayatModul ? { modul: riwayatModul } : {} }
+                  : {})}
+                className={cn(
+                  "flex min-h-12 flex-col items-center justify-center gap-1 rounded-md px-2 text-[11px] font-medium text-muted-foreground",
+                  active && "bg-brand-soft text-brand",
+                )}
+              >
+                <item.icon className="size-5" />
+                <span className="truncate">{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
     </div>
   );

@@ -51,15 +51,15 @@ function CsDashboard() {
         </Link>
       </Button>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <div className="min-w-0">
           <h1 className="text-xl font-bold">Dashboard Customer Care</h1>
           <p className="text-sm text-muted-foreground">
             {"\n"}
           </p>
         </div>
         {role === "cs" && (
-          <Button asChild>
+          <Button asChild className="shrink-0">
             <Link to="/cs/buat-request">
               <Plus className="size-4" />
               Buat Request
@@ -74,7 +74,7 @@ function CsDashboard() {
         onSelectStatus={(status) => setFilters((f) => ({ ...f, status }))}
       />
 
-      <section className="space-y-3 rounded-xl border border-border bg-background p-4">
+      <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
         <h2 className="text-base font-semibold">Daftar Request Pengiriman Ulang</h2>
         <RequestFilters value={filters} onChange={setFilters} />
         <RequestTable rows={rows} actionLabel="Detail" />

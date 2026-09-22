@@ -64,13 +64,13 @@ export function MetricCards({
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-7">
+    <div className="flex snap-x gap-3 overflow-x-auto pb-1 md:grid md:grid-cols-3 md:overflow-visible md:pb-0 xl:grid-cols-7">
       {items.map((it) => (
         <button
           key={it.label}
           type="button"
           onClick={() => onSelectStatus?.(it.status)}
-          className={`rounded-xl border bg-background p-4 text-left transition-colors ${
+          className={`min-w-36 snap-start rounded-lg border bg-background p-3 text-left transition-colors md:min-w-0 md:p-4 ${
             activeStatus === it.status
               ? "border-brand ring-2 ring-brand/30"
               : "border-border hover:border-brand/50"

@@ -21,7 +21,46 @@ export function RequestTable({
   actionLabel?: string;
 }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-background">
+    <div>
+      <div className="grid gap-3 md:hidden">
+        {rows.length === 0 && (
+          <p className="rounded-lg border border-border bg-background px-4 py-8 text-center text-sm text-muted-foreground">
+            Tidak ada request yang cocok dengan filter.
+          </p>
+        )}
+        {rows.map((r) => (
+          <article key={r.ticket} className="rounded-lg border border-border bg-background p-4 shadow-sm">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">{r.ticket}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{formatDate(r.createdAt)}</p>
+              </div>
+              <StatusBadge status={r.status} />
+            </div>
+            <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+              <div className="min-w-0">
+                <dt className="text-muted-foreground">Customer</dt>
+                <dd className="truncate font-medium">{r.customerName}</dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-muted-foreground">No. Pesanan</dt>
+                <dd className="truncate font-medium">{r.orderNo}</dd>
+              </div>
+              <div className="col-span-2 min-w-0">
+                <dt className="text-muted-foreground">Produk</dt>
+                <dd className="truncate font-medium">{r.product}</dd>
+              </div>
+            </dl>
+            <Button asChild size="sm" variant="outline" className="mt-4 w-full">
+              <Link to="/request/$ticket" params={{ ticket: r.ticket }}>
+                <Eye className="size-4" />
+                {actionLabel}
+              </Link>
+            </Button>
+          </article>
+        ))}
+      </div>
+      <div className="hidden overflow-x-auto rounded-xl border border-border bg-background md:block">
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/60">
@@ -64,6 +103,7 @@ export function RequestTable({
           ))}
         </TableBody>
       </Table>
+      </div>
     </div>
   );
 }
