@@ -88,11 +88,22 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </nav>
       </aside>
+      )}
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between gap-4 border-b border-border bg-background px-4 py-3 md:px-6">
-          <div className="flex items-center gap-2 md:hidden">
-            <BrandLogo className="h-11 w-28 object-left" />
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={sidebarOpen ? "Tutup menu" : "Buka menu"}
+              title={sidebarOpen ? "Tutup menu" : "Buka menu"}
+              className="hidden md:inline-flex"
+              onClick={() => setSidebarOpen((v) => !v)}
+            >
+              {sidebarOpen ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
+            </Button>
+            <BrandLogo className="h-11 w-28 object-left md:hidden" />
           </div>
           <span className="hidden text-sm text-muted-foreground md:block">
             PROVIO - CUSTOMER CARE
