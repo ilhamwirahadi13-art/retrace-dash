@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Check, ChevronDown, ChevronUp, Download, Upload } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import * as XLSX from "xlsx";
 import { Button } from "@/components/ui/button";
@@ -227,6 +227,22 @@ function UpdateJnePage() {
     if (skip) toast.error(`${skip} baris dilewati (resi tidak ditemukan/sudah selesai atau data kurang)`);
   };
 
+  const dateGroups = useMemo(() => {
+    const groups = new Map<string, DispatchEntry[]>();
+    for (const entry of done) {
+      const key = toDateKey(entry.jne!.at);
+      const list = groups.get(key) ?? [];
+      list.push(entry);
+      groups.set(key, list);
+    }
+    return [...groups.entries()]
+      .sort((a, b) => b[0].localeCompare(a[0]))
+      .map(([date, list]) => ({
+        date,
+        list: [...list].sort((a, b) => b.jne!.at.localeCompare(a.jne!.at)),
+      }));
+  }, [done]);
+
   return (
     <div className="space-y-5">
       <Button variant="ghost" size="sm" asChild className="-mb-2 w-fit">
@@ -283,51 +299,40 @@ function UpdateJnePage() {
             </Button>
           </div>
 
-          {(() => {
-            const groups = done.reduce<Record<string, DispatchEntry[]>>((acc, entry) => {
-              const key = toDateKey(entry.jne!.at);
-              (acc[key] ||= []).push(entry);
-              return acc;
-            }, {});
-            const dates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
-            return dates.map((date) => {
-              const list = groups[date]!;
-              const isOpen = openDates.has(date);
-              return (
-                <div key={date} className="overflow-hidden rounded-xl border border-border bg-background">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="h-auto w-full justify-between rounded-none px-4 py-3 text-sm font-medium"
-                    onClick={() =>
-                      setOpenDates((prev) => {
-                        const next = new Set(prev);
-                        if (next.has(date)) next.delete(date);
-                        else next.add(date);
-                        return next;
-                      })
-                    }
-                  >
-                    <span>{formatDate(date)}</span>
-                    <span className="inline-flex items-center gap-2 text-muted-foreground">
-                      {list.length} tiket
-                      {isOpen ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
-                    </span>
-                  </Button>
-                  {isOpen && (
-                    <div className="space-y-3 border-t border-border p-4">
-                      {[...list]
-                        .sort((a, b) => b.jne!.at.localeCompare(a.jne!.at))
-                        .map((entry) => (
-                          <EntryCard key={entry.ticket} entry={entry} />
-                        ))}
-                    </div>
-                  )}
-                </div>
-              );
-            });
-          })()}
+          {dateGroups.map(({ date, list }) => {
+            const isOpen = openDates.has(date);
+            return (
+              <div key={date} className="overflow-hidden rounded-xl border border-border bg-background">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-auto w-full justify-between rounded-none px-4 py-3 text-sm font-medium"
+                  onClick={() =>
+                    setOpenDates((prev) => {
+                      const next = new Set(prev);
+                      if (next.has(date)) next.delete(date);
+                      else next.add(date);
+                      return next;
+                    })
+                  }
+                >
+                  <span>{formatDate(date)}</span>
+                  <span className="inline-flex items-center gap-2 text-muted-foreground">
+                    {list.length} tiket
+                    {isOpen ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+                  </span>
+                </Button>
+                {isOpen && (
+                  <div className="space-y-3 border-t border-border p-4">
+                    {list.map((entry) => (
+                      <EntryCard key={entry.ticket} entry={entry} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </section>
       )}
 
