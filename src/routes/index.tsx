@@ -194,7 +194,7 @@ function HomePage() {
           )}
         </div>
         <div className="relative">
-           <BrandLogo className="mx-auto h-28 w-56 sm:h-40 sm:w-80 md:h-48 md:w-[28rem]" />
+           <BrandLogo className="mx-auto h-24 w-48 sm:h-32 sm:w-64" />
            <h1 className="mt-6 text-3xl font-extrabold text-foreground sm:mt-8 sm:text-5xl md:text-6xl">
             How Can We Help You ?
           </h1>

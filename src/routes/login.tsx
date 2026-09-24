@@ -69,7 +69,7 @@ function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface px-3 py-6 sm:px-4 sm:py-12">
       <div className="w-full max-w-md rounded-lg border border-border bg-background p-5 shadow-sm sm:p-10">
-        <BrandLogo className="mx-auto h-20 w-48 sm:h-24 sm:w-56" />
+        <BrandLogo className="mx-auto h-24 w-48 sm:h-32 sm:w-64" />
         <h1 className="mt-6 text-center text-2xl font-bold text-foreground">Masuk Akun</h1>
         <p className="mt-1 text-center text-sm text-muted-foreground">
           Provio — login dengan email &amp; password
