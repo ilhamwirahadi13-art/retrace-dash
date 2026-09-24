@@ -124,7 +124,8 @@ function CreateCaseForm() {
     const dup = findTfByOrderNo(parsed.data.orderNo);
     if (dup) {
       toast.error("Case ditolak: nomor order sudah pernah dibuat", {
-        description: `No. order ${dup.orderNo} sudah ada di tiket ${dup.id} dengan status ${dup.progress ?? "Menunggu Diterima"}.`,
+        duration: 9000,
+        description: `No. order ${dup.orderNo} sudah direquest oleh ${dup.createdByName || dup.agentName || "-"} di tiket ${dup.id} (status ${dup.progress ?? "Menunggu Diterima"}).`,
       });
       return;
     }

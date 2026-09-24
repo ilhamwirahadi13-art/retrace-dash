@@ -183,7 +183,7 @@ function CreateRequestForm() {
     const duplicate = findDuplicate(payload);
     if (duplicate) {
       toast.error("Request ditolak: nomor order sudah pernah dibuat", {
-        description: `Nomor order ${payload.orderNo} sudah ada di tiket ${duplicate.ticket} dengan status ${duplicate.status}.`,
+        description: `Nomor order ${payload.orderNo} sudah direquest oleh ${duplicate.createdByName || duplicate.agentName || "-"} di tiket ${duplicate.ticket} (status ${duplicate.status}).`,
         duration: 9000,
         action: {
           label: "Lihat Request",
