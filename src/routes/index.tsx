@@ -39,7 +39,7 @@ export const Route = createFileRoute("/")({
 
 import taskforceLogo from "@/assets/opt/taskforce-logo.png.asset.json";
 import heronLogo from "@/assets/opt/heron-cctv-logo.webp";
-import reshipLogo from "@/assets/opt/reship-logo.webp";
+import reshipLogo from "@/assets/opt/reship-logo.png.asset.json";
 import dispatchedLogo from "@/assets/opt/dispatched-logo.webp";
 import jneLogo from "@/assets/opt/jne-logo.webp";
 import monitoringLogo from "@/assets/opt/monitoring-logo.png.asset.json";
@@ -77,7 +77,7 @@ const CARDS: ServiceCard[] = [
     title: "Pengiriman Ulang",
     description: "Paket Balik? Kita Balikin Lagi!",
     icon: Package,
-    image: reshipLogo,
+    image: reshipLogo.url,
     to: "/pengiriman-ulang",
     accent: "ready",
     key: "reship",
