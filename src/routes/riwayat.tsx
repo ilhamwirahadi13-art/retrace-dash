@@ -49,8 +49,8 @@ function RiwayatPage() {
   const { requests, currentAccount, actorName } = useStore();
   const { cases: tfCases } = useTaskForce();
   const { cases: heronCases } = useHeron();
-  const [tabState, setTab] = useState<ModuleKey>(modul ?? "pengiriman-ulang");
-  const tab = modul ?? tabState;
+  // Riwayat selalu per kartu/modul — tidak ada tampilan gabungan semua case.
+  const tab: ModuleKey = modul ?? "pengiriman-ulang";
   const [q, setQ] = useState("");
   const key = q.trim().toLowerCase();
   const matchOrder = (...values: (string | undefined)[]) =>
