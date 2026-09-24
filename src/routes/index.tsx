@@ -10,8 +10,10 @@ import {
   UserRound,
   LogIn,
   LogOut,
+  Lock,
 } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import type { LucideIcon } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useStore } from "@/lib/store";
@@ -159,7 +161,7 @@ function HomePage() {
 
   // Kartu yang tampil mengikuti hak akses posisi akun aktif.
   const allowed = currentAccount ? POSITION_ACCESS[currentAccount.position] : null;
-  const visible = allowed ? CARDS.filter((c) => allowed.includes(c.key)) : CARDS;
+  const visible = CARDS;
   const cards = q
     ? visible.filter(
         (c) => c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q),
@@ -217,6 +219,7 @@ function HomePage() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {cards.map((card) => {
             const style = ACCENT_STYLES[card.accent];
+            const locked = !!allowed && !allowed.includes(card.key);
             const body = (
                <div className="group flex min-h-36 flex-row overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-[transform,box-shadow,border-color] duration-200 will-change-transform hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg sm:h-40">
                 <div
@@ -241,13 +244,36 @@ function HomePage() {
                   <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                     {card.description}
                   </p>
-                  <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary">
-                    Buka
-                    <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
-                  </span>
+                  {locked ? (
+                    <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-muted-foreground">
+                      <Lock className="size-4" />
+                      Tidak ada akses
+                    </span>
+                  ) : (
+                    <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary">
+                      Buka
+                      <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+                    </span>
+                  )}
                 </div>
               </div>
             );
+            if (locked) {
+              return (
+                <button
+                  key={card.title}
+                  type="button"
+                  className="block w-full cursor-not-allowed text-left opacity-60 grayscale"
+                  onClick={() =>
+                    toast.warning(`Akses ditolak: ${card.title}`, {
+                      description: `Posisi ${currentAccount?.position ?? "Anda"} tidak memiliki akses ke kartu ini.`,
+                    })
+                  }
+                >
+                  {body}
+                </button>
+              );
+            }
             return card.to ? (
               <Link key={card.title} to={card.to} className="block">
                 {body}
