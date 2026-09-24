@@ -37,7 +37,7 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-import taskforceLogo from "@/assets/opt/taskforce-logo.webp";
+import taskforceLogo from "@/assets/opt/taskforce-logo.png.asset.json";
 import heronLogo from "@/assets/opt/heron-cctv-logo.webp";
 import reshipLogo from "@/assets/opt/reship-logo.webp";
 import dispatchedLogo from "@/assets/opt/dispatched-logo.webp";
