@@ -1,3 +1,4 @@
+import { useCloudSync } from "./cloud-sync";
 import {
   createContext,
   useCallback,
@@ -161,6 +162,8 @@ export function HeronProvider({ children }: { children: ReactNode }) {
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
+
+  useCloudSync("heron", cases, setCases, hydrated, (c) => c.id);
 
   const msg = useCallback(
     (text: string, msgRole: Role): HeronMessage => ({
