@@ -59,7 +59,7 @@ const CARDS: ServiceCard[] = [
     title: "Follow Up Case Customer",
     description: "Case Belum Close? Yuk follow Up!",
     icon: ClipboardList,
-    image: taskforceLogo,
+    image: taskforceLogo.url,
     to: "/task-force",
     accent: "brand",
     key: "task-force",
