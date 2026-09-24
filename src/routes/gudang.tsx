@@ -2,6 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { BellRing, Check, Download, MessageSquare, Wrench } from "lucide-react";
 import { toast } from "sonner";
+import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
+import { PriorityBadge } from "@/components/PriorityBadge";
 import { Button } from "@/components/ui/button";
 import {
   Table,
