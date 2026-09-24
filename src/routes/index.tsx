@@ -37,12 +37,12 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-import taskforceLogo from "@/assets/opt/taskforce-logo.png.asset.json";
-import heronLogo from "@/assets/opt/heron-logo.png.asset.json";
-import reshipLogo from "@/assets/opt/reship-logo.png.asset.json";
-import dispatchedLogo from "@/assets/opt/dispatched-logo.png.asset.json";
-import jneLogo from "@/assets/opt/jne-logo.png.asset.json";
-import monitoringLogo from "@/assets/opt/monitoring-logo.png.asset.json";
+import taskforceLogo from "@/assets/opt/taskforce-logo-square.webp";
+import heronLogo from "@/assets/opt/heron-logo-square.webp";
+import reshipLogo from "@/assets/opt/reship-logo-square.webp";
+import dispatchedLogo from "@/assets/opt/dispatched-logo-square.webp";
+import jneLogo from "@/assets/opt/jne-logo-square.webp";
+import monitoringLogo from "@/assets/opt/monitoring-logo-square.webp";
 
 type ServiceCard = {
   key: CardKey;
@@ -59,7 +59,7 @@ const CARDS: ServiceCard[] = [
     title: "Follow Up Case Customer",
     description: "Case Belum Close? Yuk follow Up!",
     icon: ClipboardList,
-    image: taskforceLogo.url,
+    image: taskforceLogo,
     to: "/task-force",
     accent: "brand",
     key: "task-force",
@@ -68,7 +68,7 @@ const CARDS: ServiceCard[] = [
     title: "Follow Up Case Heron & CCTV",
     description: "Heron Bilang Ada, CCTV Bilang Mana ?",
     icon: Cctv,
-    image: heronLogo.url,
+    image: heronLogo,
     to: "/heron",
     accent: "process",
     key: "heron",
@@ -77,7 +77,7 @@ const CARDS: ServiceCard[] = [
     title: "Pengiriman Ulang",
     description: "Paket Balik? Kita Balikin Lagi!",
     icon: Package,
-    image: reshipLogo.url,
+    image: reshipLogo,
     to: "/pengiriman-ulang",
     accent: "ready",
     key: "reship",
@@ -86,7 +86,7 @@ const CARDS: ServiceCard[] = [
     title: "FU Taskforce Dispatched",
     description: "Sudah Terdispatch! Jangan Terlewat",
     icon: Truck,
-    image: dispatchedLogo.url,
+    image: dispatchedLogo,
     to: "/dispatched",
     accent: "sent",
     key: "dispatched",
@@ -95,7 +95,7 @@ const CARDS: ServiceCard[] = [
     title: "Update JNE",
     description: "No Update? No Problem, Kita Pantau!",
     icon: FileText,
-    image: jneLogo.url,
+    image: jneLogo,
     to: "/update-jne",
     accent: "done",
     key: "jne",
@@ -104,7 +104,7 @@ const CARDS: ServiceCard[] = [
     title: "Monitoring Akun",
     description: "Mau buat akun? Disini Aja.",
     icon: UserRound,
-    image: monitoringLogo.url,
+    image: monitoringLogo,
     to: "/akun",
     accent: "brand",
     key: "monitoring",
