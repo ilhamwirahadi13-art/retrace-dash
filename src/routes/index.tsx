@@ -220,7 +220,7 @@ function HomePage() {
             const body = (
                <div className="group flex min-h-36 flex-row overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-[transform,box-shadow,border-color] duration-200 will-change-transform hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg sm:h-40">
                 <div
-                   className={`relative flex w-28 shrink-0 items-center justify-center sm:w-40 ${style.glow}`}
+                   className={`relative flex w-28 shrink-0 items-center justify-center overflow-hidden sm:w-40 ${style.glow}`}
                 >
                   {card.image ? (
                     <img
