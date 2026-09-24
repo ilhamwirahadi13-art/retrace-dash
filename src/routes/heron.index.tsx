@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { ProcessBadge } from "@/components/ProcessBadge";
 import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { PriorityBadge } from "@/components/PriorityBadge";
+import { sortByPriority } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -34,7 +35,7 @@ function HeronList() {
   const { role, actorName, currentAccount } = useStore();
   const navigate = useNavigate();
   const showIncomingNotice = currentAccount?.position === "Admin Fulfillment";
-  const visible = cases.filter((c) =>
+  const visible = sortByPriority(cases).filter((c) =>
     canViewCase(
       { createdByName: c.createdByName, handledBy: c.adminName },
       { role, actorName, position: currentAccount?.position },
@@ -87,6 +88,7 @@ function HeronList() {
             <thead>
               <tr className="border-b border-border text-left text-xs text-muted-foreground">
                 <th className="py-2 pr-3 font-medium">No. Case</th>
+                <th className="py-2 pr-3 font-medium">Priority</th>
                 <th className="py-2 pr-3 font-medium">No. Order</th>
                 <th className="py-2 pr-3 font-medium">Marketplace</th>
                 <th className="py-2 pr-3 font-medium">Brand</th>
@@ -109,6 +111,7 @@ function HeronList() {
                       )}
                     </span>
                   </td>
+                  <td className="py-2.5 pr-3"><PriorityBadge priority={c.priority} /></td>
                   <td className="py-2.5 pr-3">{c.orderNo}</td>
                   <td className="py-2.5 pr-3">{c.marketplace}</td>
                   <td className="py-2.5 pr-3">{c.brand}</td>
@@ -123,22 +126,7 @@ function HeronList() {
                     <div className="flex items-center justify-end gap-2">
                       {role === "gudang" && !c.adminName ? (
                         <>
-                          <Button
-                            size="sm"
-                            className="relative"
-                            onClick={() => {
-                              acceptHeronCase(c.id, actorName);
-                              toast.success(`${c.id} diterima oleh ${actorName}`);
-                              navigate({ to: "/heron/$id", params: { id: c.id } });
-                            }}
-                          >
-                            <Wrench className="size-4" />
-                            Kerjakan
-                            <span className="absolute -top-1 -right-1 flex size-2.5">
-                              <span className="absolute inline-flex size-full animate-ping rounded-full bg-status-issue opacity-75" />
-                              <span className="relative inline-flex size-2.5 rounded-full bg-status-issue" />
-                            </span>
-                          </Button>
+                          <AcceptAdminDialog ticket={c.id} onAccept={(admin) => { acceptHeronCase(c.id, admin); navigate({ to: "/heron/$id", params: { id: c.id } }); }} />
                           <Button size="sm" variant="outline" disabled title="Kerjakan dulu untuk membuka detail">
                             Detail
                           </Button>
@@ -156,7 +144,7 @@ function HeronList() {
               ))}
               {visible.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-sm text-muted-foreground">
+                  <td colSpan={9} className="py-8 text-center text-sm text-muted-foreground">
                     Belum ada case.
                   </td>
                 </tr>
