@@ -41,7 +41,7 @@ import taskforceLogo from "@/assets/opt/taskforce-logo.png.asset.json";
 import heronLogo from "@/assets/opt/heron-logo.png.asset.json";
 import reshipLogo from "@/assets/opt/reship-logo.png.asset.json";
 import dispatchedLogo from "@/assets/opt/dispatched-logo.png.asset.json";
-import jneLogo from "@/assets/opt/jne-logo.webp";
+import jneLogo from "@/assets/opt/jne-logo.png.asset.json";
 import monitoringLogo from "@/assets/opt/monitoring-logo.png.asset.json";
 
 type ServiceCard = {
@@ -95,7 +95,7 @@ const CARDS: ServiceCard[] = [
     title: "Update JNE",
     description: "No Update? No Problem, Kita Pantau!",
     icon: FileText,
-    image: jneLogo,
+    image: jneLogo.url,
     to: "/update-jne",
     accent: "done",
     key: "jne",
@@ -226,7 +226,7 @@ function HomePage() {
                     <img
                       src={card.image}
                       alt={card.title}
-                      className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-105"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       loading="lazy"
                       decoding="async"
                     />
