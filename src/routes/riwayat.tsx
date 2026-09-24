@@ -81,10 +81,10 @@ function RiwayatPage() {
     <div className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
         <div className="min-w-0">
-          <h1 className="text-xl font-bold">Riwayat Akun Saya</h1>
+          <h1 className="text-xl font-bold">Riwayat Saya — {MODULE_LABEL[tab]}</h1>
           <p className="text-sm text-muted-foreground">
-            Hanya menampilkan data dan aktivitas milik {actorName}
-            {currentAccount ? ` (${currentAccount.position})` : ""} — dipisah per halaman.
+            Hanya menampilkan case {MODULE_LABEL[tab]} milik {actorName}
+            {currentAccount ? ` (${currentAccount.position})` : ""}.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex">
