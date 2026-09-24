@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { citiesOf, districtsOf, PROVINCES } from "@/lib/regions";
+import { PRIORITIES } from "@/lib/types";
 import { useStore } from "@/lib/store";
 import {
   autoAwb,
@@ -164,7 +165,8 @@ function CreateRequestForm() {
       qty: d.qty,
       orderType: d.orderType,
       warehouse: d.warehouse,
-      agentName: actorName,
+      agentName: d.agentName,
+      priority: d.priority,
       poNumber: d.poNumber,
       email: d.email,
       province: d.province,
@@ -295,8 +297,31 @@ function CreateRequestForm() {
             placeholder: "Pilih warehouse",
           })}
           <div>
-            <Label htmlFor="agentName">Nama Agent</Label>
-            <Input id="agentName" className="mt-1.5" value={actorName} readOnly disabled />
+            <Label htmlFor="agentName">Nama Agent *</Label>
+            <Input
+              id="agentName"
+              className="mt-1.5"
+              placeholder="Nama CS yang membuat case"
+              value={form.agentName}
+              onChange={(e) => set("agentName", e.target.value)}
+            />
+            {err("agentName")}
+          </div>
+          <div>
+            <Label>Priority *</Label>
+            <Select value={form.priority} onValueChange={(v) => set("priority", v)}>
+              <SelectTrigger className="mt-1.5 w-full">
+                <SelectValue placeholder="Pilih priority" />
+              </SelectTrigger>
+              <SelectContent>
+                {PRIORITIES.map((o) => (
+                  <SelectItem key={o} value={o}>
+                    {o}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {err("priority")}
           </div>
           <div>
             <Label htmlFor="poNumber">PO Number *</Label>

@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { HERON_BRANDS, HERON_MARKETPLACES, useHeron } from "@/lib/heron";
+import { PRIORITIES } from "@/lib/types";
 import { useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/heron/buat")({
@@ -36,6 +37,8 @@ export const Route = createFileRoute("/heron/buat")({
 });
 
 const schema = z.object({
+  agentName: z.string().trim().min(2, "Nama agent wajib diisi").max(60),
+  priority: z.enum(["Urgent", "Medium", "Low"], { message: "Priority wajib dipilih" }),
   orderNo: z.string().trim().min(2, "No. Order wajib diisi").max(60),
   marketplace: z.string().min(1, "Marketplace wajib dipilih"),
   brand: z.string().min(1, "Brand wajib dipilih"),
@@ -120,7 +123,7 @@ function CreateHeronCaseForm() {
       });
       return;
     }
-    const id = createCase({ ...parsed.data, agentName: actorName });
+    const id = createCase({ ...parsed.data, agentName: parsed.data.agentName });
     toast.success(`Case dibuat dengan nomor ${id}`);
     setForm(initial);
     navigate({ to: "/heron/$id", params: { id } });
@@ -176,8 +179,31 @@ function CreateHeronCaseForm() {
             placeholder: "Pilih brand",
           })}
           <div>
-            <Label htmlFor="agentName">Nama Agent</Label>
-            <Input id="agentName" className="mt-1.5" value={actorName} readOnly disabled />
+            <Label htmlFor="agentName">Nama Agent *</Label>
+            <Input
+              id="agentName"
+              className="mt-1.5"
+              placeholder="Nama CS yang membuat case"
+              value={form.agentName}
+              onChange={(e) => set("agentName", e.target.value)}
+            />
+            {err("agentName")}
+          </div>
+          <div>
+            <Label>Priority *</Label>
+            <Select value={form.priority} onValueChange={(v) => set("priority", v)}>
+              <SelectTrigger className="mt-1.5 w-full">
+                <SelectValue placeholder="Pilih priority" />
+              </SelectTrigger>
+              <SelectContent>
+                {PRIORITIES.map((o) => (
+                  <SelectItem key={o} value={o}>
+                    {o}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {err("priority")}
           </div>
         </div>
 
