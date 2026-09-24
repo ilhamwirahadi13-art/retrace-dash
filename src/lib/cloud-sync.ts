@@ -1,0 +1,92 @@
+import { useEffect, useRef } from "react";
+import { listRecords, syncRecords } from "./records.functions";
+
+type Collection = "requests" | "taskforce" | "heron" | "dispatch";
+
+const POLL_MS = 4000;
+
+/**
+ * Sinkronkan array state dengan database online supaya semua akun & perangkat
+ * melihat data yang sama. localStorage tetap dipakai sebagai cache.
+ */
+export function useCloudSync<T>(
+  collection: Collection,
+  items: T[],
+  setItems: (items: T[]) => void,
+  hydrated: boolean,
+  idOf: (item: T) => string,
+) {
+  const synced = useRef<Map<string, string> | null>(null); // id -> json terakhir di server
+  const pending = useRef(0);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  const idRef = useRef(idOf);
+  idRef.current = idOf;
+
+  // Ambil data dari server (awal + polling).
+  useEffect(() => {
+    if (!hydrated) return;
+    let stop = false;
+
+    async function pull(initial: boolean) {
+      if (pending.current > 0) return;
+      try {
+        const rows = await listRecords({ data: { collection } });
+        if (stop || pending.current > 0) return;
+        const map = new Map(rows.map((r) => [r.id, r.data]));
+        if (initial && rows.length === 0 && itemsRef.current.length > 0) {
+          // Pertama kali: unggah data lama dari perangkat ini.
+          synced.current = new Map();
+          setItems([...itemsRef.current]);
+          return;
+        }
+        const prev = synced.current;
+        synced.current = map;
+        const same =
+          prev &&
+          prev.size === map.size &&
+          [...map].every(([id, json]) => prev.get(id) === json);
+        if (!same || initial) {
+          const list = rows.map((r) => JSON.parse(r.data) as T & { createdAt?: string; submittedAt?: string });
+          list.sort((a, b) =>
+            String(b.createdAt ?? b.submittedAt ?? "").localeCompare(
+              String(a.createdAt ?? a.submittedAt ?? ""),
+            ),
+          );
+          setItems(list);
+        }
+      } catch {
+        /* offline — coba lagi nanti */
+      }
+    }
+
+    void pull(true);
+    const t = setInterval(() => void pull(false), POLL_MS);
+    return () => {
+      stop = true;
+      clearInterval(t);
+    };
+  }, [collection, hydrated, setItems]);
+
+  // Kirim perubahan lokal ke server.
+  useEffect(() => {
+    const prev = synced.current;
+    if (!hydrated || !prev) return;
+    const next = new Map<string, string>();
+    for (const it of items) next.set(idRef.current(it), JSON.stringify(it));
+    const upserts: { id: string; data: string }[] = [];
+    const deletes: string[] = [];
+    for (const [id, json] of next) if (prev.get(id) !== json) upserts.push({ id, data: json });
+    for (const id of prev.keys()) if (!next.has(id)) deletes.push(id);
+    if (!upserts.length && !deletes.length) return;
+    synced.current = next;
+    pending.current++;
+    syncRecords({ data: { collection, upserts, deletes } })
+      .catch(() => {
+        synced.current = prev; // gagal: coba lagi di perubahan berikutnya
+      })
+      .finally(() => {
+        pending.current--;
+      });
+  }, [items, hydrated, collection]);
+}
