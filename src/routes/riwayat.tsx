@@ -89,11 +89,6 @@ function RiwayatPage() {
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex">
-          {modul && (
-            <Button asChild variant="outline" size="sm">
-              <Link to="/riwayat">Semua Riwayat</Link>
-            </Button>
-          )}
           <Button asChild variant="outline" size="sm">
             <Link to="/">
               <ArrowLeft className="size-4" />
@@ -103,24 +98,6 @@ function RiwayatPage() {
         </div>
       </div>
 
-      {!modul && (
-      <div className="flex snap-x gap-2 overflow-x-auto pb-1">
-        {MODULE_TABS.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => setTab(t.key)}
-            className={cn(
-               "flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted",
-              tab === t.key && "border-brand bg-brand-soft text-brand",
-            )}
-          >
-            <t.icon className="size-4" />
-            {t.label}
-          </button>
-        ))}
-      </div>
-      )}
 
 
        <div className="relative w-full sm:max-w-sm">
