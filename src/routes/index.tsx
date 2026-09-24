@@ -226,7 +226,7 @@ function HomePage() {
                     <img
                       src={card.image}
                       alt={card.title}
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      className="absolute inset-0 h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
                       loading="lazy"
                       decoding="async"
                     />
