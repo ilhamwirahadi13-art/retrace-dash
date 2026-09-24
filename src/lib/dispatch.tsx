@@ -1,3 +1,4 @@
+import { useCloudSync } from "./cloud-sync";
 import {
   createContext,
   useCallback,
@@ -77,6 +78,8 @@ export function DispatchProvider({ children }: { children: ReactNode }) {
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
+
+  useCloudSync("dispatch", entries, setEntries, hydrated, (e) => e.ticket);
 
   const entryOf = useCallback(
     (ticket: string) => entries.find((e) => e.ticket === ticket),

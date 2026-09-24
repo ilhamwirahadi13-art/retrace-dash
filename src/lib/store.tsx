@@ -1,3 +1,4 @@
+import { useCloudSync } from "./cloud-sync";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ACTOR,
@@ -114,6 +115,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
+
+  useCloudSync("requests", requests, setRequests, hydrated, (r) => r.ticket);
 
   const currentAccount = useMemo(
     () => accounts.find((a) => a.id === currentAccountId) ?? null,

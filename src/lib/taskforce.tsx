@@ -1,3 +1,4 @@
+import { useCloudSync } from "./cloud-sync";
 import {
   createContext,
   useCallback,
@@ -204,6 +205,8 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
+
+  useCloudSync("taskforce", cases, setCases, hydrated, (c) => c.id);
 
   const msg = useCallback(
     (text: string, msgRole: Role): TfMessage => ({
