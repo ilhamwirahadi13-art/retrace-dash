@@ -86,7 +86,7 @@ const CARDS: ServiceCard[] = [
     title: "FU Taskforce Dispatched",
     description: "Sudah Terdispatch! Jangan Terlewat",
     icon: Truck,
-    image: dispatchedLogo,
+    image: dispatchedLogo.url,
     to: "/dispatched",
     accent: "sent",
     key: "dispatched",
