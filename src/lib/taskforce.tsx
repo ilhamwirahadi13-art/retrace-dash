@@ -118,7 +118,6 @@ export type TfCase = {
   caseCategory: string;
   notes?: string | undefined;
   createdByName: string;
-  createdByAccount?: string | undefined;
   // Jawaban Tim Operasional
   answeredAt?: string | undefined;
   answeredBy?: string | undefined;
@@ -233,8 +232,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
           ...input,
           id,
           createdAt: now.toISOString(),
-          createdByName: input.agentName || actorName,
-          createdByAccount: actorName,
+          createdByName: actorName,
           progress: "Menunggu Diterima",
           chat: [],
         };

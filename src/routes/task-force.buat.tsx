@@ -125,7 +125,7 @@ function CreateCaseForm() {
     if (dup) {
       toast.error("Case ditolak: nomor order sudah pernah dibuat", {
         duration: 9000,
-        description: `No. order ${dup.orderNo} sudah direquest oleh ${dup.createdByName || dup.agentName || "-"} di tiket ${dup.id} (status ${dup.progress ?? "Menunggu Diterima"}).`,
+        description: `No. order ${dup.orderNo} sudah direquest oleh ${dup.agentName || dup.createdByName || "-"} di tiket ${dup.id} (status ${dup.progress ?? "Menunggu Diterima"}).`,
       });
       return;
     }

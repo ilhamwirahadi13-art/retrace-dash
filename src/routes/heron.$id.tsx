@@ -205,7 +205,7 @@ function HeronDetail() {
         <div>
           <h1 className="text-xl font-bold">Case {item.id}</h1>
           <p className="text-sm text-muted-foreground">
-            Dibuat {formatDateTime(item.createdAt)} oleh {item.createdByName}
+            Dibuat {formatDateTime(item.createdAt)} oleh {item.agentName || item.createdByName}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

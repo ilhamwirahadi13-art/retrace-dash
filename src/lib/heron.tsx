@@ -45,7 +45,6 @@ export type HeronCase = {
   brand: string;
   agentName: string;
   createdByName: string;
-  createdByAccount?: string | undefined;
   adminName?: string | undefined;
   adminDisplayName?: string | undefined;
   priority?: string | undefined;
@@ -190,8 +189,7 @@ export function HeronProvider({ children }: { children: ReactNode }) {
           ...input,
           id,
           createdAt: now.toISOString(),
-          createdByName: input.agentName || actorName,
-          createdByAccount: actorName,
+          createdByName: actorName,
           chat: [],
         };
         return [item, ...prev];
