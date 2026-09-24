@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, Package, ClipboardCheck, Cctv, Search } from "lucide-react";
+import { ArrowLeft, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { RequestTable } from "@/components/RequestTable";
 import { MetricCards } from "@/components/MetricCards";
@@ -8,7 +8,6 @@ import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useTaskForce } from "@/lib/taskforce";
 import { useHeron } from "@/lib/heron";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 type ModuleKey = "pengiriman-ulang" | "task-force" | "heron";
@@ -38,19 +37,19 @@ export const Route = createFileRoute("/riwayat")({
   component: RiwayatPage,
 });
 
-const MODULE_TABS: { key: ModuleKey; label: string; icon: typeof Package }[] = [
-  { key: "pengiriman-ulang", label: "Pengiriman Ulang", icon: Package },
-  { key: "task-force", label: "Task Force", icon: ClipboardCheck },
-  { key: "heron", label: "Heron & CCTV", icon: Cctv },
-];
+const MODULE_LABEL: Record<ModuleKey, string> = {
+  "pengiriman-ulang": "Pengiriman Ulang",
+  "task-force": "Task Force Follow Up Case",
+  heron: "Follow Up Case Heron & CCTV",
+};
 
 function RiwayatPage() {
   const { modul } = Route.useSearch();
   const { requests, currentAccount, actorName } = useStore();
   const { cases: tfCases } = useTaskForce();
   const { cases: heronCases } = useHeron();
-  const [tabState, setTab] = useState<ModuleKey>(modul ?? "pengiriman-ulang");
-  const tab = modul ?? tabState;
+  // Riwayat selalu per kartu/modul — tidak ada tampilan gabungan semua case.
+  const tab: ModuleKey = modul ?? "pengiriman-ulang";
   const [q, setQ] = useState("");
   const key = q.trim().toLowerCase();
   const matchOrder = (...values: (string | undefined)[]) =>
@@ -82,18 +81,13 @@ function RiwayatPage() {
     <div className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
         <div className="min-w-0">
-          <h1 className="text-xl font-bold">Riwayat Akun Saya</h1>
+          <h1 className="text-xl font-bold">Riwayat Saya — {MODULE_LABEL[tab]}</h1>
           <p className="text-sm text-muted-foreground">
-            Hanya menampilkan data dan aktivitas milik {actorName}
-            {currentAccount ? ` (${currentAccount.position})` : ""} — dipisah per halaman.
+            Hanya menampilkan case {MODULE_LABEL[tab]} milik {actorName}
+            {currentAccount ? ` (${currentAccount.position})` : ""}.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex">
-          {modul && (
-            <Button asChild variant="outline" size="sm">
-              <Link to="/riwayat">Semua Riwayat</Link>
-            </Button>
-          )}
           <Button asChild variant="outline" size="sm">
             <Link to="/">
               <ArrowLeft className="size-4" />
@@ -103,24 +97,6 @@ function RiwayatPage() {
         </div>
       </div>
 
-      {!modul && (
-      <div className="flex snap-x gap-2 overflow-x-auto pb-1">
-        {MODULE_TABS.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => setTab(t.key)}
-            className={cn(
-               "flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted",
-              tab === t.key && "border-brand bg-brand-soft text-brand",
-            )}
-          >
-            <t.icon className="size-4" />
-            {t.label}
-          </button>
-        ))}
-      </div>
-      )}
 
 
        <div className="relative w-full sm:max-w-sm">
