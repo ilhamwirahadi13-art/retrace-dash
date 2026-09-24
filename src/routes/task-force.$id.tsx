@@ -191,7 +191,7 @@ function CaseDetail() {
         <Row label="No. Order" value={item.orderNo} />
         <Row label="Marketplace" value={item.marketplace} />
         <Row label="Brand" value={item.brand} />
-        <Row label="Nama Agent" value={item.agentName} />
+        <Row label="Priority" value={item.priority || "Medium"} />
         <Row label="Kategori Case" value={item.caseCategory} />
         <Row label="Notes CS" value={item.notes} />
         <Row label="Tanggal Request" value={formatDateTime(item.createdAt)} />

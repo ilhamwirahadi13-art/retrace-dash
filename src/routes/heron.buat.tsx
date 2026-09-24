@@ -44,7 +44,7 @@ const schema = z.object({
   brand: z.string().min(1, "Brand wajib dipilih"),
 });
 
-const initial = { orderNo: "", marketplace: "", brand: "" };
+const initial = { orderNo: "", marketplace: "", brand: "", agentName: "", priority: "" };
 
 function CreateHeronCase() {
   const { role } = useStore();

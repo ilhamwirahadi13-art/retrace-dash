@@ -222,7 +222,7 @@ function HeronDetail() {
         <Row label="No. Order" value={item.orderNo} />
         <Row label="Marketplace" value={item.marketplace} />
         <Row label="Brand" value={item.brand} />
-        <Row label="Nama Agent" value={item.agentName} />
+        <Row label="Priority" value={item.priority || "Medium"} />
       </section>
 
       <section className="space-y-4 rounded-xl border border-border bg-background p-5">

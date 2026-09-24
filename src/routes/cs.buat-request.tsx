@@ -93,6 +93,8 @@ const schema = base.superRefine((v, ctx) => {
 });
 
 const initial = {
+  agentName: "",
+  priority: "",
   reshipReason: "",
   complaintLink: "",
   orderType: "Manual Order",

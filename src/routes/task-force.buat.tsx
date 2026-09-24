@@ -48,6 +48,8 @@ const schema = z.object({
 });
 
 const initial = {
+  agentName: "",
+  priority: "",
   orderNo: "",
   marketplace: "",
   brand: "",
