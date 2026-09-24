@@ -46,6 +46,8 @@ export const Route = createFileRoute("/cs/buat-request")({
 });
 
 const base = z.object({
+  agentName: z.string().trim().min(2, "Nama agent wajib diisi").max(60),
+  priority: z.enum(["Urgent", "Medium", "Low"], { message: "Priority wajib dipilih" }),
   reshipReason: z.string().min(1, "Pengiriman ulang karena apa wajib dipilih"),
   complaintLink: z
     .string()
