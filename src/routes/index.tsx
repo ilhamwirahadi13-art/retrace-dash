@@ -38,7 +38,7 @@ export const Route = createFileRoute("/")({
 });
 
 import taskforceLogo from "@/assets/opt/taskforce-logo.png.asset.json";
-import heronLogo from "@/assets/opt/heron-cctv-logo.webp";
+import heronLogo from "@/assets/opt/heron-logo.png.asset.json";
 import reshipLogo from "@/assets/opt/reship-logo.png.asset.json";
 import dispatchedLogo from "@/assets/opt/dispatched-logo.png.asset.json";
 import jneLogo from "@/assets/opt/jne-logo.webp";
@@ -68,7 +68,7 @@ const CARDS: ServiceCard[] = [
     title: "Follow Up Case Heron & CCTV",
     description: "Heron Bilang Ada, CCTV Bilang Mana ?",
     icon: Cctv,
-    image: heronLogo,
+    image: heronLogo.url,
     to: "/heron",
     accent: "process",
     key: "heron",
