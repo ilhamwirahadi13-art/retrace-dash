@@ -367,14 +367,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const acceptRequest = useCallback<StoreValue["acceptRequest"]>((ticket, adminName) => {
     const now = new Date().toISOString();
-    const admin = adminName.trim();
+    const admin = adminName.trim() || actorName;
     setRequests((prev) =>
       prev.map((r) =>
         r.ticket === ticket && !r.acceptedAt
           ? {
               ...r,
               acceptedAt: now,
-              acceptedBy: admin,
+              acceptedBy: actorName,
+              acceptedByDisplay: admin,
               history: [
                 ...r.history,
                 {

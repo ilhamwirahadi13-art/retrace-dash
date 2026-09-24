@@ -109,6 +109,8 @@ export type TfCase = {
   createdAt: string;
   progress?: TfProgress | undefined;
   adminName?: string | undefined;
+  adminDisplayName?: string | undefined;
+  priority?: string | undefined;
   orderNo: string;
   marketplace: string;
   brand: string;
@@ -116,6 +118,7 @@ export type TfCase = {
   caseCategory: string;
   notes?: string | undefined;
   createdByName: string;
+  createdByAccount?: string | undefined;
   // Jawaban Tim Operasional
   answeredAt?: string | undefined;
   answeredBy?: string | undefined;
@@ -130,6 +133,7 @@ export type NewTfCaseInput = {
   marketplace: string;
   brand: string;
   agentName: string;
+  priority?: string | undefined;
   caseCategory: string;
   notes?: string | undefined;
 };
@@ -229,7 +233,8 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
           ...input,
           id,
           createdAt: now.toISOString(),
-          createdByName: actorName,
+          createdByName: input.agentName || actorName,
+          createdByAccount: actorName,
           progress: "Menunggu Diterima",
           chat: [],
         };
@@ -241,13 +246,14 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
   );
 
   const acceptTfCase = useCallback<TfValue["acceptTfCase"]>((id, adminName) => {
-    const admin = adminName.trim();
+    const admin = adminName.trim() || actorName;
     setCases((prev) =>
       prev.map((c) =>
         c.id === id && !c.adminName
           ? {
               ...c,
-              adminName: admin,
+              adminName: actorName,
+              adminDisplayName: admin,
               progress: "Diterima" as TfProgress,
               chat: [
                 ...c.chat,
@@ -263,7 +269,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
           : c,
       ),
     );
-  }, []);
+  }, [actorName]);
 
   const setTfProgress = useCallback<TfValue["setTfProgress"]>((id, progress) => {
     setCases((prev) =>
@@ -278,8 +284,8 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
                   id: `${Date.now()}-progress`,
                   at: new Date().toISOString(),
                   role: "gudang" as Role,
-                  actor: c.adminName || "Tim Operasional",
-                  text: `Status case diperbarui menjadi ${progress} — Last Update By ${c.adminName || "Tim Operasional"}`,
+                  actor: c.adminDisplayName || c.adminName || "Tim Operasional",
+                  text: `Status case diperbarui menjadi ${progress} — Last Update By ${c.adminDisplayName || c.adminName || "Tim Operasional"}`,
                 },
               ],
             }
@@ -310,7 +316,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
           return {
             ...c,
             answeredAt: now,
-            answeredBy: c.adminName || actorName,
+            answeredBy: c.adminDisplayName || c.adminName || actorName,
             sku: input.sku,
             warehouseNotes: input.notes,
             status: input.status,
@@ -321,8 +327,8 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
                 id: `${Date.now()}-answer`,
                 at: now,
                 role: "gudang" as Role,
-                actor: c.adminName || actorName,
-                text: `${text} | Status case: Selesai — Last Update By ${c.adminName || actorName}`,
+                actor: c.adminDisplayName || c.adminName || actorName,
+                text: `${text} | Status case: Selesai — Last Update By ${c.adminDisplayName || c.adminName || actorName}`,
               },
             ],
           };

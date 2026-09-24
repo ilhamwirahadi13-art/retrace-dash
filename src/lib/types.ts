@@ -131,6 +131,8 @@ export type ReshipRequest = {
   history: HistoryEntry[];
   acceptedAt?: string | undefined;
   acceptedBy?: string | undefined;
+  acceptedByDisplay?: string | undefined; // nama admin diisi manual
+  priority?: string | undefined;
   dispatchedAt?: string | undefined;
   dispatchedBy?: string | undefined; // PIC dispatched = akun yang login
   chat?: ChatMessage[] | undefined;
@@ -181,4 +183,17 @@ export function statusClass(status: Status): string {
     case "Kendala":
       return "bg-status-issue-soft text-status-issue";
   }
+}
+
+/** Prioritas case — Urgent tampil paling atas di daftar Tim Operasional. */
+export const PRIORITIES = ["Urgent", "Medium", "Low"] as const;
+export type Priority = (typeof PRIORITIES)[number];
+export function priorityRank(p?: string): number {
+  return p === "Urgent" ? 0 : p === "Low" ? 2 : 1;
+}
+/** Urutkan: prioritas (Urgent dulu), lalu terbaru. */
+export function sortByPriority<T extends { priority?: string | undefined; createdAt: string }>(rows: T[]): T[] {
+  return [...rows].sort(
+    (a, b) => priorityRank(a.priority) - priorityRank(b.priority) || b.createdAt.localeCompare(a.createdAt),
+  );
 }
