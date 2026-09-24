@@ -53,12 +53,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) setRequests(JSON.parse(raw) as ReshipRequest[]);
-      const savedCurrent = localStorage.getItem(CURRENT_ACCOUNT_KEY);
-      if (savedCurrent) {
-        const acc = JSON.parse(savedCurrent) as Account;
-        setAccounts((prev) => (prev.some((a) => a.id === acc.id) ? prev : [acc, ...prev]));
-        setCurrentAccountIdState(acc.id);
-      }
+      // Sesi tidak dipulihkan otomatis: pengguna wajib login setiap membuka
+      // aplikasi, supaya live chat & case tidak bisa dibuka sebelum login.
+      localStorage.removeItem(CURRENT_ACCOUNT_KEY);
       const rawRead = localStorage.getItem(CHAT_READ_KEY);
       if (rawRead) setReadMap(JSON.parse(rawRead) as Record<string, string>);
       const rawClosed = localStorage.getItem(CHAT_CLOSED_KEY);
