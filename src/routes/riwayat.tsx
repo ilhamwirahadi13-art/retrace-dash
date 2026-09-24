@@ -37,11 +37,11 @@ export const Route = createFileRoute("/riwayat")({
   component: RiwayatPage,
 });
 
-const MODULE_TABS: { key: ModuleKey; label: string; icon: typeof Package }[] = [
-  { key: "pengiriman-ulang", label: "Pengiriman Ulang", icon: Package },
-  { key: "task-force", label: "Task Force", icon: ClipboardCheck },
-  { key: "heron", label: "Heron & CCTV", icon: Cctv },
-];
+const MODULE_LABEL: Record<ModuleKey, string> = {
+  "pengiriman-ulang": "Pengiriman Ulang",
+  "task-force": "Task Force Follow Up Case",
+  heron: "Follow Up Case Heron & CCTV",
+};
 
 function RiwayatPage() {
   const { modul } = Route.useSearch();
