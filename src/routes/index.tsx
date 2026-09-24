@@ -37,12 +37,12 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-import taskforceLogo from "@/assets/opt/taskforce-logo.png.asset.json";
-import heronLogo from "@/assets/opt/heron-logo.png.asset.json";
-import reshipLogo from "@/assets/opt/reship-logo.png.asset.json";
-import dispatchedLogo from "@/assets/opt/dispatched-logo.png.asset.json";
-import jneLogo from "@/assets/opt/jne-logo.png.asset.json";
-import monitoringLogo from "@/assets/opt/monitoring-logo.png.asset.json";
+import taskforceLogo from "@/assets/opt/taskforce-logo-square.webp";
+import heronLogo from "@/assets/opt/heron-logo-square.webp";
+import reshipLogo from "@/assets/opt/reship-logo-square.webp";
+import dispatchedLogo from "@/assets/opt/dispatched-logo-square.webp";
+import jneLogo from "@/assets/opt/jne-logo-square.webp";
+import monitoringLogo from "@/assets/opt/monitoring-logo-square.webp";
 
 type ServiceCard = {
   key: CardKey;
