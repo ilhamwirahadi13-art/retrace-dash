@@ -159,7 +159,7 @@ function RequestDetail() {
             <h2 className="mb-2 text-sm font-semibold">Detail Pesanan</h2>
             {request.orderType ? <Field label="Tipe Pesanan" value={request.orderType} /> : null}
             {request.warehouse ? <Field label="Warehouse" value={request.warehouse} /> : null}
-            {request.agentName ? <Field label="Nama Agent" value={request.agentName} /> : null}
+            <Field label="Priority" value={request.priority || "Medium"} />
             {request.poNumber ? <Field label="PO Number" value={request.poNumber} /> : null}
             {request.reshipReason ? (
               <Field label="Pengiriman Ulang Karena" value={request.reshipReason} />

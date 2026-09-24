@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { citiesOf, districtsOf, PROVINCES } from "@/lib/regions";
+import { PRIORITIES } from "@/lib/types";
 import { useStore } from "@/lib/store";
 import {
   autoAwb,
@@ -45,6 +46,8 @@ export const Route = createFileRoute("/cs/buat-request")({
 });
 
 const base = z.object({
+  agentName: z.string().trim().min(2, "Nama agent wajib diisi").max(60),
+  priority: z.enum(["Urgent", "Medium", "Low"], { message: "Priority wajib dipilih" }),
   reshipReason: z.string().min(1, "Pengiriman ulang karena apa wajib dipilih"),
   complaintLink: z
     .string()
@@ -92,6 +95,8 @@ const schema = base.superRefine((v, ctx) => {
 });
 
 const initial = {
+  agentName: "",
+  priority: "",
   reshipReason: "",
   complaintLink: "",
   orderType: "Manual Order",
@@ -164,7 +169,8 @@ function CreateRequestForm() {
       qty: d.qty,
       orderType: d.orderType,
       warehouse: d.warehouse,
-      agentName: actorName,
+      agentName: d.agentName,
+      priority: d.priority,
       poNumber: d.poNumber,
       email: d.email,
       province: d.province,
@@ -183,7 +189,7 @@ function CreateRequestForm() {
     const duplicate = findDuplicate(payload);
     if (duplicate) {
       toast.error("Request ditolak: nomor order sudah pernah dibuat", {
-        description: `Nomor order ${payload.orderNo} sudah direquest oleh ${duplicate.createdByName || duplicate.agentName || "-"} di tiket ${duplicate.ticket} (status ${duplicate.status}).`,
+        description: `Nomor order ${payload.orderNo} sudah direquest oleh ${duplicate.agentName || duplicate.createdByName || "-"} di tiket ${duplicate.ticket} (status ${duplicate.status}).`,
         duration: 9000,
         action: {
           label: "Lihat Request",
@@ -295,8 +301,31 @@ function CreateRequestForm() {
             placeholder: "Pilih warehouse",
           })}
           <div>
-            <Label htmlFor="agentName">Nama Agent</Label>
-            <Input id="agentName" className="mt-1.5" value={actorName} readOnly disabled />
+            <Label htmlFor="agentName">Nama Agent *</Label>
+            <Input
+              id="agentName"
+              className="mt-1.5"
+              placeholder="Nama CS yang membuat case"
+              value={form.agentName}
+              onChange={(e) => set("agentName", e.target.value)}
+            />
+            {err("agentName")}
+          </div>
+          <div>
+            <Label>Priority *</Label>
+            <Select value={form.priority} onValueChange={(v) => set("priority", v)}>
+              <SelectTrigger className="mt-1.5 w-full">
+                <SelectValue placeholder="Pilih priority" />
+              </SelectTrigger>
+              <SelectContent>
+                {PRIORITIES.map((o) => (
+                  <SelectItem key={o} value={o}>
+                    {o}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {err("priority")}
           </div>
           <div>
             <Label htmlFor="poNumber">PO Number *</Label>

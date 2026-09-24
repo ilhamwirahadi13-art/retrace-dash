@@ -163,7 +163,7 @@ function CaseDetail() {
         <div>
           <h1 className="text-xl font-bold">Case {item.id}</h1>
           <p className="text-sm text-muted-foreground">
-            Dibuat {formatDateTime(item.createdAt)} oleh {item.createdByName}
+            Dibuat {formatDateTime(item.createdAt)} oleh {item.agentName || item.createdByName}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -191,7 +191,7 @@ function CaseDetail() {
         <Row label="No. Order" value={item.orderNo} />
         <Row label="Marketplace" value={item.marketplace} />
         <Row label="Brand" value={item.brand} />
-        <Row label="Nama Agent" value={item.agentName} />
+        <Row label="Priority" value={item.priority || "Medium"} />
         <Row label="Kategori Case" value={item.caseCategory} />
         <Row label="Notes CS" value={item.notes} />
         <Row label="Tanggal Request" value={formatDateTime(item.createdAt)} />

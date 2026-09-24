@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MetricCards } from "@/components/MetricCards";
 import { RequestTable } from "@/components/RequestTable";
+import { sortByPriority } from "@/lib/types";
 import { RequestFilters, applyFilters, emptyFilters } from "@/components/RequestFilters";
 import { useStore } from "@/lib/store";
 import { canViewCase } from "@/lib/access";
@@ -40,7 +41,7 @@ function CsDashboard() {
       ),
     [requests, role, actorName, currentAccount],
   );
-  const rows = useMemo(() => applyFilters(visible, filters), [visible, filters]);
+  const rows = useMemo(() => sortByPriority(applyFilters(visible, filters)), [visible, filters]);
 
   return (
     <div className="space-y-5">

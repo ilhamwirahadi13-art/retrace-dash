@@ -46,6 +46,8 @@ export type HeronCase = {
   agentName: string;
   createdByName: string;
   adminName?: string | undefined;
+  adminDisplayName?: string | undefined;
+  priority?: string | undefined;
   // Jawaban Tim Operasional
   answeredAt?: string | undefined;
   answeredBy?: string | undefined;
@@ -60,6 +62,7 @@ export type NewHeronCaseInput = {
   marketplace: string;
   brand: string;
   agentName: string;
+  priority?: string | undefined;
 };
 
 export type HeronAnswerInput = {
@@ -197,13 +200,14 @@ export function HeronProvider({ children }: { children: ReactNode }) {
   );
 
   const acceptHeronCase = useCallback<HeronValue["acceptHeronCase"]>((id, adminName) => {
-    const admin = adminName.trim();
+    const admin = adminName.trim() || actorName;
     setCases((prev) =>
       prev.map((c) =>
         c.id === id && !c.adminName
           ? {
               ...c,
-              adminName: admin,
+              adminName: actorName,
+              adminDisplayName: admin,
               chat: [
                 ...c.chat,
                 {
@@ -218,7 +222,7 @@ export function HeronProvider({ children }: { children: ReactNode }) {
           : c,
       ),
     );
-  }, []);
+  }, [actorName]);
 
   const answerCase = useCallback<HeronValue["answerCase"]>(
     (id, input) => {

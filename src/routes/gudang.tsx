@@ -2,6 +2,9 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { BellRing, Check, Download, MessageSquare, Wrench } from "lucide-react";
 import { toast } from "sonner";
+import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
+import { PriorityBadge } from "@/components/PriorityBadge";
+import { sortByPriority } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -44,7 +47,7 @@ function WarehouseDashboard() {
   const showIncomingNotice = currentAccount?.position === "Admin Fulfillment";
   const incoming = requests.filter((r) => !r.acceptedAt);
   const [filters, setFilters] = useState(emptyFilters);
-  const rows = applyFilters(requests, filters);
+  const rows = sortByPriority(applyFilters(requests, filters));
 
   return (
     <div className="space-y-5">
@@ -111,6 +114,7 @@ function WarehouseDashboard() {
             <TableHeader>
               <TableRow className="bg-muted/60">
                 <TableHead>No. Tiket</TableHead>
+                <TableHead>Priority</TableHead>
                 <TableHead>Tanggal</TableHead>
                 <TableHead>Customer</TableHead>
                 <TableHead>Produk</TableHead>
@@ -122,7 +126,7 @@ function WarehouseDashboard() {
             <TableBody>
               {rows.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
+                  <TableCell colSpan={8} className="py-10 text-center text-muted-foreground">
                     Tidak ada request yang cocok dengan filter.
                   </TableCell>
                 </TableRow>
@@ -139,6 +143,7 @@ function WarehouseDashboard() {
                       )}
                     </span>
                   </TableCell>
+                  <TableCell><PriorityBadge priority={r.priority} /></TableCell>
                   <TableCell className="whitespace-nowrap">{formatDate(r.createdAt)}</TableCell>
                   <TableCell className="whitespace-nowrap">{r.customerName}</TableCell>
                   <TableCell className="whitespace-nowrap">{r.product}</TableCell>
@@ -158,22 +163,7 @@ function WarehouseDashboard() {
                     <div className="flex justify-end gap-2">
                       {!r.acceptedAt && role === "gudang" ? (
                         <>
-                          <Button
-                            size="sm"
-                            className="relative"
-                            onClick={() => {
-                              acceptRequest(r.ticket, actorName);
-                              toast.success(`${r.ticket} diterima oleh ${actorName}`);
-                              navigate({ to: "/request/$ticket", params: { ticket: r.ticket } });
-                            }}
-                          >
-                            <Wrench className="size-4" />
-                            Kerjakan
-                            <span className="absolute -top-1 -right-1 flex size-2.5">
-                              <span className="absolute inline-flex size-full animate-ping rounded-full bg-status-issue opacity-75" />
-                              <span className="relative inline-flex size-2.5 rounded-full bg-status-issue" />
-                            </span>
-                          </Button>
+                          <AcceptAdminDialog ticket={r.ticket} onAccept={(admin) => { acceptRequest(r.ticket, admin); navigate({ to: "/request/$ticket", params: { ticket: r.ticket } }); }} />
                           <Button size="sm" variant="outline" disabled title="Kerjakan dulu untuk membuka detail">
                             Detail
                           </Button>
