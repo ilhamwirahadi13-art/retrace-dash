@@ -213,6 +213,7 @@ function CreateRequestForm() {
     const ticket = createRequest(payload);
     toast.success(`Request dibuat dengan nomor tiket ${ticket}`);
     setForm(initial);
+    setSkus([""]);
     navigate({ to: "/request/$ticket", params: { ticket } });
   };
 
@@ -524,7 +525,7 @@ function CreateRequestForm() {
         </div>
 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
-          <Button type="button" variant="outline" className="h-11" onClick={() => setForm(initial)}>
+          <Button type="button" variant="outline" className="h-11" onClick={() => { setForm(initial); setSkus([""]); }}>
             Batal
           </Button>
           <Button type="submit" className="h-11">Kirim Request</Button>
