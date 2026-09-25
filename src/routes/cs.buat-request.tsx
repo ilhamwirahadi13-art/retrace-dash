@@ -144,16 +144,24 @@ function CreateRequestForm() {
 
   const set = (key: keyof typeof initial, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
-  const [skus, setSkus] = useState<string[]>([""]);
-  const setSkuAt = (i: number, v: string) => {
-    const next = skus.map((x, j) => (j === i ? v : x));
+  // Setiap SKU punya QTY sendiri; Total QTY otomatis = jumlah semua QTY SKU.
+  const [skus, setSkus] = useState<{ sku: string; qty: string }[]>([{ sku: "", qty: "1" }]);
+  const syncSkus = (next: { sku: string; qty: string }[]) => {
     setSkus(next);
-    set("sku", next.map((x) => x.trim()).filter(Boolean).join(", "));
+    setForm((prev) => ({
+      ...prev,
+      sku: next.map((x) => x.sku.trim()).filter(Boolean).join(", "),
+      qty: String(next.reduce((sum, x) => sum + (Number(x.qty) || 1), 0)),
+    }));
   };
+  const setSkuAt = (i: number, v: string) =>
+    syncSkus(skus.map((x, j) => (j === i ? { ...x, sku: v } : x)));
+  const setQtyAt = (i: number, v: string) =>
+    syncSkus(skus.map((x, j) => (j === i ? { ...x, qty: v } : x)));
+  const addSku = () => syncSkus([...skus, { sku: "", qty: "1" }]);
   const removeSku = (i: number) => {
     const next = skus.filter((_, j) => j !== i);
-    setSkus(next.length ? next : [""]);
-    set("sku", next.map((x) => x.trim()).filter(Boolean).join(", "));
+    syncSkus(next.length ? next : [{ sku: "", qty: "1" }]);
   };
 
   const isManual = form.orderType === "Manual Order";
