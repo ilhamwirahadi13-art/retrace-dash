@@ -29,13 +29,15 @@ export const Route = createFileRoute("/dispatched")({
 });
 
 function DispatchedPage() {
-  const { requests, actorName } = useStore();
+  const { requests, actorName, updateStatus } = useStore();
   const { entryOf, submitDispatch } = useDispatchFlow();
   // Hasil scan resi per tiket — dibandingkan dengan resi dari Tim Operasional.
   const [scans, setScans] = useState<Record<string, string>>({});
 
   // Masuk tab ini jika Tim Operasional/Admin sudah mengirim nomor resi baru.
-  const items = requests.filter((r) => r.trackingNo?.trim());
+  const items = requests.filter(
+    (r) => r.trackingNo?.trim() && ["Dispatched", "Dikirim", "Selesai"].includes(r.status),
+  );
 
   return (
     <div className="space-y-5">
@@ -110,6 +112,9 @@ function DispatchedPage() {
                               ticket: r.ticket,
                               trackingNo: r.trackingNo ?? "",
                               pic: actorName,
+                            });
+                            updateStatus(r.ticket, "Dikirim", {
+                              note: "Masuk ke tab Update JNE",
                             });
                             toast.success(`${r.ticket} cocok — dikirim ke Update JNE`);
                           }}
