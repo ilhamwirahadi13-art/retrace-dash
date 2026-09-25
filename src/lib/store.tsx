@@ -1,6 +1,7 @@
 import { useCloudSync } from "./cloud-sync";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
+  statusLabel,
   ACTOR,
   positionToRole,
   type Account,
