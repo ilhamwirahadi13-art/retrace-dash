@@ -24,11 +24,11 @@ export function statusLabel(status: string): string {
 
 /** Keterangan arti tiap status dalam alur pengiriman ulang. */
 export const STATUS_DESC: Record<Status, string> = {
-  "Menunggu Diproses": "Menunggu proses tiket di Admin Fulfillment",
-  "Sedang Diproses": "Sedang diproses tiket di Admin Fulfillment",
-  Dispatched: "Sudah di-scan Tim Dispatched",
-  Dikirim: "Sudah dikirim ke JNE",
-  Selesai: "Sudah update resi oleh Tim JNE",
+  "Menunggu Diproses": "Belum diterima Admin Fulfillment",
+  "Sedang Diproses": "Masih diproses Admin (Proses > Picked > Packed)",
+  Dispatched: "Sudah packed dan selesai dikerjakan Admin",
+  Dikirim: "Sudah masuk ke tab Update JNE",
+  Selesai: "Sudah ada update no resi baru dari JNE",
   Kendala: "Ada kendala — menunggu diproses kembali",
 };
 
@@ -53,7 +53,7 @@ export const COURIERS = ["JNE", "J&T", "Anteraja", "Internal Kurir", "SPX"] as c
 export const BUDGET_TYPES = ["Customer Care", "Operasional"] as const;
 
 /** Alasan pengiriman ulang + kode huruf untuk nomor AWB otomatis. */
-export const RESHIP_REASONS = ["Produk Kurang", "Produk Salah", "Produk Rusak", "Produk Hilang", "Quality"] as const;
+export const RESHIP_REASONS = ["Produk Kurang", "Produk Salah", "Produk Rusak", "Produk Hilang", "Quality", "Kompensasi"] as const;
 
 export type ReshipReason = (typeof RESHIP_REASONS)[number];
 
@@ -63,6 +63,7 @@ export const REASON_CODE: Record<ReshipReason, string> = {
   "Produk Rusak": "R",
   "Produk Hilang": "H",
   Quality: "Q",
+  Kompensasi: "G",
 };
 
 /** No. AWB otomatis: kode alasan + PO number awal. */
@@ -126,6 +127,8 @@ export type ReshipRequest = {
   product: string;
   qty: number;
   status: Status;
+  /** Tahapan On Progress di Admin: Proses > Picked > Packed. */
+  stage?: "Proses" | "Picked" | "Packed" | undefined;
   trackingNo?: string | undefined;
   issueReason?: string | undefined;
   history: HistoryEntry[];

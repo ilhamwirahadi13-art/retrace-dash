@@ -243,7 +243,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           if (r.ticket !== ticket) return r;
           const chatText =
             role === "gudang"
-              ? `Status diperbarui: ${status}` +
+              ? `Status diperbarui: ${statusLabel(status)}${opts?.stage ? ` (${opts.stage})` : ""}` +
                 (opts?.note ? ` — ${opts.note}` : "") +
                 (opts?.trackingNo ? ` (Resi: ${opts.trackingNo})` : "") +
                 (status === "Dispatched" ? ` — PIC Dispatched: ${actorName}` : "") +
@@ -252,6 +252,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           return {
             ...r,
             status,
+            stage: status === "Sedang Diproses" ? (opts?.stage ?? r.stage ?? "Proses") : r.stage,
             dispatchedAt: status === "Dispatched" ? new Date().toISOString() : r.dispatchedAt,
             dispatchedBy: status === "Dispatched" ? actorName : r.dispatchedBy,
             trackingNo: opts?.trackingNo ?? r.trackingNo,
@@ -323,9 +324,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 ...r,
                 trackingNo: input.newAwb,
                 customerName: r.customerName,
+                status: "Selesai" as Status,
                 history: [
                   ...r.history,
-                  { at: now, status: null, actor: actorName, role: "gudang" as Role, note: text },
+                  { at: now, status: "Selesai" as Status, actor: actorName, role: "gudang" as Role, note: text },
                 ],
                 chat: [...(r.chat ?? []), gudangChatMsg(text)],
               }
