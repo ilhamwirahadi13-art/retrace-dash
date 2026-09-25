@@ -14,7 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useStore } from "@/lib/store";
-import { nextStatus, statusDesc, statusLabel, type ReshipRequest } from "@/lib/types";
+import { statusDesc, statusLabel, type ReshipRequest, type Status } from "@/lib/types";
 
 export function StatusActions({
   request,
@@ -31,14 +31,28 @@ export function StatusActions({
 
   if (role !== "gudang") return null;
 
-  const target = request.status === "Kendala" ? "Sedang Diproses" : nextStatus(request.status);
+  // Admin: Proses > Picked > Packed > Dispatched. Delivered & Done otomatis
+  // dari tab Update JNE dan update resi JNE.
+  type Step = { status: Status; stage?: "Proses" | "Picked" | "Packed"; label: string };
+  const step: Step | null = (() => {
+    if (request.status === "Menunggu Diproses" || request.status === "Kendala")
+      return { status: "Sedang Diproses", stage: "Proses", label: "Proses" };
+    if (request.status === "Sedang Diproses") {
+      const st = request.stage ?? "Proses";
+      if (st === "Proses") return { status: "Sedang Diproses", stage: "Picked", label: "Picked" };
+      if (st === "Picked") return { status: "Sedang Diproses", stage: "Packed", label: "Packed" };
+      return { status: "Dispatched", label: "Dispatched" };
+    }
+    return null;
+  })();
+  const target = step?.status ?? null;
   const nextButtonClass: Record<string, string> = {
     "Sedang Diproses": "bg-status-process text-primary-foreground hover:bg-status-process/90",
     Dispatched: "bg-status-dispatched text-primary-foreground hover:bg-status-dispatched/90",
     Dikirim: "bg-status-sent text-primary-foreground hover:bg-status-sent/90",
     Selesai: "bg-status-done text-primary-foreground hover:bg-status-done/90",
   };
-  const needsTracking = target === "Dikirim";
+  const needsTracking = target === "Dispatched";
 
   const confirmNext = () => {
     if (!target) return;
@@ -51,10 +65,10 @@ export function StatusActions({
       target,
       needsTracking
         ? { trackingNo: tracking.trim(), note: `Nomor resi: ${tracking.trim()}` }
-        : { note: "Status diperbarui oleh Tim Operasional" },
+        : { note: `Tahap ${step?.label}`, ...(step?.stage ? { stage: step.stage } : {}) },
     );
     setOpenNext(false);
-    toast.success(`Status ${request.ticket} menjadi ${statusLabel(target)}`);
+    toast.success(`Status ${request.ticket}: ${step?.label}`);
   };
 
   const confirmIssue = () => {
@@ -73,7 +87,7 @@ export function StatusActions({
       {target && (
         <Button
           size="sm"
-          className={nextButtonClass[target] ?? ""}
+          className={nextButtonClass[target] ?? nextButtonClass["Sedang Diproses"]}
           onClick={() => {
             if (needsTracking && !tracking.trim()) {
               setTracking(request.trackingNo ?? request.awb ?? "");
@@ -81,7 +95,7 @@ export function StatusActions({
             setOpenNext(true);
           }}
         >
-          {compact ? "Proses" : `Ubah ke ${statusLabel(target)}`}
+          {step?.label}
           <ArrowRight className="size-4" />
         </Button>
       )}
@@ -100,7 +114,7 @@ export function StatusActions({
       <Dialog open={openNext} onOpenChange={setOpenNext}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Ubah status ke {target ? statusLabel(target) : ""}</DialogTitle>
+            <DialogTitle>Ubah ke {step?.label}</DialogTitle>
             <DialogDescription>
               Tiket {request.ticket} — {request.customerName}
               {target && (

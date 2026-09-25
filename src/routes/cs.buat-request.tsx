@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { PackagePlus } from "lucide-react";
+import { PackagePlus, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -70,7 +70,7 @@ const base = z.object({
   city: z.string().min(1, "Kota/Kabupaten wajib dipilih"),
   district: z.string().min(1, "Kecamatan wajib dipilih"),
   courier: z.string().min(1, "Kurir wajib dipilih"),
-  sku: z.string().trim().min(2, "SKU wajib diisi").max(60),
+  sku: z.string().trim().min(2, "SKU wajib diisi").max(600),
   erpCode: z.string().trim().max(60).optional(),
   qty: z.coerce.number().int().min(1, "QTY minimal 1").max(999),
   budgetType: z.string().trim().max(60).optional(),
@@ -144,6 +144,17 @@ function CreateRequestForm() {
 
   const set = (key: keyof typeof initial, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
+  const [skus, setSkus] = useState<string[]>([""]);
+  const setSkuAt = (i: number, v: string) => {
+    const next = skus.map((x, j) => (j === i ? v : x));
+    setSkus(next);
+    set("sku", next.map((x) => x.trim()).filter(Boolean).join(", "));
+  };
+  const removeSku = (i: number) => {
+    const next = skus.filter((_, j) => j !== i);
+    setSkus(next.length ? next : [""]);
+    set("sku", next.map((x) => x.trim()).filter(Boolean).join(", "));
+  };
 
   const isManual = form.orderType === "Manual Order";
   const isSpx = form.courier === "SPX";
@@ -202,6 +213,7 @@ function CreateRequestForm() {
     const ticket = createRequest(payload);
     toast.success(`Request dibuat dengan nomor tiket ${ticket}`);
     setForm(initial);
+    setSkus([""]);
     navigate({ to: "/request/$ticket", params: { ticket } });
   };
 
@@ -435,14 +447,27 @@ function CreateRequestForm() {
               </p>
             </div>
             <div>
-              <Label htmlFor="sku">SKU *</Label>
-              <Input
-                id="sku"
-                className="mt-1.5"
-                placeholder="SKU-001"
-                value={form.sku}
-                onChange={(e) => set("sku", e.target.value)}
-              />
+              <Label htmlFor="sku-0">SKU *</Label>
+              <div className="mt-1.5 space-y-2">
+                {skus.map((v, i) => (
+                  <div key={i} className="flex gap-2">
+                    <Input
+                      id={`sku-${i}`}
+                      placeholder={`SKU-00${i + 1}`}
+                      value={v}
+                      onChange={(e) => setSkuAt(i, e.target.value)}
+                    />
+                    {skus.length > 1 && (
+                      <Button type="button" variant="outline" size="icon" aria-label="Hapus SKU" onClick={() => removeSku(i)}>
+                        <X className="size-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+                <Button type="button" variant="outline" size="sm" onClick={() => setSkus([...skus, ""])}>
+                  <Plus className="size-4" /> Tambah SKU
+                </Button>
+              </div>
               {err("sku")}
             </div>
             <div>
@@ -500,7 +525,7 @@ function CreateRequestForm() {
         </div>
 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
-          <Button type="button" variant="outline" className="h-11" onClick={() => setForm(initial)}>
+          <Button type="button" variant="outline" className="h-11" onClick={() => { setForm(initial); setSkus([""]); }}>
             Batal
           </Button>
           <Button type="submit" className="h-11">Kirim Request</Button>
