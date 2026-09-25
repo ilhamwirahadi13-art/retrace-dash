@@ -455,15 +455,29 @@ function CreateRequestForm() {
               </p>
             </div>
             <div>
-              <Label htmlFor="sku-0">SKU *</Label>
+              <Label>SKU &amp; QTY *</Label>
               <div className="mt-1.5 space-y-2">
+                <div className="flex gap-2 text-xs font-medium text-muted-foreground">
+                  <span className="min-w-0 flex-1">SKU</span>
+                  <span className="w-20 text-center">QTY</span>
+                  {skus.length > 1 && <span className="w-9" />}
+                </div>
                 {skus.map((v, i) => (
                   <div key={i} className="flex gap-2">
                     <Input
                       id={`sku-${i}`}
+                      className="min-w-0 flex-1"
                       placeholder={`SKU-00${i + 1}`}
-                      value={v}
+                      value={v.sku}
                       onChange={(e) => setSkuAt(i, e.target.value)}
+                    />
+                    <Input
+                      aria-label={`QTY SKU ${i + 1}`}
+                      className="w-20 text-center"
+                      type="number"
+                      min={1}
+                      value={v.qty}
+                      onChange={(e) => setQtyAt(i, e.target.value)}
                     />
                     {skus.length > 1 && (
                       <Button type="button" variant="outline" size="icon" aria-label="Hapus SKU" onClick={() => removeSku(i)}>
@@ -472,7 +486,7 @@ function CreateRequestForm() {
                     )}
                   </div>
                 ))}
-                <Button type="button" variant="outline" size="sm" onClick={() => setSkus([...skus, ""])}>
+                <Button type="button" variant="outline" size="sm" onClick={addSku}>
                   <Plus className="size-4" /> Tambah SKU
                 </Button>
               </div>
@@ -490,16 +504,16 @@ function CreateRequestForm() {
               {err("erpCode")}
             </div>
             <div>
-              <Label htmlFor="qty">QTY *</Label>
+              <Label htmlFor="qty">Total QTY (otomatis)</Label>
               <Input
                 id="qty"
-                type="number"
-                min={1}
-                className="mt-1.5"
+                className="mt-1.5 font-medium"
                 value={form.qty}
-                onChange={(e) => set("qty", e.target.value)}
+                readOnly
               />
-              {err("qty")}
+              <p className="mt-1 text-xs text-muted-foreground">
+                Jumlah QTY semua SKU yang ditambahkan
+              </p>
             </div>
           </div>
         </div>
