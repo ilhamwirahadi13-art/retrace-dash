@@ -144,16 +144,24 @@ function CreateRequestForm() {
 
   const set = (key: keyof typeof initial, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
-  const [skus, setSkus] = useState<string[]>([""]);
-  const setSkuAt = (i: number, v: string) => {
-    const next = skus.map((x, j) => (j === i ? v : x));
+  // Setiap SKU punya QTY sendiri; Total QTY otomatis = jumlah semua QTY SKU.
+  const [skus, setSkus] = useState<{ sku: string; qty: string }[]>([{ sku: "", qty: "1" }]);
+  const syncSkus = (next: { sku: string; qty: string }[]) => {
     setSkus(next);
-    set("sku", next.map((x) => x.trim()).filter(Boolean).join(", "));
+    setForm((prev) => ({
+      ...prev,
+      sku: next.map((x) => x.sku.trim()).filter(Boolean).join(", "),
+      qty: String(next.reduce((sum, x) => sum + (Number(x.qty) || 1), 0)),
+    }));
   };
+  const setSkuAt = (i: number, v: string) =>
+    syncSkus(skus.map((x, j) => (j === i ? { ...x, sku: v } : x)));
+  const setQtyAt = (i: number, v: string) =>
+    syncSkus(skus.map((x, j) => (j === i ? { ...x, qty: v } : x)));
+  const addSku = () => syncSkus([...skus, { sku: "", qty: "1" }]);
   const removeSku = (i: number) => {
     const next = skus.filter((_, j) => j !== i);
-    setSkus(next.length ? next : [""]);
-    set("sku", next.map((x) => x.trim()).filter(Boolean).join(", "));
+    syncSkus(next.length ? next : [{ sku: "", qty: "1" }]);
   };
 
   const isManual = form.orderType === "Manual Order";
@@ -213,7 +221,7 @@ function CreateRequestForm() {
     const ticket = createRequest(payload);
     toast.success(`Request dibuat dengan nomor tiket ${ticket}`);
     setForm(initial);
-    setSkus([""]);
+    syncSkus([{ sku: "", qty: "1" }]);
     navigate({ to: "/request/$ticket", params: { ticket } });
   };
 
@@ -447,15 +455,29 @@ function CreateRequestForm() {
               </p>
             </div>
             <div>
-              <Label htmlFor="sku-0">SKU *</Label>
+              <Label>SKU &amp; QTY *</Label>
               <div className="mt-1.5 space-y-2">
+                <div className="flex gap-2 text-xs font-medium text-muted-foreground">
+                  <span className="min-w-0 flex-1">SKU</span>
+                  <span className="w-20 text-center">QTY</span>
+                  {skus.length > 1 && <span className="w-9" />}
+                </div>
                 {skus.map((v, i) => (
                   <div key={i} className="flex gap-2">
                     <Input
                       id={`sku-${i}`}
+                      className="min-w-0 flex-1"
                       placeholder={`SKU-00${i + 1}`}
-                      value={v}
+                      value={v.sku}
                       onChange={(e) => setSkuAt(i, e.target.value)}
+                    />
+                    <Input
+                      aria-label={`QTY SKU ${i + 1}`}
+                      className="w-20 text-center"
+                      type="number"
+                      min={1}
+                      value={v.qty}
+                      onChange={(e) => setQtyAt(i, e.target.value)}
                     />
                     {skus.length > 1 && (
                       <Button type="button" variant="outline" size="icon" aria-label="Hapus SKU" onClick={() => removeSku(i)}>
@@ -464,7 +486,7 @@ function CreateRequestForm() {
                     )}
                   </div>
                 ))}
-                <Button type="button" variant="outline" size="sm" onClick={() => setSkus([...skus, ""])}>
+                <Button type="button" variant="outline" size="sm" onClick={addSku}>
                   <Plus className="size-4" /> Tambah SKU
                 </Button>
               </div>
@@ -482,16 +504,16 @@ function CreateRequestForm() {
               {err("erpCode")}
             </div>
             <div>
-              <Label htmlFor="qty">QTY *</Label>
+              <Label htmlFor="qty">Total QTY (otomatis)</Label>
               <Input
                 id="qty"
-                type="number"
-                min={1}
-                className="mt-1.5"
+                className="mt-1.5 font-medium"
                 value={form.qty}
-                onChange={(e) => set("qty", e.target.value)}
+                readOnly
               />
-              {err("qty")}
+              <p className="mt-1 text-xs text-muted-foreground">
+                Jumlah QTY semua SKU yang ditambahkan
+              </p>
             </div>
           </div>
         </div>
@@ -525,7 +547,7 @@ function CreateRequestForm() {
         </div>
 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
-          <Button type="button" variant="outline" className="h-11" onClick={() => { setForm(initial); setSkus([""]); }}>
+          <Button type="button" variant="outline" className="h-11" onClick={() => { setForm(initial); syncSkus([{ sku: "", qty: "1" }]); }}>
             Batal
           </Button>
           <Button type="submit" className="h-11">Kirim Request</Button>
