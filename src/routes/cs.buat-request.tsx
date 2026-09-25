@@ -221,7 +221,7 @@ function CreateRequestForm() {
     const ticket = createRequest(payload);
     toast.success(`Request dibuat dengan nomor tiket ${ticket}`);
     setForm(initial);
-    setSkus([""]);
+    syncSkus([{ sku: "", qty: "1" }]);
     navigate({ to: "/request/$ticket", params: { ticket } });
   };
 
