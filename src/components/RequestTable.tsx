@@ -79,8 +79,8 @@ export function RequestTable({
             <TableHead>Customer</TableHead>
             <TableHead>No. Pesanan</TableHead>
             <TableHead>Produk</TableHead>
-            <TableHead>Status</TableHead>
-            {showWorker && <TableHead>Dikerjakan Oleh</TableHead>}
+            <TableHead>Status Case</TableHead>
+            {showWorker && <TableHead>Assign to</TableHead>}
             <TableHead className="text-right">Aksi</TableHead>
           </TableRow>
         </TableHeader>
