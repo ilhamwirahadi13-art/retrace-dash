@@ -338,6 +338,7 @@ function UpdateJnePage() {
         />
           </section>
         </TabsContent>
+        )}
       </Tabs>
     </div>
   );
