@@ -120,6 +120,8 @@ function RiwayatPage() {
   const { requests, currentAccount, actorName } = useStore();
   const { cases: tfCases } = useTaskForce();
   const { cases: heronCases } = useHeron();
+  const { entries: dispatchEntries } = useDispatchFlow();
+  const position = currentAccount?.position ?? "";
   // Riwayat selalu per kartu/modul — tidak ada tampilan gabungan semua case.
   const tab: ModuleKey = modul ?? "pengiriman-ulang";
   const [q, setQ] = useState("");
