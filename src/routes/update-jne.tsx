@@ -141,37 +141,6 @@ function UpdateJnePage() {
   const { entries, submitJne } = useDispatchFlow();
   const { requests } = useStore();
   const pending = entries.filter((e) => !e.jne);
-  const done = entries.filter((e) => e.jne);
-  const [openDates, setOpenDates] = useState<Set<string>>(new Set());
-
-  /** Unduh hasil resi yang sudah discan/diupdate JNE. */
-  const downloadResults = () => {
-    if (!done.length) {
-      toast.error("Belum ada resi yang sudah discan");
-      return;
-    }
-    const rows = [
-      ["No Tiket", "No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir", "Diupdate Oleh", "Waktu Update"],
-      ...done.map((e) => {
-        const r = requests.find((req) => req.ticket === e.ticket);
-        return [
-          e.ticket,
-          r?.awb ?? "",
-          e.jne!.receiverName,
-          e.jne!.newAwb,
-          e.jne!.ongkir,
-          e.jne!.by,
-          formatDateTime(e.jne!.at),
-        ];
-      }),
-    ];
-    const ws = XLSX.utils.aoa_to_sheet(rows);
-    ws["!cols"] = [{ wch: 22 }, { wch: 24 }, { wch: 24 }, { wch: 20 }, { wch: 12 }, { wch: 18 }, { wch: 20 }];
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Hasil Scan JNE");
-    XLSX.writeFile(wb, "hasil-scan-jne.xlsx");
-    toast.success(`${done.length} hasil scan berhasil diunduh`);
-  };
 
   /** Template Excel berisi resi pengiriman ulang dari CS dan nama penerima, bukan nomor tiket. */
   const downloadTemplate = () => {
@@ -233,22 +202,6 @@ function UpdateJnePage() {
     if (ok) toast.success(`${ok} resi JNE berhasil diupdate`);
     if (skip) toast.error(`${skip} baris dilewati (resi tidak ditemukan/sudah selesai atau data kurang)`);
   };
-
-  const dateGroups = useMemo(() => {
-    const groups = new Map<string, DispatchEntry[]>();
-    for (const entry of done) {
-      const key = toDateKey(entry.jne!.at);
-      const list = groups.get(key) ?? [];
-      list.push(entry);
-      groups.set(key, list);
-    }
-    return [...groups.entries()]
-      .sort((a, b) => b[0].localeCompare(a[0]))
-      .map(([date, list]) => ({
-        date,
-        list: [...list].sort((a, b) => b.jne!.at.localeCompare(a.jne!.at)),
-      }));
-  }, [done]);
 
   return (
     <div className="space-y-5">
