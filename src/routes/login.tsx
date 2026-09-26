@@ -39,7 +39,6 @@ function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   async function submit() {
-    console.log("[login-debug] submit called", email, password ? "(pwd set)" : "(pwd empty)");
     const value = email.trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(value)) {
       toast.error("Email tidak valid");
@@ -51,9 +50,7 @@ function LoginPage() {
     }
     setLoading(true);
     try {
-      console.log("[login-debug] calling loginAccount");
       const acc = await loginAccount({ data: { email: value, password } });
-      console.log("[login-debug] loginAccount result", acc);
       if (!acc) {
         toast.error("Email atau password salah");
         return;
