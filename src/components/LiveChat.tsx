@@ -10,10 +10,11 @@ import { useStore } from "@/lib/store";
 import type { ReshipRequest } from "@/lib/types";
 
 export function LiveChat({ request }: { request: ReshipRequest }) {
-  const { role, sendMessage, actorName } = useStore();
+  const { role, sendMessage, actorName, chatClosedAt } = useStore();
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const messages = request.chat ?? [];
+  const closed = !!chatClosedAt[request.ticket];
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "nearest" });
@@ -81,23 +82,30 @@ export function LiveChat({ request }: { request: ReshipRequest }) {
         <div ref={endRef} />
       </div>
 
-      <div className="flex items-center gap-2 border-t border-border px-3 py-3">
-        <Input
-          value={text}
-          placeholder="Tulis pesan..."
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              submit();
-            }
-          }}
-        />
-        <Button onClick={submit} disabled={!text.trim()}>
-          <Send className="size-4" />
-          Kirim
-        </Button>
-      </div>
+      {closed ? (
+        <div className="border-t border-border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">
+          Percakapan ini sudah ditutup. Klik <span className="font-semibold text-foreground">Buka Lagi</span> di
+          atas untuk bisa mengirim pesan kembali.
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 border-t border-border px-3 py-3">
+          <Input
+            value={text}
+            placeholder="Tulis pesan..."
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                submit();
+              }
+            }}
+          />
+          <Button onClick={submit} disabled={!text.trim()}>
+            <Send className="size-4" />
+            Kirim
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
