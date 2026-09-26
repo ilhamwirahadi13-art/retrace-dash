@@ -55,7 +55,7 @@ function splitSkus(r: ReshipRequest): { sku: string; qty: number }[] {
   }));
 }
 
-export function downloadMagpieXlsx(rows: ReshipRequest[], filename: string) {
+export function buildMagpieWorkbook(rows: ReshipRequest[]): XLSX.WorkBook {
   const data: (string | number)[][] = [];
   data.push([TITLE]);
   for (const line of INSTRUCTIONS) data.push([line]);
