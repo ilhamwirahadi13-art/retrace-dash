@@ -305,7 +305,7 @@ function RiwayatPage() {
                 ? "Request yang Saya Dispatch"
                 : position === "JNE"
                   ? "Request yang Saya Update Resinya"
-                  : "Request Pengiriman Ulang yang Saya Buat"}
+                  : "History Request Pengiriman Ulang"}
             </h2>
             {mine.length === 0 ? (
               <p className="rounded-xl border border-border bg-background p-4 text-sm text-muted-foreground">
