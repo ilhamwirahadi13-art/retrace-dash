@@ -1,15 +1,18 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, BellRing, Plus, Wrench } from "lucide-react";
+import { ArrowLeft, BellRing, CheckCircle2, Clock, Download, Loader, Plus, Search } from "lucide-react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ProcessBadge } from "@/components/ProcessBadge";
 import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { PriorityBadge } from "@/components/PriorityBadge";
 import { sortByPriority } from "@/lib/types";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { formatDateTime } from "@/lib/format";
+import { downloadCsv, heronToCsv } from "@/lib/csv";
 import { useStore } from "@/lib/store";
 import { canViewCase } from "@/lib/access";
-import { heronStatusOf, useHeron } from "@/lib/heron";
+import { heronStatusLabel, heronStatusOf, useHeron } from "@/lib/heron";
 
 export const Route = createFileRoute("/heron/")({
   head: () => ({
@@ -34,14 +37,47 @@ function HeronList() {
   const { cases, acceptHeronCase } = useHeron();
   const { role, actorName, currentAccount } = useStore();
   const navigate = useNavigate();
+  const [q, setQ] = useState("");
   const showIncomingNotice = currentAccount?.position === "Admin Fulfillment";
-  const visible = sortByPriority(cases).filter((c) =>
-    canViewCase(
-      { createdByName: c.createdByName, handledBy: c.adminName },
-      { role, actorName, position: currentAccount?.position },
-    ),
+  const visible = useMemo(
+    () =>
+      sortByPriority(cases).filter((c) =>
+        canViewCase(
+          { createdByName: c.createdByName, handledBy: c.adminName },
+          { role, actorName, position: currentAccount?.position },
+        ),
+      ),
+    [cases, role, actorName, currentAccount?.position],
+  );
+  const filtered = useMemo(() => {
+    const key = q.trim().toLowerCase();
+    if (!key) return visible;
+    return visible.filter((c) =>
+      [c.orderNo, c.id].some((v) => v.toLowerCase().includes(key)),
+    );
+  }, [visible, q]);
+  const counts = useMemo(
+    () => ({
+      waiting: visible.filter((c) => heronStatusOf(c) === "waiting").length,
+      progress: visible.filter((c) => heronStatusOf(c) === "progress").length,
+      done: visible.filter((c) => heronStatusOf(c) === "done").length,
+    }),
+    [visible],
   );
   const incoming = visible.filter((c) => !c.adminName);
+
+  function downloadRekap() {
+    if (!filtered.length) {
+      toast.info("Tidak ada case untuk diunduh.");
+      return;
+    }
+    const rows = filtered.map((c) => ({
+      ...c,
+      statusLabel: heronStatusLabel(heronStatusOf(c)),
+      adminName: c.adminDisplayName || c.adminName,
+    }));
+    downloadCsv(`rekap-heron-cctv-${new Date().toISOString().slice(0, 10)}.csv`, heronToCsv(rows));
+  }
 
   return (
     <div className="space-y-5">
