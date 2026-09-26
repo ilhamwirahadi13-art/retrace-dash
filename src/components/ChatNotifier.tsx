@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef } from "react";
-import { toast } from "sonner";
 import { useStore } from "@/lib/store";
 import { useTaskForce } from "@/lib/taskforce";
 import { useHeron } from "@/lib/heron";
@@ -78,18 +77,6 @@ export function ChatNotifier() {
       push(`he:${c.id}`, !c.adminName, { ticket: c.id, customerName: `No Order: ${c.orderNo}`, href: `/heron/${c.id}`, label: "Heron & CCTV" });
     if (fresh.length === 0) return;
     playBeep();
-    for (const r of fresh) {
-      toast.warning(`Case baru masuk (${r.label}): ${r.ticket}`, {
-        description: `${r.customerName}. Segera terima dan proses.`,
-        duration: 10000,
-        action: {
-          label: "Lihat Request",
-          onClick: () => {
-            window.location.href = r.href;
-          },
-        },
-      });
-    }
   }, [requests, tfCases, heronCases, isAdminFulfillment, active]);
 
   useEffect(() => {
@@ -124,18 +111,6 @@ export function ChatNotifier() {
 
     if (incoming.length === 0) return;
     playBeep();
-    for (const m of incoming) {
-      toast.message(`Pesan baru dari ${m.actor}`, {
-        description: `${m.ticket}: ${m.text}`,
-        duration: 6000,
-        action: {
-          label: "Buka Chat",
-          onClick: () => {
-            window.location.href = m.href;
-          },
-        },
-      });
-    }
   }, [requests, tfCases, heronCases, role, mine, active, isAdminFulfillment]);
 
   return null;

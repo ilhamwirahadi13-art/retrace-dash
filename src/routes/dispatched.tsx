@@ -151,7 +151,6 @@ function DispatchedPage() {
                               r.ticket,
                               `Dispatched oleh PIC ${pic}: resi ${r.trackingNo} terverifikasi dan diteruskan ke Update JNE.`,
                             );
-                            toast.success(`${r.ticket} cocok — dikirim ke Update JNE`);
                           }}
                         >
                           <div className="relative">

@@ -104,7 +104,7 @@ export function ChatBubble() {
   // Balon live chat hanya menampilkan percakapan aktif: case yang sudah Done
   // atau chat yang sudah ditutup otomatis hilang (kosong). Buka lagi lewat detail case.
   const threads = useMemo(
-    () => module.threads.filter((t) => t.messages.length > 0 && !chatClosedAt[t.id] && !t.doneAt),
+    () => module.threads.filter((t) => t.messages.length > 0 && !chatClosedAt[t.id]),
     [module.threads, chatClosedAt],
   );
 
@@ -129,6 +129,7 @@ export function ChatBubble() {
     return { count, latestId: latest?.id ?? null };
   }, [threads, role, chatReadAt]);
 
+  const [botDismissed, setBotDismissed] = useState<string | null>(null);
   const active = threadId ? (threads.find((t) => t.id === threadId) ?? null) : null;
   const messages = active?.messages ?? [];
 
@@ -160,7 +161,7 @@ export function ChatBubble() {
   if (pathname === "/" || threads.length === 0) return null;
 
   function confirmCloseChat() {
-    if (!active) return;
+    if (!active || !active.doneAt) return;
     closeChat(active.id);
     toast.success(`Percakapan ${active.name} ditutup`, {
       description: "Tidak ada pertanyaan lagi. Chat ini otomatis disembunyikan.",
@@ -211,7 +212,7 @@ export function ChatBubble() {
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              {active && (
+              {active && active.doneAt && (
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <button
@@ -313,6 +314,18 @@ export function ChatBubble() {
                     </div>
                   );
                 })}
+                {active.doneAt && botDismissed !== active.id && (
+                  <div className="flex justify-start">
+                    <div className="max-w-[85%] rounded-2xl rounded-bl-sm border border-primary/30 bg-background px-3 py-2 text-sm">
+                      <p className="mb-1 text-[11px] font-semibold text-primary">Provio Bot</p>
+                      <p>Case ini sudah Done. Apakah pertanyaan sudah terjawab dan percakapan ini ingin ditutup?</p>
+                      <div className="mt-2 flex gap-2">
+                        <Button size="sm" onClick={confirmCloseChat}>Ya, tutup</Button>
+                        <Button size="sm" variant="outline" onClick={() => setBotDismissed(active.id)}>Tidak</Button>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <div ref={endRef} />
 
               </div>
