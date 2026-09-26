@@ -24,6 +24,7 @@ import { canViewCase, canWorkCase } from "@/lib/access";
 import { CaseLocked } from "@/components/CaseLocked";
 import { TF_STATUSES, tfStatusLabel, useTaskForce, type TfStatus } from "@/lib/taskforce";
 import { cn } from "@/lib/utils";
+import { SlaBadge } from "@/lib/sla";
 
 export const Route = createFileRoute("/task-force/$id")({
   head: () => ({
@@ -173,6 +174,7 @@ function CaseDetail() {
             status={item.progress ?? "Menunggu Diterima"}
             className="px-3 py-1"
           />
+          <SlaBadge createdAt={item.createdAt} doneAt={item.answeredAt} priority={item.priority} />
           {role === "gudang" && !item.adminName && (
             <AcceptAdminDialog
               ticket={item.id}

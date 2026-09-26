@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { StatusActions } from "@/components/StatusActions";
 import { StatusBadge } from "@/components/StatusBadge";
+import { SlaBadge } from "@/lib/sla";
 import { LiveChat } from "@/components/LiveChat";
 import { DeleteCaseButton } from "@/components/DeleteCaseButton";
 import { formatDateTime } from "@/lib/format";
@@ -106,6 +107,11 @@ function RequestDetail() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={request.status} />
+          <SlaBadge
+            createdAt={request.createdAt}
+            doneAt={[...request.history].reverse().find((h) => h.status === "Selesai")?.at}
+            priority={request.priority}
+          />
           <StatusActions request={request} />
           <DeleteCaseButton caseLabel={request.ticket} onDelete={() => deleteRequest(request.ticket)} />
         </div>

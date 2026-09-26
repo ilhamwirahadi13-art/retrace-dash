@@ -12,6 +12,8 @@ import { formatDateTime } from "@/lib/format";
 import { downloadCsv, taskforceToCsv } from "@/lib/csv";
 import { useStore } from "@/lib/store";
 import { canViewCase } from "@/lib/access";
+import { SlaBadge } from "@/lib/sla";
+import { DateRangeFilter, dateRangeSuffix, emptyDateRange, inDateRange, type DateRange } from "@/components/DateRangeFilter";
 import { tfStatusLabel, useTaskForce, type TfCase } from "@/lib/taskforce";
 
 export const Route = createFileRoute("/task-force/")({
@@ -44,6 +46,7 @@ function TaskForceList() {
   const { role, actorName, currentAccount } = useStore();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
+  const [dateRange, setDateRange] = useState<DateRange>(emptyDateRange);
   const showIncomingNotice = currentAccount?.position === "Admin Fulfillment";
   const visible = useMemo(
     () =>
@@ -57,11 +60,12 @@ function TaskForceList() {
   );
   const filtered = useMemo(() => {
     const key = q.trim().toLowerCase();
-    if (!key) return visible;
-    return visible.filter((c) =>
-      [c.orderNo, c.sku ?? "", c.id].some((v) => v.toLowerCase().includes(key)),
-    );
-  }, [visible, q]);
+    return visible
+      .filter((c) => inDateRange(c.createdAt, dateRange))
+      .filter((c) =>
+        !key || [c.orderNo, c.sku ?? "", c.id].some((v) => v.toLowerCase().includes(key)),
+      );
+  }, [visible, q, dateRange]);
   const counts = useMemo(
     () => ({
       waiting: visible.filter((c) => tfGroup(c) === "waiting").length,
@@ -83,7 +87,7 @@ function TaskForceList() {
       orderStatus: c.status === "Done" ? "Done Pengiriman" : c.status === "Cancel" ? "Cancel" : "",
       adminName: c.adminDisplayName || c.adminName,
     }));
-    downloadCsv(`rekap-task-force-${new Date().toISOString().slice(0, 10)}.csv`, taskforceToCsv(rows));
+    downloadCsv(`rekap-task-force-${new Date().toISOString().slice(0, 10)}${dateRangeSuffix(dateRange)}.csv`, taskforceToCsv(rows));
   }
 
   return (
@@ -174,6 +178,7 @@ function TaskForceList() {
             onChange={(e) => setQ(e.target.value)}
           />
         </div>
+        <DateRangeFilter value={dateRange} onChange={setDateRange} />
         <div className="overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[820px] text-sm">
             <thead>
@@ -187,6 +192,7 @@ function TaskForceList() {
                 <th className="py-2 pr-3 font-medium">Kategori</th>
                 <th className="py-2 pr-3 font-medium">Status Case</th>
                 <th className="py-2 pr-3 font-medium">Status Orderan</th>
+                <th className="py-2 pr-3 font-medium">SLA</th>
                 <th className="py-2 pr-3 font-medium">Dibuat</th>
                 <th className="py-2 font-medium" />
               </tr>
@@ -225,6 +231,9 @@ function TaskForceList() {
                       <span className="text-xs text-muted-foreground">-</span>
                     )}
                   </td>
+                  <td className="py-2.5 pr-3">
+                    <SlaBadge createdAt={c.createdAt} doneAt={c.answeredAt} priority={c.priority} />
+                  </td>
                   <td className="py-2.5 pr-3 text-xs text-muted-foreground">
                     {formatDateTime(c.createdAt)}
                   </td>
@@ -250,7 +259,7 @@ function TaskForceList() {
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={11} className="py-8 text-center text-sm text-muted-foreground">
+                  <td colSpan={12} className="py-8 text-center text-sm text-muted-foreground">
                     Belum ada case.
                   </td>
                 </tr>
