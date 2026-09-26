@@ -39,19 +39,24 @@ const HEADERS = [
   "Qty*",
 ];
 
-/** Pecah daftar SKU ("SKU1, SKU2") menjadi array; fallback ke qty total. */
-function splitSkus(r: ReshipRequest): { sku: string; qty: number }[] {
+/** Pecah daftar SKU ("SKU1, SKU2") menjadi array; ERP Code dipecah mengikuti urutan SKU; fallback ke qty total. */
+function splitSkus(r: ReshipRequest): { sku: string; qty: number; erp: string }[] {
   const parts = (r.sku ?? "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  if (parts.length <= 1) return [{ sku: r.sku ?? "", qty: r.qty || 1 }];
+  const erps = (r.erpCode ?? "")
+    .split(",")
+    .map((s) => s.trim());
+  if (parts.length <= 1)
+    return [{ sku: r.sku ?? "", qty: r.qty || 1, erp: r.erpCode ?? "" }];
   // QTY per SKU tidak tersimpan terpisah — bagi rata minimal 1, sisanya ke SKU pertama.
   const total = r.qty || parts.length;
   const base = Math.max(1, Math.floor(total / parts.length));
   return parts.map((sku, i) => ({
     sku,
     qty: i === 0 ? total - base * (parts.length - 1) : base,
+    erp: erps[i] ?? "",
   }));
 }
 
@@ -82,7 +87,7 @@ export function buildMagpieWorkbook(rows: ReshipRequest[]): XLSX.WorkBook {
         r.courier ?? "",
         awb,
         item.sku,
-        r.erpCode ?? "",
+        item.erp,
         item.qty,
       ]);
     }
