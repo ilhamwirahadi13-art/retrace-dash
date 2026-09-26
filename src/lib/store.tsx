@@ -15,6 +15,7 @@ import { makeTicketNo } from "./ticket";
 import {
   createAccount as createAccountFn,
   deleteAccount as deleteAccountFn,
+  resetAccountPassword as resetAccountPasswordFn,
   listAccounts as listAccountsFn,
 } from "./accounts.functions";
 
@@ -497,6 +498,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       actorName,
       addAccount,
       removeAccount,
+      resetAccountPassword,
+      resetAccountPassword,
       setCurrentAccountId,
       signIn,
       refreshAccounts,
@@ -524,6 +527,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       actorName,
       addAccount,
       removeAccount,
+      resetAccountPassword,
+      resetAccountPassword,
       setCurrentAccountId,
       signIn,
       refreshAccounts,
