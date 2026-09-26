@@ -155,7 +155,7 @@ function RequestDetail() {
         </TabsList>
 
         <TabsContent value="informasi" className="mt-4 grid gap-4 md:grid-cols-2">
-          {jneEntry?.newAwb ? (
+          {jne?.newAwb ? (
             <div className="relative overflow-hidden rounded-2xl border border-brand/30 bg-gradient-to-br from-brand/10 via-background to-brand/5 p-5 shadow-sm md:col-span-2">
               <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
@@ -167,20 +167,20 @@ function RequestDetail() {
                       Resi Terbaru dari JNE
                     </p>
                     <p className="font-mono text-2xl font-bold tracking-wide text-brand sm:text-3xl">
-                      {jneEntry.newAwb}
+                      {jne.newAwb}
                     </p>
                   </div>
                 </div>
                 <div className="text-sm text-muted-foreground sm:text-right">
                   <p>
-                    Penerima: <span className="font-medium text-foreground">{jneEntry.receiverName}</span>
+                    Penerima: <span className="font-medium text-foreground">{jne.receiverName}</span>
                   </p>
-                  {jneEntry.ongkir ? (
+                  {jne.ongkir ? (
                     <p>
-                      Ongkir: <span className="font-medium text-foreground">Rp{jneEntry.ongkir.toLocaleString("id-ID")}</span>
+                      Ongkir: <span className="font-medium text-foreground">Rp{jne.ongkir.toLocaleString("id-ID")}</span>
                     </p>
                   ) : null}
-                  {jneEntry.jneUpdatedAt ? <p className="text-xs">{formatDateTime(jneEntry.jneUpdatedAt)}</p> : null}
+                  {jne.at ? <p className="text-xs">{formatDateTime(jne.at)}</p> : null}
                 </div>
               </div>
             </div>
