@@ -19,7 +19,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { StatusActions } from "@/components/StatusActions";
 import { RequestFilters, applyFilters, emptyFilters } from "@/components/RequestFilters";
 import { formatDate } from "@/lib/format";
-import { downloadCsv, requestsToRekapCsv } from "@/lib/csv";
+import { downloadMagpieXlsx } from "@/lib/magpie-xlsx";
 import { useStore } from "@/lib/store";
 import { SlaBadge } from "@/lib/sla";
 import { DateRangeFilter, dateRangeSuffix, emptyDateRange, inDateRange, type DateRange } from "@/components/DateRangeFilter";
@@ -101,11 +101,11 @@ function WarehouseDashboard() {
             variant="outline"
             size="sm"
             onClick={() => {
-              downloadCsv(
-                `magpie-pengiriman-ulang-${new Date().toISOString().slice(0, 10)}${dateRangeSuffix(dateRange)}.csv`,
-                requestsToRekapCsv(rows),
+              downloadMagpieXlsx(
+                rows,
+                `magpie-pengiriman-ulang-${new Date().toISOString().slice(0, 10)}${dateRangeSuffix(dateRange)}.xlsx`,
               );
-              toast.success(`${rows.length} case diunduh sebagai file Magpie.`);
+              toast.success(`${rows.length} case diunduh sebagai template Magpie (.xlsx).`);
             }}
           >
             <Download className="size-4" />
