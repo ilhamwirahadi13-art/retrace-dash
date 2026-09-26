@@ -51,7 +51,9 @@ function LoginPage() {
     }
     setLoading(true);
     try {
+      console.log("[login-debug] calling loginAccount");
       const acc = await loginAccount({ data: { email: value, password } });
+      console.log("[login-debug] loginAccount result", acc);
       if (!acc) {
         toast.error("Email atau password salah");
         return;
