@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ReopenChatButton } from "@/components/ReopenChatButton";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
 import livechatLogo from "@/assets/livechat-logo.webp";
@@ -35,10 +36,13 @@ export function LiveChat({ request }: { request: ReshipRequest }) {
             <p className="text-xs text-muted-foreground">Tiket {request.ticket}</p>
           </div>
         </div>
-        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span className="size-2 rounded-full bg-status-done" />
-          Anda sebagai {actorName}
-        </span>
+        <div className="flex items-center gap-2">
+          <ReopenChatButton threadId={request.ticket} send={sendMessage} />
+          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="size-2 rounded-full bg-status-done" />
+            Anda sebagai {actorName}
+          </span>
+        </div>
       </div>
 
       <div className="flex h-80 flex-col gap-3 overflow-y-auto bg-muted/30 px-4 py-4">

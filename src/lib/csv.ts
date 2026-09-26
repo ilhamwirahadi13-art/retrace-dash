@@ -29,6 +29,7 @@ const HEADERS = [
   "Status",
   "No. Resi Baru",
   "Kendala",
+  "Urgent",
 ];
 
 function escape(value: string | number): string {
@@ -68,6 +69,7 @@ export function requestsToCsv(rows: ReshipRequest[]): string {
         r.status,
         r.trackingNo ?? "",
         r.issueReason ?? "",
+        r.priority === "Urgent" ? "URGENT" : (r.priority ?? "Medium"),
       ]
         .map(escape)
         .join(";"),
@@ -96,6 +98,7 @@ const REKAP_HEADERS = [
   "Tipe Budget (isi apabila Manual Order)",
   "Kode Budget (isi apabila Manual Order)",
   "Tipe B2B (isi apabila B2B Order)",
+  "Urgent",
 ];
 
 /** Rekap Magpie — 19 kolom sesuai template upload Magpie. */
@@ -125,6 +128,7 @@ export function requestsToRekapCsv(rows: ReshipRequest[]): string {
         r.budgetType ?? "",
         r.budgetCode ?? "",
         "",
+        r.priority === "Urgent" ? "URGENT" : (r.priority ?? "Medium"),
       ]
         .map(escape)
         .join(";"),
@@ -351,6 +355,7 @@ export function taskforceToCsv(rows: TaskForceRecapRow[]): string {
     "Status Case",
     "Status Orderan",
     "Admin",
+    "Urgent",
   ];
   const lines = [headers.map(escape).join(";")];
   for (const r of rows) {
@@ -363,11 +368,12 @@ export function taskforceToCsv(rows: TaskForceRecapRow[]): string {
         r.brand,
         r.agentName,
         r.caseCategory,
-        r.priority ?? "Medium",
+        r.priority === "Urgent" ? "URGENT" : (r.priority ?? "Medium"),
         r.sku ?? "",
         r.statusLabel,
         r.orderStatus ?? "",
         r.adminName ?? "",
+        r.priority === "Urgent" ? "URGENT" : (r.priority ?? "Medium"),
       ]
         .map(escape)
         .join(";"),
@@ -404,6 +410,7 @@ export function heronToCsv(rows: HeronRecapRow[]): string {
     "History Heron",
     "Video CCTV",
     "Admin",
+    "Urgent",
   ];
   const lines = [headers.map(escape).join(";")];
   for (const r of rows) {
@@ -415,11 +422,12 @@ export function heronToCsv(rows: HeronRecapRow[]): string {
         r.marketplace,
         r.brand,
         r.agentName,
-        r.priority ?? "Medium",
+        r.priority === "Urgent" ? "URGENT" : (r.priority ?? "Medium"),
         r.statusLabel,
         r.heronLink ?? "",
         r.cctvName ?? "",
         r.adminName ?? "",
+        r.priority === "Urgent" ? "URGENT" : (r.priority ?? "Medium"),
       ]
         .map(escape)
         .join(";"),
