@@ -121,7 +121,7 @@ function LoginPage() {
               )
             }
           >
-            Lupa Kata Sandi?
+            {""}
           </button>
         </p>
         <p className="mt-3 text-center text-xs text-muted-foreground">
