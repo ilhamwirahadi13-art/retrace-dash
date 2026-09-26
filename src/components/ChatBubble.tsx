@@ -29,7 +29,7 @@ type Thread = { id: string; messages: ChatMsg[]; doneAt?: string | undefined };
 const BOT_DELAY_MS = 5 * 60 * 1000;
 
 export function ChatBubble() {
-  const { requests, role, sendMessage, chatReadAt, markChatRead, chatClosedAt, closeChat, actorName, currentAccount } = useStore();
+  const { requests, role, sendMessage, chatReadAt, markChatRead, chatClosedAt, closeChat, reopenChat, actorName, currentAccount } = useStore();
   const { cases: tfCases, sendTfMessage } = useTaskForce();
   const { cases: heronCases, sendHeronMessage } = useHeron();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -38,6 +38,7 @@ export function ChatBubble() {
   const [threadId, setThreadId] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [now, setNow] = useState(() => Date.now());
+  const [reopenId, setReopenId] = useState<string | null>(null);
   const [snoozed, setSnoozed] = useState<Record<string, number>>({});
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -112,6 +113,12 @@ export function ChatBubble() {
     [module.threads, chatClosedAt],
   );
 
+  // Chat yang sudah ditutup tetap bisa dibuka kembali dengan konfirmasi.
+  const closedThreads = useMemo(
+    () => module.threads.filter((t) => t.messages.length > 0 && chatClosedAt[t.id]),
+    [module.threads, chatClosedAt],
+  );
+
   const unreadOf = (t: Thread) => {
     const readAt = chatReadAt[t.id];
     return t.messages.filter((m) => m.role !== role && (!readAt || m.at > readAt)).length;
@@ -167,7 +174,7 @@ export function ChatBubble() {
   // Balon chat hanya muncul kalau sudah ada percakapan di modul ini.
   // Live chat tidak muncul sebelum login.
   if (!currentAccount) return null;
-  if (pathname === "/" || threads.length === 0) return null;
+  if (pathname === "/" || (threads.length === 0 && closedThreads.length === 0)) return null;
 
   function confirmCloseChat() {
     if (!active) return;
@@ -176,6 +183,18 @@ export function ChatBubble() {
       description: "Tidak ada pertanyaan lagi. Chat ini otomatis disembunyikan.",
     });
     setThreadId(null);
+  }
+
+  function confirmReopen() {
+    const id = reopenId;
+    if (!id) return;
+    reopenChat(id);
+    module.send(id, "Percakapan dibuka kembali — mohon dibantu kembali oleh Admin.");
+    setSnoozed((s) => ({ ...s, [id]: Date.now() + BOT_DELAY_MS }));
+    setThreadId(id);
+    setOpen(true);
+    setReopenId(null);
+    toast.success(`Chat ${id} dibuka kembali`, { description: "Anda terhubung kembali dengan Admin." });
   }
 
   function botAnswer(yes: boolean) {
@@ -299,6 +318,29 @@ export function ChatBubble() {
                   </button>
                 );
               })}
+              {threads.length === 0 && (
+                <p className="px-3 py-4 text-center text-xs text-muted-foreground">
+                  Tidak ada percakapan aktif.
+                </p>
+              )}
+              {closedThreads.length > 0 && (
+                <div className="mt-2 border-t border-border pt-2">
+                  <p className="px-3 pb-1 text-[11px] font-semibold uppercase text-muted-foreground">
+                    Percakapan ditutup
+                  </p>
+                  {closedThreads.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setReopenId(t.id)}
+                      className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left opacity-70 hover:bg-muted hover:opacity-100"
+                    >
+                      <span className="truncate text-sm">{t.id}</span>
+                      <span className="shrink-0 text-xs text-primary">Buka lagi</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           ) : (
             <>
@@ -373,6 +415,21 @@ export function ChatBubble() {
           )}
         </div>
       )}
+
+      <AlertDialog open={!!reopenId} onOpenChange={(v) => !v && setReopenId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Buka kembali percakapan ini?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Chat {reopenId} sudah ditutup. Jika dibuka lagi, Anda otomatis terhubung kembali dengan Admin.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Tidak</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmReopen}>Ya, Buka Lagi</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <button
         type="button"

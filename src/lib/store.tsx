@@ -445,6 +445,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setClosedMap((prev) => ({ ...prev, [threadId]: now }));
   }, []);
 
+  const reopenChat = useCallback((threadId: string) => {
+    setClosedMap((prev) => {
+      const next = { ...prev };
+      delete next[threadId];
+      return next;
+    });
+  }, []);
+
   const markGudangSeen = useCallback(() => {
     const now = new Date().toISOString();
     setGudangSeenAt(now);
@@ -477,6 +485,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       markChatRead,
       chatClosedAt: closedMap,
       closeChat,
+      reopenChat,
       gudangSeenAt,
       markGudangSeen,
       accounts,
@@ -503,6 +512,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       markChatRead,
       closedMap,
       closeChat,
+      reopenChat,
       gudangSeenAt,
       markGudangSeen,
       accounts,
