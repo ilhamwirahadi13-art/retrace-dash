@@ -29,7 +29,7 @@ type Thread = { id: string; messages: ChatMsg[]; doneAt?: string | undefined };
 const BOT_DELAY_MS = 5 * 60 * 1000;
 
 export function ChatBubble() {
-  const { requests, role, sendMessage, chatReadAt, markChatRead, chatClosedAt, closeChat, reopenChat, actorName, currentAccount } = useStore();
+  const { requests, role, sendMessage, chatReadAt, markChatRead, chatClosedAt, closeChat, actorName, currentAccount } = useStore();
   const { cases: tfCases, sendTfMessage } = useTaskForce();
   const { cases: heronCases, sendHeronMessage } = useHeron();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -37,16 +37,9 @@ export function ChatBubble() {
   const [open, setOpen] = useState(false);
   const [threadId, setThreadId] = useState<string | null>(null);
   const [text, setText] = useState("");
-  const [now, setNow] = useState(() => Date.now());
-  const [reopenId, setReopenId] = useState<string | null>(null);
-  const [snoozed, setSnoozed] = useState<Record<string, number>>({});
   const endRef = useRef<HTMLDivElement>(null);
 
-  // Jam internal supaya pertanyaan bot muncul otomatis tanpa reload.
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 20_000);
-    return () => clearInterval(t);
-  }, []);
+
 
 
   // Chat hanya untuk akun yang terlibat: CS pemilik case, atau admin yang menangani case.
@@ -107,15 +100,10 @@ export function ChatBubble() {
   }, [pathname, tfCases, heronCases, requests, sendTfMessage, sendHeronMessage, sendMessage, mine]);
 
 
+  // Balon live chat hanya menampilkan percakapan aktif: case yang sudah Done
+  // atau chat yang sudah ditutup otomatis hilang (kosong). Buka lagi lewat detail case.
   const threads = useMemo(
-    // Chat yang sudah dikonfirmasi ditutup (tidak ada pertanyaan lagi) otomatis hilang.
-    () => module.threads.filter((t) => t.messages.length > 0 && !chatClosedAt[t.id]),
-    [module.threads, chatClosedAt],
-  );
-
-  // Chat yang sudah ditutup tetap bisa dibuka kembali dengan konfirmasi.
-  const closedThreads = useMemo(
-    () => module.threads.filter((t) => t.messages.length > 0 && chatClosedAt[t.id]),
+    () => module.threads.filter((t) => t.messages.length > 0 && !chatClosedAt[t.id] && !t.doneAt),
     [module.threads, chatClosedAt],
   );
 
