@@ -33,6 +33,8 @@ function DispatchedPage() {
   const { entryOf, submitDispatch } = useDispatchFlow();
   // Hasil scan resi per tiket — dibandingkan dengan resi dari Tim Operasional.
   const [scans, setScans] = useState<Record<string, string>>({});
+  // Nama PIC wajib diisi sebelum mengerjakan agar semua pengerjaan terekap.
+  const [picName, setPicName] = useState("");
 
   // Masuk tab ini jika Tim Operasional/Admin sudah mengirim nomor resi baru.
   const items = requests.filter(
