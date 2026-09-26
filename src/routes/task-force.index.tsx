@@ -124,8 +124,56 @@ function TaskForceList() {
         </div>
       )}
 
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="rounded-lg border border-border bg-background p-3 sm:p-4">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <span className="grid size-7 shrink-0 place-items-center rounded-md bg-status-wait-soft text-status-wait">
+              <Clock className="size-4" />
+            </span>
+            Waiting
+          </div>
+          <p className="mt-2 text-2xl font-bold">{counts.waiting}</p>
+          <p className="text-[11px] text-muted-foreground">Belum diproses tim admin</p>
+        </div>
+        <div className="rounded-lg border border-border bg-background p-3 sm:p-4">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <span className="grid size-7 shrink-0 place-items-center rounded-md bg-status-process-soft text-status-process">
+              <Loader className="size-4" />
+            </span>
+            On Progress
+          </div>
+          <p className="mt-2 text-2xl font-bold">{counts.progress}</p>
+          <p className="text-[11px] text-muted-foreground">Sedang dikerjakan</p>
+        </div>
+        <div className="rounded-lg border border-border bg-background p-3 sm:p-4">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <span className="grid size-7 shrink-0 place-items-center rounded-md bg-status-done-soft text-status-done">
+              <CheckCircle2 className="size-4" />
+            </span>
+            Done
+          </div>
+          <p className="mt-2 text-2xl font-bold">{counts.done}</p>
+          <p className="text-[11px] text-muted-foreground">Sudah selesai</p>
+        </div>
+      </div>
+
       <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
-        <h2 className="text-base font-semibold">Daftar Case</h2>
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <h2 className="text-base font-semibold">Daftar Case</h2>
+          <Button variant="outline" size="sm" onClick={downloadRekap} className="w-full sm:w-auto">
+            <Download className="size-4" />
+            Unduh Rekap
+          </Button>
+        </div>
+        <div className="relative">
+          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            className="pl-9"
+            placeholder="Cari SKU, no order, atau no case..."
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+        </div>
         <div className="overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[820px] text-sm">
             <thead>
