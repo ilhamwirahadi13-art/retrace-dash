@@ -12,6 +12,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { POSITIONS, type Position } from "@/lib/types";
@@ -227,21 +239,43 @@ function AccountList() {
               </div>
               <div className="flex items-center gap-2">
                 <ResetPasswordRow accountId={a.id} accountName={a.name} />
-                <Button
-                  size="icon"
-                  variant="outline"
-                  aria-label={`Hapus ${a.name}`}
-                  disabled={currentAccount?.id === a.id}
-                  onClick={() => {
-                    void removeAccount(a.id)
-                      .then(() => toast.success("Akun dihapus"))
-                      .catch((err: unknown) =>
-                        toast.error(err instanceof Error ? err.message : "Gagal menghapus akun"),
-                      );
-                  }}
-                >
-                  <Trash2 className="size-4" />
-                </Button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      aria-label={`Hapus ${a.name}`}
+                      disabled={currentAccount?.id === a.id}
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Hapus akun {a.name}?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Akun {a.email} ({a.position}) akan dihapus permanen dan tidak bisa login
+                        lagi. Tindakan ini tidak dapat dibatalkan.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Batal</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={() => {
+                          void removeAccount(a.id)
+                            .then(() => toast.success("Akun dihapus"))
+                            .catch((err: unknown) =>
+                              toast.error(
+                                err instanceof Error ? err.message : "Gagal menghapus akun",
+                              ),
+                            );
+                        }}
+                      >
+                        Ya, Hapus Akun
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </div>
             </li>
           ))}
@@ -261,8 +295,20 @@ function AkunPage() {
         </p>
       </div>
 
-      <AccountForm />
-      <AccountList />
+      <Tabs defaultValue="daftar">
+        <TabsList>
+          <TabsTrigger value="daftar">Daftar Akun</TabsTrigger>
+          <TabsTrigger value="tambah">
+            <UserPlus className="size-4" /> Tambah Akun Baru
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="daftar" className="mt-4">
+          <AccountList />
+        </TabsContent>
+        <TabsContent value="tambah" className="mt-4">
+          <AccountForm />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
