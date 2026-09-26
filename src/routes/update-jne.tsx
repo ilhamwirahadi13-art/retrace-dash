@@ -310,17 +310,9 @@ function UpdateJnePage() {
             e.target.value = "";
           }}
         />
-      </section>
-
-      {pending.map((entry) => (
-        <EntryCard key={entry.ticket} entry={entry} />
-      ))}
-
-      {entries.length === 0 && (
-        <p className="rounded-xl border border-border bg-background p-8 text-center text-sm text-muted-foreground">
-          Belum ada data yang dikirim dari FU Taskforce Dispatched.
-        </p>
-      )}
+          </section>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
