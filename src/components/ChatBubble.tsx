@@ -25,8 +25,6 @@ import { useHeron } from "@/lib/heron";
 type ChatMsg = { id: string; at: string; role: string; actor: string; text: string };
 type Thread = { id: string; messages: ChatMsg[]; doneAt?: string | undefined };
 
-/** Jeda sebelum bot menanyakan konfirmasi penutupan chat setelah status Done. */
-const BOT_DELAY_MS = 5 * 60 * 1000;
 
 export function ChatBubble() {
   const { requests, role, sendMessage, chatReadAt, markChatRead, chatClosedAt, closeChat, actorName, currentAccount } = useStore();
