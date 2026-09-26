@@ -295,8 +295,20 @@ function AkunPage() {
         </p>
       </div>
 
-      <AccountForm />
-      <AccountList />
+      <Tabs defaultValue="daftar">
+        <TabsList>
+          <TabsTrigger value="daftar">Daftar Akun</TabsTrigger>
+          <TabsTrigger value="tambah">
+            <UserPlus className="size-4" /> Tambah Akun Baru
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="daftar" className="mt-4">
+          <AccountList />
+        </TabsContent>
+        <TabsContent value="tambah" className="mt-4">
+          <AccountForm />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
