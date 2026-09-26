@@ -74,6 +74,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setHydrated(true);
   }, []);
 
+  const [accountsLoaded, setAccountsLoaded] = useState(false);
+
   const refreshAccounts = useCallback(async () => {
     try {
       const list = await listAccountsFn();
@@ -83,6 +85,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       });
     } catch {
       /* offline / gagal ambil daftar akun */
+    } finally {
+      setAccountsLoaded(true);
     }
   }, [currentAccountId]);
 
@@ -501,15 +505,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       gudangSeenAt,
       markGudangSeen,
       accounts,
-      currentAccount,
-      actorName,
-      addAccount,
-      removeAccount,
-      resetAccountPassword,
-      setCurrentAccountId,
-      signIn,
-      refreshAccounts,
-    }),
+      accountsLoaded,
     [
       requests,
       role,
