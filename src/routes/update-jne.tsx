@@ -157,6 +157,8 @@ function UpdateJnePage() {
   const { entries, submitJne } = useDispatchFlow();
   const { requests } = useStore();
   const pending = entries.filter((e) => !e.jne);
+  // Nama PIC wajib untuk update massal agar semua baris terekap atas nama PIC-nya.
+  const [bulkPic, setBulkPic] = useState("");
 
   /** Template Excel berisi resi pengiriman ulang dari CS dan nama penerima, bukan nomor tiket. */
   const downloadTemplate = () => {
@@ -212,7 +214,7 @@ function UpdateJnePage() {
         skip++;
         continue;
       }
-      submitJne(target.ticket, { receiverName, newAwb, ongkir });
+      submitJne(target.ticket, { receiverName, newAwb, ongkir, by: bulkPic.trim() });
       ok++;
     }
     if (ok) toast.success(`${ok} resi JNE berhasil diupdate`);
