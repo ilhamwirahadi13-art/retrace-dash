@@ -58,7 +58,21 @@ function DispatchedPage() {
       </div>
 
       <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
-        <h2 className="text-base font-semibold">Daftar Dispatched</h2>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="text-base font-semibold">Daftar Dispatched</h2>
+          <div className="w-full sm:w-64">
+            <label htmlFor="dispatched-pic" className="mb-1 block text-xs font-medium text-muted-foreground">
+              Nama PIC (wajib sebelum mengerjakan)
+            </label>
+            <Input
+              id="dispatched-pic"
+              value={picName}
+              onChange={(e) => setPicName(e.target.value)}
+              placeholder="Ketik nama PIC"
+              className="h-9"
+            />
+          </div>
+        </div>
         <div className="overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
