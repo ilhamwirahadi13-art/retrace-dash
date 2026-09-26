@@ -181,8 +181,10 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
 
 function UpdateJnePage() {
   const { entries, submitJne } = useDispatchFlow();
-  const { requests, sendMessage } = useStore();
+  const { requests, sendMessage, currentAccount } = useStore();
   const pending = entries.filter((e) => !e.jne);
+  // Admin Fulfillment hanya memantau — update massal disembunyikan.
+  const readOnly = currentAccount?.position === "Admin Fulfillment";
   // Nama PIC wajib untuk update massal agar semua baris terekap atas nama PIC-nya.
   const [bulkPic, setBulkPic] = useState("");
 
