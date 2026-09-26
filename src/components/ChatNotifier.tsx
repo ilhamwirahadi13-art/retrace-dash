@@ -94,6 +94,10 @@ export function ChatNotifier() {
 
   useEffect(() => {
     if (!active) return;
+    // Notifikasi chat hanya untuk akun yang berkepentingan dengan case:
+    // CS pembuat case, atau Admin Fulfillment yang menangani/belum ada penangan.
+    // Akun lain (Dispatched, JNE, Koordinator) tidak menerima notifikasi apa pun.
+    if (role !== "cs" && !isAdminFulfillment) return;
     const incoming: { ticket: string; actor: string; text: string; href: string }[] = [];
     const first = seen.current === null;
     if (!seen.current) seen.current = new Set<string>();
@@ -132,7 +136,7 @@ export function ChatNotifier() {
         },
       });
     }
-  }, [requests, tfCases, heronCases, role, mine, active]);
+  }, [requests, tfCases, heronCases, role, mine, active, isAdminFulfillment]);
 
   return null;
 }
