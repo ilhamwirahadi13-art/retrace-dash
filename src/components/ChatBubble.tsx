@@ -201,7 +201,7 @@ export function ChatBubble() {
         <div className="fixed inset-x-3 bottom-24 z-50 flex h-[min(32rem,calc(100dvh-7rem))] flex-col overflow-hidden rounded-lg border border-border bg-background shadow-2xl sm:inset-x-auto sm:right-5 sm:h-[28rem] sm:w-[22rem]">
           <div className="flex items-center justify-between gap-2 border-b border-border bg-primary px-3 py-2.5 text-primary-foreground">
             <div className="flex min-w-0 items-center gap-2">
-              {active && (
+              {active && !caseId && (
                 <button
                   type="button"
                   aria-label="Kembali ke daftar chat"
