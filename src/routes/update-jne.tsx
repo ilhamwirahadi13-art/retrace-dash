@@ -70,7 +70,6 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
       entry.ticket,
       `Update JNE oleh PIC ${pic}: penerima ${receiver}, resi terbaru ${newAwb.trim()}, ongkir Rp${nominal.toLocaleString("id-ID")}.`,
     );
-    toast.success(`Update JNE ${entry.ticket} dikirim ke Customer Service`);
   };
 
   return (
@@ -249,7 +248,6 @@ function UpdateJnePage() {
       );
       ok++;
     }
-    if (ok) toast.success(`${ok} resi JNE berhasil diupdate`);
     if (skip) toast.error(`${skip} baris dilewati (resi tidak ditemukan/sudah selesai atau data kurang)`);
   };
 
