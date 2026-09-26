@@ -97,20 +97,6 @@ function WarehouseDashboard() {
       <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
           <h2 className="text-base font-semibold">Daftar Request Pengiriman Ulang</h2>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              downloadMagpieXlsx(
-                rows,
-                `magpie-pengiriman-ulang-${new Date().toISOString().slice(0, 10)}${dateRangeSuffix(dateRange)}.xlsx`,
-              );
-              toast.success(`${rows.length} case diunduh sebagai template Magpie (.xlsx).`);
-            }}
-          >
-            <Download className="size-4" />
-            Unduh Magpie
-          </Button>
         </div>
         <RequestFilters value={filters} onChange={setFilters} />
         <DateRangeFilter value={dateRange} onChange={setDateRange} />
