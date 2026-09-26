@@ -8,6 +8,7 @@ import { PriorityBadge } from "@/components/PriorityBadge";
 import { sortByPriority } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDateTime } from "@/lib/format";
 import { downloadCsv, heronToCsv } from "@/lib/csv";
 import { useStore } from "@/lib/store";
@@ -26,6 +27,8 @@ export const Route = createFileRoute("/heron/")({
           "Daftar follow up case Heron & CCTV: nomor order, marketplace, brand, agent, history Heron, dan rekaman CCTV.",
       },
       { property: "og:title", content: "Follow Up Case Heron & CCTV" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content: "Koordinasi Customer Service dan Tim Operasional untuk penelusuran Heron dan CCTV.",
@@ -172,26 +175,26 @@ function HeronList() {
           />
         </div>
         <DateRangeFilter value={dateRange} onChange={setDateRange} />
-        <div className="overflow-x-auto overscroll-x-contain">
-          <table className="w-full min-w-[760px] text-sm">
-            <thead>
-              <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                <th className="py-2 pr-3 font-medium">No. Case</th>
-                <th className="py-2 pr-3 font-medium">Priority</th>
-                <th className="py-2 pr-3 font-medium">No. Order</th>
-                <th className="py-2 pr-3 font-medium">Marketplace</th>
-                <th className="py-2 pr-3 font-medium">Brand</th>
-                <th className="py-2 pr-3 font-medium">Agent</th>
-                <th className="py-2 pr-3 font-medium">Status Case</th>
-                <th className="py-2 pr-3 font-medium">SLA</th>
-                <th className="py-2 pr-3 font-medium">Dibuat</th>
-                <th className="py-2 font-medium" />
-              </tr>
-            </thead>
-            <tbody>
+        <div className="overflow-x-auto overscroll-x-contain rounded-lg border border-border">
+          <Table className="min-w-[1000px]">
+            <TableHeader>
+              <TableRow className="bg-muted/60">
+                <TableHead>No. Case</TableHead>
+                <TableHead>Priority</TableHead>
+                <TableHead>No. Order</TableHead>
+                <TableHead>Marketplace</TableHead>
+                <TableHead>Brand</TableHead>
+                <TableHead>Agent</TableHead>
+                <TableHead>Status Case</TableHead>
+                <TableHead>SLA</TableHead>
+                <TableHead>Dibuat</TableHead>
+                <TableHead className="text-right">Aksi</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {filtered.map((c) => (
-                <tr key={c.id} className={`border-b border-border/60 last:border-0${showIncomingNotice && !c.adminName ? " bg-status-wait-soft/40" : ""}`}>
-                  <td className="py-2.5 pr-3 font-medium">
+                <TableRow key={c.id} className={showIncomingNotice && !c.adminName ? "bg-status-wait-soft/40" : undefined}>
+                  <TableCell className="whitespace-nowrap font-medium">
                     <span className="inline-flex items-center gap-2">
                       {c.id}
                       {showIncomingNotice && !c.adminName && (
@@ -200,22 +203,22 @@ function HeronList() {
                         </span>
                       )}
                     </span>
-                  </td>
-                  <td className="py-2.5 pr-3"><PriorityBadge priority={c.priority} /></td>
-                  <td className="py-2.5 pr-3">{c.orderNo}</td>
-                  <td className="py-2.5 pr-3">{c.marketplace}</td>
-                  <td className="py-2.5 pr-3">{c.brand}</td>
-                  <td className="py-2.5 pr-3">{c.agentName}</td>
-                  <td className="py-2.5 pr-3">
+                  </TableCell>
+                  <TableCell><PriorityBadge priority={c.priority} /></TableCell>
+                  <TableCell className="whitespace-nowrap">{c.orderNo}</TableCell>
+                  <TableCell>{c.marketplace}</TableCell>
+                  <TableCell>{c.brand}</TableCell>
+                  <TableCell>{c.agentName}</TableCell>
+                  <TableCell>
                     <ProcessBadge kind="heron" status={heronStatusOf(c)} />
-                  </td>
-                  <td className="py-2.5 pr-3">
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
                     <SlaBadge createdAt={c.createdAt} doneAt={c.answeredAt} priority={c.priority} />
-                  </td>
-                  <td className="py-2.5 pr-3 text-xs text-muted-foreground">
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                     {formatDateTime(c.createdAt)}
-                  </td>
-                  <td className="py-2.5">
+                  </TableCell>
+                  <TableCell>
                     <div className="flex items-center justify-end gap-2">
                       {role === "gudang" && !c.adminName ? (
                         <>
@@ -232,18 +235,18 @@ function HeronList() {
                         </Button>
                       )}
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
               {filtered.length === 0 && (
-                <tr>
-                  <td colSpan={10} className="py-8 text-center text-sm text-muted-foreground">
+                <TableRow>
+                  <TableCell colSpan={10} className="py-10 text-center text-sm text-muted-foreground">
                     Belum ada case.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </section>
     </div>

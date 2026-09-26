@@ -8,6 +8,7 @@ import { PriorityBadge } from "@/components/PriorityBadge";
 import { sortByPriority } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDateTime } from "@/lib/format";
 import { downloadCsv, taskforceToCsv } from "@/lib/csv";
 import { useStore } from "@/lib/store";
@@ -26,6 +27,8 @@ export const Route = createFileRoute("/task-force/")({
           "Daftar Task Force Follow Up Case: nomor order, marketplace, brand, kategori case, dan jawaban Tim Operasional.",
       },
       { property: "og:title", content: "Task Force Follow Up Case" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content: "Kelola follow up case antara Customer Service dan Tim Operasional dalam satu halaman.",
@@ -179,28 +182,28 @@ function TaskForceList() {
           />
         </div>
         <DateRangeFilter value={dateRange} onChange={setDateRange} />
-        <div className="overflow-x-auto overscroll-x-contain">
-          <table className="w-full min-w-[820px] text-sm">
-            <thead>
-              <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                <th className="py-2 pr-3 font-medium">No. Case</th>
-                <th className="py-2 pr-3 font-medium">Priority</th>
-                <th className="py-2 pr-3 font-medium">No. Order</th>
-                <th className="py-2 pr-3 font-medium">Marketplace</th>
-                <th className="py-2 pr-3 font-medium">Brand</th>
-                <th className="py-2 pr-3 font-medium">Agent</th>
-                <th className="py-2 pr-3 font-medium">Kategori</th>
-                <th className="py-2 pr-3 font-medium">Status Case</th>
-                <th className="py-2 pr-3 font-medium">Status Orderan</th>
-                <th className="py-2 pr-3 font-medium">SLA</th>
-                <th className="py-2 pr-3 font-medium">Dibuat</th>
-                <th className="py-2 font-medium" />
-              </tr>
-            </thead>
-            <tbody>
+        <div className="overflow-x-auto overscroll-x-contain rounded-lg border border-border">
+          <Table className="min-w-[1200px]">
+            <TableHeader>
+              <TableRow className="bg-muted/60">
+                <TableHead>No. Case</TableHead>
+                <TableHead>Priority</TableHead>
+                <TableHead>No. Order</TableHead>
+                <TableHead>Marketplace</TableHead>
+                <TableHead>Brand</TableHead>
+                <TableHead>Agent</TableHead>
+                <TableHead>Kategori</TableHead>
+                <TableHead>Status Case</TableHead>
+                <TableHead>Status Orderan</TableHead>
+                <TableHead>SLA</TableHead>
+                <TableHead>Dibuat</TableHead>
+                <TableHead className="text-right">Aksi</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {filtered.map((c) => (
-                <tr key={c.id} className={`border-b border-border/60 last:border-0${showIncomingNotice && !c.adminName ? " bg-status-wait-soft/40" : ""}`}>
-                  <td className="py-2.5 pr-3 font-medium">
+                <TableRow key={c.id} className={showIncomingNotice && !c.adminName ? "bg-status-wait-soft/40" : undefined}>
+                  <TableCell className="whitespace-nowrap font-medium">
                     <span className="inline-flex items-center gap-2">
                       {c.id}
                       {showIncomingNotice && !c.adminName && (
@@ -209,20 +212,20 @@ function TaskForceList() {
                         </span>
                       )}
                     </span>
-                  </td>
-                  <td className="py-2.5 pr-3"><PriorityBadge priority={c.priority} /></td>
-                  <td className="py-2.5 pr-3">{c.orderNo}</td>
-                  <td className="py-2.5 pr-3">{c.marketplace}</td>
-                  <td className="py-2.5 pr-3">{c.brand}</td>
-                  <td className="py-2.5 pr-3">{c.agentName}</td>
-                  <td className="py-2.5 pr-3">{c.caseCategory}</td>
-                  <td className="py-2.5 pr-3">
+                  </TableCell>
+                  <TableCell><PriorityBadge priority={c.priority} /></TableCell>
+                  <TableCell className="whitespace-nowrap">{c.orderNo}</TableCell>
+                  <TableCell>{c.marketplace}</TableCell>
+                  <TableCell>{c.brand}</TableCell>
+                  <TableCell>{c.agentName}</TableCell>
+                  <TableCell>{c.caseCategory}</TableCell>
+                  <TableCell>
                     <ProcessBadge
                       kind="tf-status"
                       status={c.status ?? c.progress}
                     />
-                  </td>
-                  <td className="py-2.5 pr-3">
+                  </TableCell>
+                  <TableCell>
                     {c.status === "Done" ? (
                       <span className="inline-flex rounded-md bg-status-done-soft px-2 py-0.5 text-xs font-semibold text-status-done">Done Pengiriman</span>
                     ) : c.status === "Cancel" ? (
@@ -230,14 +233,14 @@ function TaskForceList() {
                     ) : (
                       <span className="text-xs text-muted-foreground">-</span>
                     )}
-                  </td>
-                  <td className="py-2.5 pr-3">
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
                     <SlaBadge createdAt={c.createdAt} doneAt={c.answeredAt} priority={c.priority} />
-                  </td>
-                  <td className="py-2.5 pr-3 text-xs text-muted-foreground">
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                     {formatDateTime(c.createdAt)}
-                  </td>
-                  <td className="py-2.5">
+                  </TableCell>
+                  <TableCell>
                     <div className="flex items-center justify-end gap-2">
                       {role === "gudang" && !c.adminName ? (
                         <>
@@ -254,18 +257,18 @@ function TaskForceList() {
                         </Button>
                       )}
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
               {filtered.length === 0 && (
-                <tr>
-                  <td colSpan={12} className="py-8 text-center text-sm text-muted-foreground">
+                <TableRow>
+                  <TableCell colSpan={12} className="py-10 text-center text-sm text-muted-foreground">
                     Belum ada case.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </section>
     </div>

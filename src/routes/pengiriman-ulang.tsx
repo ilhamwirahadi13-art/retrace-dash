@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Plus, ArrowLeft } from "lucide-react";
+import { Plus, ArrowLeft, Download } from "lucide-react";
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { MetricCards } from "@/components/MetricCards";
 import { RequestTable } from "@/components/RequestTable";
@@ -8,6 +9,8 @@ import { sortByPriority } from "@/lib/types";
 import { RequestFilters, applyFilters, emptyFilters } from "@/components/RequestFilters";
 import { useStore } from "@/lib/store";
 import { canViewCase } from "@/lib/access";
+import { downloadCsv, requestsToCsv } from "@/lib/csv";
+import { dateRangeSuffix } from "@/components/DateRangeFilter";
 
 export const Route = createFileRoute("/pengiriman-ulang")({
   head: () => ({
@@ -19,6 +22,8 @@ export const Route = createFileRoute("/pengiriman-ulang")({
           "Pantau seluruh request pengiriman ulang barang: total request, status proses, hingga selesai dalam satu dashboard Customer Service.",
       },
       { property: "og:title", content: "Dashboard CS — Pengiriman Ulang Barang" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content: "Dashboard Customer Service untuk membuat dan memantau request pengiriman ulang.",
@@ -76,7 +81,23 @@ function CsDashboard() {
       />
 
       <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
-        <h2 className="text-base font-semibold">Daftar Request Pengiriman Ulang</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-semibold">Daftar Request Pengiriman Ulang</h2>
+          <Button variant="outline" size="sm" onClick={() => {
+            if (!rows.length) {
+              toast.info("Tidak ada case untuk diunduh.");
+              return;
+            }
+            downloadCsv(
+              `rekap-pengiriman-ulang-${new Date().toISOString().slice(0, 10)}${dateRangeSuffix({ from: filters.from, to: filters.to })}.csv`,
+              requestsToCsv(rows),
+            );
+            toast.success(`${rows.length} case diunduh.`);
+          }}>
+            <Download className="size-4" />
+            Unduh Rekap
+          </Button>
+        </div>
         <RequestFilters value={filters} onChange={setFilters} />
         <RequestTable rows={rows} actionLabel="Detail" />
       </section>
