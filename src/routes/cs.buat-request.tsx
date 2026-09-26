@@ -535,7 +535,7 @@ function CreateRequestForm() {
         </div>
 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
-          <Button type="button" variant="outline" className="h-11" onClick={() => { setForm(initial); syncSkus([{ sku: "", qty: "1" }]); }}>
+          <Button type="button" variant="outline" className="h-11" onClick={() => { setForm(initial); syncSkus([{ sku: "", qty: "1", erp: "" }]); }}>
             Batal
           </Button>
           <Button type="submit" className="h-11">Kirim Request</Button>
