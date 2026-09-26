@@ -457,12 +457,13 @@ function CreateRequestForm() {
                 {"\n"}
               </p>
             </div>
-            <div>
-              <Label>SKU &amp; QTY *</Label>
+            <div className="md:col-span-2">
+              <Label>SKU, QTY &amp; ERP Code *</Label>
               <div className="mt-1.5 space-y-2">
                 <div className="flex gap-2 text-xs font-medium text-muted-foreground">
                   <span className="min-w-0 flex-1">SKU</span>
                   <span className="w-20 text-center">QTY</span>
+                  <span className="w-36">ERP Code (opsional)</span>
                   {skus.length > 1 && <span className="w-9" />}
                 </div>
                 {skus.map((v, i) => (
@@ -482,6 +483,13 @@ function CreateRequestForm() {
                       value={v.qty}
                       onChange={(e) => setQtyAt(i, e.target.value)}
                     />
+                    <Input
+                      aria-label={`ERP Code SKU ${i + 1}`}
+                      className="w-36"
+                      placeholder="ERP-001"
+                      value={v.erp}
+                      onChange={(e) => setErpAt(i, e.target.value)}
+                    />
                     {skus.length > 1 && (
                       <Button type="button" variant="outline" size="icon" aria-label="Hapus SKU" onClick={() => removeSku(i)}>
                         <X className="size-4" />
@@ -494,17 +502,6 @@ function CreateRequestForm() {
                 </Button>
               </div>
               {err("sku")}
-            </div>
-            <div>
-              <Label htmlFor="erpCode">ERP Code (opsional)</Label>
-              <Input
-                id="erpCode"
-                className="mt-1.5"
-                placeholder="ERP-001 (opsional)"
-                value={form.erpCode}
-                onChange={(e) => set("erpCode", e.target.value)}
-              />
-              {err("erpCode")}
             </div>
           </div>
         </div>
