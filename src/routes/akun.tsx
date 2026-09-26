@@ -226,6 +226,7 @@ function AccountList() {
                 </p>
               </div>
               <div className="flex items-center gap-2">
+                <ResetPasswordRow accountId={a.id} accountName={a.name} />
                 <Button
                   size="icon"
                   variant="outline"
