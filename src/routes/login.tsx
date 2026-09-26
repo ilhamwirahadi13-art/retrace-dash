@@ -39,6 +39,7 @@ function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   async function submit() {
+    console.log("[login-debug] submit called", email, password ? "(pwd set)" : "(pwd empty)");
     const value = email.trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(value)) {
       toast.error("Email tidak valid");
