@@ -24,6 +24,7 @@ import { canViewCase, canWorkCase } from "@/lib/access";
 import { CaseLocked } from "@/components/CaseLocked";
 import { TF_STATUSES, tfStatusLabel, useTaskForce, type TfStatus } from "@/lib/taskforce";
 import { cn } from "@/lib/utils";
+import { SlaBadge } from "@/lib/sla";
 
 export const Route = createFileRoute("/task-force/$id")({
   head: () => ({

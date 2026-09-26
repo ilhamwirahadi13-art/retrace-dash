@@ -17,6 +17,7 @@ import { CaseLocked } from "@/components/CaseLocked";
 import { heronStatusOf, useHeron } from "@/lib/heron";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { SlaBadge } from "@/lib/sla";
 
 export const Route = createFileRoute("/heron/$id")({
   head: () => ({
