@@ -23,7 +23,7 @@ import { useTaskForce } from "@/lib/taskforce";
 import { useHeron } from "@/lib/heron";
 
 type ChatMsg = { id: string; at: string; role: string; actor: string; text: string };
-type Thread = { id: string; messages: ChatMsg[]; doneAt?: string | undefined };
+type Thread = { id: string; name: string; messages: ChatMsg[]; doneAt?: string | undefined };
 
 
 export function ChatBubble() {
@@ -64,6 +64,7 @@ export function ChatBubble() {
           .filter(mine)
           .map((c) => ({
             id: c.id,
+            name: c.agentName || c.orderNo || c.id,
             messages: c.chat as ChatMsg[],
             doneAt: c.progress === "Selesai" || c.answeredAt ? (c.answeredAt ?? undefined) : undefined,
           })) as Thread[],
@@ -77,6 +78,7 @@ export function ChatBubble() {
           .filter(mine)
           .map((c) => ({
             id: c.id,
+            name: c.agentName || c.orderNo || c.id,
             messages: c.chat as ChatMsg[],
             doneAt: c.answeredAt ?? undefined,
           })) as Thread[],
@@ -87,6 +89,7 @@ export function ChatBubble() {
       title: "Pengiriman Ulang",
       threads: requests.filter(mine).map((r) => ({
         id: r.ticket,
+        name: r.agentName || r.customerName || r.ticket,
         messages: (r.chat ?? []) as ChatMsg[],
         doneAt:
           r.status === "Selesai"
