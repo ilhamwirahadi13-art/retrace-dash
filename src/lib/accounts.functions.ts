@@ -85,10 +85,10 @@ export const resetAccountPassword = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<{ ok: true }> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.rpc("app_account_reset_password", {
-      p_id: data.id,
-      p_password: data.password,
-    });
+    const { error } = await supabaseAdmin.rpc(
+      "app_account_reset_password" as "app_account_login",
+      { p_id: data.id, p_password: data.password } as unknown as { p_email: string; p_password: string },
+    );
     if (error) throw new Error(error.message);
     return { ok: true };
   });
