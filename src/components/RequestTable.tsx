@@ -98,13 +98,14 @@ export function RequestTable({
             <TableHead>Produk</TableHead>
             <TableHead>Status Case</TableHead>
             {showWorker && <TableHead>Assign to</TableHead>}
+            {showSla && <TableHead>SLA Pengerjaan</TableHead>}
             <TableHead className="text-right">Aksi</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.length === 0 && (
             <TableRow>
-              <TableCell colSpan={showWorker ? 8 : 7} className="py-10 text-center text-muted-foreground">
+              <TableCell colSpan={1 + 4 + (showWorker ? 1 : 0) + (showSla ? 1 : 0) + 1} className="py-10 text-center text-muted-foreground">
                 Tidak ada request yang cocok dengan filter.
               </TableCell>
             </TableRow>
@@ -122,6 +123,11 @@ export function RequestTable({
               {showWorker && (
                 <TableCell className="whitespace-nowrap">
                   {r.acceptedByDisplay || r.acceptedBy || r.dispatchedBy || "-"}
+                </TableCell>
+              )}
+              {showSla && (
+                <TableCell className="whitespace-nowrap">
+                  <SlaBadge createdAt={r.createdAt} doneAt={reshipDoneAt(r)} priority={r.priority} />
                 </TableCell>
               )}
               <TableCell className="text-right">
