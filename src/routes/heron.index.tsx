@@ -27,6 +27,8 @@ export const Route = createFileRoute("/heron/")({
           "Daftar follow up case Heron & CCTV: nomor order, marketplace, brand, agent, history Heron, dan rekaman CCTV.",
       },
       { property: "og:title", content: "Follow Up Case Heron & CCTV" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content: "Koordinasi Customer Service dan Tim Operasional untuk penelusuran Heron dan CCTV.",

@@ -22,6 +22,8 @@ export const Route = createFileRoute("/pengiriman-ulang")({
           "Pantau seluruh request pengiriman ulang barang: total request, status proses, hingga selesai dalam satu dashboard Customer Service.",
       },
       { property: "og:title", content: "Dashboard CS — Pengiriman Ulang Barang" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content: "Dashboard Customer Service untuk membuat dan memantau request pengiriman ulang.",
