@@ -84,7 +84,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void refreshAccounts();
-    // hanya sekali saat aplikasi dibuka
+    // Sinkronkan daftar akun berkala supaya akun baru / reset sandi
+    // langsung terlihat di semua perangkat tanpa buka ulang aplikasi.
+    const t = setInterval(() => void refreshAccounts(), 5000);
+    return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
