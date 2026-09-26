@@ -140,18 +140,34 @@ function RiwayatPage() {
   };
 
   // Akun operasional juga melihat case yang dikerjakannya, bukan hanya yang dibuat.
+  // Khusus Dispatched & JNE: riwayat murni berdasarkan pengerjaan mereka sendiri.
+  const workDateOf = (r: (typeof requests)[number]): string => {
+    const entry = dispatchEntries.find((e) => e.ticket === r.ticket);
+    if (position === "Dispatched") return entry?.submittedAt ?? r.dispatchedAt ?? r.createdAt;
+    if (position === "JNE") return entry?.jne?.at ?? r.createdAt;
+    return r.createdAt;
+  };
   const mine = requests
-    .filter(
-      (r) =>
+    .filter((r) => {
+      if (position === "Dispatched") {
+        const entry = dispatchEntries.find((e) => e.ticket === r.ticket);
+        return r.dispatchedBy === actorName || entry?.pic === actorName;
+      }
+      if (position === "JNE") {
+        const entry = dispatchEntries.find((e) => e.ticket === r.ticket);
+        return entry?.jne?.by === actorName;
+      }
+      return (
         (currentAccount && r.createdBy === currentAccount.id) ||
         r.createdByName === actorName ||
         r.acceptedBy === actorName ||
         r.acceptedByDisplay === actorName ||
-        r.dispatchedBy === actorName,
-    )
-    .filter((r) => inRange(r.createdAt))
+        r.dispatchedBy === actorName
+      );
+    })
+    .filter((r) => inRange(workDateOf(r)))
     .filter((r) => matchOrder(r.orderNo, r.poNumber, r.ticket))
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    .sort((a, b) => workDateOf(b).localeCompare(workDateOf(a)));
 
   const myTf = tfCases
     .filter(
