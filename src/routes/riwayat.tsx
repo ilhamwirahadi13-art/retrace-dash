@@ -10,6 +10,7 @@ import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { tfStatusLabel, useTaskForce } from "@/lib/taskforce";
 import { heronStatusLabel, heronStatusOf, useHeron } from "@/lib/heron";
+import { useDispatchFlow } from "@/lib/dispatch";
 import { downloadCsv, heronToCsv, requestsToCsv, taskforceToCsv } from "@/lib/csv";
 
 type ModuleKey = "pengiriman-ulang" | "task-force" | "heron";
@@ -119,6 +120,8 @@ function RiwayatPage() {
   const { requests, currentAccount, actorName } = useStore();
   const { cases: tfCases } = useTaskForce();
   const { cases: heronCases } = useHeron();
+  const { entries: dispatchEntries } = useDispatchFlow();
+  const position = currentAccount?.position ?? "";
   // Riwayat selalu per kartu/modul — tidak ada tampilan gabungan semua case.
   const tab: ModuleKey = modul ?? "pengiriman-ulang";
   const [q, setQ] = useState("");
@@ -137,18 +140,34 @@ function RiwayatPage() {
   };
 
   // Akun operasional juga melihat case yang dikerjakannya, bukan hanya yang dibuat.
+  // Khusus Dispatched & JNE: riwayat murni berdasarkan pengerjaan mereka sendiri.
+  const workDateOf = (r: (typeof requests)[number]): string => {
+    const entry = dispatchEntries.find((e) => e.ticket === r.ticket);
+    if (position === "Dispatched") return entry?.submittedAt ?? r.dispatchedAt ?? r.createdAt;
+    if (position === "JNE") return entry?.jne?.at ?? r.createdAt;
+    return r.createdAt;
+  };
   const mine = requests
-    .filter(
-      (r) =>
+    .filter((r) => {
+      if (position === "Dispatched") {
+        const entry = dispatchEntries.find((e) => e.ticket === r.ticket);
+        return r.dispatchedBy === actorName || entry?.pic === actorName;
+      }
+      if (position === "JNE") {
+        const entry = dispatchEntries.find((e) => e.ticket === r.ticket);
+        return entry?.jne?.by === actorName;
+      }
+      return (
         (currentAccount && r.createdBy === currentAccount.id) ||
         r.createdByName === actorName ||
         r.acceptedBy === actorName ||
         r.acceptedByDisplay === actorName ||
-        r.dispatchedBy === actorName,
-    )
-    .filter((r) => inRange(r.createdAt))
+        r.dispatchedBy === actorName
+      );
+    })
+    .filter((r) => inRange(workDateOf(r)))
     .filter((r) => matchOrder(r.orderNo, r.poNumber, r.ticket))
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    .sort((a, b) => workDateOf(b).localeCompare(workDateOf(a)));
 
   const myTf = tfCases
     .filter(
@@ -281,7 +300,13 @@ function RiwayatPage() {
           <MetricCards rows={mine} />
 
           <section className="space-y-3">
-            <h2 className="text-base font-semibold">Request Pengiriman Ulang yang Saya Buat</h2>
+            <h2 className="text-base font-semibold">
+              {position === "Dispatched"
+                ? "Request yang Saya Dispatch"
+                : position === "JNE"
+                  ? "Request yang Saya Update Resinya"
+                  : "Request Pengiriman Ulang yang Saya Buat"}
+            </h2>
             {mine.length === 0 ? (
               <p className="rounded-xl border border-border bg-background p-4 text-sm text-muted-foreground">
                 Belum ada request dari akun ini pada rentang tanggal ini.{" "}
@@ -292,7 +317,7 @@ function RiwayatPage() {
             ) : (
               <DateGroups
                 items={mine}
-                getDate={(r) => r.createdAt}
+                getDate={(r) => workDateOf(r)}
                 countLabel="request"
                 renderTable={(rows) => (
                   <RequestTable rows={rows} actionLabel="Detail" showWorker />
