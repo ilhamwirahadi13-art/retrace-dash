@@ -7,6 +7,7 @@ import { ProcessBadge } from "@/components/ProcessBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDateTime } from "@/lib/format";
 import { useDispatchFlow, type DispatchEntry } from "@/lib/dispatch";
 import { useStore } from "@/lib/store";
@@ -243,10 +244,37 @@ function UpdateJnePage() {
         <p className="text-sm text-muted-foreground">Tim JNE Update nama penerima paket, nomor resi terbaru, dan ongkir.</p>
       </div>
 
-      <section className="grid gap-3 rounded-lg border border-border bg-background p-4 sm:grid-cols-2 lg:flex lg:items-center">
-        <p className="text-sm font-medium sm:col-span-2 lg:mr-auto lg:col-span-1">
-          Update massal resi ({pending.length} tiket belum selesai)
-        </p>
+      <Tabs defaultValue="manual" className="space-y-4">
+        <TabsList className="w-full sm:w-auto">
+          <TabsTrigger value="manual" className="flex-1 sm:flex-none">
+            Input Manual ({pending.length})
+          </TabsTrigger>
+          <TabsTrigger value="massal" className="flex-1 sm:flex-none">
+            Update Massal
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="manual" className="space-y-4">
+          {pending.map((entry) => (
+            <EntryCard key={entry.ticket} entry={entry} />
+          ))}
+          {entries.length === 0 && (
+            <p className="rounded-xl border border-border bg-background p-8 text-center text-sm text-muted-foreground">
+              Belum ada data yang dikirim dari FU Taskforce Dispatched.
+            </p>
+          )}
+          {entries.length > 0 && pending.length === 0 && (
+            <p className="rounded-xl border border-border bg-background p-8 text-center text-sm text-muted-foreground">
+              Semua paket sudah diupdate. Lihat hasilnya di Riwayat Saya.
+            </p>
+          )}
+        </TabsContent>
+
+        <TabsContent value="massal">
+          <section className="grid gap-3 rounded-lg border border-border bg-background p-4 sm:grid-cols-2 lg:flex lg:items-center">
+            <p className="text-sm font-medium sm:col-span-2 lg:mr-auto lg:col-span-1">
+              Update massal resi ({pending.length} tiket belum selesai)
+            </p>
         <Input
           value={bulkPic}
           onChange={(e) => setBulkPic(e.target.value)}
@@ -282,17 +310,9 @@ function UpdateJnePage() {
             e.target.value = "";
           }}
         />
-      </section>
-
-      {pending.map((entry) => (
-        <EntryCard key={entry.ticket} entry={entry} />
-      ))}
-
-      {entries.length === 0 && (
-        <p className="rounded-xl border border-border bg-background p-8 text-center text-sm text-muted-foreground">
-          Belum ada data yang dikirim dari FU Taskforce Dispatched.
-        </p>
-      )}
+          </section>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
