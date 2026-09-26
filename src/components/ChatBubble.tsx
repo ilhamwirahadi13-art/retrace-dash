@@ -167,30 +167,6 @@ export function ChatBubble() {
     setThreadId(null);
   }
 
-  function confirmReopen() {
-    const id = reopenId;
-    if (!id) return;
-    reopenChat(id);
-    module.send(id, "Percakapan dibuka kembali — mohon dibantu kembali oleh Admin.");
-    setSnoozed((s) => ({ ...s, [id]: Date.now() + BOT_DELAY_MS }));
-    setThreadId(id);
-    setOpen(true);
-    setReopenId(null);
-    toast.success(`Chat ${id} dibuka kembali`, { description: "Anda terhubung kembali dengan Admin." });
-  }
-
-  function botAnswer(yes: boolean) {
-    if (!active) return;
-    if (yes) {
-      module.send(active.id, "Ya, pertanyaan saya sudah terjawab. Silakan tutup percakapan ini.");
-      confirmCloseChat();
-      return;
-    }
-    module.send(active.id, "Belum, saya masih ada pertanyaan.");
-    setSnoozed((s) => ({ ...s, [active.id]: Date.now() + BOT_DELAY_MS }));
-  }
-
-
   function toggle() {
     setOpen((v) => {
       const next = !v;
@@ -304,24 +280,6 @@ export function ChatBubble() {
                 <p className="px-3 py-4 text-center text-xs text-muted-foreground">
                   Tidak ada percakapan aktif.
                 </p>
-              )}
-              {closedThreads.length > 0 && (
-                <div className="mt-2 border-t border-border pt-2">
-                  <p className="px-3 pb-1 text-[11px] font-semibold uppercase text-muted-foreground">
-                    Percakapan ditutup
-                  </p>
-                  {closedThreads.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setReopenId(t.id)}
-                      className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left opacity-70 hover:bg-muted hover:opacity-100"
-                    >
-                      <span className="truncate text-sm">{t.id}</span>
-                      <span className="shrink-0 text-xs text-primary">Buka lagi</span>
-                    </button>
-                  ))}
-                </div>
               )}
             </div>
           ) : (
