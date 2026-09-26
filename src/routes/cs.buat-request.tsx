@@ -144,24 +144,27 @@ function CreateRequestForm() {
 
   const set = (key: keyof typeof initial, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
-  // Setiap SKU punya QTY sendiri; Total QTY otomatis = jumlah semua QTY SKU.
-  const [skus, setSkus] = useState<{ sku: string; qty: string }[]>([{ sku: "", qty: "1" }]);
-  const syncSkus = (next: { sku: string; qty: string }[]) => {
+  // Setiap SKU punya QTY & ERP Code sendiri; Total QTY otomatis = jumlah semua QTY SKU.
+  const [skus, setSkus] = useState<{ sku: string; qty: string; erp: string }[]>([{ sku: "", qty: "1", erp: "" }]);
+  const syncSkus = (next: { sku: string; qty: string; erp: string }[]) => {
     setSkus(next);
     setForm((prev) => ({
       ...prev,
       sku: next.map((x) => x.sku.trim()).filter(Boolean).join(", "),
       qty: String(next.reduce((sum, x) => sum + (Number(x.qty) || 1), 0)),
+      erpCode: next.map((x) => x.erp.trim()).filter(Boolean).join(", "),
     }));
   };
   const setSkuAt = (i: number, v: string) =>
     syncSkus(skus.map((x, j) => (j === i ? { ...x, sku: v } : x)));
   const setQtyAt = (i: number, v: string) =>
     syncSkus(skus.map((x, j) => (j === i ? { ...x, qty: v } : x)));
-  const addSku = () => syncSkus([...skus, { sku: "", qty: "1" }]);
+  const setErpAt = (i: number, v: string) =>
+    syncSkus(skus.map((x, j) => (j === i ? { ...x, erp: v } : x)));
+  const addSku = () => syncSkus([...skus, { sku: "", qty: "1", erp: "" }]);
   const removeSku = (i: number) => {
     const next = skus.filter((_, j) => j !== i);
-    syncSkus(next.length ? next : [{ sku: "", qty: "1" }]);
+    syncSkus(next.length ? next : [{ sku: "", qty: "1", erp: "" }]);
   };
 
   const isManual = form.orderType === "Manual Order";
@@ -221,7 +224,7 @@ function CreateRequestForm() {
     const ticket = createRequest(payload);
     toast.success(`Request dibuat dengan nomor tiket ${ticket}`);
     setForm(initial);
-    syncSkus([{ sku: "", qty: "1" }]);
+    syncSkus([{ sku: "", qty: "1", erp: "" }]);
     navigate({ to: "/request/$ticket", params: { ticket } });
   };
 
