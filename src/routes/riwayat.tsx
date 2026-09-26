@@ -317,7 +317,7 @@ function RiwayatPage() {
             ) : (
               <DateGroups
                 items={mine}
-                getDate={(r) => r.createdAt}
+                getDate={(r) => workDateOf(r)}
                 countLabel="request"
                 renderTable={(rows) => (
                   <RequestTable rows={rows} actionLabel="Detail" showWorker />
