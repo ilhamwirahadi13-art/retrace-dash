@@ -110,5 +110,9 @@ export function buildMagpieWorkbook(rows: ReshipRequest[]): XLSX.WorkBook {
   ];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Mass Create Order Template");
-  XLSX.writeFile(wb, filename);
+  return wb;
+}
+
+export function downloadMagpieXlsx(rows: ReshipRequest[], filename: string) {
+  XLSX.writeFile(buildMagpieWorkbook(rows), filename);
 }
