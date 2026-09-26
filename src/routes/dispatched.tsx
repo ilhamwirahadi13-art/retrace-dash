@@ -111,6 +111,11 @@ function DispatchedPage() {
                            className="flex min-w-[18rem] items-center gap-2"
                           onSubmit={(e) => {
                             e.preventDefault();
+                            const pic = picName.trim();
+                            if (!pic) {
+                              toast.error("Isi Nama PIC terlebih dahulu sebelum mengerjakan");
+                              return;
+                            }
                             const scan = (scans[r.ticket] ?? "").trim();
                             if (!scan) {
                               toast.error("Scan atau masukkan nomor resi terlebih dahulu");
@@ -127,7 +132,7 @@ function DispatchedPage() {
                             submitDispatch({
                               ticket: r.ticket,
                               trackingNo: r.trackingNo ?? "",
-                              pic: actorName,
+                              pic,
                             });
                             updateStatus(r.ticket, "Dikirim", {
                               note: "Masuk ke tab Update JNE",
