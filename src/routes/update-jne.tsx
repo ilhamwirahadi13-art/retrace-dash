@@ -249,53 +249,6 @@ function UpdateJnePage() {
         <EntryCard key={entry.ticket} entry={entry} />
       ))}
 
-      {done.length > 0 && (
-        <section className="space-y-3">
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background p-4">
-            <p className="mr-auto text-sm font-medium">History Paket JNE</p>
-            <Button variant="outline" size="sm" onClick={downloadResults}>
-              <Download className="size-4" />
-              Unduh Hasil Scan
-            </Button>
-          </div>
-
-          {dateGroups.map(({ date, list }) => {
-            const isOpen = openDates.has(date);
-            return (
-              <div key={date} className="overflow-hidden rounded-xl border border-border bg-background">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-auto w-full justify-between rounded-none px-4 py-3 text-sm font-medium"
-                  onClick={() =>
-                    setOpenDates((prev) => {
-                      const next = new Set(prev);
-                      if (next.has(date)) next.delete(date);
-                      else next.add(date);
-                      return next;
-                    })
-                  }
-                >
-                  <span>{formatDate(date)}</span>
-                  <span className="inline-flex items-center gap-2 text-muted-foreground">
-                    {list.length} tiket
-                    {isOpen ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
-                  </span>
-                </Button>
-                {isOpen && (
-                  <div className="space-y-3 border-t border-border p-4">
-                    {list.map((entry) => (
-                      <EntryCard key={entry.ticket} entry={entry} />
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </section>
-      )}
-
       {entries.length === 0 && (
         <p className="rounded-xl border border-border bg-background p-8 text-center text-sm text-muted-foreground">
           Belum ada data yang dikirim dari FU Taskforce Dispatched.
