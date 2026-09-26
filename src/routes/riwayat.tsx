@@ -300,7 +300,13 @@ function RiwayatPage() {
           <MetricCards rows={mine} />
 
           <section className="space-y-3">
-            <h2 className="text-base font-semibold">Request Pengiriman Ulang yang Saya Buat</h2>
+            <h2 className="text-base font-semibold">
+              {position === "Dispatched"
+                ? "Request yang Saya Dispatch"
+                : position === "JNE"
+                  ? "Request yang Saya Update Resinya"
+                  : "Request Pengiriman Ulang yang Saya Buat"}
+            </h2>
             {mine.length === 0 ? (
               <p className="rounded-xl border border-border bg-background p-4 text-sm text-muted-foreground">
                 Belum ada request dari akun ini pada rentang tanggal ini.{" "}
