@@ -321,6 +321,113 @@ export function parseRequestsCsv(text: string): { rows: ParsedRequestRow[]; erro
   return { rows, errors };
 }
 
+type TaskForceRecapRow = {
+  id: string;
+  createdAt: string;
+  orderNo: string;
+  marketplace: string;
+  brand: string;
+  agentName: string;
+  caseCategory: string;
+  priority?: string | undefined;
+  sku?: string | undefined;
+  statusLabel: string;
+  orderStatus?: string | undefined;
+  adminName?: string | undefined;
+};
+
+/** Rekap Task Force Follow Up Case. */
+export function taskforceToCsv(rows: TaskForceRecapRow[]): string {
+  const headers = [
+    "No. Case",
+    "Tanggal",
+    "No. Order",
+    "Marketplace",
+    "Brand",
+    "Agent",
+    "Kategori",
+    "Priority",
+    "SKU",
+    "Status Case",
+    "Status Orderan",
+    "Admin",
+  ];
+  const lines = [headers.map(escape).join(";")];
+  for (const r of rows) {
+    lines.push(
+      [
+        r.id,
+        formatDateTime(r.createdAt),
+        r.orderNo,
+        r.marketplace,
+        r.brand,
+        r.agentName,
+        r.caseCategory,
+        r.priority ?? "Medium",
+        r.sku ?? "",
+        r.statusLabel,
+        r.orderStatus ?? "",
+        r.adminName ?? "",
+      ]
+        .map(escape)
+        .join(";"),
+    );
+  }
+  return "\uFEFF" + lines.join("\r\n");
+}
+
+type HeronRecapRow = {
+  id: string;
+  createdAt: string;
+  orderNo: string;
+  marketplace: string;
+  brand: string;
+  agentName: string;
+  priority?: string | undefined;
+  statusLabel: string;
+  heronLink?: string | undefined;
+  cctvName?: string | undefined;
+  adminName?: string | undefined;
+};
+
+/** Rekap Follow Up Case Heron & CCTV. */
+export function heronToCsv(rows: HeronRecapRow[]): string {
+  const headers = [
+    "No. Case",
+    "Tanggal",
+    "No. Order",
+    "Marketplace",
+    "Brand",
+    "Agent",
+    "Priority",
+    "Status Case",
+    "History Heron",
+    "Video CCTV",
+    "Admin",
+  ];
+  const lines = [headers.map(escape).join(";")];
+  for (const r of rows) {
+    lines.push(
+      [
+        r.id,
+        formatDateTime(r.createdAt),
+        r.orderNo,
+        r.marketplace,
+        r.brand,
+        r.agentName,
+        r.priority ?? "Medium",
+        r.statusLabel,
+        r.heronLink ?? "",
+        r.cctvName ?? "",
+        r.adminName ?? "",
+      ]
+        .map(escape)
+        .join(";"),
+    );
+  }
+  return "\uFEFF" + lines.join("\r\n");
+}
+
 export function downloadCsv(filename: string, content: string) {
   const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);

@@ -1,15 +1,18 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, BellRing, Plus, Wrench } from "lucide-react";
+import { ArrowLeft, BellRing, CheckCircle2, Clock, Download, Loader, Plus, Search } from "lucide-react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ProcessBadge } from "@/components/ProcessBadge";
 import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { PriorityBadge } from "@/components/PriorityBadge";
 import { sortByPriority } from "@/lib/types";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { formatDateTime } from "@/lib/format";
+import { downloadCsv, heronToCsv } from "@/lib/csv";
 import { useStore } from "@/lib/store";
 import { canViewCase } from "@/lib/access";
-import { heronStatusOf, useHeron } from "@/lib/heron";
+import { heronStatusLabel, heronStatusOf, useHeron } from "@/lib/heron";
 
 export const Route = createFileRoute("/heron/")({
   head: () => ({
@@ -34,14 +37,47 @@ function HeronList() {
   const { cases, acceptHeronCase } = useHeron();
   const { role, actorName, currentAccount } = useStore();
   const navigate = useNavigate();
+  const [q, setQ] = useState("");
   const showIncomingNotice = currentAccount?.position === "Admin Fulfillment";
-  const visible = sortByPriority(cases).filter((c) =>
-    canViewCase(
-      { createdByName: c.createdByName, handledBy: c.adminName },
-      { role, actorName, position: currentAccount?.position },
-    ),
+  const visible = useMemo(
+    () =>
+      sortByPriority(cases).filter((c) =>
+        canViewCase(
+          { createdByName: c.createdByName, handledBy: c.adminName },
+          { role, actorName, position: currentAccount?.position },
+        ),
+      ),
+    [cases, role, actorName, currentAccount?.position],
+  );
+  const filtered = useMemo(() => {
+    const key = q.trim().toLowerCase();
+    if (!key) return visible;
+    return visible.filter((c) =>
+      [c.orderNo, c.id].some((v) => v.toLowerCase().includes(key)),
+    );
+  }, [visible, q]);
+  const counts = useMemo(
+    () => ({
+      waiting: visible.filter((c) => heronStatusOf(c) === "waiting").length,
+      progress: visible.filter((c) => heronStatusOf(c) === "progress").length,
+      done: visible.filter((c) => heronStatusOf(c) === "done").length,
+    }),
+    [visible],
   );
   const incoming = visible.filter((c) => !c.adminName);
+
+  function downloadRekap() {
+    if (!filtered.length) {
+      toast.info("Tidak ada case untuk diunduh.");
+      return;
+    }
+    const rows = filtered.map((c) => ({
+      ...c,
+      statusLabel: heronStatusLabel(heronStatusOf(c)),
+      adminName: c.adminDisplayName || c.adminName,
+    }));
+    downloadCsv(`rekap-heron-cctv-${new Date().toISOString().slice(0, 10)}.csv`, heronToCsv(rows));
+  }
 
   return (
     <div className="space-y-5">
@@ -81,8 +117,56 @@ function HeronList() {
         </div>
       )}
 
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="rounded-lg border border-border bg-background p-3 sm:p-4">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <span className="grid size-7 shrink-0 place-items-center rounded-md bg-status-wait-soft text-status-wait">
+              <Clock className="size-4" />
+            </span>
+            Waiting
+          </div>
+          <p className="mt-2 text-2xl font-bold">{counts.waiting}</p>
+          <p className="text-[11px] text-muted-foreground">Belum diproses tim admin</p>
+        </div>
+        <div className="rounded-lg border border-border bg-background p-3 sm:p-4">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <span className="grid size-7 shrink-0 place-items-center rounded-md bg-status-process-soft text-status-process">
+              <Loader className="size-4" />
+            </span>
+            On Progress
+          </div>
+          <p className="mt-2 text-2xl font-bold">{counts.progress}</p>
+          <p className="text-[11px] text-muted-foreground">Sedang dikerjakan</p>
+        </div>
+        <div className="rounded-lg border border-border bg-background p-3 sm:p-4">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <span className="grid size-7 shrink-0 place-items-center rounded-md bg-status-done-soft text-status-done">
+              <CheckCircle2 className="size-4" />
+            </span>
+            Done
+          </div>
+          <p className="mt-2 text-2xl font-bold">{counts.done}</p>
+          <p className="text-[11px] text-muted-foreground">Sudah selesai</p>
+        </div>
+      </div>
+
       <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
-        <h2 className="text-base font-semibold">Daftar Case</h2>
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <h2 className="text-base font-semibold">Daftar Case</h2>
+          <Button variant="outline" size="sm" onClick={downloadRekap} className="w-full sm:w-auto">
+            <Download className="size-4" />
+            Unduh Rekap
+          </Button>
+        </div>
+        <div className="relative">
+          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            className="pl-9"
+            placeholder="Cari no order atau no case..."
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+        </div>
         <div className="overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
@@ -99,7 +183,7 @@ function HeronList() {
               </tr>
             </thead>
             <tbody>
-              {visible.map((c) => (
+              {filtered.map((c) => (
                 <tr key={c.id} className={`border-b border-border/60 last:border-0${showIncomingNotice && !c.adminName ? " bg-status-wait-soft/40" : ""}`}>
                   <td className="py-2.5 pr-3 font-medium">
                     <span className="inline-flex items-center gap-2">
@@ -142,7 +226,7 @@ function HeronList() {
                   </td>
                 </tr>
               ))}
-              {visible.length === 0 && (
+              {filtered.length === 0 && (
                 <tr>
                   <td colSpan={9} className="py-8 text-center text-sm text-muted-foreground">
                     Belum ada case.
