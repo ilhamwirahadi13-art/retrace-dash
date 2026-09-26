@@ -51,9 +51,9 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
 function HeronDetail() {
   const { id } = Route.useParams();
   const router = useRouter();
-  const { cases, hydrated, answerCase, sendHeronMessage, acceptHeronCase, deleteHeronCase, chatClosedAt } =
+  const { cases, hydrated, answerCase, sendHeronMessage, acceptHeronCase, deleteHeronCase } =
     useHeron();
-  const { role, actorName, currentAccount } = useStore();
+  const { role, actorName, currentAccount, chatClosedAt } = useStore();
   const item = cases.find((c) => c.id === id);
 
   const [link, setLink] = useState("");

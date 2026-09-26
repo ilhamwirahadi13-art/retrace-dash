@@ -56,9 +56,9 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
 function CaseDetail() {
   const { id } = Route.useParams();
   const router = useRouter();
-  const { cases, hydrated, answerCase, sendTfMessage, acceptTfCase, setTfProgress, deleteTfCase, chatClosedAt } =
+  const { cases, hydrated, answerCase, sendTfMessage, acceptTfCase, setTfProgress, deleteTfCase } =
     useTaskForce();
-  const { role, actorName, currentAccount } = useStore();
+  const { role, actorName, currentAccount, chatClosedAt } = useStore();
   const item = cases.find((c) => c.id === id);
 
   const [sku, setSku] = useState("");
