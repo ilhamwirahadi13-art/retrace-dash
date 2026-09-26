@@ -21,6 +21,15 @@ import { RequestFilters, applyFilters, emptyFilters } from "@/components/Request
 import { formatDate } from "@/lib/format";
 import { downloadCsv, requestsToRekapCsv } from "@/lib/csv";
 import { useStore } from "@/lib/store";
+import { SlaBadge } from "@/lib/sla";
+import { DateRangeFilter, dateRangeSuffix, emptyDateRange, inDateRange, type DateRange } from "@/components/DateRangeFilter";
+import type { ReshipRequest } from "@/lib/types";
+
+/** Waktu selesai = entri riwayat terakhir berstatus Selesai. */
+function reshipDoneAt(r: ReshipRequest): string | undefined {
+  const done = [...r.history].reverse().find((h) => h.status === "Selesai");
+  return done?.at;
+}
 
 export const Route = createFileRoute("/gudang")({
   head: () => ({
@@ -47,7 +56,10 @@ function WarehouseDashboard() {
   const showIncomingNotice = currentAccount?.position === "Admin Fulfillment";
   const incoming = requests.filter((r) => !r.acceptedAt);
   const [filters, setFilters] = useState(emptyFilters);
-  const rows = sortByPriority(applyFilters(requests, filters));
+  const [dateRange, setDateRange] = useState<DateRange>(emptyDateRange);
+  const rows = sortByPriority(applyFilters(requests, filters)).filter((r) =>
+    inDateRange(r.createdAt, dateRange),
+  );
 
   return (
     <div className="space-y-5">
@@ -90,7 +102,7 @@ function WarehouseDashboard() {
             size="sm"
             onClick={() => {
               downloadCsv(
-                `magpie-pengiriman-ulang-${new Date().toISOString().slice(0, 10)}.csv`,
+                `magpie-pengiriman-ulang-${new Date().toISOString().slice(0, 10)}${dateRangeSuffix(dateRange)}.csv`,
                 requestsToRekapCsv(rows),
               );
               toast.success(`${rows.length} case diunduh sebagai file Magpie.`);
@@ -101,6 +113,7 @@ function WarehouseDashboard() {
           </Button>
         </div>
         <RequestFilters value={filters} onChange={setFilters} />
+        <DateRangeFilter value={dateRange} onChange={setDateRange} />
 
         {role !== "gudang" && (
           <p className="rounded-md bg-brand-soft px-3 py-2 text-xs text-brand">
@@ -119,6 +132,7 @@ function WarehouseDashboard() {
                 <TableHead>Customer</TableHead>
                 <TableHead>Produk</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead>SLA</TableHead>
                 <TableHead>Penerimaan</TableHead>
                 <TableHead className="text-right">Aksi</TableHead>
               </TableRow>
@@ -126,7 +140,7 @@ function WarehouseDashboard() {
             <TableBody>
               {rows.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={8} className="py-10 text-center text-muted-foreground">
+                  <TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
                     Tidak ada request yang cocok dengan filter.
                   </TableCell>
                 </TableRow>
@@ -154,6 +168,9 @@ function WarehouseDashboard() {
                         <AcceptAdminDialog ticket={r.ticket} onAccept={(admin) => { acceptRequest(r.ticket, admin); navigate({ to: "/request/$ticket", params: { ticket: r.ticket } }); }} />
                       )}
                     </div>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    <SlaBadge createdAt={r.createdAt} doneAt={reshipDoneAt(r)} priority={r.priority} />
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     {r.acceptedAt ? (
