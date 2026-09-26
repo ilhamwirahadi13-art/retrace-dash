@@ -29,8 +29,10 @@ export const Route = createFileRoute("/dispatched")({
 });
 
 function DispatchedPage() {
-  const { requests, actorName, updateStatus, sendMessage } = useStore();
+  const { requests, actorName, updateStatus, sendMessage, currentAccount } = useStore();
   const { entryOf, submitDispatch } = useDispatchFlow();
+  // Admin Fulfillment hanya memantau — tidak bisa mengisi Dispatched.
+  const readOnly = currentAccount?.position === "Admin Fulfillment";
   // Hasil scan resi per tiket — dibandingkan dengan resi dari Tim Operasional.
   const [scans, setScans] = useState<Record<string, string>>({});
   // Nama PIC wajib diisi sebelum mengerjakan agar semua pengerjaan terekap.
@@ -60,6 +62,11 @@ function DispatchedPage() {
       <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="text-base font-semibold">Daftar Dispatched</h2>
+          {readOnly ? (
+            <p className="w-full rounded-md bg-muted/60 px-3 py-2 text-xs text-muted-foreground sm:w-auto">
+              Mode lihat saja — pengisian Dispatched hanya untuk akun Dispatched.
+            </p>
+          ) : (
           <div className="w-full sm:w-64">
             <label htmlFor="dispatched-pic" className="mb-1 block text-xs font-medium text-muted-foreground">
               Nama PIC (wajib sebelum mengerjakan)
@@ -72,6 +79,7 @@ function DispatchedPage() {
               className="h-9"
             />
           </div>
+          )}
         </div>
         <div className="overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[760px] text-sm">
@@ -106,6 +114,8 @@ function DispatchedPage() {
                         <span className="text-xs text-muted-foreground">
                           Terkirim ke Update JNE {formatDateTime(entry.submittedAt)}
                         </span>
+                      ) : readOnly ? (
+                        <span className="text-xs text-muted-foreground">Menunggu akun Dispatched</span>
                       ) : (
                         <form
                            className="flex min-w-[18rem] items-center gap-2"

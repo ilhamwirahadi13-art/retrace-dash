@@ -32,9 +32,11 @@ export const Route = createFileRoute("/update-jne")({
 });
 
 function EntryCard({ entry }: { entry: DispatchEntry }) {
-  const { requests, sendMessage } = useStore();
+  const { requests, sendMessage, currentAccount } = useStore();
   const { submitJne } = useDispatchFlow();
   const request = requests.find((r) => r.ticket === entry.ticket);
+  // Admin Fulfillment hanya memantau — tidak bisa mengisi Update JNE.
+  const readOnly = currentAccount?.position === "Admin Fulfillment";
 
   // Nama penerima otomatis terisi dari nama pembeli pada case, tetap bisa diubah manual.
   const [receiverName, setReceiverName] = useState(request?.customerName ?? "");
@@ -106,6 +108,25 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
             </Link>
           </p>
         </div>
+      ) : readOnly ? (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div>
+            <p className="text-xs text-muted-foreground">Nama Penerima Paket</p>
+            <p className="text-sm font-medium">{request?.customerName ?? "-"}</p>
+          </div>
+          <div className="sm:col-span-2">
+            <p className="text-xs text-muted-foreground">No. Resi Pengiriman Ulang</p>
+            <p className="text-lg font-bold tracking-wide text-brand break-all">
+              {request?.awb || entry.trackingNo}
+            </p>
+          </div>
+          <p className="text-xs text-muted-foreground sm:col-span-3">
+            Menunggu update dari akun JNE.{" "}
+            <Link to="/request/$ticket" params={{ ticket: entry.ticket }} className="text-brand underline">
+              Lihat request
+            </Link>
+          </p>
+        </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="space-y-1.5">
@@ -160,8 +181,10 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
 
 function UpdateJnePage() {
   const { entries, submitJne } = useDispatchFlow();
-  const { requests, sendMessage } = useStore();
+  const { requests, sendMessage, currentAccount } = useStore();
   const pending = entries.filter((e) => !e.jne);
+  // Admin Fulfillment hanya memantau — update massal disembunyikan.
+  const readOnly = currentAccount?.position === "Admin Fulfillment";
   // Nama PIC wajib untuk update massal agar semua baris terekap atas nama PIC-nya.
   const [bulkPic, setBulkPic] = useState("");
 
@@ -249,9 +272,11 @@ function UpdateJnePage() {
           <TabsTrigger value="manual" className="flex-1 sm:flex-none">
             Input Manual ({pending.length})
           </TabsTrigger>
-          <TabsTrigger value="massal" className="flex-1 sm:flex-none">
-            Update Massal
-          </TabsTrigger>
+          {!readOnly && (
+            <TabsTrigger value="massal" className="flex-1 sm:flex-none">
+              Update Massal
+            </TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="manual" className="space-y-4">
@@ -270,6 +295,7 @@ function UpdateJnePage() {
           )}
         </TabsContent>
 
+        {!readOnly && (
         <TabsContent value="massal">
           <section className="grid gap-3 rounded-lg border border-border bg-background p-4 sm:grid-cols-2 lg:flex lg:items-center">
             <p className="text-sm font-medium sm:col-span-2 lg:mr-auto lg:col-span-1">
@@ -312,6 +338,7 @@ function UpdateJnePage() {
         />
           </section>
         </TabsContent>
+        )}
       </Tabs>
     </div>
   );
