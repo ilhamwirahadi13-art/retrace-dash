@@ -202,6 +202,49 @@ function RiwayatPage() {
         toast.info("Tidak ada request untuk diunduh pada rentang ini.");
         return;
       }
+      // Dispatched & JNE: unduhan berisi detail pengerjaan mereka sendiri.
+      if (position === "JNE") {
+        const rows = [
+          ["No Tiket", "No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir", "Diupdate Oleh", "Waktu Update"],
+          ...mine.map((r) => {
+            const e = dispatchEntries.find((en) => en.ticket === r.ticket);
+            return [
+              r.ticket,
+              r.awb || e?.trackingNo || "",
+              e?.jne?.receiverName ?? "",
+              e?.jne?.newAwb ?? "",
+              e?.jne?.ongkir ?? "",
+              e?.jne?.by ?? "",
+              e?.jne ? formatDateTime(e.jne.at) : "",
+            ];
+          }),
+        ];
+        downloadCsv(
+          `history-paket-jne-${stamp}.csv`,
+          rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n"),
+        );
+        return;
+      }
+      if (position === "Dispatched") {
+        const rows = [
+          ["No Tiket", "No Resi Pengiriman Ulang", "PIC Dispatched", "Waktu Dispatch", "Status JNE"],
+          ...mine.map((r) => {
+            const e = dispatchEntries.find((en) => en.ticket === r.ticket);
+            return [
+              r.ticket,
+              r.awb || e?.trackingNo || "",
+              e?.pic ?? r.dispatchedBy ?? "",
+              e?.submittedAt ? formatDateTime(e.submittedAt) : "",
+              e?.jne ? "Sudah Update JNE" : "Menunggu Update JNE",
+            ];
+          }),
+        ];
+        downloadCsv(
+          `riwayat-dispatched-${stamp}.csv`,
+          rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n"),
+        );
+        return;
+      }
       downloadCsv(`riwayat-pengiriman-ulang-${stamp}.csv`, requestsToCsv(mine));
     } else if (tab === "task-force") {
       if (!myTf.length) {
@@ -304,7 +347,7 @@ function RiwayatPage() {
               {position === "Dispatched"
                 ? "Request yang Saya Dispatch"
                 : position === "JNE"
-                  ? "Request yang Saya Update Resinya"
+                  ? "History Paket JNE"
                   : "History Request Pengiriman Ulang"}
             </h2>
             {mine.length === 0 ? (
@@ -314,6 +357,98 @@ function RiwayatPage() {
                   Buat request
                 </Link>
               </p>
+            ) : position === "JNE" ? (
+              <DateGroups
+                items={mine}
+                getDate={(r) => workDateOf(r)}
+                countLabel="paket"
+                renderTable={(rows) => (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                          <th className="py-2 pr-4 font-medium">No Resi Pengiriman Ulang</th>
+                          <th className="py-2 pr-4 font-medium">Nama Penerima Paket</th>
+                          <th className="py-2 pr-4 font-medium">No Resi Terbaru</th>
+                          <th className="py-2 pr-4 font-medium">Ongkir</th>
+                          <th className="py-2 font-medium">Waktu Update</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((r) => {
+                          const e = dispatchEntries.find((en) => en.ticket === r.ticket);
+                          return (
+                            <tr key={r.ticket} className="border-b border-border/60 last:border-0">
+                              <td className="py-2 pr-4">
+                                <Link
+                                  to="/request/$ticket"
+                                  params={{ ticket: r.ticket }}
+                                  className="font-medium text-brand underline"
+                                >
+                                  {r.awb || e?.trackingNo || r.ticket}
+                                </Link>
+                              </td>
+                              <td className="py-2 pr-4">{e?.jne?.receiverName ?? "-"}</td>
+                              <td className="py-2 pr-4 font-semibold">{e?.jne?.newAwb ?? "-"}</td>
+                              <td className="py-2 pr-4">
+                                {e?.jne ? `Rp${e.jne.ongkir.toLocaleString("id-ID")}` : "-"}
+                              </td>
+                              <td className="py-2 text-muted-foreground">
+                                {e?.jne ? formatDateTime(e.jne.at) : "-"}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              />
+            ) : position === "Dispatched" ? (
+              <DateGroups
+                items={mine}
+                getDate={(r) => workDateOf(r)}
+                countLabel="request"
+                renderTable={(rows) => (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                          <th className="py-2 pr-4 font-medium">No Resi Pengiriman Ulang</th>
+                          <th className="py-2 pr-4 font-medium">PIC Dispatched</th>
+                          <th className="py-2 pr-4 font-medium">Waktu Dispatch</th>
+                          <th className="py-2 font-medium">Status JNE</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rows.map((r) => {
+                          const e = dispatchEntries.find((en) => en.ticket === r.ticket);
+                          return (
+                            <tr key={r.ticket} className="border-b border-border/60 last:border-0">
+                              <td className="py-2 pr-4">
+                                <Link
+                                  to="/request/$ticket"
+                                  params={{ ticket: r.ticket }}
+                                  className="font-medium text-brand underline"
+                                >
+                                  {r.awb || e?.trackingNo || r.ticket}
+                                </Link>
+                              </td>
+                              <td className="py-2 pr-4">{e?.pic ?? r.dispatchedBy ?? "-"}</td>
+                              <td className="py-2 pr-4 text-muted-foreground">
+                                {e?.submittedAt ? formatDateTime(e.submittedAt) : "-"}
+                              </td>
+                              <td className="py-2">
+                                {e?.jne ? "Sudah Update JNE" : "Menunggu Update JNE"}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              />
             ) : (
               <DateGroups
                 items={mine}
