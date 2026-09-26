@@ -10,7 +10,7 @@ import { LiveChat } from "@/components/LiveChat";
 import { DeleteCaseButton } from "@/components/DeleteCaseButton";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { useDispatch } from "@/lib/dispatch";
+import { useDispatchFlow } from "@/lib/dispatch";
 import { canViewCase, canWorkCase } from "@/lib/access";
 import { CaseLocked } from "@/components/CaseLocked";
 import { PackageCheck } from "lucide-react";
@@ -47,10 +47,10 @@ function Field({ label, value }: { label: string; value: string | number }) {
 function RequestDetail() {
   const { ticket } = Route.useParams();
   const { requests, role, acceptRequest, deleteRequest, actorName, currentAccount } = useStore();
-  const { entryOf } = useDispatch();
+  const { entryOf } = useDispatchFlow();
   const router = useRouter();
   const request = requests.find((r) => r.ticket === ticket);
-  const jneEntry = entryOf(ticket);
+  const jne = entryOf(ticket)?.jne;
 
 
   if (!request) {
