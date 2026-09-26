@@ -29,7 +29,7 @@ export const Route = createFileRoute("/dispatched")({
 });
 
 function DispatchedPage() {
-  const { requests, actorName, updateStatus } = useStore();
+  const { requests, actorName, updateStatus, sendMessage } = useStore();
   const { entryOf, submitDispatch } = useDispatchFlow();
   // Hasil scan resi per tiket — dibandingkan dengan resi dari Tim Operasional.
   const [scans, setScans] = useState<Record<string, string>>({});
@@ -137,6 +137,10 @@ function DispatchedPage() {
                             updateStatus(r.ticket, "Dikirim", {
                               note: "Masuk ke tab Update JNE",
                             });
+                            sendMessage(
+                              r.ticket,
+                              `Dispatched oleh PIC ${pic}: resi ${r.trackingNo} terverifikasi dan diteruskan ke Update JNE.`,
+                            );
                             toast.success(`${r.ticket} cocok — dikirim ke Update JNE`);
                           }}
                         >

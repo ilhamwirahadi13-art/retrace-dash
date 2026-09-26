@@ -31,7 +31,7 @@ export const Route = createFileRoute("/update-jne")({
 });
 
 function EntryCard({ entry }: { entry: DispatchEntry }) {
-  const { requests } = useStore();
+  const { requests, sendMessage } = useStore();
   const { submitJne } = useDispatchFlow();
   const request = requests.find((r) => r.ticket === entry.ticket);
 
@@ -63,6 +63,10 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
       ongkir: nominal,
       by: pic,
     });
+    sendMessage(
+      entry.ticket,
+      `Update JNE oleh PIC ${pic}: penerima ${receiver}, resi terbaru ${newAwb.trim()}, ongkir Rp${nominal.toLocaleString("id-ID")}.`,
+    );
     toast.success(`Update JNE ${entry.ticket} dikirim ke Customer Service`);
   };
 
@@ -155,7 +159,7 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
 
 function UpdateJnePage() {
   const { entries, submitJne } = useDispatchFlow();
-  const { requests } = useStore();
+  const { requests, sendMessage } = useStore();
   const pending = entries.filter((e) => !e.jne);
   // Nama PIC wajib untuk update massal agar semua baris terekap atas nama PIC-nya.
   const [bulkPic, setBulkPic] = useState("");
@@ -215,6 +219,10 @@ function UpdateJnePage() {
         continue;
       }
       submitJne(target.ticket, { receiverName, newAwb, ongkir, by: bulkPic.trim() });
+      sendMessage(
+        target.ticket,
+        `Update JNE oleh PIC ${bulkPic.trim()}: penerima ${receiverName}, resi terbaru ${newAwb}, ongkir Rp${ongkir.toLocaleString("id-ID")}.`,
+      );
       ok++;
     }
     if (ok) toast.success(`${ok} resi JNE berhasil diupdate`);
