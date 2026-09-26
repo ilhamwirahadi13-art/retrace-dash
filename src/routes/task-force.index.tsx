@@ -33,18 +33,58 @@ export const Route = createFileRoute("/task-force/")({
   component: TaskForceList,
 });
 
+function tfGroup(c: TfCase): "waiting" | "progress" | "done" {
+  if (c.status || c.progress === "Selesai") return "done";
+  if (c.adminName || c.progress === "Diterima" || c.progress === "Sedang Diproses") return "progress";
+  return "waiting";
+}
+
 function TaskForceList() {
   const { cases, acceptTfCase } = useTaskForce();
   const { role, actorName, currentAccount } = useStore();
   const navigate = useNavigate();
+  const [q, setQ] = useState("");
   const showIncomingNotice = currentAccount?.position === "Admin Fulfillment";
-  const visible = sortByPriority(cases).filter((c) =>
-    canViewCase(
-      { createdByName: c.createdByName, handledBy: c.adminName },
-      { role, actorName, position: currentAccount?.position },
-    ),
+  const visible = useMemo(
+    () =>
+      sortByPriority(cases).filter((c) =>
+        canViewCase(
+          { createdByName: c.createdByName, handledBy: c.adminName },
+          { role, actorName, position: currentAccount?.position },
+        ),
+      ),
+    [cases, role, actorName, currentAccount?.position],
+  );
+  const filtered = useMemo(() => {
+    const key = q.trim().toLowerCase();
+    if (!key) return visible;
+    return visible.filter((c) =>
+      [c.orderNo, c.sku ?? "", c.id].some((v) => v.toLowerCase().includes(key)),
+    );
+  }, [visible, q]);
+  const counts = useMemo(
+    () => ({
+      waiting: visible.filter((c) => tfGroup(c) === "waiting").length,
+      progress: visible.filter((c) => tfGroup(c) === "progress").length,
+      done: visible.filter((c) => tfGroup(c) === "done").length,
+    }),
+    [visible],
   );
   const incoming = visible.filter((c) => !c.adminName);
+
+  function downloadRekap() {
+    if (!filtered.length) {
+      toast.info("Tidak ada case untuk diunduh.");
+      return;
+    }
+    const rows = filtered.map((c) => ({
+      ...c,
+      statusLabel: tfStatusLabel(c.status ?? c.progress),
+      orderStatus: c.status === "Done" ? "Done Pengiriman" : c.status === "Cancel" ? "Cancel" : "",
+      adminName: c.adminDisplayName || c.adminName,
+    }));
+    downloadCsv(`rekap-task-force-${new Date().toISOString().slice(0, 10)}.csv`, taskforceToCsv(rows));
+  }
 
   return (
     <div className="space-y-5">
