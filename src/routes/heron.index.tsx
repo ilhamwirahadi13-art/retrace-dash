@@ -9,6 +9,7 @@ import { sortByPriority } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatDateTime } from "@/lib/format";
 import { downloadCsv, heronToCsv } from "@/lib/csv";
 import { useStore } from "@/lib/store";
@@ -16,6 +17,8 @@ import { canViewCase } from "@/lib/access";
 import { SlaBadge } from "@/lib/sla";
 import { DateRangeFilter, dateRangeSuffix, emptyDateRange, inDateRange, type DateRange } from "@/components/DateRangeFilter";
 import { heronStatusLabel, heronStatusOf, useHeron } from "@/lib/heron";
+
+type CaseStatusFilter = "all" | "waiting" | "progress" | "done";
 
 export const Route = createFileRoute("/heron/")({
   head: () => ({
@@ -43,6 +46,7 @@ function HeronList() {
   const { role, actorName, currentAccount } = useStore();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
+  const [statusFilter, setStatusFilter] = useState<CaseStatusFilter>("all");
   const [dateRange, setDateRange] = useState<DateRange>(emptyDateRange);
   const showIncomingNotice = currentAccount?.position === "Admin Fulfillment";
   const visible = useMemo(
@@ -59,10 +63,11 @@ function HeronList() {
     const key = q.trim().toLowerCase();
     return visible
       .filter((c) => inDateRange(c.createdAt, dateRange))
+      .filter((c) => statusFilter === "all" || heronStatusOf(c) === statusFilter)
       .filter((c) =>
         !key || [c.orderNo, c.id].some((v) => v.toLowerCase().includes(key)),
       );
-  }, [visible, q, dateRange]);
+  }, [visible, q, dateRange, statusFilter]);
   const counts = useMemo(
     () => ({
       waiting: visible.filter((c) => heronStatusOf(c) === "waiting").length,
@@ -125,7 +130,7 @@ function HeronList() {
       )}
 
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        <div className="rounded-lg border border-border bg-background p-3 sm:p-4">
+        <Button type="button" variant="ghost" aria-pressed={statusFilter === "waiting"} onClick={() => setStatusFilter("waiting")} className={`h-auto min-w-0 flex-col items-stretch rounded-lg border bg-background p-3 text-left hover:bg-background sm:p-4 ${statusFilter === "waiting" ? "border-brand ring-2 ring-brand/30" : "border-border hover:border-brand/50"}`}>
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <span className="grid size-7 shrink-0 place-items-center rounded-md bg-status-wait-soft text-status-wait">
               <Clock className="size-4" />
@@ -134,8 +139,8 @@ function HeronList() {
           </div>
           <p className="mt-2 text-2xl font-bold">{counts.waiting}</p>
           <p className="text-[11px] text-muted-foreground">Belum diproses tim admin</p>
-        </div>
-        <div className="rounded-lg border border-border bg-background p-3 sm:p-4">
+        </Button>
+        <Button type="button" variant="ghost" aria-pressed={statusFilter === "progress"} onClick={() => setStatusFilter("progress")} className={`h-auto min-w-0 flex-col items-stretch rounded-lg border bg-background p-3 text-left hover:bg-background sm:p-4 ${statusFilter === "progress" ? "border-brand ring-2 ring-brand/30" : "border-border hover:border-brand/50"}`}>
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <span className="grid size-7 shrink-0 place-items-center rounded-md bg-status-process-soft text-status-process">
               <Loader className="size-4" />
@@ -144,8 +149,8 @@ function HeronList() {
           </div>
           <p className="mt-2 text-2xl font-bold">{counts.progress}</p>
           <p className="text-[11px] text-muted-foreground">Sedang dikerjakan</p>
-        </div>
-        <div className="rounded-lg border border-border bg-background p-3 sm:p-4">
+        </Button>
+        <Button type="button" variant="ghost" aria-pressed={statusFilter === "done"} onClick={() => setStatusFilter("done")} className={`h-auto min-w-0 flex-col items-stretch rounded-lg border bg-background p-3 text-left hover:bg-background sm:p-4 ${statusFilter === "done" ? "border-brand ring-2 ring-brand/30" : "border-border hover:border-brand/50"}`}>
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <span className="grid size-7 shrink-0 place-items-center rounded-md bg-status-done-soft text-status-done">
               <CheckCircle2 className="size-4" />
@@ -154,7 +159,7 @@ function HeronList() {
           </div>
           <p className="mt-2 text-2xl font-bold">{counts.done}</p>
           <p className="text-[11px] text-muted-foreground">Sudah selesai</p>
-        </div>
+        </Button>
       </div>
 
       <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
@@ -165,14 +170,25 @@ function HeronList() {
             Unduh Rekap
           </Button>
         </div>
-        <div className="relative">
-          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            className="pl-9"
-            placeholder="Cari no order atau no case..."
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_180px]">
+          <div className="relative min-w-0">
+            <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              className="pl-9"
+              placeholder="Cari no order atau no case..."
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </div>
+          <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as CaseStatusFilter)}>
+            <SelectTrigger aria-label="Filter status" className="w-full"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Semua Status</SelectItem>
+              <SelectItem value="waiting">Waiting</SelectItem>
+              <SelectItem value="progress">On Progress</SelectItem>
+              <SelectItem value="done">Done</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <DateRangeFilter value={dateRange} onChange={setDateRange} />
         <div className="overflow-x-auto overscroll-x-contain rounded-lg border border-border">
