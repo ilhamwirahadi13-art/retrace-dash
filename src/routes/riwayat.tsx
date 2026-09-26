@@ -136,22 +136,38 @@ function RiwayatPage() {
     return true;
   };
 
+  // Akun operasional juga melihat case yang dikerjakannya, bukan hanya yang dibuat.
   const mine = requests
     .filter(
-      (r) => (currentAccount && r.createdBy === currentAccount.id) || r.createdByName === actorName,
+      (r) =>
+        (currentAccount && r.createdBy === currentAccount.id) ||
+        r.createdByName === actorName ||
+        r.acceptedBy === actorName ||
+        r.acceptedByDisplay === actorName ||
+        r.dispatchedBy === actorName,
     )
     .filter((r) => inRange(r.createdAt))
     .filter((r) => matchOrder(r.orderNo, r.poNumber, r.ticket))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   const myTf = tfCases
-    .filter((c) => c.createdByName === actorName)
+    .filter(
+      (c) =>
+        c.createdByName === actorName ||
+        c.adminName === actorName ||
+        c.adminDisplayName === actorName,
+    )
     .filter((c) => inRange(c.createdAt))
     .filter((c) => matchOrder(c.orderNo, c.id))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   const myHeron = heronCases
-    .filter((c) => c.createdByName === actorName)
+    .filter(
+      (c) =>
+        c.createdByName === actorName ||
+        c.adminName === actorName ||
+        c.adminDisplayName === actorName,
+    )
     .filter((c) => inRange(c.createdAt))
     .filter((c) => matchOrder(c.orderNo, c.id))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -278,7 +294,9 @@ function RiwayatPage() {
                 items={mine}
                 getDate={(r) => r.createdAt}
                 countLabel="request"
-                renderTable={(rows) => <RequestTable rows={rows} actionLabel="Detail" />}
+                renderTable={(rows) => (
+                  <RequestTable rows={rows} actionLabel="Detail" showWorker />
+                )}
               />
             )}
           </section>
@@ -312,6 +330,7 @@ function RiwayatPage() {
                         <th className="py-2 pr-4 font-medium">Brand</th>
                         <th className="py-2 pr-4 font-medium">Kategori</th>
                         <th className="py-2 pr-4 font-medium">Status</th>
+                        <th className="py-2 pr-4 font-medium">Dikerjakan Oleh</th>
                         <th className="py-2 font-medium">Dibuat</th>
                       </tr>
                     </thead>
@@ -332,6 +351,9 @@ function RiwayatPage() {
                           <td className="py-2 pr-4">{c.brand}</td>
                           <td className="py-2 pr-4">{c.caseCategory}</td>
                           <td className="py-2 pr-4">{c.status ?? "Menunggu Jawaban"}</td>
+                          <td className="py-2 pr-4">
+                            {c.adminDisplayName || c.adminName || "-"}
+                          </td>
                           <td className="py-2 text-muted-foreground">{formatDateTime(c.createdAt)}</td>
                         </tr>
                       ))}
@@ -369,6 +391,7 @@ function RiwayatPage() {
                         <th className="py-2 pr-4 font-medium">Marketplace</th>
                         <th className="py-2 pr-4 font-medium">Brand</th>
                         <th className="py-2 pr-4 font-medium">Status</th>
+                        <th className="py-2 pr-4 font-medium">Dikerjakan Oleh</th>
                         <th className="py-2 font-medium">Dibuat</th>
                       </tr>
                     </thead>
@@ -389,6 +412,9 @@ function RiwayatPage() {
                           <td className="py-2 pr-4">{c.brand}</td>
                           <td className="py-2 pr-4">
                             {c.answeredAt ? "Sudah Dijawab" : "Menunggu Jawaban"}
+                          </td>
+                          <td className="py-2 pr-4">
+                            {c.adminDisplayName || c.adminName || "-"}
                           </td>
                           <td className="py-2 text-muted-foreground">{formatDateTime(c.createdAt)}</td>
                         </tr>
