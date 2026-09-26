@@ -16,9 +16,11 @@ import type { ReshipRequest } from "@/lib/types";
 export function RequestTable({
   rows,
   actionLabel = "Lihat",
+  showWorker = false,
 }: {
   rows: ReshipRequest[];
   actionLabel?: string;
+  showWorker?: boolean;
 }) {
   return (
     <div>
@@ -46,10 +48,18 @@ export function RequestTable({
                 <dt className="text-muted-foreground">No. Pesanan</dt>
                 <dd className="truncate font-medium">{r.orderNo}</dd>
               </div>
-              <div className="col-span-2 min-w-0">
+              <div className="min-w-0">
                 <dt className="text-muted-foreground">Produk</dt>
                 <dd className="truncate font-medium">{r.product}</dd>
               </div>
+              {showWorker && (
+                <div className="min-w-0">
+                  <dt className="text-muted-foreground">Dikerjakan Oleh</dt>
+                  <dd className="truncate font-medium">
+                    {r.acceptedByDisplay || r.acceptedBy || r.dispatchedBy || "-"}
+                  </dd>
+                </div>
+              )}
             </dl>
             <Button asChild size="sm" variant="outline" className="mt-4 w-full">
               <Link to="/request/$ticket" params={{ ticket: r.ticket }}>
@@ -70,13 +80,14 @@ export function RequestTable({
             <TableHead>No. Pesanan</TableHead>
             <TableHead>Produk</TableHead>
             <TableHead>Status</TableHead>
+            {showWorker && <TableHead>Dikerjakan Oleh</TableHead>}
             <TableHead className="text-right">Aksi</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.length === 0 && (
             <TableRow>
-              <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
+              <TableCell colSpan={showWorker ? 8 : 7} className="py-10 text-center text-muted-foreground">
                 Tidak ada request yang cocok dengan filter.
               </TableCell>
             </TableRow>
@@ -91,6 +102,11 @@ export function RequestTable({
               <TableCell>
                 <StatusBadge status={r.status} />
               </TableCell>
+              {showWorker && (
+                <TableCell className="whitespace-nowrap">
+                  {r.acceptedByDisplay || r.acceptedBy || r.dispatchedBy || "-"}
+                </TableCell>
+              )}
               <TableCell className="text-right">
                 <Button asChild size="sm" variant="outline">
                   <Link to="/request/$ticket" params={{ ticket: r.ticket }}>
