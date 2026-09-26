@@ -215,6 +215,7 @@ function HeronDetail() {
             status={heronStatusOf(item)}
             className="px-3 py-1"
           />
+          <SlaBadge createdAt={item.createdAt} doneAt={item.answeredAt} priority={item.priority} />
           <DeleteCaseButton caseLabel={item.id} onDelete={() => deleteHeronCase(item.id)} />
         </div>
       </div>

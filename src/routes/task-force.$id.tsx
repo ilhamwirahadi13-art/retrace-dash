@@ -173,6 +173,7 @@ function CaseDetail() {
             status={item.progress ?? "Menunggu Diterima"}
             className="px-3 py-1"
           />
+          <SlaBadge createdAt={item.createdAt} doneAt={item.answeredAt} priority={item.priority} />
           {role === "gudang" && !item.adminName && (
             <AcceptAdminDialog
               ticket={item.id}
