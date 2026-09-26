@@ -15,6 +15,7 @@ import { makeTicketNo } from "./ticket";
 import {
   createAccount as createAccountFn,
   deleteAccount as deleteAccountFn,
+  resetAccountPassword as resetAccountPasswordFn,
   listAccounts as listAccountsFn,
 } from "./accounts.functions";
 
@@ -162,6 +163,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
     setAccounts((prev) => [account, ...prev.filter((a) => a.id !== account.id)]);
     return account;
+  }, []);
+
+  const resetAccountPassword = useCallback(async (id: string, password: string) => {
+    await resetAccountPasswordFn({ data: { id, password } });
   }, []);
 
   const removeAccount = useCallback(async (id: string) => {
@@ -493,6 +498,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       actorName,
       addAccount,
       removeAccount,
+      resetAccountPassword,
       setCurrentAccountId,
       signIn,
       refreshAccounts,
@@ -520,6 +526,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       actorName,
       addAccount,
       removeAccount,
+      resetAccountPassword,
       setCurrentAccountId,
       signIn,
       refreshAccounts,

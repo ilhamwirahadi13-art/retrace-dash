@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Trash2, UserPlus, CheckCircle2 } from "lucide-react";
+import { Trash2, UserPlus, CheckCircle2, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -139,6 +139,67 @@ function AccountForm() {
   );
 }
 
+function ResetPasswordRow({ accountId, accountName }: { accountId: string; accountName: string }) {
+  const { resetAccountPassword } = useStore();
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  async function submit() {
+    if (password.trim().length < 6) {
+      toast.error("Kata sandi minimal 6 karakter");
+      return;
+    }
+    setSaving(true);
+    try {
+      await resetAccountPassword(accountId, password.trim());
+      toast.success(`Kata sandi ${accountName} berhasil diperbarui`);
+      setOpen(false);
+      setPassword("");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal memperbarui kata sandi");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (!open) {
+    return (
+      <Button
+        size="icon"
+        variant="outline"
+        aria-label={`Reset kata sandi ${accountName}`}
+        onClick={() => setOpen(true)}
+      >
+        <KeyRound className="size-4" />
+      </Button>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <Input
+        type="password"
+        className="h-9 w-36 sm:w-44"
+        placeholder="Kata sandi baru"
+        value={password}
+        autoFocus
+        onChange={(e) => setPassword(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") void submit();
+          if (e.key === "Escape") setOpen(false);
+        }}
+      />
+      <Button size="sm" className="h-9" onClick={() => void submit()} disabled={saving}>
+        {saving ? "..." : "Simpan"}
+      </Button>
+      <Button size="sm" variant="ghost" className="h-9" onClick={() => setOpen(false)}>
+        Batal
+      </Button>
+    </div>
+  );
+}
+
 function AccountList() {
   const { accounts, currentAccount, removeAccount } = useStore();
 
@@ -165,6 +226,7 @@ function AccountList() {
                 </p>
               </div>
               <div className="flex items-center gap-2">
+                <ResetPasswordRow accountId={a.id} accountName={a.name} />
                 <Button
                   size="icon"
                   variant="outline"
