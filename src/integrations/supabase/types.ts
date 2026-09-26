@@ -107,6 +107,10 @@ export type Database = {
         Args: { p_email: string; p_password: string }
         Returns: Json
       }
+      app_account_reset_password: {
+        Args: { p_id: string; p_password: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
