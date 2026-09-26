@@ -130,7 +130,17 @@ export function ChatBubble() {
   }, [threads, role, chatReadAt]);
 
   const [botDismissed, setBotDismissed] = useState<string | null>(null);
-  const active = threadId ? (threads.find((t) => t.id === threadId) ?? null) : null;
+
+  // Di halaman detail case, chat terkunci ke case itu saja (tidak lintas akun/case lain).
+  const caseId = useMemo(() => {
+    const m = pathname.match(/^\/(request|task-force|heron)\/([^/]+)/);
+    return m ? decodeURIComponent(m[2]!) : null;
+  }, [pathname]);
+
+  const active = useMemo(() => {
+    if (caseId) return threads.find((t) => t.id === caseId) ?? null;
+    return threadId ? (threads.find((t) => t.id === threadId) ?? null) : null;
+  }, [caseId, threadId, threads]);
   const messages = active?.messages ?? [];
 
 
