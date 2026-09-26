@@ -10,17 +10,26 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { StatusBadge } from "@/components/StatusBadge";
+import { SlaBadge } from "@/lib/sla";
 import { formatDate } from "@/lib/format";
 import type { ReshipRequest } from "@/lib/types";
+
+/** Waktu selesai = entri riwayat terakhir berstatus Selesai. */
+function reshipDoneAt(r: ReshipRequest): string | undefined {
+  const done = [...r.history].reverse().find((h) => h.status === "Selesai");
+  return done?.at;
+}
 
 export function RequestTable({
   rows,
   actionLabel = "Lihat",
   showWorker = false,
+  showSla = false,
 }: {
   rows: ReshipRequest[];
   actionLabel?: string;
   showWorker?: boolean;
+  showSla?: boolean;
 }) {
   return (
     <div>
@@ -54,9 +63,17 @@ export function RequestTable({
               </div>
               {showWorker && (
                 <div className="min-w-0">
-                  <dt className="text-muted-foreground">Dikerjakan Oleh</dt>
+                  <dt className="text-muted-foreground">Assign to</dt>
                   <dd className="truncate font-medium">
                     {r.acceptedByDisplay || r.acceptedBy || r.dispatchedBy || "-"}
+                  </dd>
+                </div>
+              )}
+              {showSla && (
+                <div className="col-span-2">
+                  <dt className="text-muted-foreground">SLA Pengerjaan</dt>
+                  <dd className="mt-0.5">
+                    <SlaBadge createdAt={r.createdAt} doneAt={reshipDoneAt(r)} priority={r.priority} />
                   </dd>
                 </div>
               )}
@@ -81,13 +98,14 @@ export function RequestTable({
             <TableHead>Produk</TableHead>
             <TableHead>Status Case</TableHead>
             {showWorker && <TableHead>Assign to</TableHead>}
+            {showSla && <TableHead>SLA Pengerjaan</TableHead>}
             <TableHead className="text-right">Aksi</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.length === 0 && (
             <TableRow>
-              <TableCell colSpan={showWorker ? 8 : 7} className="py-10 text-center text-muted-foreground">
+              <TableCell colSpan={1 + 4 + (showWorker ? 1 : 0) + (showSla ? 1 : 0) + 1} className="py-10 text-center text-muted-foreground">
                 Tidak ada request yang cocok dengan filter.
               </TableCell>
             </TableRow>
@@ -105,6 +123,11 @@ export function RequestTable({
               {showWorker && (
                 <TableCell className="whitespace-nowrap">
                   {r.acceptedByDisplay || r.acceptedBy || r.dispatchedBy || "-"}
+                </TableCell>
+              )}
+              {showSla && (
+                <TableCell className="whitespace-nowrap">
+                  <SlaBadge createdAt={r.createdAt} doneAt={reshipDoneAt(r)} priority={r.priority} />
                 </TableCell>
               )}
               <TableCell className="text-right">
