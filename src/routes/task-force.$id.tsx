@@ -56,7 +56,7 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
 function CaseDetail() {
   const { id } = Route.useParams();
   const router = useRouter();
-  const { cases, hydrated, answerCase, sendTfMessage, acceptTfCase, setTfProgress, deleteTfCase } =
+  const { cases, hydrated, answerCase, sendTfMessage, acceptTfCase, setTfProgress, deleteTfCase, chatClosedAt } =
     useTaskForce();
   const { role, actorName, currentAccount } = useStore();
   const item = cases.find((c) => c.id === id);
@@ -324,23 +324,30 @@ function CaseDetail() {
           <div ref={endRef} />
         </div>
 
-        <div className="flex items-center gap-2 border-t border-border px-3 py-3">
-          <Input
-            value={text}
-            placeholder="Tulis pesan..."
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                submitChat();
-              }
-            }}
-          />
-          <Button onClick={submitChat} disabled={!text.trim()}>
-            <Send className="size-4" />
-            Kirim
-          </Button>
-        </div>
+        {chatClosedAt[item.id] ? (
+          <div className="border-t border-border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">
+            Percakapan ini sudah ditutup. Klik <span className="font-semibold text-foreground">Buka Lagi</span>{" "}
+            di atas untuk bisa mengirim pesan kembali.
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 border-t border-border px-3 py-3">
+            <Input
+              value={text}
+              placeholder="Tulis pesan..."
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  submitChat();
+                }
+              }}
+            />
+            <Button onClick={submitChat} disabled={!text.trim()}>
+              <Send className="size-4" />
+              Kirim
+            </Button>
+          </div>
+        )}
       </section>
     </div>
   );
