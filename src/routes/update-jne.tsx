@@ -239,6 +239,13 @@ function UpdateJnePage() {
         <p className="text-sm font-medium sm:col-span-2 lg:mr-auto lg:col-span-1">
           Update massal resi ({pending.length} tiket belum selesai)
         </p>
+        <Input
+          value={bulkPic}
+          onChange={(e) => setBulkPic(e.target.value)}
+          placeholder="Nama PIC (wajib)"
+          className="h-11 w-full lg:w-48"
+          aria-label="Nama PIC update massal"
+        />
         <Button variant="outline" size="sm" className="h-11 w-full lg:w-auto" onClick={downloadTemplate}>
           <Download className="size-4" />
           Unduh Template
@@ -257,7 +264,13 @@ function UpdateJnePage() {
           className="hidden"
           onChange={(e) => {
             const f = e.target.files?.[0];
-            if (f) void upload(f);
+            if (f) {
+              if (!bulkPic.trim()) {
+                toast.error("Isi Nama PIC terlebih dahulu sebelum upload massal");
+              } else {
+                void upload(f);
+              }
+            }
             e.target.value = "";
           }}
         />
