@@ -272,9 +272,11 @@ function UpdateJnePage() {
           <TabsTrigger value="manual" className="flex-1 sm:flex-none">
             Input Manual ({pending.length})
           </TabsTrigger>
-          <TabsTrigger value="massal" className="flex-1 sm:flex-none">
-            Update Massal
-          </TabsTrigger>
+          {!readOnly && (
+            <TabsTrigger value="massal" className="flex-1 sm:flex-none">
+              Update Massal
+            </TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="manual" className="space-y-4">
@@ -293,6 +295,7 @@ function UpdateJnePage() {
           )}
         </TabsContent>
 
+        {!readOnly && (
         <TabsContent value="massal">
           <section className="grid gap-3 rounded-lg border border-border bg-background p-4 sm:grid-cols-2 lg:flex lg:items-center">
             <p className="text-sm font-medium sm:col-span-2 lg:mr-auto lg:col-span-1">
