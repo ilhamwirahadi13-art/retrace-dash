@@ -69,7 +69,7 @@ export function requestsToCsv(rows: ReshipRequest[]): string {
         r.status,
         r.trackingNo ?? "",
         r.issueReason ?? "",
-        r.priority ?? "Medium",
+        r.priority === "Urgent" ? "URGENT" : (r.priority ?? "Medium"),
       ]
         .map(escape)
         .join(";"),
@@ -128,7 +128,7 @@ export function requestsToRekapCsv(rows: ReshipRequest[]): string {
         r.budgetType ?? "",
         r.budgetCode ?? "",
         "",
-        r.priority ?? "Medium",
+        r.priority === "Urgent" ? "URGENT" : (r.priority ?? "Medium"),
       ]
         .map(escape)
         .join(";"),
@@ -368,12 +368,12 @@ export function taskforceToCsv(rows: TaskForceRecapRow[]): string {
         r.brand,
         r.agentName,
         r.caseCategory,
-        r.priority ?? "Medium",
+        r.priority === "Urgent" ? "URGENT" : (r.priority ?? "Medium"),
         r.sku ?? "",
         r.statusLabel,
         r.orderStatus ?? "",
         r.adminName ?? "",
-        r.priority ?? "Medium",
+        r.priority === "Urgent" ? "URGENT" : (r.priority ?? "Medium"),
       ]
         .map(escape)
         .join(";"),
@@ -422,12 +422,12 @@ export function heronToCsv(rows: HeronRecapRow[]): string {
         r.marketplace,
         r.brand,
         r.agentName,
-        r.priority ?? "Medium",
+        r.priority === "Urgent" ? "URGENT" : (r.priority ?? "Medium"),
         r.statusLabel,
         r.heronLink ?? "",
         r.cctvName ?? "",
         r.adminName ?? "",
-        r.priority ?? "Medium",
+        r.priority === "Urgent" ? "URGENT" : (r.priority ?? "Medium"),
       ]
         .map(escape)
         .join(";"),
