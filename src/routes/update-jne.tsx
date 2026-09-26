@@ -39,8 +39,14 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
   const [receiverName, setReceiverName] = useState(request?.customerName ?? "");
   const [newAwb, setNewAwb] = useState("");
   const [ongkir, setOngkir] = useState("");
+  const [picName, setPicName] = useState("");
 
   const submit = () => {
+    const pic = picName.trim();
+    if (!pic) {
+      toast.error("Isi Nama PIC terlebih dahulu sebelum mengerjakan");
+      return;
+    }
     const receiver = receiverName.trim() || request?.customerName?.trim() || "";
     if (!receiver || !newAwb.trim() || !ongkir.trim()) {
       toast.error("Nama penerima, no. resi terbaru, dan ongkir wajib diisi");
@@ -55,6 +61,7 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
       receiverName: receiver,
       newAwb: newAwb.trim(),
       ongkir: nominal,
+      by: pic,
     });
     toast.success(`Update JNE ${entry.ticket} dikirim ke Customer Service`);
   };
@@ -96,6 +103,15 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-3">
+          <div className="space-y-1.5">
+            <Label htmlFor={`pic-${entry.ticket}`}>Nama PIC (wajib)</Label>
+            <Input
+              id={`pic-${entry.ticket}`}
+              value={picName}
+              onChange={(e) => setPicName(e.target.value)}
+              placeholder="Ketik nama PIC"
+            />
+          </div>
           <div className="space-y-1.5">
             <Label htmlFor={`receiver-${entry.ticket}`}>Nama Penerima Paket</Label>
             <Input
