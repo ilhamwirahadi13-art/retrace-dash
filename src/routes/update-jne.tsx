@@ -32,9 +32,11 @@ export const Route = createFileRoute("/update-jne")({
 });
 
 function EntryCard({ entry }: { entry: DispatchEntry }) {
-  const { requests, sendMessage } = useStore();
+  const { requests, sendMessage, currentAccount } = useStore();
   const { submitJne } = useDispatchFlow();
   const request = requests.find((r) => r.ticket === entry.ticket);
+  // Admin Fulfillment hanya memantau — tidak bisa mengisi Update JNE.
+  const readOnly = currentAccount?.position === "Admin Fulfillment";
 
   // Nama penerima otomatis terisi dari nama pembeli pada case, tetap bisa diubah manual.
   const [receiverName, setReceiverName] = useState(request?.customerName ?? "");
@@ -101,6 +103,25 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
           </div>
           <p className="text-xs text-muted-foreground sm:col-span-3">
             Dikirim ke Customer Service {formatDateTime(entry.jne.at)} oleh {entry.jne.by}.{" "}
+            <Link to="/request/$ticket" params={{ ticket: entry.ticket }} className="text-brand underline">
+              Lihat request
+            </Link>
+          </p>
+        </div>
+      ) : readOnly ? (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div>
+            <p className="text-xs text-muted-foreground">Nama Penerima Paket</p>
+            <p className="text-sm font-medium">{request?.customerName ?? "-"}</p>
+          </div>
+          <div className="sm:col-span-2">
+            <p className="text-xs text-muted-foreground">No. Resi Pengiriman Ulang</p>
+            <p className="text-lg font-bold tracking-wide text-brand break-all">
+              {request?.awb || entry.trackingNo}
+            </p>
+          </div>
+          <p className="text-xs text-muted-foreground sm:col-span-3">
+            Menunggu update dari akun JNE.{" "}
             <Link to="/request/$ticket" params={{ ticket: entry.ticket }} className="text-brand underline">
               Lihat request
             </Link>
