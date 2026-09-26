@@ -96,6 +96,7 @@ const REKAP_HEADERS = [
   "Tipe Budget (isi apabila Manual Order)",
   "Kode Budget (isi apabila Manual Order)",
   "Tipe B2B (isi apabila B2B Order)",
+  "Urgent",
 ];
 
 /** Rekap Magpie — 19 kolom sesuai template upload Magpie. */
@@ -125,6 +126,7 @@ export function requestsToRekapCsv(rows: ReshipRequest[]): string {
         r.budgetType ?? "",
         r.budgetCode ?? "",
         "",
+        r.priority ?? "Medium",
       ]
         .map(escape)
         .join(";"),
