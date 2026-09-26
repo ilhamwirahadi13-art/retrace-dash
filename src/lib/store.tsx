@@ -164,6 +164,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return account;
   }, []);
 
+  const resetAccountPassword = useCallback(async (id: string, password: string) => {
+    await resetAccountPasswordFn({ data: { id, password } });
+  }, []);
+
   const removeAccount = useCallback(async (id: string) => {
     await deleteAccountFn({ data: { id } });
     setAccounts((prev) => prev.filter((a) => a.id !== id));
