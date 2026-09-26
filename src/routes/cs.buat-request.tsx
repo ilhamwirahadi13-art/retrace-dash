@@ -503,18 +503,6 @@ function CreateRequestForm() {
               />
               {err("erpCode")}
             </div>
-            <div>
-              <Label htmlFor="qty">Total QTY (otomatis)</Label>
-              <Input
-                id="qty"
-                className="mt-1.5 font-medium"
-                value={form.qty}
-                readOnly
-              />
-              <p className="mt-1 text-xs text-muted-foreground">
-                Jumlah QTY semua SKU yang ditambahkan
-              </p>
-            </div>
           </div>
         </div>
 

@@ -148,7 +148,12 @@ function WarehouseDashboard() {
                   <TableCell className="whitespace-nowrap">{r.customerName}</TableCell>
                   <TableCell className="whitespace-nowrap">{r.product}</TableCell>
                   <TableCell>
-                    <StatusBadge status={r.status} />
+                    <div className="flex items-center gap-2">
+                      <StatusBadge status={r.status} />
+                      {!r.acceptedAt && role === "gudang" && (
+                        <AcceptAdminDialog ticket={r.ticket} onAccept={(admin) => { acceptRequest(r.ticket, admin); navigate({ to: "/request/$ticket", params: { ticket: r.ticket } }); }} />
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     {r.acceptedAt ? (
@@ -163,7 +168,6 @@ function WarehouseDashboard() {
                     <div className="flex justify-end gap-2">
                       {!r.acceptedAt && role === "gudang" ? (
                         <>
-                          <AcceptAdminDialog ticket={r.ticket} onAccept={(admin) => { acceptRequest(r.ticket, admin); navigate({ to: "/request/$ticket", params: { ticket: r.ticket } }); }} />
                           <Button size="sm" variant="outline" disabled title="Kerjakan dulu untuk membuka detail">
                             Detail
                           </Button>

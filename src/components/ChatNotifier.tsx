@@ -63,28 +63,34 @@ export function ChatNotifier() {
     if (!isAdminFulfillment) return;
     const first = seenRequests.current === null;
     if (!seenRequests.current) seenRequests.current = new Set<string>();
-    const fresh: { ticket: string; customerName: string }[] = [];
-    for (const r of requests) {
-      if (seenRequests.current.has(r.ticket)) continue;
-      seenRequests.current.add(r.ticket);
+    const fresh: { ticket: string; customerName: string; href: string; label: string }[] = [];
+    const push = (key: string, pending: boolean, item: { ticket: string; customerName: string; href: string; label: string }) => {
+      if (seenRequests.current!.has(key)) return;
+      seenRequests.current!.add(key);
       // Saat pertama muat: tampilkan semua yang belum diterima; setelah itu hanya yang baru.
-      if (first ? !r.acceptedAt : true) fresh.push({ ticket: r.ticket, customerName: r.customerName });
-    }
+      if (first ? pending : true) fresh.push(item);
+    };
+    for (const r of requests)
+      push(`pu:${r.ticket}`, !r.acceptedAt, { ticket: r.ticket, customerName: `Pembeli: ${r.customerName}`, href: `/request/${r.ticket}`, label: "Pengiriman Ulang" });
+    for (const c of tfCases)
+      push(`tf:${c.id}`, !c.adminName, { ticket: c.id, customerName: `No Order: ${c.orderNo}`, href: `/task-force/${c.id}`, label: "Task Force" });
+    for (const c of heronCases)
+      push(`he:${c.id}`, !c.adminName, { ticket: c.id, customerName: `No Order: ${c.orderNo}`, href: `/heron/${c.id}`, label: "Heron & CCTV" });
     if (fresh.length === 0) return;
     playBeep();
     for (const r of fresh) {
-      toast.warning(`Request baru masuk: ${r.ticket}`, {
-        description: `Pembeli: ${r.customerName}. Segera terima dan proses.`,
+      toast.warning(`Case baru masuk (${r.label}): ${r.ticket}`, {
+        description: `${r.customerName}. Segera terima dan proses.`,
         duration: 10000,
         action: {
           label: "Lihat Request",
           onClick: () => {
-            window.location.href = `/request/${r.ticket}`;
+            window.location.href = r.href;
           },
         },
       });
     }
-  }, [requests, isAdminFulfillment, active]);
+  }, [requests, tfCases, heronCases, isAdminFulfillment, active]);
 
   useEffect(() => {
     if (!active) return;
