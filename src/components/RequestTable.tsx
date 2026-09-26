@@ -86,12 +86,20 @@ export function RequestTable({
                 </div>
               )}
             </dl>
-            <Button asChild size="sm" variant="outline" className="mt-4 w-full">
-              <Link to="/request/$ticket" params={{ ticket: r.ticket }}>
-                <Eye className="size-4" />
-                {actionLabel}
-              </Link>
-            </Button>
+            <div className="mt-4 flex gap-2">
+              {showMagpie && (
+                <Button size="sm" variant="outline" className="flex-1" onClick={() => downloadMagpie(r)}>
+                  <Download className="size-4" />
+                  Unduh Magpie
+                </Button>
+              )}
+              <Button asChild size="sm" variant="outline" className={showMagpie ? "flex-1" : "w-full"}>
+                <Link to="/request/$ticket" params={{ ticket: r.ticket }}>
+                  <Eye className="size-4" />
+                  {actionLabel}
+                </Link>
+              </Button>
+            </div>
           </article>
         ))}
       </div>
@@ -139,12 +147,20 @@ export function RequestTable({
                 </TableCell>
               )}
               <TableCell className="text-right">
-                <Button asChild size="sm" variant="outline">
-                  <Link to="/request/$ticket" params={{ ticket: r.ticket }}>
-                    <Eye className="size-4" />
-                    {actionLabel}
-                  </Link>
-                </Button>
+                <div className="flex justify-end gap-2">
+                  {showMagpie && (
+                    <Button size="sm" variant="outline" onClick={() => downloadMagpie(r)}>
+                      <Download className="size-4" />
+                      Unduh Magpie
+                    </Button>
+                  )}
+                  <Button asChild size="sm" variant="outline">
+                    <Link to="/request/$ticket" params={{ ticket: r.ticket }}>
+                      <Eye className="size-4" />
+                      {actionLabel}
+                    </Link>
+                  </Button>
+                </div>
               </TableCell>
             </TableRow>
           ))}
