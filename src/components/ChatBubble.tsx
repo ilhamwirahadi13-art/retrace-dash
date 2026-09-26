@@ -131,13 +131,7 @@ export function ChatBubble() {
   const active = threadId ? (threads.find((t) => t.id === threadId) ?? null) : null;
   const messages = active?.messages ?? [];
 
-  // Bot bertanya 5 menit setelah case berstatus Done.
-  const askBot = useMemo(() => {
-    if (!active?.doneAt) return false;
-    const due = new Date(active.doneAt).getTime() + BOT_DELAY_MS;
-    const snooze = snoozed[active.id] ?? 0;
-    return now >= Math.max(due, snooze);
-  }, [active, now, snoozed]);
+
 
 
   useEffect(() => {
@@ -159,10 +153,10 @@ export function ChatBubble() {
     if (threadId && chatClosedAt[threadId]) setThreadId(null);
   }, [threadId, chatClosedAt]);
 
-  // Balon chat hanya muncul kalau sudah ada percakapan di modul ini.
+  // Balon chat hanya muncul kalau sudah ada percakapan aktif di modul ini.
   // Live chat tidak muncul sebelum login.
   if (!currentAccount) return null;
-  if (pathname === "/" || (threads.length === 0 && closedThreads.length === 0)) return null;
+  if (pathname === "/" || threads.length === 0) return null;
 
   function confirmCloseChat() {
     if (!active) return;
