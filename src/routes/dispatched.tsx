@@ -79,6 +79,7 @@ function DispatchedPage() {
               className="h-9"
             />
           </div>
+          )}
         </div>
         <div className="overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[760px] text-sm">
@@ -113,6 +114,8 @@ function DispatchedPage() {
                         <span className="text-xs text-muted-foreground">
                           Terkirim ke Update JNE {formatDateTime(entry.submittedAt)}
                         </span>
+                      ) : readOnly ? (
+                        <span className="text-xs text-muted-foreground">Menunggu akun Dispatched</span>
                       ) : (
                         <form
                            className="flex min-w-[18rem] items-center gap-2"
