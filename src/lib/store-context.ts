@@ -69,6 +69,8 @@ export type StoreValue = {
   gudangSeenAt: string | null;
   markGudangSeen: () => void;
   accounts: Account[];
+  // True setelah daftar akun pertama selesai dimuat dari server (untuk guard login saat refresh).
+  accountsLoaded: boolean;
   currentAccount: Account | null;
   actorName: string;
   addAccount: (input: NewAccountInput) => Promise<Account>;

@@ -56,9 +56,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) setRequests(JSON.parse(raw) as ReshipRequest[]);
-      // Sesi tidak dipulihkan otomatis: pengguna wajib login setiap membuka
-      // aplikasi, supaya live chat & case tidak bisa dibuka sebelum login.
-      localStorage.removeItem(CURRENT_ACCOUNT_KEY);
+      // Pulihkan sesi akun yang tersimpan supaya refresh halaman tidak
+      // mengeluarkan pengguna — tetap stay di akun yang sama.
+      const rawAcc = localStorage.getItem(CURRENT_ACCOUNT_KEY);
+      if (rawAcc) {
+        const acc = JSON.parse(rawAcc) as { id?: string };
+        if (acc?.id) setCurrentAccountId(acc.id);
+      }
       const rawRead = localStorage.getItem(CHAT_READ_KEY);
       if (rawRead) setReadMap(JSON.parse(rawRead) as Record<string, string>);
       const rawClosed = localStorage.getItem(CHAT_CLOSED_KEY);
@@ -70,6 +74,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setHydrated(true);
   }, []);
 
+  const [accountsLoaded, setAccountsLoaded] = useState(false);
+
   const refreshAccounts = useCallback(async () => {
     try {
       const list = await listAccountsFn();
@@ -79,6 +85,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       });
     } catch {
       /* offline / gagal ambil daftar akun */
+    } finally {
+      setAccountsLoaded(true);
     }
   }, [currentAccountId]);
 
@@ -497,6 +505,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       gudangSeenAt,
       markGudangSeen,
       accounts,
+      accountsLoaded,
       currentAccount,
       actorName,
       addAccount,
@@ -525,6 +534,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       gudangSeenAt,
       markGudangSeen,
       accounts,
+      accountsLoaded,
       currentAccount,
       actorName,
       addAccount,

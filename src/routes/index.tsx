@@ -151,11 +151,13 @@ const ACCENT_STYLES: Record<
 
 function HomePage() {
   const [query, setQuery] = useState("");
-  const { accounts, currentAccount, setCurrentAccountId } = useStore();
+  const { accounts, accountsLoaded, currentAccount, setCurrentAccountId } = useStore();
   const q = query.trim().toLowerCase();
 
-  // Belum login -> tampilan awal adalah halaman masuk email & password.
+  // Tunggu daftar akun termuat dulu supaya sesi hasil refresh tidak
+  // dilempar ke login sebelum akunnya ketemu.
   if (!currentAccount) {
+    if (!accountsLoaded) return null;
     return <Navigate to="/login" />;
   }
 
