@@ -136,22 +136,38 @@ function RiwayatPage() {
     return true;
   };
 
+  // Akun operasional juga melihat case yang dikerjakannya, bukan hanya yang dibuat.
   const mine = requests
     .filter(
-      (r) => (currentAccount && r.createdBy === currentAccount.id) || r.createdByName === actorName,
+      (r) =>
+        (currentAccount && r.createdBy === currentAccount.id) ||
+        r.createdByName === actorName ||
+        r.acceptedBy === actorName ||
+        r.acceptedByDisplay === actorName ||
+        r.dispatchedBy === actorName,
     )
     .filter((r) => inRange(r.createdAt))
     .filter((r) => matchOrder(r.orderNo, r.poNumber, r.ticket))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   const myTf = tfCases
-    .filter((c) => c.createdByName === actorName)
+    .filter(
+      (c) =>
+        c.createdByName === actorName ||
+        c.adminName === actorName ||
+        c.adminDisplayName === actorName,
+    )
     .filter((c) => inRange(c.createdAt))
     .filter((c) => matchOrder(c.orderNo, c.id))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   const myHeron = heronCases
-    .filter((c) => c.createdByName === actorName)
+    .filter(
+      (c) =>
+        c.createdByName === actorName ||
+        c.adminName === actorName ||
+        c.adminDisplayName === actorName,
+    )
     .filter((c) => inRange(c.createdAt))
     .filter((c) => matchOrder(c.orderNo, c.id))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
