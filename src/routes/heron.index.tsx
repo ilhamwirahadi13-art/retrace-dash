@@ -183,7 +183,7 @@ function HeronList() {
               </tr>
             </thead>
             <tbody>
-              {visible.map((c) => (
+              {filtered.map((c) => (
                 <tr key={c.id} className={`border-b border-border/60 last:border-0${showIncomingNotice && !c.adminName ? " bg-status-wait-soft/40" : ""}`}>
                   <td className="py-2.5 pr-3 font-medium">
                     <span className="inline-flex items-center gap-2">
@@ -226,7 +226,7 @@ function HeronList() {
                   </td>
                 </tr>
               ))}
-              {visible.length === 0 && (
+              {filtered.length === 0 && (
                 <tr>
                   <td colSpan={9} className="py-8 text-center text-sm text-muted-foreground">
                     Belum ada case.
