@@ -30,6 +30,7 @@ const HEADERS = [
   "No. Resi Baru",
   "Kendala",
   "Urgent",
+  "Dikerjakan Oleh",
 ];
 
 function escape(value: string | number): string {
@@ -70,6 +71,7 @@ export function requestsToCsv(rows: ReshipRequest[]): string {
         r.trackingNo ?? "",
         r.issueReason ?? "",
         r.priority === "Urgent" ? "URGENT" : (r.priority ?? "Medium"),
+        r.acceptedByDisplay || r.acceptedBy || r.dispatchedBy || "",
       ]
         .map(escape)
         .join(";"),

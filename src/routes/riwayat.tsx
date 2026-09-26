@@ -278,7 +278,9 @@ function RiwayatPage() {
                 items={mine}
                 getDate={(r) => r.createdAt}
                 countLabel="request"
-                renderTable={(rows) => <RequestTable rows={rows} actionLabel="Detail" />}
+                renderTable={(rows) => (
+                  <RequestTable rows={rows} actionLabel="Detail" showWorker />
+                )}
               />
             )}
           </section>
@@ -312,6 +314,7 @@ function RiwayatPage() {
                         <th className="py-2 pr-4 font-medium">Brand</th>
                         <th className="py-2 pr-4 font-medium">Kategori</th>
                         <th className="py-2 pr-4 font-medium">Status</th>
+                        <th className="py-2 pr-4 font-medium">Dikerjakan Oleh</th>
                         <th className="py-2 font-medium">Dibuat</th>
                       </tr>
                     </thead>
@@ -332,6 +335,9 @@ function RiwayatPage() {
                           <td className="py-2 pr-4">{c.brand}</td>
                           <td className="py-2 pr-4">{c.caseCategory}</td>
                           <td className="py-2 pr-4">{c.status ?? "Menunggu Jawaban"}</td>
+                          <td className="py-2 pr-4">
+                            {c.adminDisplayName || c.adminName || "-"}
+                          </td>
                           <td className="py-2 text-muted-foreground">{formatDateTime(c.createdAt)}</td>
                         </tr>
                       ))}
@@ -369,6 +375,7 @@ function RiwayatPage() {
                         <th className="py-2 pr-4 font-medium">Marketplace</th>
                         <th className="py-2 pr-4 font-medium">Brand</th>
                         <th className="py-2 pr-4 font-medium">Status</th>
+                        <th className="py-2 pr-4 font-medium">Dikerjakan Oleh</th>
                         <th className="py-2 font-medium">Dibuat</th>
                       </tr>
                     </thead>
@@ -389,6 +396,9 @@ function RiwayatPage() {
                           <td className="py-2 pr-4">{c.brand}</td>
                           <td className="py-2 pr-4">
                             {c.answeredAt ? "Sudah Dijawab" : "Menunggu Jawaban"}
+                          </td>
+                          <td className="py-2 pr-4">
+                            {c.adminDisplayName || c.adminName || "-"}
                           </td>
                           <td className="py-2 text-muted-foreground">{formatDateTime(c.createdAt)}</td>
                         </tr>
