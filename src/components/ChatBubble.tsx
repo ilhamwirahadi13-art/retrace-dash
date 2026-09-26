@@ -130,7 +130,17 @@ export function ChatBubble() {
   }, [threads, role, chatReadAt]);
 
   const [botDismissed, setBotDismissed] = useState<string | null>(null);
-  const active = threadId ? (threads.find((t) => t.id === threadId) ?? null) : null;
+
+  // Di halaman detail case, chat terkunci ke case itu saja (tidak lintas akun/case lain).
+  const caseId = useMemo(() => {
+    const m = pathname.match(/^\/(request|task-force|heron)\/([^/]+)/);
+    return m ? decodeURIComponent(m[2]!) : null;
+  }, [pathname]);
+
+  const active = useMemo(() => {
+    if (caseId) return threads.find((t) => t.id === caseId) ?? null;
+    return threadId ? (threads.find((t) => t.id === threadId) ?? null) : null;
+  }, [caseId, threadId, threads]);
   const messages = active?.messages ?? [];
 
 
@@ -191,7 +201,7 @@ export function ChatBubble() {
         <div className="fixed inset-x-3 bottom-24 z-50 flex h-[min(32rem,calc(100dvh-7rem))] flex-col overflow-hidden rounded-lg border border-border bg-background shadow-2xl sm:inset-x-auto sm:right-5 sm:h-[28rem] sm:w-[22rem]">
           <div className="flex items-center justify-between gap-2 border-b border-border bg-primary px-3 py-2.5 text-primary-foreground">
             <div className="flex min-w-0 items-center gap-2">
-              {active && (
+              {active && !caseId && (
                 <button
                   type="button"
                   aria-label="Kembali ke daftar chat"
@@ -254,7 +264,7 @@ export function ChatBubble() {
 
           {!active ? (
             <div className="flex-1 overflow-y-auto p-2">
-              {threads.map((t) => {
+              {(caseId ? threads.filter((t) => t.id === caseId) : threads).map((t) => {
                 const last = t.messages[t.messages.length - 1];
                 const n = unreadOf(t);
                 return (
