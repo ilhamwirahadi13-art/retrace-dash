@@ -136,7 +136,7 @@ export function ChatNotifier() {
         },
       });
     }
-  }, [requests, tfCases, heronCases, role, mine, active]);
+  }, [requests, tfCases, heronCases, role, mine, active, isAdminFulfillment]);
 
   return null;
 }
