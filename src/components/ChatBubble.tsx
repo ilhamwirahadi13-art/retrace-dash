@@ -162,7 +162,7 @@ export function ChatBubble() {
   function confirmCloseChat() {
     if (!active) return;
     closeChat(active.id);
-    toast.success(`Percakapan ${active.id} ditutup`, {
+    toast.success(`Percakapan ${active.name} ditutup`, {
       description: "Tidak ada pertanyaan lagi. Chat ini otomatis disembunyikan.",
     });
     setThreadId(null);
@@ -203,7 +203,7 @@ export function ChatBubble() {
               <img src={livechatLogo} alt="Provio Live Chat" className="size-9 shrink-0 rounded-full bg-white object-contain p-0.5" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">
-                  {active ? `Chat ${active.id}` : `Live Chat — ${module.title}`}
+                  {active ? `Chat ${active.name}` : `Live Chat — ${module.title}`}
                 </p>
                 <p className="truncate text-[11px] opacity-80">
                   {module.title} · {role === "cs" ? "Customer Service" : "Tim Operasional"}
@@ -227,7 +227,7 @@ export function ChatBubble() {
                     <AlertDialogHeader>
                       <AlertDialogTitle>Tutup percakapan ini?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        Jika tidak ada pertanyaan lagi, chat {active.id} akan ditutup dan otomatis
+                        Jika tidak ada pertanyaan lagi, chat {active.name} akan ditutup dan otomatis
                         disembunyikan dari daftar live chat.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
@@ -264,7 +264,7 @@ export function ChatBubble() {
                     className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left hover:bg-muted"
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium">{t.id}</span>
+                      <span className="block truncate text-sm font-medium">{t.name}</span>
                       <span className="block truncate text-xs text-muted-foreground">
                         {last ? `${last.actor}: ${last.text}` : "Belum ada percakapan"}
                       </span>
