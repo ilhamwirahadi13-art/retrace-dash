@@ -103,7 +103,7 @@ const CARDS: ServiceCard[] = [
     key: "jne",
   },
   {
-    title: "Monitoring Akun",
+    title: "Akun Provio Care",
     description: "Mau buat akun? Disini Aja.",
     icon: UserRound,
     image: monitoringLogo,
