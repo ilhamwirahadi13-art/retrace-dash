@@ -10,8 +10,10 @@ import { LiveChat } from "@/components/LiveChat";
 import { DeleteCaseButton } from "@/components/DeleteCaseButton";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { useDispatchFlow } from "@/lib/dispatch";
 import { canViewCase, canWorkCase } from "@/lib/access";
 import { CaseLocked } from "@/components/CaseLocked";
+import { PackageCheck } from "lucide-react";
 
 export const Route = createFileRoute("/request/$ticket")({
   head: ({ params }) => ({
@@ -45,8 +47,10 @@ function Field({ label, value }: { label: string; value: string | number }) {
 function RequestDetail() {
   const { ticket } = Route.useParams();
   const { requests, role, acceptRequest, deleteRequest, actorName, currentAccount } = useStore();
+  const { entryOf } = useDispatchFlow();
   const router = useRouter();
   const request = requests.find((r) => r.ticket === ticket);
+  const jne = entryOf(ticket)?.jne;
 
 
   if (!request) {
@@ -151,6 +155,36 @@ function RequestDetail() {
         </TabsList>
 
         <TabsContent value="informasi" className="mt-4 grid gap-4 md:grid-cols-2">
+          {jne?.newAwb ? (
+            <div className="relative overflow-hidden rounded-2xl border border-brand/30 bg-gradient-to-br from-brand/10 via-background to-brand/5 p-5 shadow-sm md:col-span-2">
+              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-12 items-center justify-center rounded-xl bg-brand text-brand-foreground shadow-md">
+                    <PackageCheck className="size-6" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
+                      Resi Terbaru dari JNE
+                    </p>
+                    <p className="font-mono text-2xl font-bold tracking-wide text-brand sm:text-3xl">
+                      {jne.newAwb}
+                    </p>
+                  </div>
+                </div>
+                <div className="text-sm text-muted-foreground sm:text-right">
+                  <p>
+                    Penerima: <span className="font-medium text-foreground">{jne.receiverName}</span>
+                  </p>
+                  {jne.ongkir ? (
+                    <p>
+                      Ongkir: <span className="font-medium text-foreground">Rp{jne.ongkir.toLocaleString("id-ID")}</span>
+                    </p>
+                  ) : null}
+                  {jne.at ? <p className="text-xs">{formatDateTime(jne.at)}</p> : null}
+                </div>
+              </div>
+            </div>
+          ) : null}
           <div className="rounded-xl border border-border bg-background p-4">
             <h2 className="mb-2 text-sm font-semibold">Data Pembeli</h2>
             <Field label="Nama" value={request.customerName} />
