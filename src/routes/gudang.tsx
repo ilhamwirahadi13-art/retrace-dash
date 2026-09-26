@@ -22,7 +22,7 @@ import { formatDate } from "@/lib/format";
 import { downloadMagpieXlsx } from "@/lib/magpie-xlsx";
 import { useStore } from "@/lib/store";
 import { SlaBadge } from "@/lib/sla";
-import { DateRangeFilter, dateRangeSuffix, emptyDateRange, inDateRange, type DateRange } from "@/components/DateRangeFilter";
+import { DateRangeFilter, emptyDateRange, inDateRange, type DateRange } from "@/components/DateRangeFilter";
 import type { ReshipRequest } from "@/lib/types";
 
 /** Waktu selesai = entri riwayat terakhir berstatus Selesai. */
@@ -169,6 +169,17 @@ function WarehouseDashboard() {
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          downloadMagpieXlsx([r], `magpie-${r.ticket}.xlsx`);
+                          toast.success(`Case ${r.ticket} diunduh sebagai template Magpie (.xlsx).`);
+                        }}
+                      >
+                        <Download className="size-4" />
+                        Unduh Magpie
+                      </Button>
                       {!r.acceptedAt && role === "gudang" ? (
                         <>
                           <Button size="sm" variant="outline" disabled title="Kerjakan dulu untuk membuka detail">
