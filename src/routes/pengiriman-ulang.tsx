@@ -99,7 +99,7 @@ function CsDashboard() {
           </Button>
         </div>
         <RequestFilters value={filters} onChange={setFilters} />
-        <RequestTable rows={rows} actionLabel="Detail" showWorker showSla />
+        <RequestTable rows={rows} actionLabel="Detail" showWorker showSla showMagpie />
       </section>
     </div>
   );

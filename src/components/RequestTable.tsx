@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { Eye } from "lucide-react";
+import { Download, Eye } from "lucide-react";
+import { toast } from "sonner";
+import { downloadMagpieXlsx } from "@/lib/magpie-xlsx";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -25,12 +27,18 @@ export function RequestTable({
   actionLabel = "Lihat",
   showWorker = false,
   showSla = false,
+  showMagpie = false,
 }: {
   rows: ReshipRequest[];
   actionLabel?: string;
   showWorker?: boolean;
   showSla?: boolean;
+  showMagpie?: boolean;
 }) {
+  const downloadMagpie = (r: ReshipRequest) => {
+    downloadMagpieXlsx([r], `magpie-${r.ticket}.xlsx`);
+    toast.success(`Case ${r.ticket} diunduh sebagai template Magpie (.xlsx).`);
+  };
   return (
     <div>
       <div className="grid gap-3 md:hidden">
@@ -78,12 +86,20 @@ export function RequestTable({
                 </div>
               )}
             </dl>
-            <Button asChild size="sm" variant="outline" className="mt-4 w-full">
-              <Link to="/request/$ticket" params={{ ticket: r.ticket }}>
-                <Eye className="size-4" />
-                {actionLabel}
-              </Link>
-            </Button>
+            <div className="mt-4 flex gap-2">
+              {showMagpie && (
+                <Button size="sm" variant="outline" className="flex-1" onClick={() => downloadMagpie(r)}>
+                  <Download className="size-4" />
+                  Unduh Magpie
+                </Button>
+              )}
+              <Button asChild size="sm" variant="outline" className={showMagpie ? "flex-1" : "w-full"}>
+                <Link to="/request/$ticket" params={{ ticket: r.ticket }}>
+                  <Eye className="size-4" />
+                  {actionLabel}
+                </Link>
+              </Button>
+            </div>
           </article>
         ))}
       </div>
@@ -131,12 +147,20 @@ export function RequestTable({
                 </TableCell>
               )}
               <TableCell className="text-right">
-                <Button asChild size="sm" variant="outline">
-                  <Link to="/request/$ticket" params={{ ticket: r.ticket }}>
-                    <Eye className="size-4" />
-                    {actionLabel}
-                  </Link>
-                </Button>
+                <div className="flex justify-end gap-2">
+                  {showMagpie && (
+                    <Button size="sm" variant="outline" onClick={() => downloadMagpie(r)}>
+                      <Download className="size-4" />
+                      Unduh Magpie
+                    </Button>
+                  )}
+                  <Button asChild size="sm" variant="outline">
+                    <Link to="/request/$ticket" params={{ ticket: r.ticket }}>
+                      <Eye className="size-4" />
+                      {actionLabel}
+                    </Link>
+                  </Button>
+                </div>
               </TableCell>
             </TableRow>
           ))}

@@ -22,7 +22,7 @@ import { formatDate } from "@/lib/format";
 import { downloadMagpieXlsx } from "@/lib/magpie-xlsx";
 import { useStore } from "@/lib/store";
 import { SlaBadge } from "@/lib/sla";
-import { DateRangeFilter, dateRangeSuffix, emptyDateRange, inDateRange, type DateRange } from "@/components/DateRangeFilter";
+import { DateRangeFilter, emptyDateRange, inDateRange, type DateRange } from "@/components/DateRangeFilter";
 import type { ReshipRequest } from "@/lib/types";
 
 /** Waktu selesai = entri riwayat terakhir berstatus Selesai. */
@@ -97,20 +97,6 @@ function WarehouseDashboard() {
       <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
           <h2 className="text-base font-semibold">Daftar Request Pengiriman Ulang</h2>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              downloadMagpieXlsx(
-                rows,
-                `magpie-pengiriman-ulang-${new Date().toISOString().slice(0, 10)}${dateRangeSuffix(dateRange)}.xlsx`,
-              );
-              toast.success(`${rows.length} case diunduh sebagai template Magpie (.xlsx).`);
-            }}
-          >
-            <Download className="size-4" />
-            Unduh Magpie
-          </Button>
         </div>
         <RequestFilters value={filters} onChange={setFilters} />
         <DateRangeFilter value={dateRange} onChange={setDateRange} />
@@ -183,6 +169,17 @@ function WarehouseDashboard() {
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          downloadMagpieXlsx([r], `magpie-${r.ticket}.xlsx`);
+                          toast.success(`Case ${r.ticket} diunduh sebagai template Magpie (.xlsx).`);
+                        }}
+                      >
+                        <Download className="size-4" />
+                        Unduh Magpie
+                      </Button>
                       {!r.acceptedAt && role === "gudang" ? (
                         <>
                           <Button size="sm" variant="outline" disabled title="Kerjakan dulu untuk membuka detail">
