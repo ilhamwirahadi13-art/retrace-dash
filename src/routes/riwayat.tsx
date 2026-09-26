@@ -202,6 +202,49 @@ function RiwayatPage() {
         toast.info("Tidak ada request untuk diunduh pada rentang ini.");
         return;
       }
+      // Dispatched & JNE: unduhan berisi detail pengerjaan mereka sendiri.
+      if (position === "JNE") {
+        const rows = [
+          ["No Tiket", "No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir", "Diupdate Oleh", "Waktu Update"],
+          ...mine.map((r) => {
+            const e = dispatchEntries.find((en) => en.ticket === r.ticket);
+            return [
+              r.ticket,
+              r.awb || e?.trackingNo || "",
+              e?.jne?.receiverName ?? "",
+              e?.jne?.newAwb ?? "",
+              e?.jne?.ongkir ?? "",
+              e?.jne?.by ?? "",
+              e?.jne ? formatDateTime(e.jne.at) : "",
+            ];
+          }),
+        ];
+        downloadCsv(
+          `history-paket-jne-${stamp}.csv`,
+          rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n"),
+        );
+        return;
+      }
+      if (position === "Dispatched") {
+        const rows = [
+          ["No Tiket", "No Resi Pengiriman Ulang", "PIC Dispatched", "Waktu Dispatch", "Status JNE"],
+          ...mine.map((r) => {
+            const e = dispatchEntries.find((en) => en.ticket === r.ticket);
+            return [
+              r.ticket,
+              r.awb || e?.trackingNo || "",
+              e?.pic ?? r.dispatchedBy ?? "",
+              e?.submittedAt ? formatDateTime(e.submittedAt) : "",
+              e?.jne ? "Sudah Update JNE" : "Menunggu Update JNE",
+            ];
+          }),
+        ];
+        downloadCsv(
+          `riwayat-dispatched-${stamp}.csv`,
+          rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n"),
+        );
+        return;
+      }
       downloadCsv(`riwayat-pengiriman-ulang-${stamp}.csv`, requestsToCsv(mine));
     } else if (tab === "task-force") {
       if (!myTf.length) {
