@@ -39,8 +39,14 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
   const [receiverName, setReceiverName] = useState(request?.customerName ?? "");
   const [newAwb, setNewAwb] = useState("");
   const [ongkir, setOngkir] = useState("");
+  const [picName, setPicName] = useState("");
 
   const submit = () => {
+    const pic = picName.trim();
+    if (!pic) {
+      toast.error("Isi Nama PIC terlebih dahulu sebelum mengerjakan");
+      return;
+    }
     const receiver = receiverName.trim() || request?.customerName?.trim() || "";
     if (!receiver || !newAwb.trim() || !ongkir.trim()) {
       toast.error("Nama penerima, no. resi terbaru, dan ongkir wajib diisi");
@@ -55,6 +61,7 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
       receiverName: receiver,
       newAwb: newAwb.trim(),
       ongkir: nominal,
+      by: pic,
     });
     toast.success(`Update JNE ${entry.ticket} dikirim ke Customer Service`);
   };
@@ -96,6 +103,15 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-3">
+          <div className="space-y-1.5">
+            <Label htmlFor={`pic-${entry.ticket}`}>Nama PIC (wajib)</Label>
+            <Input
+              id={`pic-${entry.ticket}`}
+              value={picName}
+              onChange={(e) => setPicName(e.target.value)}
+              placeholder="Ketik nama PIC"
+            />
+          </div>
           <div className="space-y-1.5">
             <Label htmlFor={`receiver-${entry.ticket}`}>Nama Penerima Paket</Label>
             <Input
@@ -141,6 +157,8 @@ function UpdateJnePage() {
   const { entries, submitJne } = useDispatchFlow();
   const { requests } = useStore();
   const pending = entries.filter((e) => !e.jne);
+  // Nama PIC wajib untuk update massal agar semua baris terekap atas nama PIC-nya.
+  const [bulkPic, setBulkPic] = useState("");
 
   /** Template Excel berisi resi pengiriman ulang dari CS dan nama penerima, bukan nomor tiket. */
   const downloadTemplate = () => {
@@ -196,7 +214,7 @@ function UpdateJnePage() {
         skip++;
         continue;
       }
-      submitJne(target.ticket, { receiverName, newAwb, ongkir });
+      submitJne(target.ticket, { receiverName, newAwb, ongkir, by: bulkPic.trim() });
       ok++;
     }
     if (ok) toast.success(`${ok} resi JNE berhasil diupdate`);
@@ -221,6 +239,13 @@ function UpdateJnePage() {
         <p className="text-sm font-medium sm:col-span-2 lg:mr-auto lg:col-span-1">
           Update massal resi ({pending.length} tiket belum selesai)
         </p>
+        <Input
+          value={bulkPic}
+          onChange={(e) => setBulkPic(e.target.value)}
+          placeholder="Nama PIC (wajib)"
+          className="h-11 w-full lg:w-48"
+          aria-label="Nama PIC update massal"
+        />
         <Button variant="outline" size="sm" className="h-11 w-full lg:w-auto" onClick={downloadTemplate}>
           <Download className="size-4" />
           Unduh Template
@@ -239,7 +264,13 @@ function UpdateJnePage() {
           className="hidden"
           onChange={(e) => {
             const f = e.target.files?.[0];
-            if (f) void upload(f);
+            if (f) {
+              if (!bulkPic.trim()) {
+                toast.error("Isi Nama PIC terlebih dahulu sebelum upload massal");
+              } else {
+                void upload(f);
+              }
+            }
             e.target.value = "";
           }}
         />

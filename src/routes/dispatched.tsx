@@ -33,6 +33,8 @@ function DispatchedPage() {
   const { entryOf, submitDispatch } = useDispatchFlow();
   // Hasil scan resi per tiket — dibandingkan dengan resi dari Tim Operasional.
   const [scans, setScans] = useState<Record<string, string>>({});
+  // Nama PIC wajib diisi sebelum mengerjakan agar semua pengerjaan terekap.
+  const [picName, setPicName] = useState("");
 
   // Masuk tab ini jika Tim Operasional/Admin sudah mengirim nomor resi baru.
   const items = requests.filter(
@@ -56,7 +58,21 @@ function DispatchedPage() {
       </div>
 
       <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
-        <h2 className="text-base font-semibold">Daftar Dispatched</h2>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="text-base font-semibold">Daftar Dispatched</h2>
+          <div className="w-full sm:w-64">
+            <label htmlFor="dispatched-pic" className="mb-1 block text-xs font-medium text-muted-foreground">
+              Nama PIC (wajib sebelum mengerjakan)
+            </label>
+            <Input
+              id="dispatched-pic"
+              value={picName}
+              onChange={(e) => setPicName(e.target.value)}
+              placeholder="Ketik nama PIC"
+              className="h-9"
+            />
+          </div>
+        </div>
         <div className="overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
@@ -95,6 +111,11 @@ function DispatchedPage() {
                            className="flex min-w-[18rem] items-center gap-2"
                           onSubmit={(e) => {
                             e.preventDefault();
+                            const pic = picName.trim();
+                            if (!pic) {
+                              toast.error("Isi Nama PIC terlebih dahulu sebelum mengerjakan");
+                              return;
+                            }
                             const scan = (scans[r.ticket] ?? "").trim();
                             if (!scan) {
                               toast.error("Scan atau masukkan nomor resi terlebih dahulu");
@@ -111,7 +132,7 @@ function DispatchedPage() {
                             submitDispatch({
                               ticket: r.ticket,
                               trackingNo: r.trackingNo ?? "",
-                              pic: actorName,
+                              pic,
                             });
                             updateStatus(r.ticket, "Dikirim", {
                               note: "Masuk ke tab Update JNE",
