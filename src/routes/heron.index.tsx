@@ -12,6 +12,8 @@ import { formatDateTime } from "@/lib/format";
 import { downloadCsv, heronToCsv } from "@/lib/csv";
 import { useStore } from "@/lib/store";
 import { canViewCase } from "@/lib/access";
+import { SlaBadge } from "@/lib/sla";
+import { DateRangeFilter, dateRangeSuffix, emptyDateRange, inDateRange, type DateRange } from "@/components/DateRangeFilter";
 import { heronStatusLabel, heronStatusOf, useHeron } from "@/lib/heron";
 
 export const Route = createFileRoute("/heron/")({
@@ -38,6 +40,7 @@ function HeronList() {
   const { role, actorName, currentAccount } = useStore();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
+  const [dateRange, setDateRange] = useState<DateRange>(emptyDateRange);
   const showIncomingNotice = currentAccount?.position === "Admin Fulfillment";
   const visible = useMemo(
     () =>
@@ -51,11 +54,12 @@ function HeronList() {
   );
   const filtered = useMemo(() => {
     const key = q.trim().toLowerCase();
-    if (!key) return visible;
-    return visible.filter((c) =>
-      [c.orderNo, c.id].some((v) => v.toLowerCase().includes(key)),
-    );
-  }, [visible, q]);
+    return visible
+      .filter((c) => inDateRange(c.createdAt, dateRange))
+      .filter((c) =>
+        !key || [c.orderNo, c.id].some((v) => v.toLowerCase().includes(key)),
+      );
+  }, [visible, q, dateRange]);
   const counts = useMemo(
     () => ({
       waiting: visible.filter((c) => heronStatusOf(c) === "waiting").length,
@@ -76,7 +80,7 @@ function HeronList() {
       statusLabel: heronStatusLabel(heronStatusOf(c)),
       adminName: c.adminDisplayName || c.adminName,
     }));
-    downloadCsv(`rekap-heron-cctv-${new Date().toISOString().slice(0, 10)}.csv`, heronToCsv(rows));
+    downloadCsv(`rekap-heron-cctv-${new Date().toISOString().slice(0, 10)}${dateRangeSuffix(dateRange)}.csv`, heronToCsv(rows));
   }
 
   return (
@@ -167,6 +171,7 @@ function HeronList() {
             onChange={(e) => setQ(e.target.value)}
           />
         </div>
+        <DateRangeFilter value={dateRange} onChange={setDateRange} />
         <div className="overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
@@ -178,6 +183,7 @@ function HeronList() {
                 <th className="py-2 pr-3 font-medium">Brand</th>
                 <th className="py-2 pr-3 font-medium">Agent</th>
                 <th className="py-2 pr-3 font-medium">Status Case</th>
+                <th className="py-2 pr-3 font-medium">SLA</th>
                 <th className="py-2 pr-3 font-medium">Dibuat</th>
                 <th className="py-2 font-medium" />
               </tr>
@@ -202,6 +208,9 @@ function HeronList() {
                   <td className="py-2.5 pr-3">{c.agentName}</td>
                   <td className="py-2.5 pr-3">
                     <ProcessBadge kind="heron" status={heronStatusOf(c)} />
+                  </td>
+                  <td className="py-2.5 pr-3">
+                    <SlaBadge createdAt={c.createdAt} doneAt={c.answeredAt} priority={c.priority} />
                   </td>
                   <td className="py-2.5 pr-3 text-xs text-muted-foreground">
                     {formatDateTime(c.createdAt)}
@@ -228,7 +237,7 @@ function HeronList() {
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="py-8 text-center text-sm text-muted-foreground">
+                  <td colSpan={10} className="py-8 text-center text-sm text-muted-foreground">
                     Belum ada case.
                   </td>
                 </tr>
