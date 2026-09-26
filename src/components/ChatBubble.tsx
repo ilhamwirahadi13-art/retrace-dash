@@ -264,7 +264,7 @@ export function ChatBubble() {
 
           {!active ? (
             <div className="flex-1 overflow-y-auto p-2">
-              {threads.map((t) => {
+              {(caseId ? threads.filter((t) => t.id === caseId) : threads).map((t) => {
                 const last = t.messages[t.messages.length - 1];
                 const n = unreadOf(t);
                 return (
