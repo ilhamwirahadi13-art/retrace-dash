@@ -33,7 +33,7 @@ type DispatchValue = {
   submitDispatch: (input: { ticket: string; trackingNo: string; pic: string }) => void;
   submitJne: (
     ticket: string,
-    input: { receiverName: string; newAwb: string; ongkir: number },
+    input: { receiverName: string; newAwb: string; ongkir: number; by?: string },
   ) => void;
 };
 
@@ -106,7 +106,9 @@ export function DispatchProvider({ children }: { children: ReactNode }) {
       const now = new Date().toISOString();
       setEntries((prev) =>
         prev.map((e) =>
-          e.ticket === ticket ? { ...e, jne: { ...input, at: now, by: actorName } } : e,
+          e.ticket === ticket
+            ? { ...e, jne: { ...input, at: now, by: input.by?.trim() || actorName } }
+            : e,
         ),
       );
       // Kirim balik ke Customer Service pembuat request.
