@@ -1,19 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { MessageCircleReply, Send } from "lucide-react";
-import { toast } from "sonner";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ReopenChatButton } from "@/components/ReopenChatButton";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
 import livechatLogo from "@/assets/livechat-logo.webp";
@@ -21,19 +10,10 @@ import { useStore } from "@/lib/store";
 import type { ReshipRequest } from "@/lib/types";
 
 export function LiveChat({ request }: { request: ReshipRequest }) {
-  const { role, sendMessage, actorName, chatClosedAt, reopenChat } = useStore();
+  const { role, sendMessage, actorName } = useStore();
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const messages = request.chat ?? [];
-  const isClosed = !!chatClosedAt[request.ticket];
-
-  function confirmReopen() {
-    reopenChat(request.ticket);
-    sendMessage(request.ticket, "Percakapan dibuka kembali — mohon dibantu kembali oleh Admin.");
-    toast.success(`Chat ${request.ticket} dibuka kembali`, {
-      description: "Anda terhubung kembali dengan Admin.",
-    });
-  }
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "nearest" });
@@ -57,29 +37,7 @@ export function LiveChat({ request }: { request: ReshipRequest }) {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {isClosed && (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button size="sm" variant="outline">
-                  <MessageCircleReply className="size-4" />
-                  Buka Lagi
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Buka kembali percakapan ini?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Chat {request.ticket} sudah ditutup. Jika dibuka lagi, Anda otomatis terhubung
-                    kembali dengan Admin.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Tidak</AlertDialogCancel>
-                  <AlertDialogAction onClick={confirmReopen}>Ya, Buka Lagi</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          )}
+          <ReopenChatButton threadId={request.ticket} send={sendMessage} />
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span className="size-2 rounded-full bg-status-done" />
             Anda sebagai {actorName}
