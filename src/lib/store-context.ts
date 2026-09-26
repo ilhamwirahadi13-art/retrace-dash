@@ -73,6 +73,7 @@ export type StoreValue = {
   actorName: string;
   addAccount: (input: NewAccountInput) => Promise<Account>;
   removeAccount: (id: string) => Promise<void>;
+  resetAccountPassword: (id: string, password: string) => Promise<void>;
   setCurrentAccountId: (id: string | null) => void;
   // Dipakai halaman login setelah email & password diverifikasi di server.
   signIn: (account: Account) => void;

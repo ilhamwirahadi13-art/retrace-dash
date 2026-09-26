@@ -78,6 +78,21 @@ export const createAccount = createServerFn({ method: "POST" })
     return toAccount(row as unknown as Row);
   });
 
+/** Reset / perbarui kata sandi akun (dipakai Koordinator di halaman Kelola Akun). */
+export const resetAccountPassword = createServerFn({ method: "POST" })
+  .inputValidator((data) =>
+    z.object({ id: z.string().uuid(), password: z.string().min(6) }).parse(data),
+  )
+  .handler(async ({ data }): Promise<{ ok: true }> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.rpc("app_account_reset_password", {
+      p_id: data.id,
+      p_password: data.password,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 /** Hapus akun. */
 export const deleteAccount = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
