@@ -1,4 +1,5 @@
 import { useCloudSync } from "./cloud-sync";
+import { deleteRecord } from "./records.functions";
 import {
   createContext,
   useCallback,
