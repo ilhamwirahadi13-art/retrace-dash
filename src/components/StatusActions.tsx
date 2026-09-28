@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useStore } from "@/lib/store";
+import { isCoordinator } from "@/lib/access";
 import { statusDesc, statusLabel, type ReshipRequest, type Status } from "@/lib/types";
 
 export function StatusActions({
@@ -23,13 +24,14 @@ export function StatusActions({
   request: ReshipRequest;
   compact?: boolean;
 }) {
-  const { role, updateStatus } = useStore();
+  const { role, updateStatus, currentAccount } = useStore();
   const [openNext, setOpenNext] = useState(false);
   const [openIssue, setOpenIssue] = useState(false);
   const [tracking, setTracking] = useState(request.trackingNo ?? "");
   const [issue, setIssue] = useState("");
 
-  if (role !== "gudang") return null;
+  // Koordinator hanya monitoring & hapus case — tidak bisa memproses status.
+  if (role !== "gudang" || isCoordinator(currentAccount?.position)) return null;
 
   // Admin: Proses > Picked > Packed > Dispatched. Delivered & Done otomatis
   // dari tab Update JNE dan update resi JNE.

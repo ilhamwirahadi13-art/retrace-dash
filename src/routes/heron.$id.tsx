@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { canViewCase, canWorkCase } from "@/lib/access";
+import { canViewCase, canWorkCase, isCoordinator } from "@/lib/access";
 import { CaseLocked } from "@/components/CaseLocked";
 import { heronStatusOf, useHeron } from "@/lib/heron";
 import { supabase } from "@/integrations/supabase/client";
@@ -109,6 +109,8 @@ function HeronDetail() {
 
   const owner = { createdByName: item.createdByName, handledBy: item.adminName };
   const access = { role, actorName, position: currentAccount?.position };
+  // Koordinator hanya monitoring & hapus case — tidak bisa jawab/proses/chat.
+  const monitoringOnly = isCoordinator(currentAccount?.position);
   if (!canViewCase(owner, access) || !canWorkCase(owner, access)) {
     return (
       <CaseLocked
@@ -122,7 +124,7 @@ function HeronDetail() {
     );
   }
 
-  if (role === "gudang" && !item.adminName) {
+  if (role === "gudang" && !item.adminName && !monitoringOnly) {
     return (
       <div className="flex flex-col items-center gap-4 py-16 text-center">
         <Button variant="ghost" size="sm" asChild className="w-fit">
@@ -273,7 +275,7 @@ function HeronDetail() {
           </div>
         )}
 
-        {role === "gudang" ? (
+        {role === "gudang" && !monitoringOnly ? (
           <div className="space-y-4">
             <div className="rounded-lg bg-muted/50 px-3 py-2">
               <p className="text-xs text-muted-foreground">Admin Gudang</p>
@@ -330,7 +332,7 @@ function HeronDetail() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <ReopenChatButton threadId={item.id} send={sendHeronMessage} />
+            {!monitoringOnly && <ReopenChatButton threadId={item.id} send={sendHeronMessage} />}
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <span className="size-2 rounded-full bg-status-done" />
               Anda sebagai {actorName}
@@ -374,7 +376,11 @@ function HeronDetail() {
           <div ref={endRef} />
         </div>
 
-        {chatClosedAt[item.id] ? (
+        {monitoringOnly ? (
+          <div className="border-t border-border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">
+            Mode monitoring — akun Koordinator hanya bisa melihat percakapan, tidak bisa mengirim pesan.
+          </div>
+        ) : chatClosedAt[item.id] ? (
           <div className="border-t border-border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">
             Percakapan ini sudah ditutup. Klik <span className="font-semibold text-foreground">Buka Lagi</span>{" "}
             di atas untuk bisa mengirim pesan kembali.

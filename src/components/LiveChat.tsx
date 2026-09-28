@@ -10,7 +10,8 @@ import { useStore } from "@/lib/store";
 import type { ReshipRequest } from "@/lib/types";
 
 export function LiveChat({ request }: { request: ReshipRequest }) {
-  const { role, sendMessage, actorName, chatClosedAt } = useStore();
+  const { role, sendMessage, actorName, chatClosedAt, currentAccount } = useStore();
+  const monitoringOnly = currentAccount?.position === "Koordinator";
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const messages = request.chat ?? [];
@@ -38,7 +39,7 @@ export function LiveChat({ request }: { request: ReshipRequest }) {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <ReopenChatButton threadId={request.ticket} send={sendMessage} />
+          {!monitoringOnly && <ReopenChatButton threadId={request.ticket} send={sendMessage} />}
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span className="size-2 rounded-full bg-status-done" />
             Anda sebagai {actorName}
@@ -82,7 +83,11 @@ export function LiveChat({ request }: { request: ReshipRequest }) {
         <div ref={endRef} />
       </div>
 
-      {closed ? (
+      {monitoringOnly ? (
+        <div className="border-t border-border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">
+          Mode monitoring — akun Koordinator hanya bisa melihat percakapan, tidak bisa mengirim pesan.
+        </div>
+      ) : closed ? (
         <div className="border-t border-border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">
           Percakapan ini sudah ditutup. Klik <span className="font-semibold text-foreground">Buka Lagi</span> di
           atas untuk bisa mengirim pesan kembali.

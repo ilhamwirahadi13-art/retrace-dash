@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/select";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { canViewCase, canWorkCase } from "@/lib/access";
+import { canViewCase, canWorkCase, isCoordinator } from "@/lib/access";
 import { CaseLocked } from "@/components/CaseLocked";
 import { TF_STATUSES, tfStatusLabel, useTaskForce, type TfStatus } from "@/lib/taskforce";
 import { cn } from "@/lib/utils";
@@ -95,6 +95,8 @@ function CaseDetail() {
 
   const owner = { createdByName: item.createdByName, handledBy: item.adminName };
   const access = { role, actorName, position: currentAccount?.position };
+  // Koordinator hanya monitoring & hapus case — tidak bisa jawab/proses/chat.
+  const monitoringOnly = isCoordinator(currentAccount?.position);
   if (!canViewCase(owner, access) || !canWorkCase(owner, access)) {
     return (
       <CaseLocked
@@ -108,7 +110,7 @@ function CaseDetail() {
     );
   }
 
-  if (role === "gudang" && !item.adminName) {
+  if (role === "gudang" && !item.adminName && !monitoringOnly) {
     return (
       <div className="flex flex-col items-center gap-4 py-16 text-center">
         <Button variant="ghost" size="sm" asChild className="w-fit">
@@ -175,14 +177,14 @@ function CaseDetail() {
             className="px-3 py-1"
           />
           <SlaBadge createdAt={item.createdAt} doneAt={item.answeredAt} priority={item.priority} />
-          {role === "gudang" && !item.adminName && (
+          {role === "gudang" && !item.adminName && !monitoringOnly && (
             <AcceptAdminDialog
               ticket={item.id}
               onAccept={(admin) => acceptTfCase(item.id, admin)}
             />
           )}
           <DeleteCaseButton caseLabel={item.id} onDelete={() => deleteTfCase(item.id)} />
-          {role === "gudang" && item.adminName && item.progress === "Diterima" && (
+          {role === "gudang" && item.adminName && item.progress === "Diterima" && !monitoringOnly && (
             <Button size="sm" variant="outline" onClick={() => setTfProgress(item.id, "Sedang Diproses")}>
               Mulai Proses
             </Button>
@@ -219,7 +221,7 @@ function CaseDetail() {
           </div>
         )}
 
-        {role === "gudang" ? (
+        {role === "gudang" && !monitoringOnly ? (
           <div className="space-y-4">
             <div className="grid gap-4 md:grid-cols-3">
               <div>
@@ -282,7 +284,7 @@ function CaseDetail() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <ReopenChatButton threadId={item.id} send={sendTfMessage} />
+            {!monitoringOnly && <ReopenChatButton threadId={item.id} send={sendTfMessage} />}
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <span className="size-2 rounded-full bg-status-done" />
               Anda sebagai {actorName}
@@ -326,7 +328,11 @@ function CaseDetail() {
           <div ref={endRef} />
         </div>
 
-        {chatClosedAt[item.id] ? (
+        {monitoringOnly ? (
+          <div className="border-t border-border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">
+            Mode monitoring — akun Koordinator hanya bisa melihat percakapan, tidak bisa mengirim pesan.
+          </div>
+        ) : chatClosedAt[item.id] ? (
           <div className="border-t border-border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">
             Percakapan ini sudah ditutup. Klik <span className="font-semibold text-foreground">Buka Lagi</span>{" "}
             di atas untuk bisa mengirim pesan kembali.
