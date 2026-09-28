@@ -1,4 +1,5 @@
 import { useCloudSync } from "./cloud-sync";
+import { deleteRecord } from "./records.functions";
 import {
   createContext,
   useCallback,
@@ -345,6 +346,9 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
 
   const deleteTfCase = useCallback((id: string) => {
     setCases((prev) => prev.filter((c) => c.id !== id));
+    void deleteRecord({ data: { collection: "taskforce", id } }).catch(() => {
+      /* sinkron berikutnya akan mencoba lagi */
+    });
   }, []);
 
   const value = useMemo<TfValue>(
