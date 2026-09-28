@@ -58,10 +58,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (raw) setRequests(JSON.parse(raw) as ReshipRequest[]);
       // Pulihkan sesi akun yang tersimpan supaya refresh halaman tidak
       // mengeluarkan pengguna — tetap stay di akun yang sama.
-      const rawAcc = localStorage.getItem(CURRENT_ACCOUNT_KEY);
+      // Sesi disimpan per-tab (sessionStorage) supaya tab lain yang login
+      // akun berbeda tidak menimpa sesi tab ini. localStorage hanya dipakai
+      // sebagai cadangan saat tab baru dibuka.
+      const rawAcc =
+        sessionStorage.getItem(CURRENT_ACCOUNT_KEY) ?? localStorage.getItem(CURRENT_ACCOUNT_KEY);
       if (rawAcc) {
         const acc = JSON.parse(rawAcc) as { id?: string };
-        if (acc?.id) setCurrentAccountId(acc.id);
+        if (acc?.id) {
+          setCurrentAccountId(acc.id);
+          sessionStorage.setItem(CURRENT_ACCOUNT_KEY, rawAcc);
+        }
       }
       const rawRead = localStorage.getItem(CHAT_READ_KEY);
       if (rawRead) setReadMap(JSON.parse(rawRead) as Record<string, string>);
@@ -143,8 +150,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setCurrentAccountIdState(id);
       try {
         const acc = id ? accounts.find((a) => a.id === id) : null;
-        if (acc) localStorage.setItem(CURRENT_ACCOUNT_KEY, JSON.stringify(acc));
-        else localStorage.removeItem(CURRENT_ACCOUNT_KEY);
+        if (acc) {
+          const raw = JSON.stringify(acc);
+          sessionStorage.setItem(CURRENT_ACCOUNT_KEY, raw);
+          localStorage.setItem(CURRENT_ACCOUNT_KEY, raw);
+        } else {
+          sessionStorage.removeItem(CURRENT_ACCOUNT_KEY);
+          localStorage.removeItem(CURRENT_ACCOUNT_KEY);
+        }
       } catch {
         /* noop */
       }
@@ -157,7 +170,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setAccounts((prev) => [account, ...prev.filter((a) => a.id !== account.id)]);
     setCurrentAccountIdState(account.id);
     try {
-      localStorage.setItem(CURRENT_ACCOUNT_KEY, JSON.stringify(account));
+      const raw = JSON.stringify(account);
+      sessionStorage.setItem(CURRENT_ACCOUNT_KEY, raw);
+      localStorage.setItem(CURRENT_ACCOUNT_KEY, raw);
     } catch {
       /* noop */
     }
