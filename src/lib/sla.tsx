@@ -57,25 +57,22 @@ export function SlaBadge({
   if (info.done) {
     return (
       <span
-        className={`${base} ${info.overdue ? "bg-status-issue-soft text-status-issue" : "bg-status-done-soft text-status-done"}${className ? ` ${className}` : ""}`}
-        title={`Target SLA ${targetLabel}`}
+        className={`${base} bg-status-process-soft text-status-process${className ? ` ${className}` : ""}`}
+        title="Waktu pengerjaan dari request sampai selesai"
       >
         <CheckCircle2 className="size-3" />
         Selesai {formatDuration(info.elapsedMs)}
-        {info.overdue ? " (lewat SLA)" : ""}
       </span>
     );
   }
 
   return (
     <span
-      className={`${base} ${info.overdue ? "bg-status-issue-soft text-status-issue" : "bg-status-process-soft text-status-process"}${className ? ` ${className}` : ""}`}
-      title={`Target SLA ${targetLabel}`}
+      className={`${base} bg-status-issue-soft text-status-issue${className ? ` ${className}` : ""}`}
+      title="Belum selesai — durasi berjalan sejak request dibuat"
     >
       <AlarmClock className="size-3" />
-      {info.overdue
-        ? `Lewat SLA +${formatDuration(info.elapsedMs - info.targetMs)}`
-        : `${formatDuration(info.elapsedMs)} / ${targetLabel}`}
+      Berjalan {formatDuration(info.elapsedMs)}
     </span>
   );
 }
