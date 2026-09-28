@@ -56,18 +56,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) setRequests(JSON.parse(raw) as ReshipRequest[]);
-      // Pulihkan sesi akun yang tersimpan supaya refresh halaman tidak
-      // mengeluarkan pengguna — tetap stay di akun yang sama.
-      // Sesi disimpan per-tab (sessionStorage) supaya tab lain yang login
-      // akun berbeda tidak menimpa sesi tab ini. localStorage hanya dipakai
-      // sebagai cadangan saat tab baru dibuka.
-      const rawAcc =
-        sessionStorage.getItem(CURRENT_ACCOUNT_KEY) ?? localStorage.getItem(CURRENT_ACCOUNT_KEY);
+      // Pulihkan sesi hanya dari tab ini. Jangan gunakan localStorage karena
+      // login pada tab/perangkat lain tidak boleh mengganti akun aktif di sini.
+      const rawAcc = sessionStorage.getItem(CURRENT_ACCOUNT_KEY);
       if (rawAcc) {
         const acc = JSON.parse(rawAcc) as { id?: string };
         if (acc?.id) {
-          setCurrentAccountId(acc.id);
-          sessionStorage.setItem(CURRENT_ACCOUNT_KEY, rawAcc);
+          // Jangan panggil setter publik saat daftar akun belum termuat.
+          // Setter itu memvalidasi melalui `accounts` yang masih kosong dan
+          // sebelumnya justru menghapus sesi ketika halaman di-refresh.
+          setCurrentAccountIdState(acc.id);
         }
       }
       const rawRead = localStorage.getItem(CHAT_READ_KEY);
@@ -153,10 +151,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (acc) {
           const raw = JSON.stringify(acc);
           sessionStorage.setItem(CURRENT_ACCOUNT_KEY, raw);
-          localStorage.setItem(CURRENT_ACCOUNT_KEY, raw);
         } else {
           sessionStorage.removeItem(CURRENT_ACCOUNT_KEY);
-          localStorage.removeItem(CURRENT_ACCOUNT_KEY);
         }
       } catch {
         /* noop */
@@ -172,7 +168,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const raw = JSON.stringify(account);
       sessionStorage.setItem(CURRENT_ACCOUNT_KEY, raw);
-      localStorage.setItem(CURRENT_ACCOUNT_KEY, raw);
     } catch {
       /* noop */
     }
@@ -198,7 +193,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const removeAccount = useCallback(async (id: string) => {
     await deleteAccountFn({ data: { id } });
     setAccounts((prev) => prev.filter((a) => a.id !== id));
-    setCurrentAccountIdState((cur) => (cur === id ? null : cur));
+    setCurrentAccountIdState((cur) => {
+      if (cur !== id) return cur;
+      try {
+        sessionStorage.removeItem(CURRENT_ACCOUNT_KEY);
+      } catch {
+        /* noop */
+      }
+      return null;
+    });
   }, []);
 
   // Nomor order (PO number) yang sama otomatis ditolak.
