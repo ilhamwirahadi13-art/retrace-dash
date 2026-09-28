@@ -16,6 +16,22 @@ export const listRecords = createServerFn({ method: "POST" })
     return (rows ?? []).map((r) => ({ id: r.id, data: JSON.stringify(r.data) }));
   });
 
+/** Hapus satu data permanen langsung di database online. */
+export const deleteRecord = createServerFn({ method: "POST" })
+  .inputValidator((data) =>
+    z.object({ collection, id: z.string().min(1) }).parse(data),
+  )
+  .handler(async ({ data }): Promise<{ ok: true }> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("app_records")
+      .delete()
+      .eq("collection", data.collection)
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 /** Simpan perubahan (upsert) & hapus data yang dihapus. */
 export const syncRecords = createServerFn({ method: "POST" })
   .inputValidator((data) =>
