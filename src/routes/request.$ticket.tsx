@@ -11,7 +11,7 @@ import { DeleteCaseButton } from "@/components/DeleteCaseButton";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useDispatchFlow } from "@/lib/dispatch";
-import { canViewCase, canWorkCase } from "@/lib/access";
+import { canViewCase, canWorkCase, isCoordinator } from "@/lib/access";
 import { CaseLocked } from "@/components/CaseLocked";
 import { PackageCheck } from "lucide-react";
 
@@ -79,7 +79,10 @@ function RequestDetail() {
     );
   }
 
-  if (role === "gudang" && !request.acceptedAt) {
+  // Koordinator hanya monitoring & hapus case — tidak bisa menerima/memproses/chat.
+  const monitoringOnly = isCoordinator(currentAccount?.position);
+
+  if (role === "gudang" && !request.acceptedAt && !monitoringOnly) {
     return (
       <div className="flex flex-col items-center gap-4 py-16 text-center">
         <div className="rounded-xl border border-status-wait/30 bg-status-wait-soft px-6 py-5 text-sm text-status-wait">
@@ -128,10 +131,12 @@ function RequestDetail() {
       ) : role !== "cs" ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
           <span>Request sudah terkirim ke Tim Operasional dan menunggu konfirmasi penerimaan.</span>
-          <AcceptAdminDialog
-            ticket={request.ticket}
-            onAccept={(admin) => acceptRequest(request.ticket, admin)}
-          />
+          {!monitoringOnly && (
+            <AcceptAdminDialog
+              ticket={request.ticket}
+              onAccept={(admin) => acceptRequest(request.ticket, admin)}
+            />
+          )}
         </div>
       ) : null}
 
