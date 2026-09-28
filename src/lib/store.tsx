@@ -499,6 +499,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const deleteRequest = useCallback((ticket: string) => {
     setRequests((prev) => prev.filter((r) => r.ticket !== ticket));
+    void deleteRecord({ data: { collection: "requests", id: ticket } }).catch(() => {
+      /* sinkron berikutnya akan mencoba lagi */
+    });
   }, []);
 
   const value = useMemo<StoreValue>(

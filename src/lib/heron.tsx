@@ -280,6 +280,9 @@ export function HeronProvider({ children }: { children: ReactNode }) {
 
   const deleteHeronCase = useCallback((id: string) => {
     setCases((prev) => prev.filter((c) => c.id !== id));
+    void deleteRecord({ data: { collection: "heron", id } }).catch(() => {
+      /* sinkron berikutnya akan mencoba lagi */
+    });
   }, []);
 
   const value = useMemo<HeronValue>(
