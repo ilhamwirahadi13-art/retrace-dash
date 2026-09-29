@@ -10,3 +10,8 @@
 - [x] Samakan tampilan tabel Follow Up Case dan Heron & CCTV dengan tabel Pengiriman Ulang
 - [x] Tambahkan unduh rekap Pengiriman Ulang berdasarkan rentang tanggal yang dipilih
 - [x] Jadikan kartu status Follow Up Case dan Heron & CCTV sebagai filter yang sinkron dengan pilihan status
+
+# Pengiriman Ulang
+
+- [x] Pindahkan Kerjakan ke samping Unduh Magpie di dashboard Operasional
+- [x] Sembunyikan Unduh Magpie di dashboard Customer Service
