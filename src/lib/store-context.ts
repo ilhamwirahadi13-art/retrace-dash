@@ -44,7 +44,7 @@ export type StoreValue = {
   updateStatus: (
     ticket: string,
     status: Status,
-    opts?: { note?: string; trackingNo?: string; stage?: "Proses" | "Picked" | "Packed" },
+    opts?: { note?: string; trackingNo?: string; stage?: "Proses" | "Picked" | "Packed"; picName?: string },
   ) => void;
   saveTracking: (ticket: string, trackingNo: string) => void;
   // Pembaruan dari Tim JNE: resi terbaru, nama penerima, dan ongkir.

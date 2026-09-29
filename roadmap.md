@@ -15,3 +15,7 @@
 
 - [x] Pindahkan Kerjakan ke samping Unduh Magpie di dashboard Operasional
 - [x] Sembunyikan Unduh Magpie di dashboard Customer Service
+
+# Live chat
+
+- [x] Tampilkan nama PIC manual sebagai pengirim di chat setiap case hingga selesai, termasuk pembaruan otomatis

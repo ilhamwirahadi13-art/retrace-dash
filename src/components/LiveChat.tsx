@@ -42,7 +42,7 @@ export function LiveChat({ request }: { request: ReshipRequest }) {
           {!monitoringOnly && <ReopenChatButton threadId={request.ticket} send={sendMessage} />}
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span className="size-2 rounded-full bg-status-done" />
-            Anda sebagai {actorName}
+             Anda sebagai {(role === "cs" ? request.agentName : request.acceptedByDisplay || request.acceptedBy) || actorName}
           </span>
         </div>
       </div>

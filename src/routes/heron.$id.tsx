@@ -335,7 +335,7 @@ function HeronDetail() {
             {!monitoringOnly && <ReopenChatButton threadId={item.id} send={sendHeronMessage} />}
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <span className="size-2 rounded-full bg-status-done" />
-              Anda sebagai {actorName}
+               Anda sebagai {(role === "cs" ? item.agentName : item.adminDisplayName || item.adminName) || actorName}
             </span>
           </div>
         </div>

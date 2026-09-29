@@ -146,6 +146,7 @@ function DispatchedPage() {
                             });
                             updateStatus(r.ticket, "Dikirim", {
                               note: "Masuk ke tab Update JNE",
+                              picName: pic,
                             });
                             sendMessage(
                               r.ticket,
