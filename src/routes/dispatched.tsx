@@ -146,10 +146,12 @@ function DispatchedPage() {
                             });
                             updateStatus(r.ticket, "Dikirim", {
                               note: "Masuk ke tab Update JNE",
+                              picName: pic,
                             });
                             sendMessage(
                               r.ticket,
                               `Dispatched oleh PIC ${pic}: resi ${r.trackingNo} terverifikasi dan diteruskan ke Update JNE.`,
+                              pic,
                             );
                           }}
                         >

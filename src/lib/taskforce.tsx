@@ -213,14 +213,14 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
   useCloudSync("taskforce", cases, setCases, hydrated, (c) => c.id);
 
   const msg = useCallback(
-    (text: string, msgRole: Role): TfMessage => ({
+    (text: string, msgRole: Role, picName: string): TfMessage => ({
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       at: new Date().toISOString(),
       role: msgRole,
-      actor: actorName,
+      actor: picName,
       text,
     }),
-    [actorName],
+    [],
   );
 
   const createCase = useCallback<TfValue["createCase"]>(
@@ -339,9 +339,9 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
 
   const sendTfMessage = useCallback<TfValue["sendTfMessage"]>(
     (id, text) => {
-      setCases((prev) => prev.map((c) => (c.id === id ? { ...c, chat: [...c.chat, msg(text, role)] } : c)));
+      setCases((prev) => prev.map((c) => (c.id === id ? { ...c, chat: [...c.chat, msg(text, role, (role === "cs" ? c.agentName : c.adminDisplayName || c.adminName) || actorName)] } : c)));
     },
-    [msg, role],
+    [msg, role, actorName],
   );
 
   const deleteTfCase = useCallback((id: string) => {
