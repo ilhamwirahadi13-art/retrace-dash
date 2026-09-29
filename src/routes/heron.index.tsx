@@ -104,19 +104,15 @@ function HeronList() {
         <div className="min-w-0">
           <h1 className="text-xl font-bold">Follow Up Case Heron &amp; CCTV</h1>
           <p className="text-sm text-muted-foreground">
-            {role === "cs"
-              ? "Buat case baru dan pantau disini yaa"
-              : "\n"}
+            Buat case baru dan pantau disini yaa
           </p>
         </div>
-        {role === "cs" && (
-          <Button asChild>
-            <Link to="/heron/buat">
-              <Plus className="size-4" />
-              Buat Case
-            </Link>
-          </Button>
-        )}
+        <Button asChild>
+          <Link to="/heron/buat">
+            <Plus className="size-4" />
+            Buat Case
+          </Link>
+        </Button>
       </div>
 
       {incoming.length > 0 && showIncomingNotice && (
