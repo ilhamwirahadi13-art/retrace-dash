@@ -11,6 +11,9 @@ import {
   LogIn,
   LogOut,
   Lock,
+  BookOpen,
+  MessageCircle,
+  CheckCircle2,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -21,6 +24,7 @@ import { useDispatchFlow } from "@/lib/dispatch";
 import { dispatchedQueue, jneQueue } from "@/lib/work-queue";
 import type { Position } from "@/lib/types";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -180,6 +184,49 @@ function HomePage() {
       <section className="relative overflow-hidden border-b border-border bg-background px-4 py-10 text-center sm:px-6 md:py-20">
         <div className="pointer-events-none absolute -left-28 -top-28 size-80 rounded-full bg-brand/10 blur-2xl [transform:translateZ(0)]" />
         <div className="pointer-events-none absolute -right-24 top-14 size-72 rounded-full bg-status-ready/10 blur-2xl [transform:translateZ(0)]" />
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="outline" size="sm" className="absolute left-3 top-3 z-10 gap-2 bg-background/95 sm:left-4 sm:top-4 md:left-6 md:top-6">
+              <BookOpen className="size-4" />
+              Guide Book
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="flex h-full w-[min(100vw,36rem)] max-w-none flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
+            <SheetHeader className="shrink-0 border-b border-border px-5 py-5 pr-12 text-left sm:px-7">
+              <span className="mb-1 flex size-10 items-center justify-center rounded-md bg-brand-soft text-brand"><BookOpen className="size-5" /></span>
+              <SheetTitle className="text-xl">Guide Book Provio Care</SheetTitle>
+              <SheetDescription>Panduan singkat penggunaan setiap layanan.</SheetDescription>
+            </SheetHeader>
+            <div className="min-h-0 flex-1 space-y-7 overflow-y-auto px-5 py-6 text-left sm:px-7">
+              <section className="space-y-3">
+                <h3 className="text-sm font-bold uppercase text-brand">Mulai dari sini</h3>
+                <ol className="space-y-2 text-sm leading-relaxed text-foreground">
+                  <li><strong>1.</strong> Masuk dengan akun Anda, lalu pilih kartu layanan yang ingin dikerjakan.</li>
+                  <li><strong>2.</strong> Buat case melalui tombol <strong>Buat Case</strong> atau <strong>Buat Request</strong>. Isi data yang wajib dan kirim.</li>
+                  <li><strong>3.</strong> Cari case dengan nomor order, tiket, atau filter status. Buka <strong>Detail</strong> untuk melihat perkembangan dan percakapan.</li>
+                  <li><strong>4.</strong> Buka <strong>Riwayat Saya</strong> untuk pekerjaan pribadi; gunakan filter tanggal dan <strong>Unduh Rekap</strong> bila diperlukan.</li>
+                </ol>
+              </section>
+              <div className="border-t border-border" />
+              <section className="space-y-4">
+                <h3 className="text-sm font-bold uppercase text-brand">Panduan per layanan</h3>
+                <div className="space-y-5 text-sm leading-relaxed">
+                  <div><h4 className="font-semibold text-foreground">Follow Up Case Customer</h4><p className="mt-1 text-muted-foreground">Isi nomor order, marketplace, brand, nama agent, prioritas, kategori, dan catatan. Tim Operasional menerima case lalu mengisi jawaban hingga status Done atau Cancel.</p></div>
+                  <div><h4 className="font-semibold text-foreground">Follow Up Case Heron &amp; CCTV</h4><p className="mt-1 text-muted-foreground">Buat case untuk pengecekan pesanan. Tim Operasional dapat melampirkan tautan History Heron dan video CCTV pada detail case.</p></div>
+                  <div><h4 className="font-semibold text-foreground">Pengiriman Ulang</h4><p className="mt-1 text-muted-foreground">Isi data pesanan, pembeli, alamat, kurir, alasan pengiriman ulang, serta SKU, QTY, dan ERP Code jika ada. Tim Operasional klik <strong>Kerjakan</strong>, memproses pengiriman, lalu mengisi resi baru. Template Magpie tersedia pada tiap case bagi tim yang berwenang.</p></div>
+                  <div><h4 className="font-semibold text-foreground">FU Taskforce Dispatched</h4><p className="mt-1 text-muted-foreground">Setelah resi baru dari Tim Operasional tersedia, petugas Dispatched mengisi Nama PIC, memindai atau memasukkan resi yang cocok, lalu submit untuk diteruskan ke JNE.</p></div>
+                  <div><h4 className="font-semibold text-foreground">Update JNE</h4><p className="mt-1 text-muted-foreground">Petugas JNE mengisi Nama PIC, nama penerima, resi terbaru, dan ongkir melalui Input Manual atau Update Massal. Hasilnya kembali terlihat pada detail Pengiriman Ulang.</p></div>
+                </div>
+              </section>
+              <div className="border-t border-border" />
+              <section className="space-y-3 text-sm leading-relaxed">
+                <h3 className="text-sm font-bold uppercase text-brand">Komunikasi &amp; pemantauan</h3>
+                <p className="flex gap-3 text-muted-foreground"><MessageCircle className="mt-0.5 size-4 shrink-0 text-brand" /><span>Gunakan Live Chat pada detail untuk berdiskusi tentang case tersebut. Chat case yang selesai dapat dibuka lagi dari halaman detail setelah konfirmasi.</span></p>
+                <p className="flex gap-3 text-muted-foreground"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-brand" /><span>Warna SLA menunjukkan waktu pengerjaan: merah saat masih berjalan dan biru setelah selesai. Akses untuk menerima, menjawab, atau memantau case mengikuti posisi akun Anda.</span></p>
+              </section>
+            </div>
+          </SheetContent>
+        </Sheet>
          <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5 sm:right-4 sm:top-4 sm:gap-2 md:right-6 md:top-6">
           {currentAccount ? (
             <>
