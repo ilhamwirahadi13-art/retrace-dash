@@ -150,9 +150,6 @@ function WarehouseDashboard() {
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <StatusBadge status={r.status} />
-                      {!r.acceptedAt && role === "gudang" && (
-                        <AcceptAdminDialog ticket={r.ticket} onAccept={(admin) => { acceptRequest(r.ticket, admin); navigate({ to: "/request/$ticket", params: { ticket: r.ticket } }); }} />
-                      )}
                     </div>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
@@ -180,6 +177,9 @@ function WarehouseDashboard() {
                         <Download className="size-4" />
                         Unduh Magpie
                       </Button>
+                      {!r.acceptedAt && role === "gudang" && (
+                        <AcceptAdminDialog ticket={r.ticket} onAccept={(admin) => { acceptRequest(r.ticket, admin); navigate({ to: "/request/$ticket", params: { ticket: r.ticket } }); }} />
+                      )}
                       {!r.acceptedAt && role === "gudang" ? (
                         <>
                           <Button size="sm" variant="outline" disabled title="Kerjakan dulu untuk membuka detail">
