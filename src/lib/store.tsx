@@ -8,6 +8,7 @@ import {
   positionToRole,
   type Account,
   type ChatMessage,
+  type Position,
   type ReshipRequest,
   type Role,
 } from "./types";
@@ -17,6 +18,7 @@ import {
   createAccount as createAccountFn,
   deleteAccount as deleteAccountFn,
   resetAccountPassword as resetAccountPasswordFn,
+  updateAccountPosition as updateAccountPositionFn,
   listAccounts as listAccountsFn,
 } from "./accounts.functions";
 
@@ -189,6 +191,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const resetAccountPassword = useCallback(async (id: string, password: string) => {
     await resetAccountPasswordFn({ data: { id, password } });
+  }, []);
+
+  const updateAccountPosition = useCallback(async (id: string, position: Position) => {
+    await updateAccountPositionFn({ data: { id, position } });
+    setAccounts((prev) => prev.map((a) => (a.id === id ? { ...a, position } : a)));
   }, []);
 
   const removeAccount = useCallback(async (id: string) => {
@@ -540,6 +547,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addAccount,
       removeAccount,
       resetAccountPassword,
+      updateAccountPosition,
       setCurrentAccountId,
       signIn,
       refreshAccounts,
@@ -569,6 +577,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addAccount,
       removeAccount,
       resetAccountPassword,
+      updateAccountPosition,
       setCurrentAccountId,
       signIn,
       refreshAccounts,

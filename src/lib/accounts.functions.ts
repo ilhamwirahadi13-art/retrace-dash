@@ -93,6 +93,21 @@ export const resetAccountPassword = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+/** Ubah posisi/role akun (dipakai Koordinator di halaman Kelola Akun). */
+export const updateAccountPosition = createServerFn({ method: "POST" })
+  .inputValidator((data) =>
+    z.object({ id: z.string().uuid(), position: z.enum(POSITIONS) }).parse(data),
+  )
+  .handler(async ({ data }): Promise<{ ok: true }> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("app_accounts")
+      .update({ position_name: data.position })
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 /** Hapus akun. */
 export const deleteAccount = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))

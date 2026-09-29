@@ -76,6 +76,8 @@ export type StoreValue = {
   addAccount: (input: NewAccountInput) => Promise<Account>;
   removeAccount: (id: string) => Promise<void>;
   resetAccountPassword: (id: string, password: string) => Promise<void>;
+  // Ubah posisi/role akun dari halaman Kelola Akun.
+  updateAccountPosition: (id: string, position: Position) => Promise<void>;
   setCurrentAccountId: (id: string | null) => void;
   // Dipakai halaman login setelah email & password diverifikasi di server.
   signIn: (account: Account) => void;

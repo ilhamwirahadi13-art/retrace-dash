@@ -212,6 +212,40 @@ function ResetPasswordRow({ accountId, accountName }: { accountId: string; accou
   );
 }
 
+function PositionSelect({ accountId, value }: { accountId: string; value: Position }) {
+  const { updateAccountPosition } = useStore();
+  const [saving, setSaving] = useState(false);
+
+  return (
+    <Select
+      value={value}
+      disabled={saving}
+      onValueChange={(v) => {
+        const position = v as Position;
+        if (position === value) return;
+        setSaving(true);
+        void updateAccountPosition(accountId, position)
+          .then(() => toast.success(`Posisi akun diubah menjadi ${position}`))
+          .catch((err: unknown) =>
+            toast.error(err instanceof Error ? err.message : "Gagal mengubah posisi akun"),
+          )
+          .finally(() => setSaving(false));
+      }}
+    >
+      <SelectTrigger className="h-9 w-40 sm:w-48" aria-label="Ubah posisi akun">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {POSITIONS.map((p) => (
+          <SelectItem key={p} value={p}>
+            {p}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
 function AccountList() {
   const { accounts, currentAccount, removeAccount } = useStore();
 
@@ -234,10 +268,11 @@ function AccountList() {
                   )}
                 </p>
                 <p className="break-words text-xs text-muted-foreground">
-                  {a.email} — {a.position} — dibuat {formatDateTime(a.createdAt)}
+                  {a.email} — dibuat {formatDateTime(a.createdAt)}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <PositionSelect accountId={a.id} value={a.position} />
                 <ResetPasswordRow accountId={a.id} accountName={a.name} />
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
