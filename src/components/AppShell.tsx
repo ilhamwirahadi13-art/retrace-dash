@@ -3,6 +3,8 @@ import { UserRound, Bell, Users, History, Home, LogOut, PanelLeftClose, PanelLef
 import { useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
+import { useDispatchFlow } from "@/lib/dispatch";
+import { dispatchedQueue, jneQueue } from "@/lib/work-queue";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import type { Role } from "@/lib/types";
@@ -23,16 +25,22 @@ const MENUS: Record<Role, { label: string; to: string; icon: typeof Home }[]> = 
 export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { role, requests, actorName, currentAccount, gudangSeenAt, markGudangSeen, setCurrentAccountId } = useStore();
+  const { entries } = useDispatchFlow();
+  const position = currentAccount?.position;
   // Admin Fulfillment / Gudang: badge lonceng hanya menghitung request masuk yang belum dilihat;
   // begitu lonceng diklik, notifikasi dianggap sudah dibaca.
   const notifCount = useMemo(
     () =>
-      role === "gudang"
+      position === "Dispatched"
+        ? dispatchedQueue(requests, entries).length
+        : position === "JNE"
+          ? jneQueue(requests, entries).length
+          : position === "Admin Fulfillment"
         ? requests.filter((r) => !gudangSeenAt || r.createdAt > gudangSeenAt).length
-        : requests.filter((r) => r.acceptedAt && r.status === "Menunggu Diproses").length,
-    [role, requests, gudangSeenAt],
+        : 0,
+    [position, requests, entries, gudangSeenAt],
   );
-  const notifTarget = role === "gudang" ? "/gudang" : "/pengiriman-ulang";
+  const notifTarget = position === "Dispatched" ? "/dispatched" : position === "JNE" ? "/update-jne" : role === "gudang" ? "/gudang" : "/pengiriman-ulang";
 
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
@@ -42,12 +50,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       ? ("task-force" as const)
       : pathname.startsWith("/heron")
         ? ("heron" as const)
+        : pathname.startsWith("/dispatched")
+          ? ("dispatched" as const)
+          : pathname.startsWith("/update-jne")
+            ? ("jne" as const)
         : pathname.startsWith("/pengiriman-ulang") ||
             pathname.startsWith("/request") ||
             pathname.startsWith("/cs") ||
             pathname.startsWith("/gudang")
           ? ("pengiriman-ulang" as const)
-          : undefined;
+          : position === "Dispatched" ? ("dispatched" as const) : position === "JNE" ? ("jne" as const) : undefined;
 
   const isKoordinator = currentAccount?.position === "Koordinator";
   const menu = useMemo(
@@ -113,13 +125,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               to={notifTarget}
               aria-label="Notifikasi"
               onClick={() => {
-                if (role === "gudang") markGudangSeen();
+                 if (position === "Admin Fulfillment") markGudangSeen();
               }}
               className="relative flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted md:size-9"
             >
               <Bell className="size-4" />
               {notifCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-status-issue px-1 text-[10px] leading-4 font-semibold text-white">
+                 <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-status-issue px-1 text-[10px] leading-4 font-semibold text-primary-foreground">
                   {notifCount}
                 </span>
               )}
