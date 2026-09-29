@@ -418,6 +418,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               ...r,
               acceptedAt: now,
               acceptedBy: actorName,
+               acceptedByAccountId: currentAccount?.id,
               acceptedByDisplay: admin,
               history: [
                 ...r.history,
@@ -443,7 +444,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           : r,
       ),
     );
-  }, []);
+  }, [actorName, currentAccount]);
 
   const sendMessage = useCallback<StoreValue["sendMessage"]>(
     (ticket, text, picName) => {

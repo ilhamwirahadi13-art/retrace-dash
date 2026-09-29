@@ -64,13 +64,13 @@ function RequestDetail() {
     );
   }
 
-  const owner = { createdByName: request.createdByName, handledBy: request.acceptedBy };
-  const access = { role, actorName, position: currentAccount?.position };
+  const owner = { createdByName: request.createdByName, handledBy: request.acceptedBy, handledByAccountId: request.acceptedByAccountId, completed: request.status === "Selesai" };
+  const access = { role, actorName, position: currentAccount?.position, accountId: currentAccount?.id };
   if (!canViewCase(owner, access) || !canWorkCase(owner, access)) {
     return (
       <CaseLocked
         caseLabel={request.ticket}
-        handledBy={request.acceptedBy}
+        handledBy={request.acceptedByDisplay || request.acceptedBy}
         backTo={role === "cs" ? "/pengiriman-ulang" : "/gudang"}
         {...(!canViewCase(owner, access)
           ? { reason: "Case ini milik akun Customer Care lain." }
@@ -126,7 +126,7 @@ function RequestDetail() {
 
       {request.acceptedAt ? (
         <div className="rounded-xl border border-status-done/30 bg-status-done-soft px-4 py-3 text-sm text-status-done">
-          Request diterima {request.acceptedBy} pada {formatDateTime(request.acceptedAt)}.
+          Request diterima {request.acceptedByDisplay || request.acceptedBy} pada {formatDateTime(request.acceptedAt)}.
         </div>
       ) : role !== "cs" ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
