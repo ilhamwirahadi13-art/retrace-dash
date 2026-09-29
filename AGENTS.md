@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep the active app account exclusively in `sessionStorage`; cross-tab `localStorage` session fallback can switch identities on refresh.
+- Record the submitting account ID separately from the manually entered PIC on Dispatched and JNE entries, so personal history remains accurate without changing display names.

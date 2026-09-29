@@ -19,3 +19,9 @@
 # Live chat
 
 - [x] Tampilkan nama PIC manual sebagai pengirim di chat setiap case hingga selesai, termasuk pembaruan otomatis
+
+# Riwayat dan antrean Dispatched/JNE
+
+- [ ] Pisahkan Riwayat Saya per kartu Dispatched dan JNE dengan filter tanggal, pencarian, serta unduh rekap
+- [ ] Catat pemilik akun pengerjaan walau nama PIC diisi manual
+- [ ] Tampilkan jumlah tugas belum dikerjakan hanya untuk akun Dispatched dan JNE
