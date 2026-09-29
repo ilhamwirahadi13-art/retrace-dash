@@ -16,11 +16,13 @@ export type JneUpdate = {
   ongkir: number;
   at: string; // ISO
   by: string;
+  accountId?: string | undefined;
 };
 
 export type DispatchEntry = {
   ticket: string;
   pic: string; // pemilik akun yang submit
+  accountId?: string | undefined; // akun yang melakukan submit
   trackingNo: string; // resi baru dari Tim Operasional
   status: "Done";
   submittedAt: string; // ISO — waktu submit ke Update JNE
@@ -47,7 +49,7 @@ const DispatchContext: React.Context<DispatchValue | null> = (g.__dispatchContex
   createContext<DispatchValue | null>(null));
 
 export function DispatchProvider({ children }: { children: ReactNode }) {
-  const { actorName, applyJneUpdate } = useStore();
+  const { actorName, currentAccount, applyJneUpdate } = useStore();
   const [entries, setEntries] = useState<DispatchEntry[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
@@ -93,13 +95,14 @@ export function DispatchProvider({ children }: { children: ReactNode }) {
       const entry: DispatchEntry = {
         ticket: input.ticket,
         pic: input.pic,
+        accountId: currentAccount?.id,
         trackingNo: input.trackingNo,
         status: "Done",
         submittedAt: now,
       };
       return [entry, ...prev];
     });
-  }, []);
+  }, [currentAccount?.id]);
 
   const submitJne = useCallback<DispatchValue["submitJne"]>(
     (ticket, input) => {
@@ -107,14 +110,14 @@ export function DispatchProvider({ children }: { children: ReactNode }) {
       setEntries((prev) =>
         prev.map((e) =>
           e.ticket === ticket
-            ? { ...e, jne: { ...input, at: now, by: input.by?.trim() || actorName } }
+            ? { ...e, jne: { ...input, at: now, by: input.by?.trim() || actorName, accountId: currentAccount?.id } }
             : e,
         ),
       );
       // Kirim balik ke Customer Service pembuat request.
       applyJneUpdate(ticket, { ...input, by: input.by?.trim() || actorName });
     },
-    [actorName, applyJneUpdate],
+    [actorName, currentAccount?.id, applyJneUpdate],
   );
 
   const value = useMemo<DispatchValue>(

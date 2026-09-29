@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ScanBarcode, Send } from "lucide-react";
+import { ArrowLeft, History, ScanBarcode, Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ProcessBadge } from "@/components/ProcessBadge";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import { useDispatchFlow } from "@/lib/dispatch";
 import { useStore } from "@/lib/store";
+import { dispatchedQueue } from "@/lib/work-queue";
 
 export const Route = createFileRoute("/dispatched")({
   head: () => ({
@@ -23,6 +24,8 @@ export const Route = createFileRoute("/dispatched")({
         property: "og:description",
         content: "Pantau request yang sudah dikirim Tim Operasional dan teruskan ke Tim JNE.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: DispatchedPage,
@@ -30,7 +33,7 @@ export const Route = createFileRoute("/dispatched")({
 
 function DispatchedPage() {
   const { requests, actorName, updateStatus, sendMessage, currentAccount } = useStore();
-  const { entryOf, submitDispatch } = useDispatchFlow();
+  const { entries, entryOf, submitDispatch } = useDispatchFlow();
   // Admin Fulfillment hanya memantau — tidak bisa mengisi Dispatched.
   const readOnly = currentAccount?.position === "Admin Fulfillment" || currentAccount?.position === "Koordinator";
   // Hasil scan resi per tiket — dibandingkan dengan resi dari Tim Operasional.
@@ -42,6 +45,7 @@ function DispatchedPage() {
   const items = requests.filter(
     (r) => r.trackingNo?.trim() && ["Dispatched", "Dikirim", "Selesai"].includes(r.status),
   );
+  const pendingCount = dispatchedQueue(requests, entries).length;
 
   return (
     <div className="space-y-5">
@@ -52,11 +56,14 @@ function DispatchedPage() {
         </Link>
       </Button>
 
-      <div>
-        <h1 className="text-xl font-bold">FU Taskforce Dispatched</h1>
-        <p className="text-sm text-muted-foreground">
-          {"\n"}
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold">FU Taskforce Dispatched</h1>
+          {currentAccount?.position === "Dispatched" && <p className="text-sm font-medium text-status-issue">{pendingCount} belum dikerjakan</p>}
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/riwayat" search={{ modul: "dispatched" }}><History className="size-4" /> Riwayat Saya</Link>
+        </Button>
       </div>
 
       <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">

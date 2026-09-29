@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Check, Download, Upload } from "lucide-react";
+import { ArrowLeft, Check, Download, History, Upload } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import * as XLSX from "xlsx";
@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDateTime } from "@/lib/format";
 import { useDispatchFlow, type DispatchEntry } from "@/lib/dispatch";
 import { useStore } from "@/lib/store";
+import { jneQueue } from "@/lib/work-queue";
 
 export const Route = createFileRoute("/update-jne")({
   head: () => ({
@@ -26,6 +27,8 @@ export const Route = createFileRoute("/update-jne")({
         property: "og:description",
         content: "Pembaruan data pengiriman JNE: penerima paket, resi terbaru, dan ongkir.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: UpdateJnePage,
@@ -182,7 +185,7 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
 function UpdateJnePage() {
   const { entries, submitJne } = useDispatchFlow();
   const { requests, sendMessage, currentAccount } = useStore();
-  const pending = entries.filter((e) => !e.jne);
+  const pending = jneQueue(requests, entries);
   // Admin Fulfillment hanya memantau — update massal disembunyikan.
   const readOnly = currentAccount?.position === "Admin Fulfillment" || currentAccount?.position === "Koordinator";
   // Nama PIC wajib untuk update massal agar semua baris terekap atas nama PIC-nya.
@@ -262,9 +265,15 @@ function UpdateJnePage() {
         </Link>
       </Button>
 
-      <div>
-        <h1 className="text-xl font-bold">Update JNE</h1>
-        <p className="text-sm text-muted-foreground">Tim JNE Update nama penerima paket, nomor resi terbaru, dan ongkir.</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold">Update JNE</h1>
+          <p className="text-sm text-muted-foreground">Tim JNE Update nama penerima paket, nomor resi terbaru, dan ongkir.</p>
+          {currentAccount?.position === "JNE" && <p className="text-sm font-medium text-status-issue">{pending.length} belum dikerjakan</p>}
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/riwayat" search={{ modul: "jne" }}><History className="size-4" /> Riwayat Saya</Link>
+        </Button>
       </div>
 
       <Tabs defaultValue="manual" className="space-y-4">
