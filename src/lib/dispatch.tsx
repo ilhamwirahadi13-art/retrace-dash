@@ -112,7 +112,7 @@ export function DispatchProvider({ children }: { children: ReactNode }) {
         ),
       );
       // Kirim balik ke Customer Service pembuat request.
-      applyJneUpdate(ticket, input);
+      applyJneUpdate(ticket, { ...input, by: input.by?.trim() || actorName });
     },
     [actorName, applyJneUpdate],
   );

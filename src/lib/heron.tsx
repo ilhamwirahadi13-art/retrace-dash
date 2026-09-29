@@ -170,14 +170,14 @@ export function HeronProvider({ children }: { children: ReactNode }) {
   useCloudSync("heron", cases, setCases, hydrated, (c) => c.id);
 
   const msg = useCallback(
-    (text: string, msgRole: Role): HeronMessage => ({
+    (text: string, msgRole: Role, picName: string): HeronMessage => ({
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       at: new Date().toISOString(),
       role: msgRole,
-      actor: actorName,
+      actor: picName,
       text,
     }),
-    [actorName],
+    [],
   );
 
   const createCase = useCallback<HeronValue["createCase"]>(
@@ -264,10 +264,10 @@ export function HeronProvider({ children }: { children: ReactNode }) {
   const sendHeronMessage = useCallback<HeronValue["sendHeronMessage"]>(
     (id, text) => {
       setCases((prev) =>
-        prev.map((c) => (c.id === id ? { ...c, chat: [...c.chat, msg(text, role)] } : c)),
+        prev.map((c) => (c.id === id ? { ...c, chat: [...c.chat, msg(text, role, (role === "cs" ? c.agentName : c.adminDisplayName || c.adminName) || actorName)] } : c)),
       );
     },
-    [msg, role],
+    [msg, role, actorName],
   );
 
   const findHeronByOrderNo = useCallback<HeronValue["findHeronByOrderNo"]>(

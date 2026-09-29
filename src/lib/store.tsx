@@ -263,14 +263,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Update dari Tim Operasional otomatis dikirim juga sebagai pesan live chat
   // supaya CS langsung melihatnya tanpa membuka riwayat.
   const gudangChatMsg = useCallback(
-    (text: string): ChatMessage => ({
+    (text: string, picName: string): ChatMessage => ({
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       at: new Date().toISOString(),
       role: "gudang",
-      actor: actorName,
+      actor: picName,
       text,
     }),
-    [actorName],
+    [],
   );
 
   const updateStatus = useCallback<StoreValue["updateStatus"]>(
@@ -278,13 +278,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setRequests((prev) =>
         prev.map((r) => {
           if (r.ticket !== ticket) return r;
+          const picName = r.acceptedByDisplay || r.acceptedBy || actorName;
           const chatText =
             role === "gudang"
               ? `Status diperbarui: ${statusLabel(status)}${opts?.stage ? ` (${opts.stage})` : ""}` +
                 (opts?.note ? ` — ${opts.note}` : "") +
                 (opts?.trackingNo ? ` (Resi: ${opts.trackingNo})` : "") +
-                (status === "Dispatched" ? ` — PIC Dispatched: ${actorName}` : "") +
-                ` — Last Update By ${actorName}`
+                (status === "Dispatched" ? ` — PIC Dispatched: ${picName}` : "") +
+                ` — Last Update By ${picName}`
               : null;
           return {
             ...r,
@@ -304,7 +305,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 note: opts?.note,
               },
             ],
-            chat: chatText ? [...(r.chat ?? []), gudangChatMsg(chatText)] : r.chat,
+            chat: chatText ? [...(r.chat ?? []), gudangChatMsg(chatText, picName)] : r.chat,
           };
         }),
       );
@@ -315,8 +316,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const saveTracking = useCallback<StoreValue["saveTracking"]>(
     (ticket, trackingNo) => {
       setRequests((prev) =>
-        prev.map((r) =>
-          r.ticket === ticket
+        prev.map((r) => {
+          const picName = r.acceptedByDisplay || r.acceptedBy || actorName;
+          return r.ticket === ticket
             ? {
                 ...r,
                 trackingNo,
@@ -335,13 +337,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                     ? [
                         ...(r.chat ?? []),
                         gudangChatMsg(
-                          `Nomor resi pengiriman ulang disimpan: ${trackingNo} — Last Update By ${actorName}`,
+                          `Nomor resi pengiriman ulang disimpan: ${trackingNo} — Last Update By ${picName}`,
+                          picName,
                         ),
                       ]
                     : r.chat,
               }
-            : r,
-        ),
+            : r;
+        }),
       );
     },
     [role, actorName, gudangChatMsg],
@@ -353,7 +356,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const text =
         `Update dari Tim JNE — Nama penerima: ${input.receiverName} | ` +
         `No. resi terbaru: ${input.newAwb} | Ongkir: Rp${input.ongkir.toLocaleString("id-ID")}` +
-        ` — Last Update By ${actorName}`;
+         ` — Last Update By ${input.by?.trim() || actorName}`;
       setRequests((prev) =>
         prev.map((r) =>
           r.ticket === ticket
@@ -366,7 +369,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                   ...r.history,
                   { at: now, status: "Selesai" as Status, actor: actorName, role: "gudang" as Role, note: text },
                 ],
-                chat: [...(r.chat ?? []), gudangChatMsg(text)],
+                chat: [...(r.chat ?? []), gudangChatMsg(text, input.by?.trim() || actorName)],
               }
             : r,
         ),
@@ -378,8 +381,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const addNote = useCallback<StoreValue["addNote"]>(
     (ticket, note) => {
       setRequests((prev) =>
-        prev.map((r) =>
-          r.ticket === ticket
+        prev.map((r) => {
+          const picName = r.acceptedByDisplay || r.acceptedBy || actorName;
+          return r.ticket === ticket
             ? {
                 ...r,
                 history: [
@@ -394,11 +398,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 ],
                 chat:
                   role === "gudang"
-                    ? [...(r.chat ?? []), gudangChatMsg(`Catatan: ${note}`)]
+                    ? [...(r.chat ?? []), gudangChatMsg(`Catatan: ${note}`, picName)]
                     : r.chat,
               }
-            : r,
-        ),
+            : r;
+        }),
       );
     },
     [role, actorName, gudangChatMsg],
@@ -442,17 +446,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const sendMessage = useCallback<StoreValue["sendMessage"]>(
-    (ticket, text) => {
+    (ticket, text, picName) => {
       const now = new Date().toISOString();
-      const msg: ChatMessage = {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        at: now,
-        role,
-        actor: actorName,
-        text,
-      };
       setRequests((prev) =>
-        prev.map((r) => (r.ticket === ticket ? { ...r, chat: [...(r.chat ?? []), msg] } : r)),
+        prev.map((r) => r.ticket === ticket ? {
+          ...r,
+          chat: [...(r.chat ?? []), {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            at: now,
+            role,
+            actor: picName?.trim() || (role === "cs" ? r.agentName : r.acceptedByDisplay || r.acceptedBy) || actorName,
+            text,
+          }],
+        } : r),
       );
     },
     [role, actorName],

@@ -69,6 +69,7 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
     sendMessage(
       entry.ticket,
       `Update JNE oleh PIC ${pic}: penerima ${receiver}, resi terbaru ${newAwb.trim()}, ongkir Rp${nominal.toLocaleString("id-ID")}.`,
+      pic,
     );
   };
 
@@ -245,6 +246,7 @@ function UpdateJnePage() {
       sendMessage(
         target.ticket,
         `Update JNE oleh PIC ${bulkPic.trim()}: penerima ${receiverName}, resi terbaru ${newAwb}, ongkir Rp${ongkir.toLocaleString("id-ID")}.`,
+        bulkPic.trim(),
       );
       ok++;
     }

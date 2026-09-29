@@ -50,14 +50,14 @@ export type StoreValue = {
   // Pembaruan dari Tim JNE: resi terbaru, nama penerima, dan ongkir.
   applyJneUpdate: (
     ticket: string,
-    input: { receiverName: string; newAwb: string; ongkir: number },
+    input: { receiverName: string; newAwb: string; ongkir: number; by?: string },
   ) => void;
   addNote: (ticket: string, note: string) => void;
   // Hapus case permanen — hanya dipakai oleh Koordinator.
   deleteRequest: (ticket: string) => void;
   // Tim Operasional wajib mencantumkan nama admin saat menerima request.
   acceptRequest: (ticket: string, adminName: string) => void;
-  sendMessage: (ticket: string, text: string) => void;
+  sendMessage: (ticket: string, text: string, picName?: string) => void;
   // Waktu terakhir chat per tiket dibaca oleh role aktif (key = nomor tiket).
   chatReadAt: Record<string, string>;
   markChatRead: (ticket: string) => void;
