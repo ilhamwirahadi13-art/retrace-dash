@@ -32,7 +32,7 @@ function DispatchedPage() {
   const { requests, actorName, updateStatus, sendMessage, currentAccount } = useStore();
   const { entryOf, submitDispatch } = useDispatchFlow();
   // Admin Fulfillment hanya memantau — tidak bisa mengisi Dispatched.
-  const readOnly = currentAccount?.position === "Admin Fulfillment";
+  const readOnly = currentAccount?.position === "Admin Fulfillment" || currentAccount?.position === "Koordinator";
   // Hasil scan resi per tiket — dibandingkan dengan resi dari Tim Operasional.
   const [scans, setScans] = useState<Record<string, string>>({});
   // Nama PIC wajib diisi sebelum mengerjakan agar semua pengerjaan terekap.
