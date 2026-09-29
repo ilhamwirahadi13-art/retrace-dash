@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Check, Download, Upload } from "lucide-react";
+import { ArrowLeft, Check, Download, History, Upload } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import * as XLSX from "xlsx";
@@ -265,10 +265,15 @@ function UpdateJnePage() {
         </Link>
       </Button>
 
-      <div>
-        <h1 className="text-xl font-bold">Update JNE</h1>
-        <p className="text-sm text-muted-foreground">Tim JNE Update nama penerima paket, nomor resi terbaru, dan ongkir.</p>
-        <p className="text-sm font-medium text-status-issue">{pending.length} belum dikerjakan</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold">Update JNE</h1>
+          <p className="text-sm text-muted-foreground">Tim JNE Update nama penerima paket, nomor resi terbaru, dan ongkir.</p>
+          <p className="text-sm font-medium text-status-issue">{pending.length} belum dikerjakan</p>
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/riwayat" search={{ modul: "jne" }}><History className="size-4" /> Riwayat Saya</Link>
+        </Button>
       </div>
 
       <Tabs defaultValue="manual" className="space-y-4">

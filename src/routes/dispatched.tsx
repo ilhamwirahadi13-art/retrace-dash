@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ScanBarcode, Send } from "lucide-react";
+import { ArrowLeft, History, ScanBarcode, Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ProcessBadge } from "@/components/ProcessBadge";
@@ -56,9 +56,14 @@ function DispatchedPage() {
         </Link>
       </Button>
 
-      <div>
-        <h1 className="text-xl font-bold">FU Taskforce Dispatched</h1>
-        <p className="text-sm font-medium text-status-issue">{pendingCount} belum dikerjakan</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold">FU Taskforce Dispatched</h1>
+          <p className="text-sm font-medium text-status-issue">{pendingCount} belum dikerjakan</p>
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/riwayat" search={{ modul: "dispatched" }}><History className="size-4" /> Riwayat Saya</Link>
+        </Button>
       </div>
 
       <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
