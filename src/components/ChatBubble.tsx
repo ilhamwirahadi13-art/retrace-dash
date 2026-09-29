@@ -24,6 +24,18 @@ import { useHeron } from "@/lib/heron";
 
 type ChatMsg = { id: string; at: string; role: string; actor: string; text: string };
 type Thread = { id: string; name: string; messages: ChatMsg[]; doneAt?: string | undefined };
+const BOT_WAIT_MS = 5 * 60 * 1000;
+
+export function shouldAskToClose(doneAt: string | undefined, messages: ChatMsg[], now: number): boolean {
+  if (!doneAt) return false;
+  const finished = Date.parse(doneAt);
+  if (!Number.isFinite(finished)) return false;
+  const lastActivity = messages.reduce((last, message) => {
+    const at = Date.parse(message.at);
+    return Number.isFinite(at) ? Math.max(last, at) : last;
+  }, finished);
+  return now - lastActivity >= BOT_WAIT_MS;
+}
 
 
 export function ChatBubble() {
@@ -130,6 +142,12 @@ export function ChatBubble() {
   }, [threads, role, chatReadAt]);
 
   const [botDismissed, setBotDismissed] = useState<string | null>(null);
+  const [clock, setClock] = useState(0);
+  useEffect(() => {
+    setClock(Date.now());
+    const timer = window.setInterval(() => setClock(Date.now()), 15000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   // Di halaman detail case, chat terkunci ke case itu saja (tidak lintas akun/case lain).
   const caseId = useMemo(() => {
@@ -142,6 +160,8 @@ export function ChatBubble() {
     return threadId ? (threads.find((t) => t.id === threadId) ?? null) : null;
   }, [caseId, threadId, threads]);
   const messages = active?.messages ?? [];
+  const botPromptKey = active ? `${active.id}:${active.doneAt}:${messages[messages.length - 1]?.id ?? ""}` : null;
+  const showBot = !!active && shouldAskToClose(active.doneAt, messages, clock) && botDismissed !== botPromptKey;
 
 
 
@@ -222,7 +242,7 @@ export function ChatBubble() {
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              {active && active.doneAt && (
+               {active && showBot && (
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <button
@@ -324,14 +344,14 @@ export function ChatBubble() {
                     </div>
                   );
                 })}
-                {active.doneAt && botDismissed !== active.id && (
+                 {showBot && (
                   <div className="flex justify-start">
                     <div className="max-w-[85%] rounded-2xl rounded-bl-sm border border-primary/30 bg-background px-3 py-2 text-sm">
                       <p className="mb-1 text-[11px] font-semibold text-primary">Provio Bot</p>
                       <p>Case ini sudah Done. Apakah pertanyaan sudah terjawab dan percakapan ini ingin ditutup?</p>
                       <div className="mt-2 flex gap-2">
                         <Button size="sm" onClick={confirmCloseChat}>Ya, tutup</Button>
-                        <Button size="sm" variant="outline" onClick={() => setBotDismissed(active.id)}>Tidak</Button>
+                         <Button size="sm" variant="outline" onClick={() => setBotDismissed(botPromptKey)}>Tidak</Button>
                       </div>
                     </div>
                   </div>
