@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { PRIORITIES } from "@/lib/types";
 import { useStore } from "@/lib/store";
+import { isCoordinator } from "@/lib/access";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -58,13 +59,14 @@ const initial = {
 };
 
 function CreateCase() {
-  const { role } = useStore();
-  if (role === "cs") return <CreateCaseForm />;
+  const { role, currentAccount } = useStore();
+  // Koordinator juga boleh membuat case follow up (selain Customer Service).
+  if (role === "cs" || isCoordinator(currentAccount?.position)) return <CreateCaseForm />;
   return (
     <div className="mx-auto max-w-md space-y-4 rounded-xl border border-border bg-background p-8 text-center">
-      <h1 className="text-lg font-bold">Khusus Customer Service</h1>
+      <h1 className="text-lg font-bold">Khusus Customer Service & Koordinator</h1>
       <p className="text-sm text-muted-foreground">
-        Akun selain Customer Service tidak bisa membuat Task Force Follow Up Case.
+        Akun selain Customer Service dan Koordinator tidak bisa membuat Task Force Follow Up Case.
       </p>
       <Button asChild variant="outline">
         <Link to="/">Kembali ke Halaman Awal</Link>

@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { formatDateTime } from "@/lib/format";
 import { downloadCsv, taskforceToCsv } from "@/lib/csv";
 import { useStore } from "@/lib/store";
-import { canViewCase } from "@/lib/access";
+import { canViewCase, isCoordinator } from "@/lib/access";
 import { SlaBadge } from "@/lib/sla";
 import { DateRangeFilter, dateRangeSuffix, emptyDateRange, inDateRange, type DateRange } from "@/components/DateRangeFilter";
 import { tfStatusLabel, useTaskForce, type TfCase } from "@/lib/taskforce";
@@ -116,7 +116,7 @@ function TaskForceList() {
               : "\n"}
           </p>
         </div>
-        {role === "cs" && (
+        {(role === "cs" || isCoordinator(currentAccount?.position)) && (
           <Button asChild>
             <Link to="/task-force/buat">
               <Plus className="size-4" />
