@@ -268,10 +268,11 @@ function AccountList() {
                   )}
                 </p>
                 <p className="break-words text-xs text-muted-foreground">
-                  {a.email} — {a.position} — dibuat {formatDateTime(a.createdAt)}
+                  {a.email} — dibuat {formatDateTime(a.createdAt)}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <PositionSelect accountId={a.id} value={a.position} />
                 <ResetPasswordRow accountId={a.id} accountName={a.name} />
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
