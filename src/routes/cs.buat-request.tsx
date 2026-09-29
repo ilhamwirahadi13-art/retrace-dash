@@ -121,19 +121,8 @@ const initial = {
 };
 
 function CreateRequest() {
-  const { role } = useStore();
-  if (role === "cs") return <CreateRequestForm />;
-  return (
-    <div className="mx-auto max-w-md space-y-4 rounded-xl border border-border bg-background p-8 text-center">
-      <h1 className="text-lg font-bold">Khusus Customer Service</h1>
-      <p className="text-sm text-muted-foreground">
-        Akun selain Customer Service tidak bisa membuat request pengiriman ulang.
-      </p>
-      <Button asChild variant="outline">
-        <Link to="/">Kembali ke Halaman Awal</Link>
-      </Button>
-    </div>
-  );
+  // Semua akun boleh membuat request pengiriman ulang.
+  return <CreateRequestForm />;
 }
 
 function CreateRequestForm() {

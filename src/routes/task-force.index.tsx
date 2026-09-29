@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { formatDateTime } from "@/lib/format";
 import { downloadCsv, taskforceToCsv } from "@/lib/csv";
 import { useStore } from "@/lib/store";
-import { canViewCase, isCoordinator } from "@/lib/access";
+import { canViewCase } from "@/lib/access";
 import { SlaBadge } from "@/lib/sla";
 import { DateRangeFilter, dateRangeSuffix, emptyDateRange, inDateRange, type DateRange } from "@/components/DateRangeFilter";
 import { tfStatusLabel, useTaskForce, type TfCase } from "@/lib/taskforce";
@@ -111,19 +111,15 @@ function TaskForceList() {
         <div className="min-w-0">
           <h1 className="text-xl font-bold">Follow Up Case Customer</h1>
           <p className="text-sm text-muted-foreground">
-            {role === "cs"
-              ? "Buat case baru dan pantau disini yaa."
-              : "\n"}
+            Buat case baru dan pantau disini yaa.
           </p>
         </div>
-        {(role === "cs" || isCoordinator(currentAccount?.position)) && (
-          <Button asChild>
-            <Link to="/task-force/buat">
-              <Plus className="size-4" />
-              Buat Case
-            </Link>
-          </Button>
-        )}
+        <Button asChild>
+          <Link to="/task-force/buat">
+            <Plus className="size-4" />
+            Buat Case
+          </Link>
+        </Button>
       </div>
 
       {incoming.length > 0 && showIncomingNotice && (
