@@ -144,24 +144,21 @@ function RiwayatPage() {
     return true;
   };
 
+  // Dispatched dan JNE memakai hasil submit, bukan daftar request yang masuk.
+  const myDispatch = dispatchEntries
+    .filter((e) => !!e.submittedAt && (e.accountId ? e.accountId === currentAccount?.id : e.pic === actorName))
+    .filter((e) => inRange(e.submittedAt))
+    .filter((e) => matchOrder(e.ticket, e.trackingNo, e.jne?.newAwb))
+    .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
+  const myJne = dispatchEntries
+    .filter((e) => !!e.jne?.at && (e.jne?.accountId ? e.jne.accountId === currentAccount?.id : e.jne?.by === actorName))
+    .filter((e) => inRange(e.jne?.at ?? ""))
+    .filter((e) => matchOrder(e.ticket, e.trackingNo, e.jne?.newAwb, e.jne?.receiverName))
+    .sort((a, b) => (b.jne?.at ?? "").localeCompare(a.jne?.at ?? ""));
+
   // Akun operasional juga melihat case yang dikerjakannya, bukan hanya yang dibuat.
-  // Khusus Dispatched & JNE: riwayat murni berdasarkan pengerjaan mereka sendiri.
-  const workDateOf = (r: (typeof requests)[number]): string => {
-    const entry = dispatchEntries.find((e) => e.ticket === r.ticket);
-    if (tab === "dispatched") return entry?.submittedAt ?? r.dispatchedAt ?? r.createdAt;
-    if (tab === "jne") return entry?.jne?.at ?? r.createdAt;
-    return r.createdAt;
-  };
   const mine = requests
     .filter((r) => {
-      if (tab === "dispatched") {
-        const entry = dispatchEntries.find((e) => e.ticket === r.ticket);
-        return !!entry && (entry.accountId ? entry.accountId === currentAccount?.id : entry.pic === actorName);
-      }
-      if (tab === "jne") {
-        const entry = dispatchEntries.find((e) => e.ticket === r.ticket);
-        return !!entry?.jne && (entry.jne.accountId ? entry.jne.accountId === currentAccount?.id : entry.jne.by === actorName);
-      }
       return (
         (currentAccount && r.createdBy === currentAccount.id) ||
         r.createdByName === actorName ||
@@ -170,12 +167,12 @@ function RiwayatPage() {
         r.dispatchedBy === actorName
       );
     })
-    .filter((r) => inRange(workDateOf(r)))
+    .filter((r) => inRange(r.createdAt))
     .filter((r) => {
       const entry = dispatchEntries.find((e) => e.ticket === r.ticket);
       return matchOrder(r.orderNo, r.poNumber, r.ticket, r.awb, entry?.trackingNo, entry?.jne?.newAwb);
     })
-    .sort((a, b) => workDateOf(b).localeCompare(workDateOf(a)));
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   const myTf = tfCases
     .filter(
@@ -199,33 +196,25 @@ function RiwayatPage() {
     .filter((c) => matchOrder(c.orderNo, c.id))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
-  const activeCount =
-    tab === "pengiriman-ulang" || tab === "dispatched" || tab === "jne" ? mine.length : tab === "task-force" ? myTf.length : myHeron.length;
+  const activeCount = tab === "dispatched" ? myDispatch.length : tab === "jne" ? myJne.length :
+    tab === "pengiriman-ulang" ? mine.length : tab === "task-force" ? myTf.length : myHeron.length;
 
   function exportCsv() {
     const today = new Date().toISOString().slice(0, 10);
     const stamp = dateFrom && dateTo ? `${dateFrom}_${dateTo}` : (dateFrom || dateTo || today);
     if (tab === "pengiriman-ulang" || tab === "dispatched" || tab === "jne") {
-      if (!mine.length) {
-        toast.info("Tidak ada request untuk diunduh pada rentang ini.");
+      if (!activeCount) {
+        toast.info("Tidak ada hasil pengerjaan untuk diunduh pada rentang ini.");
         return;
       }
       // Dispatched & JNE: unduhan berisi detail pengerjaan mereka sendiri.
       if (tab === "jne") {
         const rows = [
           ["No Tiket", "No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir", "Diupdate Oleh", "Waktu Update"],
-          ...mine.map((r) => {
-            const e = dispatchEntries.find((en) => en.ticket === r.ticket);
-            return [
-              r.ticket,
-              r.awb || e?.trackingNo || "",
-              e?.jne?.receiverName ?? "",
-              e?.jne?.newAwb ?? "",
-              e?.jne?.ongkir ?? "",
-              e?.jne?.by ?? "",
-              e?.jne ? formatDateTime(e.jne.at) : "",
-            ];
-          }),
+          ...myJne.map((e) => [
+            e.ticket, e.trackingNo, e.jne?.receiverName ?? "", e.jne?.newAwb ?? "",
+            e.jne?.ongkir ?? "", e.jne?.by ?? "", e.jne ? formatDateTime(e.jne.at) : "",
+          ]),
         ];
         downloadCsv(
           `history-paket-jne-${stamp}.csv`,
@@ -236,16 +225,10 @@ function RiwayatPage() {
       if (tab === "dispatched") {
         const rows = [
           ["No Tiket", "No Resi Pengiriman Ulang", "PIC Dispatched", "Waktu Dispatch", "Status JNE"],
-          ...mine.map((r) => {
-            const e = dispatchEntries.find((en) => en.ticket === r.ticket);
-            return [
-              r.ticket,
-              r.awb || e?.trackingNo || "",
-              e?.pic ?? r.dispatchedBy ?? "",
-              e?.submittedAt ? formatDateTime(e.submittedAt) : "",
-              e?.jne ? "Sudah Update JNE" : "Menunggu Update JNE",
-            ];
-          }),
+          ...myDispatch.map((e) => [
+            e.ticket, e.trackingNo, e.pic, formatDateTime(e.submittedAt),
+            e.jne ? "Sudah Update JNE" : "Menunggu Update JNE",
+          ]),
         ];
         downloadCsv(
           `riwayat-dispatched-${stamp}.csv`,
@@ -294,8 +277,8 @@ function RiwayatPage() {
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
         <div className="min-w-0">
           <h1 className="text-xl font-bold">Riwayat Saya — {MODULE_LABEL[tab]}</h1>
-          <p className="text-sm text-muted-foreground">
-            Hanya menampilkan case {MODULE_LABEL[tab]} milik {actorName}
+           <p className="text-sm text-muted-foreground">
+             Hanya menampilkan {tab === "dispatched" || tab === "jne" ? "hasil pengerjaan" : "case"} {MODULE_LABEL[tab]} milik {actorName}
             {currentAccount ? ` (${currentAccount.position})` : ""}.
           </p>
         </div>
@@ -343,7 +326,7 @@ function RiwayatPage() {
         </Button>
       </div>
       <p className="-mt-3 text-xs text-muted-foreground">
-        {activeCount} case pada rentang ini
+        {activeCount} {tab === "dispatched" || tab === "jne" ? "hasil pengerjaan" : "case"} pada rentang ini
       </p>
 
       {(tab === "pengiriman-ulang" || tab === "dispatched" || tab === "jne") && (
@@ -353,19 +336,19 @@ function RiwayatPage() {
           <section className="space-y-3">
             <h2 className="text-base font-semibold">
                {tab === "dispatched"
-                ? "Request yang Saya Dispatch"
+                ? "Hasil Scan yang Saya Submit"
                  : tab === "jne"
-                  ? "History Paket JNE"
+                   ? "Hasil Update JNE Saya"
                   : "History Request Pengiriman Ulang"}
             </h2>
-            {mine.length === 0 ? (
+             {activeCount === 0 ? (
               <p className="rounded-xl border border-border bg-background p-4 text-sm text-muted-foreground">
                  Belum ada pekerjaan {MODULE_LABEL[tab]} dari akun ini pada rentang tanggal ini.
               </p>
              ) : tab === "jne" ? (
               <DateGroups
-                items={mine}
-                getDate={(r) => workDateOf(r)}
+                 items={myJne}
+                 getDate={(e) => e.jne?.at ?? ""}
                 countLabel="paket"
                 renderTable={(rows) => (
                   <div className="overflow-x-auto">
@@ -380,19 +363,9 @@ function RiwayatPage() {
                         </tr>
                       </thead>
                       <tbody>
-                        {rows.map((r) => {
-                          const e = dispatchEntries.find((en) => en.ticket === r.ticket);
-                          return (
-                            <tr key={r.ticket} className="border-b border-border/60 last:border-0">
-                              <td className="py-2 pr-4">
-                                <Link
-                                  to="/request/$ticket"
-                                  params={{ ticket: r.ticket }}
-                                  className="font-medium text-brand underline"
-                                >
-                                  {r.awb || e?.trackingNo || r.ticket}
-                                </Link>
-                              </td>
+                         {rows.map((e) => (
+                             <tr key={e.ticket} className="border-b border-border/60 last:border-0">
+                               <td className="py-2 pr-4 font-medium">{e.trackingNo}</td>
                               <td className="py-2 pr-4">{e?.jne?.receiverName ?? "-"}</td>
                               <td className="py-2 pr-4 font-semibold">{e?.jne?.newAwb ?? "-"}</td>
                               <td className="py-2 pr-4">
@@ -401,9 +374,8 @@ function RiwayatPage() {
                               <td className="py-2 text-muted-foreground">
                                 {e?.jne ? formatDateTime(e.jne.at) : "-"}
                               </td>
-                            </tr>
-                          );
-                        })}
+                             </tr>
+                         ))}
                       </tbody>
                     </table>
                   </div>
@@ -411,9 +383,9 @@ function RiwayatPage() {
               />
              ) : tab === "dispatched" ? (
               <DateGroups
-                items={mine}
-                getDate={(r) => workDateOf(r)}
-                countLabel="request"
+                 items={myDispatch}
+                 getDate={(e) => e.submittedAt}
+                 countLabel="hasil scan"
                 renderTable={(rows) => (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
@@ -426,29 +398,18 @@ function RiwayatPage() {
                         </tr>
                       </thead>
                       <tbody>
-                        {rows.map((r) => {
-                          const e = dispatchEntries.find((en) => en.ticket === r.ticket);
-                          return (
-                            <tr key={r.ticket} className="border-b border-border/60 last:border-0">
-                              <td className="py-2 pr-4">
-                                <Link
-                                  to="/request/$ticket"
-                                  params={{ ticket: r.ticket }}
-                                  className="font-medium text-brand underline"
-                                >
-                                  {r.awb || e?.trackingNo || r.ticket}
-                                </Link>
-                              </td>
-                              <td className="py-2 pr-4">{e?.pic ?? r.dispatchedBy ?? "-"}</td>
+                         {rows.map((e) => (
+                             <tr key={e.ticket} className="border-b border-border/60 last:border-0">
+                               <td className="py-2 pr-4 font-medium">{e.trackingNo}</td>
+                               <td className="py-2 pr-4">{e.pic}</td>
                               <td className="py-2 pr-4 text-muted-foreground">
-                                {e?.submittedAt ? formatDateTime(e.submittedAt) : "-"}
+                                 {formatDateTime(e.submittedAt)}
                               </td>
                               <td className="py-2">
                                 {e?.jne ? "Sudah Update JNE" : "Menunggu Update JNE"}
                               </td>
-                            </tr>
-                          );
-                        })}
+                             </tr>
+                         ))}
                       </tbody>
                     </table>
                   </div>
@@ -457,7 +418,7 @@ function RiwayatPage() {
             ) : (
               <DateGroups
                 items={mine}
-                getDate={(r) => workDateOf(r)}
+                 getDate={(r) => r.createdAt}
                 countLabel="request"
                 renderTable={(rows) => (
                   <RequestTable rows={rows} actionLabel="Detail" showWorker />
