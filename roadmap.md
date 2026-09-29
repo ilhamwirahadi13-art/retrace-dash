@@ -25,6 +25,7 @@
 - [x] Pisahkan Riwayat Saya per kartu Dispatched dan JNE dengan filter tanggal, pencarian, serta unduh rekap
 - [x] Catat pemilik akun pengerjaan walau nama PIC diisi manual
 - [x] Tampilkan jumlah tugas belum dikerjakan hanya untuk akun Dispatched dan JNE
+- [x] Tampilkan hanya hasil scan Dispatched dan update JNE yang sudah disubmit oleh akun sendiri, bukan request masuk
 
 # Penguncian case dan Provio Bot
 

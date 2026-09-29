@@ -277,8 +277,8 @@ function RiwayatPage() {
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
         <div className="min-w-0">
           <h1 className="text-xl font-bold">Riwayat Saya — {MODULE_LABEL[tab]}</h1>
-          <p className="text-sm text-muted-foreground">
-            Hanya menampilkan case {MODULE_LABEL[tab]} milik {actorName}
+           <p className="text-sm text-muted-foreground">
+             Hanya menampilkan {tab === "dispatched" || tab === "jne" ? "hasil pengerjaan" : "case"} {MODULE_LABEL[tab]} milik {actorName}
             {currentAccount ? ` (${currentAccount.position})` : ""}.
           </p>
         </div>
@@ -336,9 +336,9 @@ function RiwayatPage() {
           <section className="space-y-3">
             <h2 className="text-base font-semibold">
                {tab === "dispatched"
-                ? "Request yang Saya Dispatch"
+                ? "Hasil Scan yang Saya Submit"
                  : tab === "jne"
-                  ? "History Paket JNE"
+                   ? "Hasil Update JNE Saya"
                   : "History Request Pengiriman Ulang"}
             </h2>
              {activeCount === 0 ? (

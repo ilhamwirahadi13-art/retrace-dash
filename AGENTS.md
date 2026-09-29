@@ -11,5 +11,6 @@
 
 - Keep the active app account exclusively in `sessionStorage`; cross-tab `localStorage` session fallback can switch identities on refresh.
 - Record the submitting account ID separately from the manually entered PIC on Dispatched and JNE entries, so personal history remains accurate without changing display names.
+- Drive Dispatched/JNE personal history directly from submitted work entries, not request rows, so completed scans and updates remain visible independently of incoming requests.
 - Lock active accepted reship cases by the accepting account ID, not the manually entered PIC or a placeholder name; completed cases remain viewable for operational review.
 - Derive Provio Bot's five-minute prompt from Done time and the most recent case chat activity, so either side's reply resets the waiting period.
