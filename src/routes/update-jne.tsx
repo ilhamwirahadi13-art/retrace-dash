@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDateTime } from "@/lib/format";
 import { useDispatchFlow, type DispatchEntry } from "@/lib/dispatch";
 import { useStore } from "@/lib/store";
+import { jneQueue } from "@/lib/work-queue";
 
 export const Route = createFileRoute("/update-jne")({
   head: () => ({
@@ -182,7 +183,7 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
 function UpdateJnePage() {
   const { entries, submitJne } = useDispatchFlow();
   const { requests, sendMessage, currentAccount } = useStore();
-  const pending = entries.filter((e) => !e.jne);
+  const pending = jneQueue(requests, entries);
   // Admin Fulfillment hanya memantau — update massal disembunyikan.
   const readOnly = currentAccount?.position === "Admin Fulfillment" || currentAccount?.position === "Koordinator";
   // Nama PIC wajib untuk update massal agar semua baris terekap atas nama PIC-nya.
@@ -265,6 +266,7 @@ function UpdateJnePage() {
       <div>
         <h1 className="text-xl font-bold">Update JNE</h1>
         <p className="text-sm text-muted-foreground">Tim JNE Update nama penerima paket, nomor resi terbaru, dan ongkir.</p>
+        <p className="text-sm font-medium text-status-issue">{pending.length} belum dikerjakan</p>
       </div>
 
       <Tabs defaultValue="manual" className="space-y-4">

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import { useDispatchFlow } from "@/lib/dispatch";
 import { useStore } from "@/lib/store";
+import { dispatchedQueue } from "@/lib/work-queue";
 
 export const Route = createFileRoute("/dispatched")({
   head: () => ({
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/dispatched")({
 
 function DispatchedPage() {
   const { requests, actorName, updateStatus, sendMessage, currentAccount } = useStore();
-  const { entryOf, submitDispatch } = useDispatchFlow();
+  const { entries, entryOf, submitDispatch } = useDispatchFlow();
   // Admin Fulfillment hanya memantau — tidak bisa mengisi Dispatched.
   const readOnly = currentAccount?.position === "Admin Fulfillment" || currentAccount?.position === "Koordinator";
   // Hasil scan resi per tiket — dibandingkan dengan resi dari Tim Operasional.
@@ -42,6 +43,7 @@ function DispatchedPage() {
   const items = requests.filter(
     (r) => r.trackingNo?.trim() && ["Dispatched", "Dikirim", "Selesai"].includes(r.status),
   );
+  const pendingCount = dispatchedQueue(requests, entries).length;
 
   return (
     <div className="space-y-5">
@@ -54,9 +56,7 @@ function DispatchedPage() {
 
       <div>
         <h1 className="text-xl font-bold">FU Taskforce Dispatched</h1>
-        <p className="text-sm text-muted-foreground">
-          {"\n"}
-        </p>
+        <p className="text-sm font-medium text-status-issue">{pendingCount} belum dikerjakan</p>
       </div>
 
       <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">

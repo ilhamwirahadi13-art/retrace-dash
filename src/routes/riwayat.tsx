@@ -13,12 +13,12 @@ import { heronStatusLabel, heronStatusOf, useHeron } from "@/lib/heron";
 import { useDispatchFlow } from "@/lib/dispatch";
 import { downloadCsv, heronToCsv, requestsToCsv, taskforceToCsv } from "@/lib/csv";
 
-type ModuleKey = "pengiriman-ulang" | "task-force" | "heron";
+type ModuleKey = "pengiriman-ulang" | "task-force" | "heron" | "dispatched" | "jne";
 
 export const Route = createFileRoute("/riwayat")({
   validateSearch: (search: Record<string, unknown>): { modul?: ModuleKey } => {
     const m = search["modul"];
-    return m === "pengiriman-ulang" || m === "task-force" || m === "heron"
+    return m === "pengiriman-ulang" || m === "task-force" || m === "heron" || m === "dispatched" || m === "jne"
       ? { modul: m }
       : {};
   },
@@ -35,6 +35,8 @@ export const Route = createFileRoute("/riwayat")({
         property: "og:description",
         content: "Lihat request dan aktivitas milik akun Anda sendiri per halaman.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: RiwayatPage,
@@ -44,6 +46,8 @@ const MODULE_LABEL: Record<ModuleKey, string> = {
   "pengiriman-ulang": "Pengiriman Ulang",
   "task-force": "Task Force Follow Up Case",
   heron: "Follow Up Case Heron & CCTV",
+  dispatched: "FU Taskforce Dispatched",
+  jne: "Update JNE",
 };
 
 /** Tanggal lokal dalam format YYYY-MM-DD untuk pembanding rentang. */
@@ -123,7 +127,7 @@ function RiwayatPage() {
   const { entries: dispatchEntries } = useDispatchFlow();
   const position = currentAccount?.position ?? "";
   // Riwayat selalu per kartu/modul — tidak ada tampilan gabungan semua case.
-  const tab: ModuleKey = modul ?? "pengiriman-ulang";
+  const tab: ModuleKey = modul ?? (position === "Dispatched" ? "dispatched" : position === "JNE" ? "jne" : "pengiriman-ulang");
   const [q, setQ] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
@@ -143,19 +147,19 @@ function RiwayatPage() {
   // Khusus Dispatched & JNE: riwayat murni berdasarkan pengerjaan mereka sendiri.
   const workDateOf = (r: (typeof requests)[number]): string => {
     const entry = dispatchEntries.find((e) => e.ticket === r.ticket);
-    if (position === "Dispatched") return entry?.submittedAt ?? r.dispatchedAt ?? r.createdAt;
-    if (position === "JNE") return entry?.jne?.at ?? r.createdAt;
+    if (tab === "dispatched") return entry?.submittedAt ?? r.dispatchedAt ?? r.createdAt;
+    if (tab === "jne") return entry?.jne?.at ?? r.createdAt;
     return r.createdAt;
   };
   const mine = requests
     .filter((r) => {
-      if (position === "Dispatched") {
+      if (tab === "dispatched") {
         const entry = dispatchEntries.find((e) => e.ticket === r.ticket);
-        return r.dispatchedBy === actorName || entry?.pic === actorName;
+        return !!entry && (entry.accountId ? entry.accountId === currentAccount?.id : entry.pic === actorName);
       }
-      if (position === "JNE") {
+      if (tab === "jne") {
         const entry = dispatchEntries.find((e) => e.ticket === r.ticket);
-        return entry?.jne?.by === actorName;
+        return !!entry?.jne && (entry.jne.accountId ? entry.jne.accountId === currentAccount?.id : entry.jne.by === actorName);
       }
       return (
         (currentAccount && r.createdBy === currentAccount.id) ||
@@ -192,18 +196,18 @@ function RiwayatPage() {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   const activeCount =
-    tab === "pengiriman-ulang" ? mine.length : tab === "task-force" ? myTf.length : myHeron.length;
+    tab === "pengiriman-ulang" || tab === "dispatched" || tab === "jne" ? mine.length : tab === "task-force" ? myTf.length : myHeron.length;
 
   function exportCsv() {
     const today = new Date().toISOString().slice(0, 10);
     const stamp = dateFrom && dateTo ? `${dateFrom}_${dateTo}` : (dateFrom || dateTo || today);
-    if (tab === "pengiriman-ulang") {
+    if (tab === "pengiriman-ulang" || tab === "dispatched" || tab === "jne") {
       if (!mine.length) {
         toast.info("Tidak ada request untuk diunduh pada rentang ini.");
         return;
       }
       // Dispatched & JNE: unduhan berisi detail pengerjaan mereka sendiri.
-      if (position === "JNE") {
+      if (tab === "jne") {
         const rows = [
           ["No Tiket", "No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir", "Diupdate Oleh", "Waktu Update"],
           ...mine.map((r) => {
@@ -225,7 +229,7 @@ function RiwayatPage() {
         );
         return;
       }
-      if (position === "Dispatched") {
+      if (tab === "dispatched") {
         const rows = [
           ["No Tiket", "No Resi Pengiriman Ulang", "PIC Dispatched", "Waktu Dispatch", "Status JNE"],
           ...mine.map((r) => {
@@ -338,26 +342,23 @@ function RiwayatPage() {
         {activeCount} case pada rentang ini
       </p>
 
-      {tab === "pengiriman-ulang" && (
+      {(tab === "pengiriman-ulang" || tab === "dispatched" || tab === "jne") && (
         <>
-          <MetricCards rows={mine} />
+          {tab === "pengiriman-ulang" && <MetricCards rows={mine} />}
 
           <section className="space-y-3">
             <h2 className="text-base font-semibold">
-              {position === "Dispatched"
+               {tab === "dispatched"
                 ? "Request yang Saya Dispatch"
-                : position === "JNE"
+                 : tab === "jne"
                   ? "History Paket JNE"
                   : "History Request Pengiriman Ulang"}
             </h2>
             {mine.length === 0 ? (
               <p className="rounded-xl border border-border bg-background p-4 text-sm text-muted-foreground">
-                Belum ada request dari akun ini pada rentang tanggal ini.{" "}
-                <Link to="/cs/buat-request" className="text-brand underline">
-                  Buat request
-                </Link>
+                 Belum ada pekerjaan {MODULE_LABEL[tab]} dari akun ini pada rentang tanggal ini.
               </p>
-            ) : position === "JNE" ? (
+             ) : tab === "jne" ? (
               <DateGroups
                 items={mine}
                 getDate={(r) => workDateOf(r)}
@@ -404,7 +405,7 @@ function RiwayatPage() {
                   </div>
                 )}
               />
-            ) : position === "Dispatched" ? (
+             ) : tab === "dispatched" ? (
               <DateGroups
                 items={mine}
                 getDate={(r) => workDateOf(r)}
