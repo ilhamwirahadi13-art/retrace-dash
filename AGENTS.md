@@ -14,3 +14,4 @@
 - Drive Dispatched/JNE personal history directly from submitted work entries, not request rows, so completed scans and updates remain visible independently of incoming requests.
 - Lock active accepted reship cases by the accepting account ID, not the manually entered PIC or a placeholder name; completed cases remain viewable for operational review.
 - Derive Provio Bot's five-minute prompt from Done time and the most recent case chat activity, so either side's reply resets the waiting period.
+- Keep the home Guide Book as an on-page drawer rather than a separate route, so staff can consult it without leaving the service selection screen.

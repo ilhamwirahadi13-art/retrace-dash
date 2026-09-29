@@ -230,7 +230,7 @@ function HomePage() {
          <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5 sm:right-4 sm:top-4 sm:gap-2 md:right-6 md:top-6">
           {currentAccount ? (
             <>
-              <span className="hidden inline-flex items-center gap-2 rounded-full border border-input bg-background/90 px-3 py-1.5 text-xs backdrop-blur sm:inline-flex">
+              <span className="hidden items-center gap-2 rounded-full border border-input bg-background/90 px-3 py-1.5 text-xs backdrop-blur sm:inline-flex">
                 <UserRound className="size-3.5 text-muted-foreground" />
                 <span className="font-semibold text-foreground">{currentAccount.name}</span>
                 <span className="text-muted-foreground">({currentAccount.position})</span>
