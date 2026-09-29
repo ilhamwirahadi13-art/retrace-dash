@@ -59,20 +59,8 @@ const initial = {
 };
 
 function CreateCase() {
-  const { role, currentAccount } = useStore();
-  // Koordinator juga boleh membuat case follow up (selain Customer Service).
-  if (role === "cs" || isCoordinator(currentAccount?.position)) return <CreateCaseForm />;
-  return (
-    <div className="mx-auto max-w-md space-y-4 rounded-xl border border-border bg-background p-8 text-center">
-      <h1 className="text-lg font-bold">Khusus Customer Service & Koordinator</h1>
-      <p className="text-sm text-muted-foreground">
-        Akun selain Customer Service dan Koordinator tidak bisa membuat Task Force Follow Up Case.
-      </p>
-      <Button asChild variant="outline">
-        <Link to="/">Kembali ke Halaman Awal</Link>
-      </Button>
-    </div>
-  );
+  // Semua akun boleh membuat case follow up.
+  return <CreateCaseForm />;
 }
 
 function CreateCaseForm() {
