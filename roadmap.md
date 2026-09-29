@@ -25,3 +25,9 @@
 - [x] Pisahkan Riwayat Saya per kartu Dispatched dan JNE dengan filter tanggal, pencarian, serta unduh rekap
 - [x] Catat pemilik akun pengerjaan walau nama PIC diisi manual
 - [x] Tampilkan jumlah tugas belum dikerjakan hanya untuk akun Dispatched dan JNE
+
+# Penguncian case dan Provio Bot
+
+- [ ] Perbaiki case yang terkunci atas nama akun contoh yang tidak ada
+- [ ] Simpan identitas akun penerima case terpisah dari nama PIC manual
+- [ ] Tampilkan pertanyaan Provio Bot setelah Done dan chat sepi lima menit
