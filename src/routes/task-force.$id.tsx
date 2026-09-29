@@ -200,7 +200,7 @@ function CaseDetail() {
         <Row label="Kategori Case" value={item.caseCategory} />
         <Row label="Notes CS" value={item.notes} />
         <Row label="Tanggal Request" value={formatDateTime(item.createdAt)} />
-        <Row label="Admin Gudang" value={item.adminName} />
+        <Row label="Admin " value={item.adminName} />
       </section>
 
       <section className="space-y-4 rounded-xl border border-border bg-background p-5">
