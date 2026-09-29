@@ -8,6 +8,7 @@ import {
   positionToRole,
   type Account,
   type ChatMessage,
+  type Position,
   type ReshipRequest,
   type Role,
 } from "./types";
@@ -546,6 +547,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addAccount,
       removeAccount,
       resetAccountPassword,
+      updateAccountPosition,
       setCurrentAccountId,
       signIn,
       refreshAccounts,
@@ -575,6 +577,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addAccount,
       removeAccount,
       resetAccountPassword,
+      updateAccountPosition,
       setCurrentAccountId,
       signIn,
       refreshAccounts,
