@@ -10,6 +10,7 @@ export type CaseOwner = {
   createdByName?: string | undefined;
   // Nama admin operasional yang sudah menerima case (acceptedBy / adminName).
   handledBy?: string | undefined;
+  handledByAccountId?: string | undefined;
 };
 
 export function isCoordinator(position: Position | undefined | null) {
@@ -27,10 +28,11 @@ export function canViewCase(
 
 export function canWorkCase(
   c: CaseOwner,
-  opts: { position?: Position | undefined | null; role: "cs" | "gudang"; actorName: string },
+  opts: { position?: Position | undefined | null; role: "cs" | "gudang"; actorName: string; accountId?: string | undefined },
 ) {
   if (isCoordinator(opts.position)) return true;
   if (opts.role !== "gudang") return true;
+  if (c.handledByAccountId) return c.handledByAccountId === opts.accountId;
   const handler = (c.handledBy ?? "").trim();
   return handler === "" || handler === opts.actorName;
 }

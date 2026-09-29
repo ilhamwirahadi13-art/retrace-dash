@@ -134,6 +134,7 @@ export type ReshipRequest = {
   history: HistoryEntry[];
   acceptedAt?: string | undefined;
   acceptedBy?: string | undefined;
+  acceptedByAccountId?: string | undefined; // akun yang menerima case, terpisah dari nama PIC
   acceptedByDisplay?: string | undefined; // nama admin diisi manual
   priority?: string | undefined;
   dispatchedAt?: string | undefined;
@@ -161,8 +162,8 @@ export type ReshipRequest = {
 };
 
 export const ACTOR: Record<Role, string> = {
-  cs: "CS - Rina",
-  gudang: "Gudang - Andi",
+  cs: "Customer Service",
+  gudang: "Tim Operasional",
 };
 
 export function nextStatus(status: Status): Status | null {
