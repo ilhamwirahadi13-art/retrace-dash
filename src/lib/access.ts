@@ -11,6 +11,7 @@ export type CaseOwner = {
   // Nama admin operasional yang sudah menerima case (acceptedBy / adminName).
   handledBy?: string | undefined;
   handledByAccountId?: string | undefined;
+  completed?: boolean | undefined;
 };
 
 export function isCoordinator(position: Position | undefined | null) {
@@ -32,6 +33,7 @@ export function canWorkCase(
 ) {
   if (isCoordinator(opts.position)) return true;
   if (opts.role !== "gudang") return true;
+  if (c.completed) return true;
   if (c.handledByAccountId) return c.handledByAccountId === opts.accountId;
   const handler = (c.handledBy ?? "").trim();
   return handler === "" || handler === opts.actorName;

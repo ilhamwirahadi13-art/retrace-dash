@@ -64,7 +64,7 @@ function RequestDetail() {
     );
   }
 
-  const owner = { createdByName: request.createdByName, handledBy: request.acceptedBy, handledByAccountId: request.acceptedByAccountId };
+  const owner = { createdByName: request.createdByName, handledBy: request.acceptedBy, handledByAccountId: request.acceptedByAccountId, completed: request.status === "Selesai" };
   const access = { role, actorName, position: currentAccount?.position, accountId: currentAccount?.id };
   if (!canViewCase(owner, access) || !canWorkCase(owner, access)) {
     return (
