@@ -171,7 +171,10 @@ function RiwayatPage() {
       );
     })
     .filter((r) => inRange(workDateOf(r)))
-    .filter((r) => matchOrder(r.orderNo, r.poNumber, r.ticket))
+    .filter((r) => {
+      const entry = dispatchEntries.find((e) => e.ticket === r.ticket);
+      return matchOrder(r.orderNo, r.poNumber, r.ticket, r.awb, entry?.trackingNo, entry?.jne?.newAwb);
+    })
     .sort((a, b) => workDateOf(b).localeCompare(workDateOf(a)));
 
   const myTf = tfCases
@@ -329,7 +332,7 @@ function RiwayatPage() {
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             className="pl-9"
-            placeholder="Cari no. order / no. tiket..."
+             placeholder="Cari no. order / no. tiket / resi..."
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />

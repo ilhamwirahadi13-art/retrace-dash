@@ -269,7 +269,7 @@ function UpdateJnePage() {
         <div>
           <h1 className="text-xl font-bold">Update JNE</h1>
           <p className="text-sm text-muted-foreground">Tim JNE Update nama penerima paket, nomor resi terbaru, dan ongkir.</p>
-          <p className="text-sm font-medium text-status-issue">{pending.length} belum dikerjakan</p>
+          {currentAccount?.position === "JNE" && <p className="text-sm font-medium text-status-issue">{pending.length} belum dikerjakan</p>}
         </div>
         <Button asChild variant="outline" size="sm">
           <Link to="/riwayat" search={{ modul: "jne" }}><History className="size-4" /> Riwayat Saya</Link>

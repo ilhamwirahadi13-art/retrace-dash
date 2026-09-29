@@ -59,7 +59,7 @@ function DispatchedPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold">FU Taskforce Dispatched</h1>
-          <p className="text-sm font-medium text-status-issue">{pendingCount} belum dikerjakan</p>
+          {currentAccount?.position === "Dispatched" && <p className="text-sm font-medium text-status-issue">{pendingCount} belum dikerjakan</p>}
         </div>
         <Button asChild variant="outline" size="sm">
           <Link to="/riwayat" search={{ modul: "dispatched" }}><History className="size-4" /> Riwayat Saya</Link>
