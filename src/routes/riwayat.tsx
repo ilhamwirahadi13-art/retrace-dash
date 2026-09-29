@@ -96,10 +96,11 @@ function DateGroups<T>({
         const isOpen = !closed[g.key];
         return (
           <div key={g.key} className="overflow-hidden rounded-lg border border-border bg-background">
-            <button
+            <Button
               type="button"
+              variant="ghost"
               onClick={() => setClosed((s) => ({ ...s, [g.key]: isOpen }))}
-              className="grid w-full grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2 px-3 py-2.5 text-left transition-colors hover:bg-muted/50"
+              className="grid h-auto w-full grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-none px-3 py-2.5 text-left transition-colors hover:bg-muted/50"
               aria-expanded={isOpen}
             >
               <ChevronRight
@@ -110,7 +111,7 @@ function DateGroups<T>({
               <span className="whitespace-nowrap text-xs text-muted-foreground">
                 <span className="font-semibold text-brand">{g.rows.length}</span> {countLabel}
               </span>
-            </button>
+            </Button>
             {isOpen && <div className="border-t border-border">{renderTable(g.rows)}</div>}
           </div>
         );

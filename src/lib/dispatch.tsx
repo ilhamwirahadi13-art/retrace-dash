@@ -16,13 +16,13 @@ export type JneUpdate = {
   ongkir: number;
   at: string; // ISO
   by: string;
-  accountId?: string;
+  accountId?: string | undefined;
 };
 
 export type DispatchEntry = {
   ticket: string;
   pic: string; // pemilik akun yang submit
-  accountId?: string; // akun yang melakukan submit
+  accountId?: string | undefined; // akun yang melakukan submit
   trackingNo: string; // resi baru dari Tim Operasional
   status: "Done";
   submittedAt: string; // ISO — waktu submit ke Update JNE
