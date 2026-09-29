@@ -166,17 +166,19 @@ function WarehouseDashboard() {
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          downloadMagpieXlsx([r], `magpie-${r.ticket}.xlsx`);
-                          toast.success(`Case ${r.ticket} diunduh sebagai template Magpie (.xlsx).`);
-                        }}
-                      >
-                        <Download className="size-4" />
-                        Unduh Magpie
-                      </Button>
+                      {role !== "cs" && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            downloadMagpieXlsx([r], `magpie-${r.ticket}.xlsx`);
+                            toast.success(`Case ${r.ticket} diunduh sebagai template Magpie (.xlsx).`);
+                          }}
+                        >
+                          <Download className="size-4" />
+                          Unduh Magpie
+                        </Button>
+                      )}
                       {!r.acceptedAt && role === "gudang" && (
                         <AcceptAdminDialog ticket={r.ticket} onAccept={(admin) => { acceptRequest(r.ticket, admin); navigate({ to: "/request/$ticket", params: { ticket: r.ticket } }); }} />
                       )}
