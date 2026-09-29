@@ -1,8 +1,8 @@
-# Responsive usability
-
 # Guide Book
 
 - [x] Tampilkan panduan penggunaan dari pojok kiri atas halaman depan, mencakup alur utama dan setiap layanan
+
+# Responsive usability
 
 - [x] Audit shared shell, login, main cards, tables, and forms on mobile/tablet/desktop
 - [x] Implement responsive navigation and shared overflow controls
