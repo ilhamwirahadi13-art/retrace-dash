@@ -27,6 +27,8 @@ export const Route = createFileRoute("/update-jne")({
         property: "og:description",
         content: "Pembaruan data pengiriman JNE: penerima paket, resi terbaru, dan ongkir.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: UpdateJnePage,

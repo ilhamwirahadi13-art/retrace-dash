@@ -17,6 +17,8 @@ import { toast } from "sonner";
 import type { LucideIcon } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useStore } from "@/lib/store";
+import { useDispatchFlow } from "@/lib/dispatch";
+import { dispatchedQueue, jneQueue } from "@/lib/work-queue";
 import type { Position } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 
@@ -34,6 +36,8 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content: "Pilih kategori layanan: task force follow up, pengiriman ulang, dan lainnya.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: HomePage,
@@ -151,7 +155,8 @@ const ACCENT_STYLES: Record<
 
 function HomePage() {
   const [query, setQuery] = useState("");
-  const { accounts, accountsLoaded, currentAccount, setCurrentAccountId } = useStore();
+  const { accountsLoaded, currentAccount, setCurrentAccountId, requests } = useStore();
+  const { entries } = useDispatchFlow();
   const q = query.trim().toLowerCase();
 
   // Tunggu daftar akun termuat dulu supaya sesi hasil refresh tidak
@@ -222,6 +227,11 @@ function HomePage() {
           {cards.map((card) => {
             const style = ACCENT_STYLES[card.accent];
             const locked = !!allowed && !allowed.includes(card.key);
+             const pending = currentAccount.position === "Dispatched" && card.key === "dispatched"
+               ? dispatchedQueue(requests, entries).length
+               : currentAccount.position === "JNE" && card.key === "jne"
+                 ? jneQueue(requests, entries).length
+                 : 0;
             const body = (
                <div className="group flex min-h-36 flex-row overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-[transform,box-shadow,border-color] duration-200 will-change-transform hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg sm:h-40">
                 <div
@@ -243,6 +253,11 @@ function HomePage() {
                   <h3 className="text-base font-semibold leading-snug text-foreground">
                     {card.title}
                   </h3>
+                   {pending > 0 && (
+                     <span className="mt-1.5 w-fit rounded-md bg-status-issue-soft px-2 py-0.5 text-xs font-semibold text-status-issue">
+                       {pending} belum dikerjakan
+                     </span>
+                   )}
                   <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                     {card.description}
                   </p>

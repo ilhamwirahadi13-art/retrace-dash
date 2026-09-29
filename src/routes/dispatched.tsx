@@ -24,6 +24,8 @@ export const Route = createFileRoute("/dispatched")({
         property: "og:description",
         content: "Pantau request yang sudah dikirim Tim Operasional dan teruskan ke Tim JNE.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: DispatchedPage,
