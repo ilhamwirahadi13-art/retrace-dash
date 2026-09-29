@@ -36,7 +36,7 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
   const { submitJne } = useDispatchFlow();
   const request = requests.find((r) => r.ticket === entry.ticket);
   // Admin Fulfillment hanya memantau — tidak bisa mengisi Update JNE.
-  const readOnly = currentAccount?.position === "Admin Fulfillment";
+  const readOnly = currentAccount?.position === "Admin Fulfillment" || currentAccount?.position === "Koordinator";
 
   // Nama penerima otomatis terisi dari nama pembeli pada case, tetap bisa diubah manual.
   const [receiverName, setReceiverName] = useState(request?.customerName ?? "");
@@ -183,7 +183,7 @@ function UpdateJnePage() {
   const { requests, sendMessage, currentAccount } = useStore();
   const pending = entries.filter((e) => !e.jne);
   // Admin Fulfillment hanya memantau — update massal disembunyikan.
-  const readOnly = currentAccount?.position === "Admin Fulfillment";
+  const readOnly = currentAccount?.position === "Admin Fulfillment" || currentAccount?.position === "Koordinator";
   // Nama PIC wajib untuk update massal agar semua baris terekap atas nama PIC-nya.
   const [bulkPic, setBulkPic] = useState("");
 
