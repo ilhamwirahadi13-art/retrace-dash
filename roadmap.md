@@ -28,6 +28,6 @@
 
 # Penguncian case dan Provio Bot
 
-- [ ] Perbaiki case yang terkunci atas nama akun contoh yang tidak ada
-- [ ] Simpan identitas akun penerima case terpisah dari nama PIC manual
-- [ ] Tampilkan pertanyaan Provio Bot setelah Done dan chat sepi lima menit
+- [x] Perbaiki case yang terkunci atas nama akun contoh yang tidak ada
+- [x] Simpan identitas akun penerima case terpisah dari nama PIC manual
+- [x] Tampilkan pertanyaan Provio Bot setelah Done dan chat sepi lima menit
