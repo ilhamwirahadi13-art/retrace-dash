@@ -40,7 +40,7 @@ export function AcceptAdminDialog({
     <>
       <Button size="sm" className="relative" onClick={() => setOpen(true)}>
         <Wrench className="size-4" />
-        Kerjakan
+        Assigned
         <span className="absolute -top-1 -right-1 flex size-2.5">
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-status-issue opacity-75" />
           <span className="relative inline-flex size-2.5 rounded-full bg-status-issue" />
