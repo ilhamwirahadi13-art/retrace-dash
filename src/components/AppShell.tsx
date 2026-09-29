@@ -123,7 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <Link
               to={notifTarget}
-              aria-label="Notifikasi"
+               aria-label={position === "Dispatched" || position === "JNE" ? `${notifCount} pekerjaan belum dikerjakan — buka daftar` : "Notifikasi"}
               onClick={() => {
                  if (position === "Admin Fulfillment") markGudangSeen();
               }}

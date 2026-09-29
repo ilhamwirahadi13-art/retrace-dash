@@ -227,9 +227,11 @@ function HomePage() {
           {cards.map((card) => {
             const style = ACCENT_STYLES[card.accent];
             const locked = !!allowed && !allowed.includes(card.key);
-             const pending = currentAccount.position === "Dispatched" && card.key === "dispatched"
+             const ownQueue = (currentAccount.position === "Dispatched" && card.key === "dispatched") ||
+               (currentAccount.position === "JNE" && card.key === "jne");
+             const pending = currentAccount.position === "Dispatched"
                ? dispatchedQueue(requests, entries).length
-               : currentAccount.position === "JNE" && card.key === "jne"
+               : currentAccount.position === "JNE"
                  ? jneQueue(requests, entries).length
                  : 0;
             const body = (
@@ -253,8 +255,8 @@ function HomePage() {
                   <h3 className="text-base font-semibold leading-snug text-foreground">
                     {card.title}
                   </h3>
-                   {pending > 0 && (
-                     <span className="mt-1.5 w-fit rounded-md bg-status-issue-soft px-2 py-0.5 text-xs font-semibold text-status-issue">
+                   {ownQueue && (
+                     <span className={`mt-1.5 w-fit rounded-md px-2 py-0.5 text-xs font-semibold ${pending > 0 ? "bg-status-issue-soft text-status-issue" : "bg-muted text-muted-foreground"}`}>
                        {pending} belum dikerjakan
                      </span>
                    )}
