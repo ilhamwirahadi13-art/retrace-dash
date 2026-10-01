@@ -99,11 +99,32 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [currentAccountId]);
 
   useEffect(() => {
-    void refreshAccounts();
+    let inFlight = false;
+    const tick = async () => {
+      if (inFlight) return;
+      inFlight = true;
+      try {
+        await refreshAccounts();
+      } finally {
+        inFlight = false;
+      }
+    };
+    void tick();
     // Sinkronkan daftar akun berkala supaya akun baru / reset sandi
     // langsung terlihat di semua perangkat tanpa buka ulang aplikasi.
-    const t = setInterval(() => void refreshAccounts(), 5000);
-    return () => clearInterval(t);
+    // Lewati saat tab tersembunyi agar tidak ada request yang terputus.
+    const t = setInterval(() => {
+      if (document.visibilityState === "hidden") return;
+      void tick();
+    }, 5000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void tick();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
