@@ -23,7 +23,7 @@ import { useTaskForce } from "@/lib/taskforce";
 import { useHeron } from "@/lib/heron";
 
 type ChatMsg = { id: string; at: string; role: string; actor: string; text: string };
-type Thread = { id: string; name: string; messages: ChatMsg[]; doneAt?: string | undefined };
+type Thread = { id: string; name: string; orderNo?: string | undefined; messages: ChatMsg[]; doneAt?: string | undefined };
 const BOT_WAIT_MS = 5 * 60 * 1000;
 
 export function shouldAskToClose(doneAt: string | undefined, messages: ChatMsg[], now: number): boolean {
@@ -46,6 +46,7 @@ export function ChatBubble() {
 
   const [open, setOpen] = useState(false);
   const [threadId, setThreadId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -77,6 +78,7 @@ export function ChatBubble() {
           .map((c) => ({
             id: c.id,
             name: c.agentName || c.orderNo || c.id,
+            orderNo: c.orderNo,
             messages: c.chat as ChatMsg[],
             doneAt: c.progress === "Selesai" || c.answeredAt ? (c.answeredAt ?? undefined) : undefined,
           })) as Thread[],
@@ -91,6 +93,7 @@ export function ChatBubble() {
           .map((c) => ({
             id: c.id,
             name: c.agentName || c.orderNo || c.id,
+            orderNo: c.orderNo,
             messages: c.chat as ChatMsg[],
             doneAt: c.answeredAt ?? undefined,
           })) as Thread[],
@@ -102,6 +105,7 @@ export function ChatBubble() {
       threads: requests.filter(mine).map((r) => ({
         id: r.ticket,
         name: r.agentName || r.customerName || r.ticket,
+        orderNo: r.orderNo,
         messages: (r.chat ?? []) as ChatMsg[],
         doneAt:
           r.status === "Selesai"
