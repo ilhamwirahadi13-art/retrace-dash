@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, CheckCheck, Send, X } from "lucide-react";
+import { ArrowLeft, CheckCheck, Search, Send, X } from "lucide-react";
 import { toast } from "sonner";
 import livechatLogo from "@/assets/livechat-logo.webp";
 import {
@@ -23,7 +23,7 @@ import { useTaskForce } from "@/lib/taskforce";
 import { useHeron } from "@/lib/heron";
 
 type ChatMsg = { id: string; at: string; role: string; actor: string; text: string };
-type Thread = { id: string; name: string; messages: ChatMsg[]; doneAt?: string | undefined };
+type Thread = { id: string; name: string; orderNo?: string | undefined; messages: ChatMsg[]; doneAt?: string | undefined };
 const BOT_WAIT_MS = 5 * 60 * 1000;
 
 export function shouldAskToClose(doneAt: string | undefined, messages: ChatMsg[], now: number): boolean {
@@ -46,6 +46,7 @@ export function ChatBubble() {
 
   const [open, setOpen] = useState(false);
   const [threadId, setThreadId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -77,6 +78,7 @@ export function ChatBubble() {
           .map((c) => ({
             id: c.id,
             name: c.agentName || c.orderNo || c.id,
+            orderNo: c.orderNo,
             messages: c.chat as ChatMsg[],
             doneAt: c.progress === "Selesai" || c.answeredAt ? (c.answeredAt ?? undefined) : undefined,
           })) as Thread[],
@@ -91,6 +93,7 @@ export function ChatBubble() {
           .map((c) => ({
             id: c.id,
             name: c.agentName || c.orderNo || c.id,
+            orderNo: c.orderNo,
             messages: c.chat as ChatMsg[],
             doneAt: c.answeredAt ?? undefined,
           })) as Thread[],
@@ -102,6 +105,7 @@ export function ChatBubble() {
       threads: requests.filter(mine).map((r) => ({
         id: r.ticket,
         name: r.agentName || r.customerName || r.ticket,
+        orderNo: r.orderNo,
         messages: (r.chat ?? []) as ChatMsg[],
         doneAt:
           r.status === "Selesai"
@@ -119,6 +123,21 @@ export function ChatBubble() {
     () => module.threads.filter((t) => t.messages.length > 0 && !chatClosedAt[t.id]),
     [module.threads, chatClosedAt],
   );
+
+  // Cari percakapan sesuai case: nama agent, no order, atau isi pesan terakhir.
+  const filteredThreads = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return threads;
+    return threads.filter((t) => {
+      const last = t.messages[t.messages.length - 1];
+      return (
+        t.name.toLowerCase().includes(q) ||
+        (t.orderNo ?? "").toLowerCase().includes(q) ||
+        t.id.toLowerCase().includes(q) ||
+        (last?.text.toLowerCase().includes(q) ?? false)
+      );
+    });
+  }, [threads, query]);
 
   const unreadOf = (t: Thread) => {
     const readAt = chatReadAt[t.id];
@@ -178,6 +197,7 @@ export function ChatBubble() {
   useEffect(() => {
     setThreadId(null);
     setOpen(false);
+    setQuery("");
   }, [module.title]);
 
   // Jika thread aktif ditutup (oleh pihak lain / konfirmasi), kembali ke daftar.
@@ -237,6 +257,7 @@ export function ChatBubble() {
                   {active ? `Chat ${active.name}` : `Live Chat — ${module.title}`}
                 </p>
                 <p className="truncate text-[11px] opacity-80">
+                  {active?.orderNo ? `No. Order ${active.orderNo} · ` : ""}
                   {module.title} · {role === "cs" ? "Customer Service" : "Tim Operasional"}
                 </p>
               </div>
@@ -284,7 +305,20 @@ export function ChatBubble() {
 
           {!active ? (
             <div className="flex-1 overflow-y-auto p-2">
-              {(caseId ? threads.filter((t) => t.id === caseId) : threads).map((t) => {
+              {!caseId && (
+                <div className="sticky top-0 z-10 bg-background px-1 pb-2">
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="Cari case (nama / no order)..."
+                      className="h-9 pl-8 text-sm"
+                    />
+                  </div>
+                </div>
+              )}
+              {(caseId ? filteredThreads.filter((t) => t.id === caseId) : filteredThreads).map((t) => {
                 const last = t.messages[t.messages.length - 1];
                 const n = unreadOf(t);
                 return (
@@ -295,7 +329,10 @@ export function ChatBubble() {
                     className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left hover:bg-muted"
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium">{t.name}</span>
+                      <span className="block truncate text-sm font-medium">
+                        {t.name}
+                        {t.orderNo ? <span className="font-normal text-muted-foreground"> · {t.orderNo}</span> : null}
+                      </span>
                       <span className="block truncate text-xs text-muted-foreground">
                         {last ? `${last.actor}: ${last.text}` : "Belum ada percakapan"}
                       </span>
@@ -308,9 +345,9 @@ export function ChatBubble() {
                   </button>
                 );
               })}
-              {threads.length === 0 && (
+              {filteredThreads.length === 0 && (
                 <p className="px-3 py-4 text-center text-xs text-muted-foreground">
-                  Tidak ada percakapan aktif.
+                  {query.trim() ? "Tidak ada case yang cocok dengan pencarian." : "Tidak ada percakapan aktif."}
                 </p>
               )}
             </div>
