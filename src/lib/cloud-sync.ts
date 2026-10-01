@@ -27,9 +27,13 @@ export function useCloudSync<T>(
   useEffect(() => {
     if (!hydrated) return;
     let stop = false;
+    let inFlight = false;
 
     async function pull(initial: boolean) {
-      if (pending.current > 0) return;
+      if (pending.current > 0 || inFlight) return;
+      // Jangan ambil data saat tab tersembunyi — mengurangi request terputus.
+      if (!initial && typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      inFlight = true;
       try {
         const rows = await listRecords({ data: { collection } });
         if (stop || pending.current > 0) return;
@@ -56,15 +60,22 @@ export function useCloudSync<T>(
           setItems(list);
         }
       } catch {
-        /* offline — coba lagi nanti */
+        /* offline / request terputus — coba lagi nanti */
+      } finally {
+        inFlight = false;
       }
     }
 
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void pull(false);
+    };
     void pull(true);
     const t = setInterval(() => void pull(false), POLL_MS);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       stop = true;
       clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [collection, hydrated, setItems]);
 
