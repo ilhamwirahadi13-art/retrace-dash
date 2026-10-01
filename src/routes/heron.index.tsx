@@ -200,7 +200,7 @@ function HeronList() {
                 <TableHead>Status Case</TableHead>
                 <TableHead>SLA</TableHead>
                 <TableHead>Created</TableHead>
-                <TableHead className="text-right">Aksi</TableHead>
+                <TableHead className="text-right">Response</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
