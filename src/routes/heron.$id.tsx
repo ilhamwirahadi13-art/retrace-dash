@@ -228,6 +228,7 @@ function HeronDetail() {
         <Row label="Marketplace" value={item.marketplace} />
         <Row label="Brand" value={item.brand} />
         <Row label="Priority" value={item.priority || "Medium"} />
+        <Row label="Kendala Case" value={item.issueType || "-"} />
       </section>
 
       <section className="space-y-4 rounded-xl border border-border bg-background p-5">

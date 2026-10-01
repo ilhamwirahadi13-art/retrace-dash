@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { HERON_BRANDS, HERON_MARKETPLACES, useHeron } from "@/lib/heron";
+import { HERON_BRANDS, HERON_ISSUE_TYPES, HERON_MARKETPLACES, useHeron } from "@/lib/heron";
 import { PRIORITIES } from "@/lib/types";
 import { useStore } from "@/lib/store";
 
@@ -42,9 +42,10 @@ const schema = z.object({
   orderNo: z.string().trim().min(2, "No. Order wajib diisi").max(60),
   marketplace: z.string().min(1, "Marketplace wajib dipilih"),
   brand: z.string().min(1, "Brand wajib dipilih"),
+  issueType: z.string().min(1, "Kendala case wajib dipilih"),
 });
 
-const initial = { orderNo: "", marketplace: "", brand: "", agentName: "", priority: "" };
+const initial = { orderNo: "", marketplace: "", brand: "", agentName: "", priority: "", issueType: "" };
 
 function CreateHeronCase() {
   // Semua akun boleh membuat case Heron & CCTV.
@@ -194,6 +195,12 @@ function CreateHeronCaseForm() {
             </Select>
             {err("priority")}
           </div>
+          {renderPick({
+            label: "Kendala Case *",
+            field: "issueType",
+            options: HERON_ISSUE_TYPES,
+            placeholder: "Pilih kendala case",
+          })}
         </div>
 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
