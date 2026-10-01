@@ -49,6 +49,7 @@ export type HeronCase = {
   adminName?: string | undefined;
   adminDisplayName?: string | undefined;
   priority?: string | undefined;
+  issueType?: string | undefined;
   // Jawaban Tim Operasional
   answeredAt?: string | undefined;
   answeredBy?: string | undefined;
@@ -58,12 +59,15 @@ export type HeronCase = {
   chat: HeronMessage[];
 };
 
+export const HERON_ISSUE_TYPES = ["Kurang", "Salah", "Rusak", "Hilang"] as const;
+
 export type NewHeronCaseInput = {
   orderNo: string;
   marketplace: string;
   brand: string;
   agentName: string;
   priority?: string | undefined;
+  issueType?: string | undefined;
 };
 
 export type HeronAnswerInput = {
