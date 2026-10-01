@@ -199,7 +199,7 @@ function HeronList() {
                 <TableHead>Agent</TableHead>
                 <TableHead>Status Case</TableHead>
                 <TableHead>SLA</TableHead>
-                <TableHead>Dibuat</TableHead>
+                <TableHead>Created</TableHead>
                 <TableHead className="text-right">Aksi</TableHead>
               </TableRow>
             </TableHeader>
