@@ -217,6 +217,62 @@ function RiwayatPage() {
   const activeCount = tab === "dispatched" ? myDispatch.length : tab === "jne" ? myJne.length :
     tab === "pengiriman-ulang" ? mine.length : tab === "task-force" ? myTf.length : myHeron.length;
 
+  const toCsvLines = (rows: string[][]) =>
+    rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
+
+  const jneCsvRows = (rows: typeof myJne) => [
+    ["No Tiket", "No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir", "Diupdate Oleh", "Waktu Update"],
+    ...rows.map((e) => [
+      e.ticket, e.trackingNo, e.jne?.receiverName ?? "", e.jne?.newAwb ?? "",
+      e.jne?.ongkir ?? "", e.jne?.by ?? "", e.jne ? formatDateTime(e.jne.at) : "",
+    ]),
+  ];
+
+  const dispatchCsvRows = (rows: typeof myDispatch) => [
+    ["No Tiket", "No Resi Pengiriman Ulang", "PIC Dispatched", "Waktu Dispatch", "Status JNE"],
+    ...rows.map((e) => [
+      e.ticket, e.trackingNo, e.pic, formatDateTime(e.submittedAt),
+      e.jne ? "Sudah Update JNE" : "Menunggu Update JNE",
+    ]),
+  ];
+
+  const tfCsv = (rows: typeof myTf) =>
+    taskforceToCsv(
+      rows.map((c) => ({
+        ...c,
+        statusLabel: tfStatusLabel(c.status ?? c.progress),
+        orderStatus:
+          c.status === "Done" ? "Done Pengiriman" : c.status === "Cancel" ? "Cancel" : "",
+        adminName: c.adminDisplayName || c.adminName,
+      })),
+    );
+
+  const heronCsv = (rows: typeof myHeron) =>
+    heronToCsv(
+      rows.map((c) => ({
+        ...c,
+        statusLabel: heronStatusLabel(heronStatusOf(c)),
+        adminName: c.adminDisplayName || c.adminName,
+      })),
+    );
+
+  /** Unduh rekap satu tanggal dari header kelompok tanggal. */
+  function downloadGroup(rows: unknown[], key: string) {
+    const stamp = key || "tanpa-tanggal";
+    if (tab === "jne") {
+      downloadCsv(`history-paket-jne-${stamp}.csv`, toCsvLines(jneCsvRows(rows as typeof myJne)));
+    } else if (tab === "dispatched") {
+      downloadCsv(`riwayat-dispatched-${stamp}.csv`, toCsvLines(dispatchCsvRows(rows as typeof myDispatch)));
+    } else if (tab === "pengiriman-ulang") {
+      downloadCsv(`riwayat-pengiriman-ulang-${stamp}.csv`, requestsToCsv(rows as typeof mine));
+    } else if (tab === "task-force") {
+      downloadCsv(`riwayat-task-force-${stamp}.csv`, tfCsv(rows as typeof myTf));
+    } else {
+      downloadCsv(`riwayat-heron-cctv-${stamp}.csv`, heronCsv(rows as typeof myHeron));
+    }
+    toast.success(`Rekap tanggal ${stamp} diunduh.`);
+  }
+
   function exportCsv() {
     const today = new Date().toISOString().slice(0, 10);
     const stamp = dateFrom && dateTo ? `${dateFrom}_${dateTo}` : (dateFrom || dateTo || today);
@@ -227,31 +283,11 @@ function RiwayatPage() {
       }
       // Dispatched & JNE: unduhan berisi detail pengerjaan mereka sendiri.
       if (tab === "jne") {
-        const rows = [
-          ["No Tiket", "No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir", "Diupdate Oleh", "Waktu Update"],
-          ...myJne.map((e) => [
-            e.ticket, e.trackingNo, e.jne?.receiverName ?? "", e.jne?.newAwb ?? "",
-            e.jne?.ongkir ?? "", e.jne?.by ?? "", e.jne ? formatDateTime(e.jne.at) : "",
-          ]),
-        ];
-        downloadCsv(
-          `history-paket-jne-${stamp}.csv`,
-          rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n"),
-        );
+        downloadCsv(`history-paket-jne-${stamp}.csv`, toCsvLines(jneCsvRows(myJne)));
         return;
       }
       if (tab === "dispatched") {
-        const rows = [
-          ["No Tiket", "No Resi Pengiriman Ulang", "PIC Dispatched", "Waktu Dispatch", "Status JNE"],
-          ...myDispatch.map((e) => [
-            e.ticket, e.trackingNo, e.pic, formatDateTime(e.submittedAt),
-            e.jne ? "Sudah Update JNE" : "Menunggu Update JNE",
-          ]),
-        ];
-        downloadCsv(
-          `riwayat-dispatched-${stamp}.csv`,
-          rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n"),
-        );
+        downloadCsv(`riwayat-dispatched-${stamp}.csv`, toCsvLines(dispatchCsvRows(myDispatch)));
         return;
       }
       downloadCsv(`riwayat-pengiriman-ulang-${stamp}.csv`, requestsToCsv(mine));
@@ -260,33 +296,13 @@ function RiwayatPage() {
         toast.info("Tidak ada case untuk diunduh pada rentang ini.");
         return;
       }
-      downloadCsv(
-        `riwayat-task-force-${stamp}.csv`,
-        taskforceToCsv(
-          myTf.map((c) => ({
-            ...c,
-            statusLabel: tfStatusLabel(c.status ?? c.progress),
-            orderStatus:
-              c.status === "Done" ? "Done Pengiriman" : c.status === "Cancel" ? "Cancel" : "",
-            adminName: c.adminDisplayName || c.adminName,
-          })),
-        ),
-      );
+      downloadCsv(`riwayat-task-force-${stamp}.csv`, tfCsv(myTf));
     } else {
       if (!myHeron.length) {
         toast.info("Tidak ada case untuk diunduh pada rentang ini.");
         return;
       }
-      downloadCsv(
-        `riwayat-heron-cctv-${stamp}.csv`,
-        heronToCsv(
-          myHeron.map((c) => ({
-            ...c,
-            statusLabel: heronStatusLabel(heronStatusOf(c)),
-            adminName: c.adminDisplayName || c.adminName,
-          })),
-        ),
-      );
+      downloadCsv(`riwayat-heron-cctv-${stamp}.csv`, heronCsv(myHeron));
     }
   }
 
