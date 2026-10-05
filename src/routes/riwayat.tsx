@@ -217,7 +217,7 @@ function RiwayatPage() {
   const activeCount = tab === "dispatched" ? myDispatch.length : tab === "jne" ? myJne.length :
     tab === "pengiriman-ulang" ? mine.length : tab === "task-force" ? myTf.length : myHeron.length;
 
-  const toCsvLines = (rows: string[][]) =>
+  const toCsvLines = (rows: (string | number)[][]) =>
     rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
 
   const jneCsvRows = (rows: typeof myJne) => [
