@@ -72,11 +72,14 @@ function DateGroups<T>({
   getDate,
   countLabel,
   renderTable,
+  onDownload,
 }: {
   items: T[];
   getDate: (item: T) => string;
   countLabel: string;
   renderTable: (rows: T[]) => ReactNode;
+  /** Unduh rekap khusus satu tanggal. */
+  onDownload?: (rows: T[], key: string) => void;
 }) {
   const [closed, setClosed] = useState<Record<string, boolean>>({});
   const groups: { key: string; label: string; rows: T[] }[] = [];
@@ -96,22 +99,37 @@ function DateGroups<T>({
         const isOpen = !closed[g.key];
         return (
           <div key={g.key} className="overflow-hidden rounded-lg border border-border bg-background">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setClosed((s) => ({ ...s, [g.key]: isOpen }))}
-              className="grid h-auto w-full grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-none px-3 py-2.5 text-left transition-colors hover:bg-muted/50"
-              aria-expanded={isOpen}
-            >
-              <ChevronRight
-                className={`size-4 text-muted-foreground transition-transform ${isOpen ? "rotate-90" : ""}`}
-              />
-              <CalendarDays className="size-4 text-brand" />
-              <span className="truncate text-sm font-semibold">{g.label}</span>
-              <span className="whitespace-nowrap text-xs text-muted-foreground">
-                <span className="font-semibold text-brand">{g.rows.length}</span> {countLabel}
-              </span>
-            </Button>
+            <div className="flex items-center">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setClosed((s) => ({ ...s, [g.key]: isOpen }))}
+                className="grid h-auto min-w-0 flex-1 grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-none px-3 py-2.5 text-left transition-colors hover:bg-muted/50"
+                aria-expanded={isOpen}
+              >
+                <ChevronRight
+                  className={`size-4 text-muted-foreground transition-transform ${isOpen ? "rotate-90" : ""}`}
+                />
+                <CalendarDays className="size-4 text-brand" />
+                <span className="truncate text-sm font-semibold">{g.label}</span>
+                <span className="whitespace-nowrap text-xs text-muted-foreground">
+                  <span className="font-semibold text-brand">{g.rows.length}</span> {countLabel}
+                </span>
+              </Button>
+              {onDownload && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="mx-2 h-8 shrink-0 px-2 text-xs"
+                  title={`Unduh rekap tanggal ${g.label}`}
+                  onClick={() => onDownload(g.rows, g.key)}
+                >
+                  <Download className="size-3.5" />
+                  Unduh
+                </Button>
+              )}
+            </div>
             {isOpen && <div className="border-t border-border">{renderTable(g.rows)}</div>}
           </div>
         );
@@ -199,6 +217,62 @@ function RiwayatPage() {
   const activeCount = tab === "dispatched" ? myDispatch.length : tab === "jne" ? myJne.length :
     tab === "pengiriman-ulang" ? mine.length : tab === "task-force" ? myTf.length : myHeron.length;
 
+  const toCsvLines = (rows: (string | number)[][]) =>
+    rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
+
+  const jneCsvRows = (rows: typeof myJne) => [
+    ["No Tiket", "No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir", "Diupdate Oleh", "Waktu Update"],
+    ...rows.map((e) => [
+      e.ticket, e.trackingNo, e.jne?.receiverName ?? "", e.jne?.newAwb ?? "",
+      e.jne?.ongkir ?? "", e.jne?.by ?? "", e.jne ? formatDateTime(e.jne.at) : "",
+    ]),
+  ];
+
+  const dispatchCsvRows = (rows: typeof myDispatch) => [
+    ["No Tiket", "No Resi Pengiriman Ulang", "PIC Dispatched", "Waktu Dispatch", "Status JNE"],
+    ...rows.map((e) => [
+      e.ticket, e.trackingNo, e.pic, formatDateTime(e.submittedAt),
+      e.jne ? "Sudah Update JNE" : "Menunggu Update JNE",
+    ]),
+  ];
+
+  const tfCsv = (rows: typeof myTf) =>
+    taskforceToCsv(
+      rows.map((c) => ({
+        ...c,
+        statusLabel: tfStatusLabel(c.status ?? c.progress),
+        orderStatus:
+          c.status === "Done" ? "Done Pengiriman" : c.status === "Cancel" ? "Cancel" : "",
+        adminName: c.adminDisplayName || c.adminName,
+      })),
+    );
+
+  const heronCsv = (rows: typeof myHeron) =>
+    heronToCsv(
+      rows.map((c) => ({
+        ...c,
+        statusLabel: heronStatusLabel(heronStatusOf(c)),
+        adminName: c.adminDisplayName || c.adminName,
+      })),
+    );
+
+  /** Unduh rekap satu tanggal dari header kelompok tanggal. */
+  function downloadGroup(rows: unknown[], key: string) {
+    const stamp = key || "tanpa-tanggal";
+    if (tab === "jne") {
+      downloadCsv(`history-paket-jne-${stamp}.csv`, toCsvLines(jneCsvRows(rows as typeof myJne)));
+    } else if (tab === "dispatched") {
+      downloadCsv(`riwayat-dispatched-${stamp}.csv`, toCsvLines(dispatchCsvRows(rows as typeof myDispatch)));
+    } else if (tab === "pengiriman-ulang") {
+      downloadCsv(`riwayat-pengiriman-ulang-${stamp}.csv`, requestsToCsv(rows as typeof mine));
+    } else if (tab === "task-force") {
+      downloadCsv(`riwayat-task-force-${stamp}.csv`, tfCsv(rows as typeof myTf));
+    } else {
+      downloadCsv(`riwayat-heron-cctv-${stamp}.csv`, heronCsv(rows as typeof myHeron));
+    }
+    toast.success(`Rekap tanggal ${stamp} diunduh.`);
+  }
+
   function exportCsv() {
     const today = new Date().toISOString().slice(0, 10);
     const stamp = dateFrom && dateTo ? `${dateFrom}_${dateTo}` : (dateFrom || dateTo || today);
@@ -209,31 +283,11 @@ function RiwayatPage() {
       }
       // Dispatched & JNE: unduhan berisi detail pengerjaan mereka sendiri.
       if (tab === "jne") {
-        const rows = [
-          ["No Tiket", "No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir", "Diupdate Oleh", "Waktu Update"],
-          ...myJne.map((e) => [
-            e.ticket, e.trackingNo, e.jne?.receiverName ?? "", e.jne?.newAwb ?? "",
-            e.jne?.ongkir ?? "", e.jne?.by ?? "", e.jne ? formatDateTime(e.jne.at) : "",
-          ]),
-        ];
-        downloadCsv(
-          `history-paket-jne-${stamp}.csv`,
-          rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n"),
-        );
+        downloadCsv(`history-paket-jne-${stamp}.csv`, toCsvLines(jneCsvRows(myJne)));
         return;
       }
       if (tab === "dispatched") {
-        const rows = [
-          ["No Tiket", "No Resi Pengiriman Ulang", "PIC Dispatched", "Waktu Dispatch", "Status JNE"],
-          ...myDispatch.map((e) => [
-            e.ticket, e.trackingNo, e.pic, formatDateTime(e.submittedAt),
-            e.jne ? "Sudah Update JNE" : "Menunggu Update JNE",
-          ]),
-        ];
-        downloadCsv(
-          `riwayat-dispatched-${stamp}.csv`,
-          rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n"),
-        );
+        downloadCsv(`riwayat-dispatched-${stamp}.csv`, toCsvLines(dispatchCsvRows(myDispatch)));
         return;
       }
       downloadCsv(`riwayat-pengiriman-ulang-${stamp}.csv`, requestsToCsv(mine));
@@ -242,33 +296,13 @@ function RiwayatPage() {
         toast.info("Tidak ada case untuk diunduh pada rentang ini.");
         return;
       }
-      downloadCsv(
-        `riwayat-task-force-${stamp}.csv`,
-        taskforceToCsv(
-          myTf.map((c) => ({
-            ...c,
-            statusLabel: tfStatusLabel(c.status ?? c.progress),
-            orderStatus:
-              c.status === "Done" ? "Done Pengiriman" : c.status === "Cancel" ? "Cancel" : "",
-            adminName: c.adminDisplayName || c.adminName,
-          })),
-        ),
-      );
+      downloadCsv(`riwayat-task-force-${stamp}.csv`, tfCsv(myTf));
     } else {
       if (!myHeron.length) {
         toast.info("Tidak ada case untuk diunduh pada rentang ini.");
         return;
       }
-      downloadCsv(
-        `riwayat-heron-cctv-${stamp}.csv`,
-        heronToCsv(
-          myHeron.map((c) => ({
-            ...c,
-            statusLabel: heronStatusLabel(heronStatusOf(c)),
-            adminName: c.adminDisplayName || c.adminName,
-          })),
-        ),
-      );
+      downloadCsv(`riwayat-heron-cctv-${stamp}.csv`, heronCsv(myHeron));
     }
   }
 
@@ -350,6 +384,7 @@ function RiwayatPage() {
                  items={myJne}
                  getDate={(e) => e.jne?.at ?? ""}
                 countLabel="paket"
+                onDownload={downloadGroup}
                 renderTable={(rows) => (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
@@ -386,6 +421,7 @@ function RiwayatPage() {
                  items={myDispatch}
                  getDate={(e) => e.submittedAt}
                  countLabel="hasil scan"
+                 onDownload={downloadGroup}
                 renderTable={(rows) => (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
@@ -420,6 +456,7 @@ function RiwayatPage() {
                 items={mine}
                  getDate={(r) => r.createdAt}
                 countLabel="request"
+                onDownload={downloadGroup}
                 renderTable={(rows) => (
                   <RequestTable rows={rows} actionLabel="Detail" showWorker />
                 )}
@@ -445,6 +482,7 @@ function RiwayatPage() {
               items={myTf}
               getDate={(c) => c.createdAt}
               countLabel="case"
+              onDownload={downloadGroup}
               renderTable={(rows) => (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
@@ -507,6 +545,7 @@ function RiwayatPage() {
               items={myHeron}
               getDate={(c) => c.createdAt}
               countLabel="case"
+              onDownload={downloadGroup}
               renderTable={(rows) => (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
