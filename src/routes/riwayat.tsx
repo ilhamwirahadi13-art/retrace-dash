@@ -72,11 +72,14 @@ function DateGroups<T>({
   getDate,
   countLabel,
   renderTable,
+  onDownload,
 }: {
   items: T[];
   getDate: (item: T) => string;
   countLabel: string;
   renderTable: (rows: T[]) => ReactNode;
+  /** Unduh rekap khusus satu tanggal. */
+  onDownload?: (rows: T[], key: string) => void;
 }) {
   const [closed, setClosed] = useState<Record<string, boolean>>({});
   const groups: { key: string; label: string; rows: T[] }[] = [];
@@ -96,22 +99,37 @@ function DateGroups<T>({
         const isOpen = !closed[g.key];
         return (
           <div key={g.key} className="overflow-hidden rounded-lg border border-border bg-background">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setClosed((s) => ({ ...s, [g.key]: isOpen }))}
-              className="grid h-auto w-full grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-none px-3 py-2.5 text-left transition-colors hover:bg-muted/50"
-              aria-expanded={isOpen}
-            >
-              <ChevronRight
-                className={`size-4 text-muted-foreground transition-transform ${isOpen ? "rotate-90" : ""}`}
-              />
-              <CalendarDays className="size-4 text-brand" />
-              <span className="truncate text-sm font-semibold">{g.label}</span>
-              <span className="whitespace-nowrap text-xs text-muted-foreground">
-                <span className="font-semibold text-brand">{g.rows.length}</span> {countLabel}
-              </span>
-            </Button>
+            <div className="flex items-center">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setClosed((s) => ({ ...s, [g.key]: isOpen }))}
+                className="grid h-auto min-w-0 flex-1 grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-none px-3 py-2.5 text-left transition-colors hover:bg-muted/50"
+                aria-expanded={isOpen}
+              >
+                <ChevronRight
+                  className={`size-4 text-muted-foreground transition-transform ${isOpen ? "rotate-90" : ""}`}
+                />
+                <CalendarDays className="size-4 text-brand" />
+                <span className="truncate text-sm font-semibold">{g.label}</span>
+                <span className="whitespace-nowrap text-xs text-muted-foreground">
+                  <span className="font-semibold text-brand">{g.rows.length}</span> {countLabel}
+                </span>
+              </Button>
+              {onDownload && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="mx-2 h-8 shrink-0 px-2 text-xs"
+                  title={`Unduh rekap tanggal ${g.label}`}
+                  onClick={() => onDownload(g.rows, g.key)}
+                >
+                  <Download className="size-3.5" />
+                  Unduh
+                </Button>
+              )}
+            </div>
             {isOpen && <div className="border-t border-border">{renderTable(g.rows)}</div>}
           </div>
         );
