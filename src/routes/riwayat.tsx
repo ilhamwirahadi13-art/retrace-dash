@@ -384,6 +384,7 @@ function RiwayatPage() {
                  items={myJne}
                  getDate={(e) => e.jne?.at ?? ""}
                 countLabel="paket"
+                onDownload={downloadGroup}
                 renderTable={(rows) => (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
@@ -420,6 +421,7 @@ function RiwayatPage() {
                  items={myDispatch}
                  getDate={(e) => e.submittedAt}
                  countLabel="hasil scan"
+                 onDownload={downloadGroup}
                 renderTable={(rows) => (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
@@ -454,6 +456,7 @@ function RiwayatPage() {
                 items={mine}
                  getDate={(r) => r.createdAt}
                 countLabel="request"
+                onDownload={downloadGroup}
                 renderTable={(rows) => (
                   <RequestTable rows={rows} actionLabel="Detail" showWorker />
                 )}
@@ -479,6 +482,7 @@ function RiwayatPage() {
               items={myTf}
               getDate={(c) => c.createdAt}
               countLabel="case"
+              onDownload={downloadGroup}
               renderTable={(rows) => (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
@@ -541,6 +545,7 @@ function RiwayatPage() {
               items={myHeron}
               getDate={(c) => c.createdAt}
               countLabel="case"
+              onDownload={downloadGroup}
               renderTable={(rows) => (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
