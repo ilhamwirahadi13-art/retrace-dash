@@ -12,6 +12,7 @@ import {
 import { useStore } from "./store";
 import { makeTicketNo } from "./ticket";
 import type { Role } from "./types";
+import { canSendManualChat } from "./chat-access";
 
 export const MARKETPLACES = ["Shopee", "Lazada", "TikTok", "Tokopedia"] as const;
 
@@ -178,7 +179,7 @@ function makeId(existing: TfCase[], now: Date, agentName: string) {
 }
 
 export function TaskForceProvider({ children }: { children: ReactNode }) {
-  const { role, actorName } = useStore();
+  const { role, actorName, currentAccount } = useStore();
   const [cases, setCases] = useState<TfCase[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
@@ -339,9 +340,10 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
 
   const sendTfMessage = useCallback<TfValue["sendTfMessage"]>(
     (id, text) => {
+      if (!canSendManualChat(currentAccount?.position)) return;
       setCases((prev) => prev.map((c) => (c.id === id ? { ...c, chat: [...c.chat, msg(text, role, (role === "cs" ? c.agentName : c.adminDisplayName || c.adminName) || actorName)] } : c)));
     },
-    [msg, role, actorName],
+    [msg, role, actorName, currentAccount?.position],
   );
 
   const deleteTfCase = useCallback((id: string) => {
