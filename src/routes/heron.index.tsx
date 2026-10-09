@@ -107,12 +107,14 @@ function HeronList() {
             Buat case baru dan pantau disini yaa
           </p>
         </div>
-        <Button asChild>
-          <Link to="/heron/buat">
-            <Plus className="size-4" />
-            Buat Case
-          </Link>
-        </Button>
+        {!showIncomingNotice && (
+          <Button asChild>
+            <Link to="/heron/buat">
+              <Plus className="size-4" />
+              Buat Case
+            </Link>
+          </Button>
+        )}
       </div>
 
       {incoming.length > 0 && showIncomingNotice && (

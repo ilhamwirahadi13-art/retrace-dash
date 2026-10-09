@@ -64,12 +64,14 @@ function CsDashboard() {
             {"\n"}
           </p>
         </div>
-        <Button asChild className="shrink-0">
-          <Link to="/cs/buat-request">
-            <Plus className="size-4" />
-            Buat Request
-          </Link>
-        </Button>
+        {currentAccount?.position !== "Admin Fulfillment" && (
+          <Button asChild className="shrink-0">
+            <Link to="/cs/buat-request">
+              <Plus className="size-4" />
+              Buat Request
+            </Link>
+          </Button>
+        )}
       </div>
 
       <MetricCards

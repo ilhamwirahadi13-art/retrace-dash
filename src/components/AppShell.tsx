@@ -4,6 +4,8 @@ import { useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { useDispatchFlow } from "@/lib/dispatch";
+import { useTaskForce } from "@/lib/taskforce";
+import { useHeron } from "@/lib/heron";
 import { dispatchedQueue, jneQueue } from "@/lib/work-queue";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
@@ -24,11 +26,14 @@ const MENUS: Record<Role, { label: string; to: string; icon: typeof Home }[]> = 
 
 export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
-  const { role, requests, actorName, currentAccount, gudangSeenAt, markGudangSeen, setCurrentAccountId } = useStore();
+  const { role, requests, actorName, currentAccount, setCurrentAccountId } = useStore();
   const { entries } = useDispatchFlow();
+  const { cases: tfCases } = useTaskForce();
+  const { cases: heronCases } = useHeron();
   const position = currentAccount?.position;
-  // Admin Fulfillment / Gudang: badge lonceng hanya menghitung request masuk yang belum dilihat;
-  // begitu lonceng diklik, notifikasi dianggap sudah dibaca.
+  // Admin Fulfillment: badge lonceng kuning menghitung semua case yang belum di-assign
+  // (Assigned) di ketiga modul — muncul otomatis tanpa perlu klik lonceng, dan baru
+  // hilang setelah case-nya diterima/di-assign.
   const notifCount = useMemo(
     () =>
       position === "Dispatched"
@@ -36,9 +41,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         : position === "JNE"
           ? jneQueue(requests, entries).length
           : position === "Admin Fulfillment"
-        ? requests.filter((r) => !gudangSeenAt || r.createdAt > gudangSeenAt).length
+        ? requests.filter((r) => !r.acceptedAt).length +
+          tfCases.filter((c) => !c.adminName).length +
+          heronCases.filter((c) => !c.adminName).length
         : 0,
-    [position, requests, entries, gudangSeenAt],
+    [position, requests, entries, tfCases, heronCases],
   );
   const notifTarget = position === "Dispatched" ? "/dispatched" : position === "JNE" ? "/update-jne" : role === "gudang" ? "/gudang" : "/pengiriman-ulang";
 
@@ -124,14 +131,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               to={notifTarget}
                aria-label={position === "Dispatched" || position === "JNE" ? `${notifCount} pekerjaan belum dikerjakan — buka daftar` : "Notifikasi"}
-              onClick={() => {
-                 if (position === "Admin Fulfillment") markGudangSeen();
-              }}
               className="relative flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted md:size-9"
             >
               <Bell className="size-4" />
               {notifCount > 0 && (
-                 <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-status-issue px-1 text-[10px] leading-4 font-semibold text-primary-foreground">
+                 <span className={cn(
+                   "absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-4 font-semibold",
+                   position === "Admin Fulfillment"
+                     ? "bg-status-wait text-white"
+                     : "bg-status-issue text-primary-foreground",
+                 )}>
                   {notifCount}
                 </span>
               )}
