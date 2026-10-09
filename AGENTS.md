@@ -17,3 +17,5 @@
 - Keep the home Guide Book as an on-page drawer rather than a separate route, so staff can consult it without leaving the service selection screen.
 
 - Treat server-side AbortError / "aborted" from browser-cancelled requests as non-errors (silent 499, not logged); they come from refresh/navigation mid-request, not app bugs.
+- Centralize chat role checks in chat-access and separate manual sendMessage from automated sendWorkUpdate so restricting external chat never suppresses submitted work results.
+- Keep existing human-to-human chat primitives for access-only edits; AI Elements migration applies when composing AI chat, not hiding existing staff chat surfaces.

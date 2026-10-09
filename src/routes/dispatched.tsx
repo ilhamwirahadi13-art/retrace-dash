@@ -32,7 +32,7 @@ export const Route = createFileRoute("/dispatched")({
 });
 
 function DispatchedPage() {
-  const { requests, actorName, updateStatus, sendMessage, currentAccount } = useStore();
+  const { requests, actorName, updateStatus, sendWorkUpdate, currentAccount } = useStore();
   const { entries, entryOf, submitDispatch } = useDispatchFlow();
   // Admin Fulfillment hanya memantau — tidak bisa mengisi Dispatched.
   const readOnly = currentAccount?.position === "Admin Fulfillment" || currentAccount?.position === "Koordinator";
@@ -155,7 +155,7 @@ function DispatchedPage() {
                               note: "Masuk ke tab Update JNE",
                               picName: pic,
                             });
-                            sendMessage(
+                            sendWorkUpdate(
                               r.ticket,
                               `Dispatched oleh PIC ${pic}: resi ${r.trackingNo} terverifikasi dan diteruskan ke Update JNE.`,
                               pic,

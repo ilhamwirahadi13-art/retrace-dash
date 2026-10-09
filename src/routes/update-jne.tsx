@@ -34,8 +34,8 @@ export const Route = createFileRoute("/update-jne")({
   component: UpdateJnePage,
 });
 
-function EntryCard({ entry }: { entry: DispatchEntry }) {
-  const { requests, sendMessage, currentAccount } = useStore();
+function EntryCard({ entry, onUpdated }: { entry: DispatchEntry; onUpdated: (message: string) => void }) {
+  const { requests, sendWorkUpdate, currentAccount } = useStore();
   const { submitJne } = useDispatchFlow();
   const request = requests.find((r) => r.ticket === entry.ticket);
   // Admin Fulfillment hanya memantau — tidak bisa mengisi Update JNE.
@@ -69,11 +69,14 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
       ongkir: nominal,
       by: pic,
     });
-    sendMessage(
+    sendWorkUpdate(
       entry.ticket,
       `Update JNE oleh PIC ${pic}: penerima ${receiver}, resi terbaru ${newAwb.trim()}, ongkir Rp${nominal.toLocaleString("id-ID")}.`,
       pic,
     );
+    const message = `Resi ${newAwb.trim()} berhasil diupdate.`;
+    onUpdated(message);
+    toast.success(message);
   };
 
   return (
@@ -184,12 +187,14 @@ function EntryCard({ entry }: { entry: DispatchEntry }) {
 
 function UpdateJnePage() {
   const { entries, submitJne } = useDispatchFlow();
-  const { requests, sendMessage, currentAccount } = useStore();
+  const { requests, sendWorkUpdate, currentAccount } = useStore();
   const pending = jneQueue(requests, entries);
   // Admin Fulfillment hanya memantau — update massal disembunyikan.
   const readOnly = currentAccount?.position === "Admin Fulfillment" || currentAccount?.position === "Koordinator";
   // Nama PIC wajib untuk update massal agar semua baris terekap atas nama PIC-nya.
   const [bulkPic, setBulkPic] = useState("");
+  const [updateResult, setUpdateResult] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   /** Template Excel berisi resi pengiriman ulang dari CS dan nama penerima, bukan nomor tiket. */
   const downloadTemplate = () => {
@@ -213,10 +218,13 @@ function UpdateJnePage() {
   };
 
   const upload = async (file: File) => {
+    setUpdateResult(null);
     let lines: string[][];
     if (/\.xlsx?$/i.test(file.name)) {
       const wb = XLSX.read(await file.arrayBuffer());
-      const ws = wb.Sheets[wb.SheetNames[0]!]!;
+      const sheetName = wb.SheetNames[0];
+      const ws = sheetName ? wb.Sheets[sheetName] : undefined;
+      if (!ws) throw new Error("File Excel tidak memiliki lembar data");
       lines = (XLSX.utils.sheet_to_json(ws, { header: 1 }) as unknown[][])
         .slice(1)
         .map((row) => (row as unknown[]).map((c) => String(c ?? "").trim()));
@@ -233,6 +241,7 @@ function UpdateJnePage() {
     }
     let ok = 0;
     let skip = 0;
+    const updated = new Set<string>();
     for (const cols of lines) {
       if (!cols || !cols.some((c) => c)) continue;
       const [resiPengirimanUlang, receiverName, newAwb, ongkirRaw] = cols;
@@ -241,17 +250,25 @@ function UpdateJnePage() {
         return r?.awb === resiPengirimanUlang || e.trackingNo === resiPengirimanUlang;
       });
       const ongkir = Number((ongkirRaw ?? "").replace(/[^\d]/g, ""));
-      if (!target || !receiverName || !newAwb || !ongkir) {
+      if (!target || updated.has(target.ticket) || !receiverName || !newAwb || !ongkir) {
         skip++;
         continue;
       }
       submitJne(target.ticket, { receiverName, newAwb, ongkir, by: bulkPic.trim() });
-      sendMessage(
+      sendWorkUpdate(
         target.ticket,
         `Update JNE oleh PIC ${bulkPic.trim()}: penerima ${receiverName}, resi terbaru ${newAwb}, ongkir Rp${ongkir.toLocaleString("id-ID")}.`,
         bulkPic.trim(),
       );
+      updated.add(target.ticket);
       ok++;
+    }
+    if (ok > 0) {
+      const message = `${ok} resi berhasil diupdate${skip ? `; ${skip} baris dilewati` : ""}.`;
+      setUpdateResult(message);
+      toast.success(message);
+    } else {
+      toast.error("Tidak ada resi yang berhasil diupdate. Periksa format file dan data resi.");
     }
     if (skip) toast.error(`${skip} baris dilewati (resi tidak ditemukan/sudah selesai atau data kurang)`);
   };
@@ -276,6 +293,13 @@ function UpdateJnePage() {
         </Button>
       </div>
 
+      {updateResult && (
+        <div role="status" className="flex items-center gap-2 rounded-md border border-status-done bg-status-done/10 p-3 text-sm font-medium text-status-done">
+          <Check className="size-4 shrink-0" />
+          {updateResult}
+        </div>
+      )}
+
       <Tabs defaultValue="manual" className="space-y-4">
         <TabsList className="w-full sm:w-auto">
           <TabsTrigger value="manual" className="flex-1 sm:flex-none">
@@ -290,7 +314,7 @@ function UpdateJnePage() {
 
         <TabsContent value="manual" className="space-y-4">
           {pending.map((entry) => (
-            <EntryCard key={entry.ticket} entry={entry} />
+            <EntryCard key={entry.ticket} entry={entry} onUpdated={setUpdateResult} />
           ))}
           {entries.length === 0 && (
             <p className="rounded-xl border border-border bg-background p-8 text-center text-sm text-muted-foreground">
@@ -326,20 +350,24 @@ function UpdateJnePage() {
           className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground lg:w-auto"
         >
           <Upload className="size-4" />
-          Upload Excel / CSV
+          {uploading ? "Memproses…" : "Upload Excel / CSV"}
         </Label>
         <Input
           id="jne-upload"
           type="file"
           accept=".xlsx,.xls,.csv"
           className="hidden"
+          disabled={uploading}
           onChange={(e) => {
             const f = e.target.files?.[0];
             if (f) {
               if (!bulkPic.trim()) {
                 toast.error("Isi Nama PIC terlebih dahulu sebelum upload massal");
               } else {
-                void upload(f);
+                setUploading(true);
+                void upload(f).catch(() => {
+                  toast.error("File tidak dapat diproses. Gunakan template Excel atau CSV yang sesuai.");
+                }).finally(() => setUploading(false));
               }
             }
             e.target.value = "";
