@@ -21,6 +21,7 @@ import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useTaskForce } from "@/lib/taskforce";
 import { useHeron } from "@/lib/heron";
+import { isExternalWorkAccount } from "@/lib/chat-access";
 
 type ChatMsg = { id: string; at: string; role: string; actor: string; text: string };
 type Thread = { id: string; name: string; orderNo?: string | undefined; messages: ChatMsg[]; doneAt?: string | undefined };
@@ -207,7 +208,7 @@ export function ChatBubble() {
 
   // Balon chat hanya muncul kalau sudah ada percakapan aktif di modul ini.
   // Live chat tidak muncul sebelum login.
-  if (!currentAccount) return null;
+  if (!currentAccount || isExternalWorkAccount(currentAccount.position)) return null;
   if (pathname === "/" || threads.length === 0) return null;
 
   function confirmCloseChat() {

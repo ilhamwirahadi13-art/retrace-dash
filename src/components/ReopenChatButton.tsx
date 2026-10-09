@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
+import { canSendManualChat } from "@/lib/chat-access";
 
 /**
  * Tombol "Buka Lagi" di halaman detail case untuk membuka kembali live chat
@@ -25,8 +26,8 @@ export function ReopenChatButton({
   threadId: string;
   send: (threadId: string, text: string) => void;
 }) {
-  const { chatClosedAt, reopenChat } = useStore();
-  if (!chatClosedAt[threadId]) return null;
+  const { chatClosedAt, reopenChat, currentAccount } = useStore();
+  if (!canSendManualChat(currentAccount?.position) || !chatClosedAt[threadId]) return null;
 
   function confirmReopen() {
     reopenChat(threadId);

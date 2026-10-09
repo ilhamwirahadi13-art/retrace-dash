@@ -12,6 +12,7 @@ import {
 import { useStore } from "./store";
 import { makeTicketNo } from "./ticket";
 import type { Role } from "./types";
+import { canSendManualChat } from "./chat-access";
 
 export const HERON_MARKETPLACES = ["Shopee", "Lazada", "TikTok", "Tokopedia"] as const;
 
@@ -139,7 +140,7 @@ function makeId(existing: HeronCase[], now: Date, agentName: string) {
 }
 
 export function HeronProvider({ children }: { children: ReactNode }) {
-  const { role, actorName } = useStore();
+  const { role, actorName, currentAccount } = useStore();
   const [cases, setCases] = useState<HeronCase[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
@@ -267,11 +268,12 @@ export function HeronProvider({ children }: { children: ReactNode }) {
 
   const sendHeronMessage = useCallback<HeronValue["sendHeronMessage"]>(
     (id, text) => {
+      if (!canSendManualChat(currentAccount?.position)) return;
       setCases((prev) =>
         prev.map((c) => (c.id === id ? { ...c, chat: [...c.chat, msg(text, role, (role === "cs" ? c.agentName : c.adminDisplayName || c.adminName) || actorName)] } : c)),
       );
     },
-    [msg, role, actorName],
+    [msg, role, actorName, currentAccount?.position],
   );
 
   const findHeronByOrderNo = useCallback<HeronValue["findHeronByOrderNo"]>(

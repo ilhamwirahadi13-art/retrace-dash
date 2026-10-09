@@ -8,6 +8,7 @@ import { formatDateTime } from "@/lib/format";
 import livechatLogo from "@/assets/livechat-logo.webp";
 import { useStore } from "@/lib/store";
 import type { ReshipRequest } from "@/lib/types";
+import { isExternalWorkAccount } from "@/lib/chat-access";
 
 export function LiveChat({ request }: { request: ReshipRequest }) {
   const { role, sendMessage, actorName, chatClosedAt, currentAccount } = useStore();
@@ -27,6 +28,8 @@ export function LiveChat({ request }: { request: ReshipRequest }) {
     sendMessage(request.ticket, value);
     setText("");
   }
+
+  if (isExternalWorkAccount(currentAccount?.position)) return null;
 
   return (
     <div className="flex max-w-2xl flex-col rounded-xl border border-border bg-background">

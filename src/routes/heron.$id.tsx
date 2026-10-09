@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { canViewCase, canWorkCase, isCoordinator } from "@/lib/access";
+import { isExternalWorkAccount } from "@/lib/chat-access";
 import { CaseLocked } from "@/components/CaseLocked";
 import { heronStatusOf, useHeron } from "@/lib/heron";
 import { supabase } from "@/integrations/supabase/client";
@@ -323,7 +324,7 @@ function HeronDetail() {
         )}
       </section>
 
-      <section className="flex max-w-2xl flex-col rounded-xl border border-border bg-background">
+      {!isExternalWorkAccount(currentAccount?.position) && <section className="flex max-w-2xl flex-col rounded-xl border border-border bg-background">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <div className="flex items-center gap-2.5">
             <img src={livechatLogo} alt="Provio Live Chat" className="size-10 rounded-full border border-border bg-white object-contain p-0.5" />
@@ -405,7 +406,7 @@ function HeronDetail() {
             </Button>
           </div>
         )}
-      </section>
+      </section>}
     </div>
   );
 }
