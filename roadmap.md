@@ -23,8 +23,8 @@
 # Live chat
 
 - [x] Tampilkan nama PIC manual sebagai pengirim di chat setiap case hingga selesai, termasuk pembaruan otomatis
-- [ ] Hilangkan akses chat manual dan logo live chat dari akun Dispatched/JNE tanpa menghentikan pembaruan otomatis ke Admin/CS
-- [ ] Tampilkan konfirmasi keberhasilan Update JNE manual dan massal
+- [x] Hilangkan akses chat manual dan logo live chat dari akun Dispatched/JNE tanpa menghentikan pembaruan otomatis ke Admin/CS
+- [x] Tampilkan konfirmasi keberhasilan Update JNE manual dan massal
 
 # Riwayat dan antrean Dispatched/JNE
 

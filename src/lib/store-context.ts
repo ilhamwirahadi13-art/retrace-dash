@@ -58,6 +58,7 @@ export type StoreValue = {
   // Tim Operasional wajib mencantumkan nama admin saat menerima request.
   acceptRequest: (ticket: string, adminName: string) => void;
   sendMessage: (ticket: string, text: string, picName?: string) => void;
+  sendWorkUpdate: (ticket: string, text: string, picName: string) => void;
   // Waktu terakhir chat per tiket dibaca oleh role aktif (key = nomor tiket).
   chatReadAt: Record<string, string>;
   markChatRead: (ticket: string) => void;

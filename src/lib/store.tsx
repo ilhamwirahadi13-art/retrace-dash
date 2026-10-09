@@ -13,6 +13,7 @@ import {
   type Role,
 } from "./types";
 import { StoreContext, type NewRequestInput, type StoreValue } from "./store-context";
+import { canSendManualChat } from "./chat-access";
 import { makeTicketNo } from "./ticket";
 import {
   createAccount as createAccountFn,
@@ -474,7 +475,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     );
   }, [actorName, currentAccount]);
 
-  const sendMessage = useCallback<StoreValue["sendMessage"]>(
+  const appendMessage = useCallback<StoreValue["sendMessage"]>(
     (ticket, text, picName) => {
       const now = new Date().toISOString();
       setRequests((prev) =>
@@ -492,6 +493,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     [role, actorName],
   );
+
+  const sendMessage = useCallback<StoreValue["sendMessage"]>((ticket, text, picName) => {
+    if (!canSendManualChat(currentAccount?.position)) return;
+    appendMessage(ticket, text, picName);
+  }, [appendMessage, currentAccount?.position]);
+
+  // Automatic work results remain available even when the submitting account cannot chat.
+  const sendWorkUpdate = useCallback<StoreValue["sendWorkUpdate"]>((ticket, text, picName) => {
+    if (!currentAccount) return;
+    appendMessage(ticket, text, picName);
+  }, [appendMessage, currentAccount]);
 
   const chatReadAt = useMemo(() => {
     const prefix = `${role}:`;
@@ -511,17 +523,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const closeChat = useCallback((threadId: string) => {
+    if (!canSendManualChat(currentAccount?.position)) return;
     const now = new Date().toISOString();
     setClosedMap((prev) => ({ ...prev, [threadId]: now }));
-  }, []);
+  }, [currentAccount?.position]);
 
   const reopenChat = useCallback((threadId: string) => {
+    if (!canSendManualChat(currentAccount?.position)) return;
     setClosedMap((prev) => {
       const next = { ...prev };
       delete next[threadId];
       return next;
     });
-  }, []);
+  }, [currentAccount?.position]);
 
   const markGudangSeen = useCallback(() => {
     const now = new Date().toISOString();
@@ -554,6 +568,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addNote,
       acceptRequest,
       sendMessage,
+      sendWorkUpdate,
       chatReadAt,
       markChatRead,
       chatClosedAt: closedMap,
@@ -584,6 +599,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addNote,
       acceptRequest,
       sendMessage,
+      sendWorkUpdate,
       chatReadAt,
       markChatRead,
       closedMap,
