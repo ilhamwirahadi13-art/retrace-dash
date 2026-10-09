@@ -59,7 +59,20 @@ const initial = {
 };
 
 function CreateCase() {
-  // Semua akun boleh membuat case follow up.
+  const { currentAccount } = useStore();
+  // Admin Fulfillment tidak boleh membuat case — hanya menerima dan mengerjakan.
+  if (currentAccount?.position === "Admin Fulfillment") {
+    return (
+      <div className="mx-auto max-w-md space-y-3 rounded-lg border border-border bg-background p-6 text-center">
+        <p className="text-sm text-muted-foreground">
+          Akun Admin Fulfillment tidak bisa membuat case. Case dibuat oleh Customer Service.
+        </p>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/task-force">Kembali ke Daftar Case</Link>
+        </Button>
+      </div>
+    );
+  }
   return <CreateCaseForm />;
 }
 

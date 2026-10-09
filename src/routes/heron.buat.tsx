@@ -48,7 +48,20 @@ const schema = z.object({
 const initial = { orderNo: "", marketplace: "", brand: "", agentName: "", priority: "", issueType: "" };
 
 function CreateHeronCase() {
-  // Semua akun boleh membuat case Heron & CCTV.
+  const { currentAccount } = useStore();
+  // Admin Fulfillment tidak boleh membuat case — hanya menerima dan mengerjakan.
+  if (currentAccount?.position === "Admin Fulfillment") {
+    return (
+      <div className="mx-auto max-w-md space-y-3 rounded-lg border border-border bg-background p-6 text-center">
+        <p className="text-sm text-muted-foreground">
+          Akun Admin Fulfillment tidak bisa membuat case. Case dibuat oleh Customer Service.
+        </p>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/heron">Kembali ke Daftar Case</Link>
+        </Button>
+      </div>
+    );
+  }
   return <CreateHeronCaseForm />;
 }
 
