@@ -157,7 +157,7 @@ function DispatchedPage() {
                             });
                             sendWorkUpdate(
                               r.ticket,
-                              `Dispatched oleh PIC ${pic}: resi ${r.trackingNo} terverifikasi dan diteruskan ke Update JNE.`,
+                              `Dispatched oleh PIC ${pic}: resi ${r.trackingNo}\u00a0`,
                               pic,
                             );
                           }}

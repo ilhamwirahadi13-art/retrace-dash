@@ -311,9 +311,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const chatText =
             role === "gudang"
               ? `Update Status : ${statusLabel(status)}` +
-                (opts?.note ? ` — ${opts.note === "Tahap Proses" ? "Sorted" : opts.note}` : "") +
-                (opts?.trackingNo ? ` (Resi: ${opts.trackingNo})` : "") +
-                (status === "Dispatched" ? ` — PIC Dispatched: ${picName}` : "") +
+                (opts?.note && status !== "Dikirim"
+                  ? ` — ${opts.note === "stok kosong" ? "stok kosong" : opts.note === "Tahap Proses" ? "Sorted" : opts.note}`
+                  : "") +
                 ` — Last Update By ${picName}`
               : null;
           return {
