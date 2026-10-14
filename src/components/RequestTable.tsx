@@ -1,6 +1,7 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Download, Eye } from "lucide-react";
 import { toast } from "sonner";
+import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { downloadMagpieXlsx } from "@/lib/magpie-xlsx";
 import { Button } from "@/components/ui/button";
 import {
