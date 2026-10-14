@@ -38,7 +38,7 @@ export function StatusActions({
   type Step = { status: Status; stage?: "Proses" | "Picked" | "Packed"; label: string };
   const step: Step | null = (() => {
     if (request.status === "Menunggu Diproses" || request.status === "Kendala")
-      return { status: "Sedang Diproses", stage: "Proses", label: "Proses" };
+      return { status: "Sedang Diproses", stage: "Proses", label: "Sorted" };
     if (request.status === "Sedang Diproses") {
       const st = request.stage ?? "Proses";
       if (st === "Proses") return { status: "Sedang Diproses", stage: "Picked", label: "Picked" };
@@ -121,7 +121,7 @@ export function StatusActions({
               Tiket {request.ticket} — {request.customerName}
               {target && (
                 <span className="mt-1 block font-medium text-foreground">
-                  {statusLabel(target)}: {statusDesc(target)}
+                  {statusLabel(target) === "Sorted" ? "Sorted " : `${statusLabel(target)}: ${statusDesc(target)}`}
                 </span>
               )}
             </DialogDescription>
