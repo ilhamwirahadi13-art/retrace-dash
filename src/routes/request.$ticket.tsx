@@ -155,7 +155,7 @@ function RequestDetail() {
       <Tabs defaultValue="informasi">
         <TabsList className="grid h-auto w-full grid-cols-3">
           <TabsTrigger value="informasi">Informasi</TabsTrigger>
-          <TabsTrigger value="riwayat">Proses &amp; Riwayat</TabsTrigger>
+          <TabsTrigger value="riwayat">History Proses</TabsTrigger>
           <TabsTrigger value="chat">Live Chat</TabsTrigger>
         </TabsList>
 
@@ -235,7 +235,7 @@ function RequestDetail() {
 
         <TabsContent value="riwayat" className="mt-4">
           <div className="rounded-xl border border-border bg-background p-5">
-            <h2 className="mb-4 text-sm font-semibold">Proses &amp; Riwayat Status</h2>
+            <h2 className="mb-4 text-sm font-semibold">History</h2>
             <ol className="space-y-4">
               {request.history.map((h, i) => (
                 <li key={i} className="relative pl-6">
