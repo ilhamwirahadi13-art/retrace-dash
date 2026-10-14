@@ -109,7 +109,7 @@ export function StatusActions({
           onClick={() => setOpenIssue(true)}
         >
           <AlertTriangle className="size-4" />
-          {compact ? "" : "Kendala"}
+          {compact ? "" : "Pending"}
         </Button>
       )}
 
