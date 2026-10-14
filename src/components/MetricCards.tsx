@@ -48,7 +48,7 @@ export function MetricCards({
       tone: "text-status-sent bg-status-sent-soft",
     },
     {
-      label: "Issues",
+      label: "Pending",
       status: "Kendala",
       value: count("Kendala"),
       icon: AlertCircle,
