@@ -383,9 +383,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     (ticket, input) => {
       const now = new Date().toISOString();
       const text =
-        `Update dari Tim JNE — Nama penerima: ${input.receiverName} | ` +
-        `No. resi terbaru: ${input.newAwb} | Ongkir: Rp${input.ongkir.toLocaleString("id-ID")}` +
-         ` — Last Update By ${input.by?.trim() || actorName}`;
+        ` No. resi terbaru: ${input.newAwb}`;
       setRequests((prev) =>
         prev.map((r) =>
           r.ticket === ticket

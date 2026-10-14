@@ -243,11 +243,11 @@ function RequestDetail() {
                   {i < request.history.length - 1 && (
                     <span className="absolute top-4 left-[4px] h-full w-px bg-border" />
                   )}
-                  <p className="text-sm font-medium">{h.status === "Kendala" ? "Pending " : h.status === "Menunggu Diproses" ? "Waiting" : h.status ?? "Case Update"}</p>
+                  <p className="text-sm font-medium">{h.status === "Kendala" ? "Pending " : h.status === "Menunggu Diproses" ? "Waiting" : h.status === "Sedang Diproses" ? (h.note === "Tahap Picked" ? "Picked" : h.note === "Tahap Packed" ? "Packed" : "Sorted") : h.status ?? "Case Update"}</p>
                   <p className="text-xs text-muted-foreground">
                     {formatDateTime(h.at)} — {h.actor}
                   </p>
-                  {h.note && <p className="mt-1 text-sm text-foreground/80">{h.note}</p>}
+                  {h.note && <p className="mt-1 text-sm text-foreground/80">{h.note === "Masuk ke tab Update JNE" ? "Menunggu Update JNE" : h.note === "Tahap Proses" ? "Sorted" : h.note === "Tahap Picked" ? "Picked" : h.note === "Tahap Packed" ? "Packed" : h.note.startsWith("Update dari Tim JNE") ? ` No. resi terbaru: ${h.note.match(/No\. resi terbaru: ([^ |]+)/)?.[1] ?? ""}` : h.note}</p>}
                 </li>
               ))}
             </ol>
