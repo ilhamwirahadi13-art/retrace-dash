@@ -312,7 +312,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             role === "gudang"
               ? `Update Status : ${statusLabel(status)}` +
                 (opts?.note && status !== "Dikirim"
-                  ? ` — ${opts.note === "stok kosong" ? "stok kosong" : opts.note === "Tahap Proses" ? "Sorted" : opts.note}`
+                  ? ` — ${opts.note === "Masuk ke tab Update JNE" ? "Menunggu Update JNE" : opts.note === "stok kosong" ? "stok kosong" : opts.note === "Tahap Proses" ? "Sorted" : opts.note}`
                   : "") +
                 ` — Last Update By ${picName}`
               : null;
