@@ -43,3 +43,4 @@
 
 - [x] Munculkan tombol Assigned langsung di baris case baru pada tiap dashboard tanpa perlu membuka notifikasi
 - [x] Hapus angka notifikasi kuning di baris atas akun Admin
+- [x] Tetap tampilkan banner case baru dan tombol Assigned di tabel Pengiriman Ulang setelah angka kuning di baris atas dihapus
