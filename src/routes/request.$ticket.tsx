@@ -148,7 +148,7 @@ function RequestDetail() {
 
       {request.status === "Kendala" && request.issueReason && (
         <div className="rounded-xl border border-status-issue/30 bg-status-issue-soft px-4 py-3 text-sm text-status-issue">
-          <strong>Issues : </strong> {request.issueReason}
+          <strong>Pending : </strong> {request.issueReason}
         </div>
       )}
 
