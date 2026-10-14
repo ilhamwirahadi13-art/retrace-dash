@@ -128,23 +128,31 @@ export function AppShell({ children }: { children: ReactNode }) {
             PROVIO - CUSTOMER CARE
           </span>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            <Link
-              to={notifTarget}
-               aria-label={position === "Dispatched" || position === "JNE" ? `${notifCount} pekerjaan belum dikerjakan — buka daftar` : "Notifikasi"}
-              className="relative flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted md:size-9"
-            >
-              <Bell className="size-4" />
-              {notifCount > 0 && (
-                 <span className={cn(
-                   "absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-4 font-semibold",
-                   position === "Admin Fulfillment"
-                     ? "bg-status-wait text-white"
-                     : "bg-status-issue text-primary-foreground",
-                 )}>
+            {position === "Admin Fulfillment" ? (
+              notifCount > 0 ? (
+                <Link
+                  to={notifTarget}
+                  aria-label={`${notifCount} case belum di-assign — buka daftar`}
+                  title={`${notifCount} case belum di-assign`}
+                  className="flex min-h-8 items-center justify-center rounded-full bg-status-wait px-3 text-xs font-semibold text-white"
+                >
                   {notifCount}
-                </span>
-              )}
-            </Link>
+                </Link>
+              ) : null
+            ) : (
+              <Link
+                to={notifTarget}
+                aria-label={position === "Dispatched" || position === "JNE" ? `${notifCount} pekerjaan belum dikerjakan — buka daftar` : "Notifikasi"}
+                className="relative flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted md:size-9"
+              >
+                <Bell className="size-4" />
+                {notifCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-status-issue px-1 text-[10px] leading-4 font-semibold text-primary-foreground">
+                    {notifCount}
+                  </span>
+                )}
+              </Link>
+            )}
             <div className="hidden items-center gap-2 sm:flex">
               <span className="flex size-8 items-center justify-center rounded-full bg-brand-soft text-brand">
                 <UserRound className="size-4" />
