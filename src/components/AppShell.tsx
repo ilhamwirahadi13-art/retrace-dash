@@ -4,6 +4,8 @@ import { useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { useDispatchFlow } from "@/lib/dispatch";
+import { useTaskForce } from "@/lib/taskforce";
+import { useHeron } from "@/lib/heron";
 import { dispatchedQueue, jneQueue } from "@/lib/work-queue";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
@@ -26,17 +28,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { role, requests, actorName, currentAccount, setCurrentAccountId } = useStore();
   const { entries } = useDispatchFlow();
+  const { cases: tfCases } = useTaskForce();
+  const { cases: heronCases } = useHeron();
   const position = currentAccount?.position;
-  // Admin Fulfillment tidak menampilkan angka notifikasi apa pun di header: case baru
-  // langsung punya tombol Assigned di tabel tiap dashboard.
+  // Admin Fulfillment: angka kuning berisi semua case baru yang belum di-Assigned,
+  // muncul otomatis tanpa perlu klik apa pun.
   const notifCount = useMemo(
     () =>
       position === "Dispatched"
         ? dispatchedQueue(requests, entries).length
         : position === "JNE"
           ? jneQueue(requests, entries).length
-          : 0,
-    [position, requests, entries],
+          : position === "Admin Fulfillment"
+            ? requests.filter((r) => !r.acceptedAt).length +
+              tfCases.filter((c) => !c.adminName).length +
+              heronCases.filter((c) => !c.adminName).length
+            : 0,
+    [position, requests, entries, tfCases, heronCases],
   );
   const notifTarget = position === "Dispatched" ? "/dispatched" : position === "JNE" ? "/update-jne" : role === "gudang" ? "/gudang" : "/pengiriman-ulang";
 
@@ -119,7 +127,17 @@ export function AppShell({ children }: { children: ReactNode }) {
             PROVIO - CUSTOMER CARE
           </span>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            {position === "Admin Fulfillment" ? null : (
+            {position === "Admin Fulfillment" ? (
+              notifCount > 0 && (
+                <Link
+                  to="/pengiriman-ulang"
+                  aria-label={`${notifCount} case baru belum di-Assigned — buka daftar`}
+                  className="flex size-11 items-center justify-center rounded-full bg-status-wait font-semibold text-primary-foreground md:size-9"
+                >
+                  {notifCount}
+                </Link>
+              )
+            ) : (
               <Link
                 to={notifTarget}
                 aria-label={position === "Dispatched" || position === "JNE" ? `${notifCount} pekerjaan belum dikerjakan — buka daftar` : "Notifikasi"}
