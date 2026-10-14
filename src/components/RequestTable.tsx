@@ -1,8 +1,10 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Download, Eye } from "lucide-react";
 import { toast } from "sonner";
+import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { downloadMagpieXlsx } from "@/lib/magpie-xlsx";
 import { Button } from "@/components/ui/button";
+import { useStore } from "@/lib/store";
 import {
   Table,
   TableBody,
@@ -28,13 +30,22 @@ export function RequestTable({
   showWorker = false,
   showSla = false,
   showMagpie = false,
+  showAssign = false,
 }: {
   rows: ReshipRequest[];
   actionLabel?: string;
   showWorker?: boolean;
   showSla?: boolean;
   showMagpie?: boolean;
+  showAssign?: boolean;
 }) {
+  const navigate = useNavigate();
+  const { role, currentAccount, acceptRequest } = useStore();
+  const canAssign = showAssign && role === "gudang" && currentAccount?.position !== "Koordinator";
+  const acceptCase = (ticket: string) => (admin: string) => {
+    acceptRequest(ticket, admin);
+    navigate({ to: "/request/$ticket", params: { ticket } });
+  };
   const downloadMagpie = (r: ReshipRequest) => {
     downloadMagpieXlsx([r], `magpie-${r.ticket}.xlsx`);
     toast.success(`Case ${r.ticket} diunduh sebagai template Magpie (.xlsx).`);
@@ -87,6 +98,9 @@ export function RequestTable({
               )}
             </dl>
             <div className="mt-4 flex gap-2">
+              {canAssign && !r.acceptedAt && (
+                <AcceptAdminDialog ticket={r.ticket} onAccept={acceptCase(r.ticket)} />
+              )}
               {showMagpie && (
                 <Button size="sm" variant="outline" className="flex-1" onClick={() => downloadMagpie(r)}>
                   <Download className="size-4" />
@@ -148,6 +162,9 @@ export function RequestTable({
               )}
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2">
+                  {canAssign && !r.acceptedAt && (
+                    <AcceptAdminDialog ticket={r.ticket} onAccept={acceptCase(r.ticket)} />
+                  )}
                   {showMagpie && (
                     <Button size="sm" variant="outline" onClick={() => downloadMagpie(r)}>
                       <Download className="size-4" />
