@@ -116,12 +116,12 @@ export function StatusActions({
       <Dialog open={openNext} onOpenChange={setOpenNext}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Ubah ke {step?.label}</DialogTitle>
+            <DialogTitle>Picked</DialogTitle>
             <DialogDescription>
               Tiket {request.ticket} — {request.customerName}
               {target && (
                 <span className="mt-1 block font-medium text-foreground">
-                  {statusLabel(target) === "Sorted" ? "Sorted " : `${statusLabel(target)}: ${statusDesc(target)}`}
+                  {statusLabel(target) === "Sorted" ? "\n" : `${statusLabel(target)}: ${statusDesc(target)}`}
                 </span>
               )}
             </DialogDescription>
