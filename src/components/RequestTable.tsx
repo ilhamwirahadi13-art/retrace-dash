@@ -162,6 +162,9 @@ export function RequestTable({
               )}
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2">
+                  {canAssign && !r.acceptedAt && (
+                    <AcceptAdminDialog ticket={r.ticket} onAccept={acceptCase(r.ticket)} />
+                  )}
                   {showMagpie && (
                     <Button size="sm" variant="outline" onClick={() => downloadMagpie(r)}>
                       <Download className="size-4" />
