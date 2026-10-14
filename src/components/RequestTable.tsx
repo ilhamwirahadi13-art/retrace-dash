@@ -160,8 +160,8 @@ export function RequestTable({
                   <SlaBadge createdAt={r.createdAt} doneAt={reshipDoneAt(r)} priority={r.priority} />
                 </TableCell>
               )}
-              <TableCell className="text-center">
-                <div className="flex justify-center gap-2">
+              <TableCell className="text-right">
+                <div className="flex justify-end gap-2">
                   {canAssign && !r.acceptedAt && (
                     <AcceptAdminDialog ticket={r.ticket} onAccept={acceptCase(r.ticket)} />
                   )}
