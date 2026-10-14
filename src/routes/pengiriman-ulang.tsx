@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Plus, ArrowLeft, Download } from "lucide-react";
+import { Plus, ArrowLeft, Download, Bell } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -47,6 +47,8 @@ function CsDashboard() {
     [requests, role, actorName, currentAccount],
   );
   const rows = useMemo(() => sortByPriority(applyFilters(visible, filters)), [visible, filters]);
+  const newCount = useMemo(() => visible.filter((r) => !r.acceptedAt).length, [visible]);
+  const showNewBanner = currentAccount?.position === "Admin Fulfillment" && newCount > 0;
 
   return (
     <div className="space-y-5">
@@ -79,6 +81,16 @@ function CsDashboard() {
         activeStatus={filters.status}
         onSelectStatus={(status) => setFilters((f) => ({ ...f, status }))}
       />
+
+      {showNewBanner && (
+        <div className="flex items-center gap-2 rounded-lg border border-status-wait/40 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
+          <Bell className="size-4 shrink-0" />
+          <p>
+            <span className="font-semibold">{newCount} case baru</span> dari Customer Care menunggu
+            dikerjakan Tim Operasional.
+          </p>
+        </div>
+      )}
 
       <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
