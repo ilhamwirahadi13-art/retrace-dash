@@ -38,3 +38,8 @@
 - [x] Perbaiki case yang terkunci atas nama akun contoh yang tidak ada
 - [x] Simpan identitas akun penerima case terpisah dari nama PIC manual
 - [x] Tampilkan pertanyaan Provio Bot setelah Done dan chat sepi lima menit
+
+# Notifikasi Admin
+
+- [x] Munculkan tombol Assigned langsung di baris case baru pada tiap dashboard tanpa perlu membuka notifikasi
+- [x] Hapus angka notifikasi kuning di baris atas akun Admin
