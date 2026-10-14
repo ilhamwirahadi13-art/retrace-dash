@@ -127,7 +127,17 @@ export function AppShell({ children }: { children: ReactNode }) {
             PROVIO - CUSTOMER CARE
           </span>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            {position === "Admin Fulfillment" ? null : (
+            {position === "Admin Fulfillment" ? (
+              notifCount > 0 && (
+                <Link
+                  to="/pengiriman-ulang"
+                  aria-label={`${notifCount} case baru belum di-Assigned — buka daftar`}
+                  className="flex size-11 items-center justify-center rounded-full bg-status-wait font-semibold text-primary-foreground md:size-9"
+                >
+                  {notifCount}
+                </Link>
+              )
+            ) : (
               <Link
                 to={notifTarget}
                 aria-label={position === "Dispatched" || position === "JNE" ? `${notifCount} pekerjaan belum dikerjakan — buka daftar` : "Notifikasi"}
