@@ -117,7 +117,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const t = setInterval(() => {
       if (document.visibilityState === "hidden") return;
       void tick();
-    }, 5000);
+    }, 3000);
     const onVisible = () => {
       if (document.visibilityState === "visible") void tick();
     };
