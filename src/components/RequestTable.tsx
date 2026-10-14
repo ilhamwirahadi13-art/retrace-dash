@@ -129,7 +129,7 @@ export function RequestTable({
             <TableHead>Status Case</TableHead>
             {showWorker && <TableHead>Assign to</TableHead>}
             {showSla && <TableHead>SLA Pengerjaan</TableHead>}
-            <TableHead className="text-right">Aksi</TableHead>
+            <TableHead className="text-right">Action</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
