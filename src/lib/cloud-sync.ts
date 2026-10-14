@@ -3,7 +3,7 @@ import { listRecords, syncRecords } from "./records.functions";
 
 type Collection = "requests" | "taskforce" | "heron" | "dispatch";
 
-const POLL_MS = 4000;
+const POLL_MS = 2000;
 
 /**
  * Sinkronkan array state dengan database online supaya semua akun & perangkat
