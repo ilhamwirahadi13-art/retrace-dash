@@ -28,17 +28,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { role, requests, actorName, currentAccount, setCurrentAccountId } = useStore();
   const { entries } = useDispatchFlow();
+  const { cases: tfCases } = useTaskForce();
+  const { cases: heronCases } = useHeron();
   const position = currentAccount?.position;
-  // Admin Fulfillment tidak menampilkan angka notifikasi apa pun di header: case baru
-  // langsung punya tombol Assigned di tabel tiap dashboard.
+  // Admin Fulfillment: angka kuning berisi semua case baru yang belum di-Assigned,
+  // muncul otomatis tanpa perlu klik apa pun.
   const notifCount = useMemo(
     () =>
       position === "Dispatched"
         ? dispatchedQueue(requests, entries).length
         : position === "JNE"
           ? jneQueue(requests, entries).length
-          : 0,
-    [position, requests, entries],
+          : position === "Admin Fulfillment"
+            ? requests.filter((r) => !r.acceptedAt).length +
+              tfCases.filter((c) => !c.adminName).length +
+              heronCases.filter((c) => !c.adminName).length
+            : 0,
+    [position, requests, entries, tfCases, heronCases],
   );
   const notifTarget = position === "Dispatched" ? "/dispatched" : position === "JNE" ? "/update-jne" : role === "gudang" ? "/gudang" : "/pengiriman-ulang";
 
