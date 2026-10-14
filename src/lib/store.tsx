@@ -310,8 +310,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const picName = opts?.picName?.trim() || r.acceptedByDisplay || r.acceptedBy || actorName;
           const chatText =
             role === "gudang"
-              ? `Update Status : ${statusLabel(status)}${opts?.stage ? ` (${opts.stage})` : ""}` +
-                (opts?.note ? ` — ${opts.note}` : "") +
+              ? `Update Status : ${statusLabel(status)}` +
+                (opts?.note ? ` — ${opts.note === "Tahap Proses" ? "Sorted" : opts.note}` : "") +
                 (opts?.trackingNo ? ` (Resi: ${opts.trackingNo})` : "") +
                 (status === "Dispatched" ? ` — PIC Dispatched: ${picName}` : "") +
                 ` — Last Update By ${picName}`
