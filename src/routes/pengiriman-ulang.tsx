@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Plus, ArrowLeft, Download } from "lucide-react";
+import { Plus, ArrowLeft, Download, Bell } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -47,6 +47,8 @@ function CsDashboard() {
     [requests, role, actorName, currentAccount],
   );
   const rows = useMemo(() => sortByPriority(applyFilters(visible, filters)), [visible, filters]);
+  const newCount = useMemo(() => visible.filter((r) => !r.acceptedAt).length, [visible]);
+  const showNewBanner = currentAccount?.position === "Admin Fulfillment" && newCount > 0;
 
   return (
     <div className="space-y-5">
