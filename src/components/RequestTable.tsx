@@ -29,13 +29,22 @@ export function RequestTable({
   showWorker = false,
   showSla = false,
   showMagpie = false,
+  showAssign = false,
 }: {
   rows: ReshipRequest[];
   actionLabel?: string;
   showWorker?: boolean;
   showSla?: boolean;
   showMagpie?: boolean;
+  showAssign?: boolean;
 }) {
+  const navigate = useNavigate();
+  const { role, currentAccount, acceptRequest } = useStore();
+  const canAssign = showAssign && role === "gudang" && currentAccount?.position !== "Koordinator";
+  const acceptCase = (ticket: string) => (admin: string) => {
+    acceptRequest(ticket, admin);
+    navigate({ to: "/request/$ticket", params: { ticket } });
+  };
   const downloadMagpie = (r: ReshipRequest) => {
     downloadMagpieXlsx([r], `magpie-${r.ticket}.xlsx`);
     toast.success(`Case ${r.ticket} diunduh sebagai template Magpie (.xlsx).`);
