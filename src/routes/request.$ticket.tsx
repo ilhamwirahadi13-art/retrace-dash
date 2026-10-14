@@ -148,7 +148,7 @@ function RequestDetail() {
 
       {request.status === "Kendala" && request.issueReason && (
         <div className="rounded-xl border border-status-issue/30 bg-status-issue-soft px-4 py-3 text-sm text-status-issue">
-          <strong>Kendala:</strong> {request.issueReason}
+          <strong>Issues : </strong> {request.issueReason}
         </div>
       )}
 
@@ -243,7 +243,7 @@ function RequestDetail() {
                   {i < request.history.length - 1 && (
                     <span className="absolute top-4 left-[4px] h-full w-px bg-border" />
                   )}
-                  <p className="text-sm font-medium">{h.status ?? "Status Terbaru"}</p>
+                  <p className="text-sm font-medium">{h.status === "Kendala" ? "Issues" : h.status ?? "Status Terbaru"}</p>
                   <p className="text-xs text-muted-foreground">
                     {formatDateTime(h.at)} — {h.actor}
                   </p>
