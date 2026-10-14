@@ -119,8 +119,8 @@ function WarehouseDashboard() {
                 <TableHead>Produk</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>SLA</TableHead>
-                <TableHead>Penerimaan</TableHead>
-                <TableHead className="text-right">Aksi</TableHead>
+                <TableHead>Received</TableHead>
+                <TableHead className="text-right">Response admin</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
