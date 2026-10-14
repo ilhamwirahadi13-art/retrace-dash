@@ -156,9 +156,9 @@ export function StatusActions({
       <Dialog open={openIssue} onOpenChange={setOpenIssue}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Catat kendala</DialogTitle>
+            <DialogTitle>Pending</DialogTitle>
             <DialogDescription>
-              Tiket {request.ticket} akan berstatus Kendala sampai diproses kembali.
+              Tiket {request.ticket} akan berstatus Pending sampai diproses kembali.
             </DialogDescription>
           </DialogHeader>
           <Textarea
@@ -171,7 +171,7 @@ export function StatusActions({
             <Button variant="outline" onClick={() => setOpenIssue(false)}>
               Batal
             </Button>
-            <Button onClick={confirmIssue}>Simpan Kendala</Button>
+            <Button onClick={confirmIssue}>Save</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
