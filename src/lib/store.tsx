@@ -278,7 +278,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               status: "Menunggu Diproses",
               actor: actorName,
               role: "cs",
-              note: "Request dibuat oleh CS",
+              note: "Request dibuat oleh Tim CC",
             },
           ],
         };
@@ -456,7 +456,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                   status: null,
                   actor: admin,
                   role: "gudang" as Role,
-                  note: `Request diterima Tim Operasional oleh Admin ${admin}`,
+                  note: `Request diterima Oleh Admin ${admin}`,
                 },
               ],
               chat: [
