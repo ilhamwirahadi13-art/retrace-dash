@@ -15,7 +15,7 @@ export const STATUS_LABEL: Record<Status, string> = {
   Dispatched: "Dispatched",
   Dikirim: "Delivered",
   Selesai: "Done",
-  Kendala: "Issues",
+  Kendala: "Pending",
 };
 
 export function statusLabel(status: string): string {
