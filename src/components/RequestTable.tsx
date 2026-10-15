@@ -172,6 +172,17 @@ export function RequestTable({
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/60">
+            {showMagpie && (
+              <TableHead className="w-10">
+                <Checkbox
+                  aria-label="Pilih semua case"
+                  checked={rows.length > 0 && rows.every((r) => selected.has(r.ticket))}
+                  onCheckedChange={(c) =>
+                    setSelected(c === true ? new Set(rows.map((r) => r.ticket)) : new Set())
+                  }
+                />
+              </TableHead>
+            )}
             <TableHead>No. Tiket</TableHead>
             <TableHead>Tanggal</TableHead>
             <TableHead>Customer</TableHead>
