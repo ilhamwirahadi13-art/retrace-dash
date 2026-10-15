@@ -26,6 +26,13 @@ function reshipDoneAt(r: ReshipRequest): string | undefined {
   return done?.at;
 }
 
+/** Catatan Pending terakhir (mis. "Stok Kosong") dari riwayat status. */
+function pendingNote(r: ReshipRequest): string | undefined {
+  if (r.status !== "Kendala") return undefined;
+  const last = [...r.history].reverse().find((h) => h.status === "Kendala" && h.note);
+  return last?.note;
+}
+
 export function RequestTable({
   rows,
   actionLabel = "Lihat",
