@@ -197,7 +197,7 @@ export function RequestTable({
         <TableBody>
           {rows.length === 0 && (
             <TableRow>
-              <TableCell colSpan={1 + 4 + (showWorker ? 1 : 0) + (showSla ? 1 : 0) + 1} className="py-10 text-center text-muted-foreground">
+              <TableCell colSpan={1 + 4 + (showMagpie ? 1 : 0) + (showWorker ? 1 : 0) + (showSla ? 1 : 0) + 1} className="py-10 text-center text-muted-foreground">
                 Tidak ada request yang cocok dengan filter.
               </TableCell>
             </TableRow>
