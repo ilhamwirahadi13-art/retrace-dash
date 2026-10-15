@@ -51,6 +51,16 @@ export function RequestTable({
   const navigate = useNavigate();
   const { role, currentAccount, acceptRequest } = useStore();
   const canAssign = showAssign && role === "gudang" && currentAccount?.position !== "Koordinator";
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const toggleSelect = (ticket: string, checked: boolean) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(ticket);
+      else next.delete(ticket);
+      return next;
+    });
+  };
+  const selectedRows = rows.filter((r) => selected.has(r.ticket));
   const acceptCase = (ticket: string) => (admin: string) => {
     acceptRequest(ticket, admin);
     navigate({ to: "/request/$ticket", params: { ticket } });
@@ -59,8 +69,25 @@ export function RequestTable({
     downloadMagpieXlsx([r], `magpie-${r.ticket}.xlsx`);
     toast.success(`Case ${r.ticket} diunduh sebagai template Magpie (.xlsx).`);
   };
+  const downloadMagpieBatch = () => {
+    if (selectedRows.length === 0) return;
+    downloadMagpieXlsx(selectedRows, `magpie-${selectedRows.length}-case.xlsx`);
+    toast.success(`${selectedRows.length} case diunduh dalam satu template Magpie (.xlsx).`);
+    setSelected(new Set());
+  };
   return (
     <div>
+      {showMagpie && (
+        <div className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-3 py-2">
+          <p className="text-xs text-muted-foreground">
+            Centang beberapa case lalu unduh sekaligus — hasilnya satu file Magpie berisi semua case.
+          </p>
+          <Button size="sm" onClick={downloadMagpieBatch} disabled={selectedRows.length === 0}>
+            <Download className="size-4" />
+            Unduh Magpie Terpilih{selectedRows.length > 0 ? ` (${selectedRows.length})` : ""}
+          </Button>
+        </div>
+      )}
       <div className="grid gap-3 md:hidden">
         {rows.length === 0 && (
           <p className="rounded-lg border border-border bg-background px-4 py-8 text-center text-sm text-muted-foreground">
