@@ -533,7 +533,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       delete next[threadId];
       return next;
     });
-  }, [currentAccount?.position]);
+    // Case yang sudah Selesai kembali ke Sedang Diproses saat chat dibuka lagi,
+    // sampai Admin menyelesaikannya kembali.
+    setRequests((prev) =>
+      prev.map((r) =>
+        r.ticket === threadId && r.status === "Selesai"
+          ? {
+              ...r,
+              status: "Sedang Diproses" as const,
+              history: [
+                ...r.history,
+                {
+                  at: new Date().toISOString(),
+                  status: "Sedang Diproses" as const,
+                  actor: actorName,
+                  role,
+                  note: "Chat dibuka kembali — case diproses ulang",
+                },
+              ],
+            }
+          : r,
+      ),
+    );
+  }, [currentAccount?.position, actorName, role]);
 
   const markGudangSeen = useCallback(() => {
     const now = new Date().toISOString();
