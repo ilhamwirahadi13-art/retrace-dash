@@ -1,14 +1,9 @@
-import { AlarmClock, CheckCircle2 } from "lucide-react";
+import { AlarmClock, CheckCircle2, Hourglass } from "lucide-react";
+import { useEffect, useState } from "react";
+import { slaHoursFor } from "@/lib/types";
 
-/** Target SLA per prioritas (dalam jam). */
-export const SLA_TARGET_HOURS: Record<string, number> = {
-  Urgent: 4,
-  Medium: 24,
-  Low: 48,
-};
-
-export function slaTargetMs(priority?: string): number {
-  return (SLA_TARGET_HOURS[priority ?? ""] ?? SLA_TARGET_HOURS["Medium"]!) * 3_600_000;
+export function slaTargetMs(status?: string): number {
+  return slaHoursFor(status) * 3_600_000;
 }
 
 /** Format durasi ms menjadi "2h 15m" / "3j 40m" gaya Indonesia singkat. */
@@ -25,54 +20,72 @@ export function formatDuration(ms: number): string {
 export type SlaInfo = {
   elapsedMs: number;
   targetMs: number;
+  remainingMs: number;
   overdue: boolean;
   done: boolean;
 };
 
-export function slaInfo(createdAt: string, doneAt?: string | null, priority?: string): SlaInfo {
+export function slaInfo(createdAt: string, doneAt?: string | null, status?: string, now = Date.now()): SlaInfo {
   const start = new Date(createdAt).getTime();
-  const end = doneAt ? new Date(doneAt).getTime() : Date.now();
+  const end = doneAt ? new Date(doneAt).getTime() : now;
   const elapsedMs = Math.max(0, end - start);
-  const targetMs = slaTargetMs(priority);
-  return { elapsedMs, targetMs, overdue: elapsedMs > targetMs, done: !!doneAt };
+  const targetMs = slaTargetMs(status);
+  return { elapsedMs, targetMs, remainingMs: targetMs - elapsedMs, overdue: elapsedMs > targetMs, done: !!doneAt };
 }
 
-/** Badge durasi pengerjaan (SLA) untuk satu case. */
+function useNow(ms = 30_000) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), ms);
+    return () => clearInterval(t);
+  }, [ms]);
+  return now;
+}
+
+/** Badge SLA hitung mundur untuk satu case. */
 export function SlaBadge({
   createdAt,
   doneAt,
-  priority,
+  status,
   className,
 }: {
   createdAt: string;
   doneAt?: string | null | undefined;
   priority?: string | undefined;
+  status?: string | undefined;
   className?: string | undefined;
 }) {
-  const info = slaInfo(createdAt, doneAt, priority);
-  const targetLabel = formatDuration(info.targetMs);
+  const now = useNow();
+  const info = slaInfo(createdAt, doneAt, status, now);
   const base =
     "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap";
+  const extra = className ? ` ${className}` : "";
+  const target = `Target SLA ${formatDuration(info.targetMs)}`;
 
   if (info.done) {
     return (
-      <span
-        className={`${base} bg-status-process-soft text-status-process${className ? ` ${className}` : ""}`}
-        title="Waktu pengerjaan dari request sampai selesai"
-      >
+      <span className={`${base} bg-status-process-soft text-status-process${extra}`} title={`${target} — waktu dari request sampai selesai`}>
         <CheckCircle2 className="size-3" />
         Selesai {formatDuration(info.elapsedMs)}
       </span>
     );
   }
-
+  if (info.overdue) {
+    return (
+      <span className={`${base} bg-status-issue text-white${extra}`} title={target}>
+        <AlarmClock className="size-3" />
+        Lewat {formatDuration(-info.remainingMs)}
+      </span>
+    );
+  }
+  const near = info.remainingMs <= 3_600_000;
   return (
     <span
-      className={`${base} bg-status-issue-soft text-status-issue${className ? ` ${className}` : ""}`}
-      title="Belum selesai — durasi berjalan sejak request dibuat"
+      className={`${base} ${near ? "bg-status-issue text-white animate-pulse" : "bg-status-issue-soft text-status-issue"}${extra}`}
+      title={near ? `${target} — kurang dari 1 jam, diprioritaskan` : target}
     >
-      <AlarmClock className="size-3" />
-      Berjalan {formatDuration(info.elapsedMs)}
+      <Hourglass className="size-3" />
+      Sisa {formatDuration(info.remainingMs)}
     </span>
   );
 }

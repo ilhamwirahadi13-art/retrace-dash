@@ -92,7 +92,7 @@ export function RequestTable({
                 <div className="col-span-2">
                   <dt className="text-muted-foreground">SLA Pengerjaan</dt>
                   <dd className="mt-0.5">
-                    <SlaBadge createdAt={r.createdAt} doneAt={reshipDoneAt(r)} priority={r.priority} />
+                    <SlaBadge createdAt={r.createdAt} doneAt={reshipDoneAt(r)} priority={r.priority} status={r.status} />
                   </dd>
                 </div>
               )}
@@ -157,7 +157,7 @@ export function RequestTable({
               )}
               {showSla && (
                 <TableCell className="whitespace-nowrap">
-                  <SlaBadge createdAt={r.createdAt} doneAt={reshipDoneAt(r)} priority={r.priority} />
+                  <SlaBadge createdAt={r.createdAt} doneAt={reshipDoneAt(r)} priority={r.priority} status={r.status} />
                 </TableCell>
               )}
               <TableCell className="text-right">
