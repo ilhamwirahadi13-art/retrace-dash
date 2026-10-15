@@ -22,15 +22,19 @@ import { canSendManualChat } from "@/lib/chat-access";
 export function ReopenChatButton({
   threadId,
   send,
+  onReopen,
 }: {
   threadId: string;
   send: (threadId: string, text: string) => void;
+  /** Dipanggil saat chat dibuka lagi — misalnya mengembalikan status case ke diproses. */
+  onReopen?: (threadId: string) => void;
 }) {
   const { chatClosedAt, reopenChat, currentAccount } = useStore();
   if (!canSendManualChat(currentAccount?.position) || !chatClosedAt[threadId]) return null;
 
   function confirmReopen() {
     reopenChat(threadId);
+    onReopen?.(threadId);
     send(threadId, "Percakapan dibuka kembali — mohon dibantu kembali oleh Admin.");
     toast.success(`Chat ${threadId} dibuka kembali`, {
       description: "Anda terhubung kembali dengan Admin.",
