@@ -204,6 +204,15 @@ export function RequestTable({
           )}
           {rows.map((r) => (
             <TableRow key={r.ticket}>
+              {showMagpie && (
+                <TableCell>
+                  <Checkbox
+                    aria-label={`Pilih case ${r.ticket}`}
+                    checked={selected.has(r.ticket)}
+                    onCheckedChange={(c) => toggleSelect(r.ticket, c === true)}
+                  />
+                </TableCell>
+              )}
               <TableCell className="font-medium whitespace-nowrap">{r.ticket}</TableCell>
               <TableCell className="whitespace-nowrap">{formatDate(r.createdAt)}</TableCell>
               <TableCell className="whitespace-nowrap">{r.customerName}</TableCell>
