@@ -58,7 +58,7 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
 function CaseDetail() {
   const { id } = Route.useParams();
   const router = useRouter();
-  const { cases, hydrated, answerCase, sendTfMessage, acceptTfCase, setTfProgress, deleteTfCase } =
+  const { cases, hydrated, answerCase, sendTfMessage, acceptTfCase, setTfProgress, reopenTfCase, deleteTfCase } =
     useTaskForce();
   const { role, actorName, currentAccount, chatClosedAt } = useStore();
   const item = cases.find((c) => c.id === id);
@@ -285,7 +285,7 @@ function CaseDetail() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {!monitoringOnly && <ReopenChatButton threadId={item.id} send={sendTfMessage} />}
+            {!monitoringOnly && <ReopenChatButton threadId={item.id} send={sendTfMessage} onReopen={reopenTfCase} />}
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <span className="size-2 rounded-full bg-status-done" />
                Anda sebagai {(role === "cs" ? item.agentName : item.adminDisplayName || item.adminName) || actorName}

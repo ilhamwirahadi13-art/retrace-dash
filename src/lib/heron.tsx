@@ -117,6 +117,8 @@ type HeronValue = {
   /** Tim Operasional menerima case, wajib mencantumkan nama admin. */
   acceptHeronCase: (id: string, adminName: string) => void;
   findHeronByOrderNo: (orderNo: string) => HeronCase | null;
+  /** Chat dibuka lagi pada case Done — status kembali ke On Progress. */
+  reopenHeronCase: (id: string) => void;
   /** Hapus case permanen — hanya untuk Koordinator. */
   deleteHeronCase: (id: string) => void;
 };
@@ -230,6 +232,16 @@ export function HeronProvider({ children }: { children: ReactNode }) {
     );
   }, [actorName]);
 
+  const reopenHeronCase = useCallback<HeronValue["reopenHeronCase"]>((id) => {
+    setCases((prev) =>
+      prev.map((c) =>
+        c.id === id && c.answeredAt
+          ? { ...c, answeredAt: undefined, answeredBy: undefined }
+          : c,
+      ),
+    );
+  }, []);
+
   const answerCase = useCallback<HeronValue["answerCase"]>(
     (id, input) => {
       const now = new Date().toISOString();
@@ -293,8 +305,8 @@ export function HeronProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<HeronValue>(
-    () => ({ cases, hydrated, createCase, answerCase, sendHeronMessage, acceptHeronCase, findHeronByOrderNo, deleteHeronCase }),
-    [cases, hydrated, createCase, answerCase, sendHeronMessage, acceptHeronCase, findHeronByOrderNo, deleteHeronCase],
+    () => ({ cases, hydrated, createCase, answerCase, sendHeronMessage, acceptHeronCase, findHeronByOrderNo, reopenHeronCase, deleteHeronCase }),
+    [cases, hydrated, createCase, answerCase, sendHeronMessage, acceptHeronCase, findHeronByOrderNo, reopenHeronCase, deleteHeronCase],
   );
 
   return <HeronContext.Provider value={value}>{children}</HeronContext.Provider>;

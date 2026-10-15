@@ -53,7 +53,7 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
 function HeronDetail() {
   const { id } = Route.useParams();
   const router = useRouter();
-  const { cases, hydrated, answerCase, sendHeronMessage, acceptHeronCase, deleteHeronCase } =
+  const { cases, hydrated, answerCase, sendHeronMessage, acceptHeronCase, reopenHeronCase, deleteHeronCase } =
     useHeron();
   const { role, actorName, currentAccount, chatClosedAt } = useStore();
   const item = cases.find((c) => c.id === id);
@@ -334,7 +334,7 @@ function HeronDetail() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {!monitoringOnly && <ReopenChatButton threadId={item.id} send={sendHeronMessage} />}
+            {!monitoringOnly && <ReopenChatButton threadId={item.id} send={sendHeronMessage} onReopen={reopenHeronCase} />}
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <span className="size-2 rounded-full bg-status-done" />
                Anda sebagai {(role === "cs" ? item.agentName : item.adminDisplayName || item.adminName) || actorName}

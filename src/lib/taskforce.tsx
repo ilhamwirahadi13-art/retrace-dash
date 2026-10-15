@@ -155,6 +155,8 @@ type TfValue = {
   acceptTfCase: (id: string, adminName: string) => void;
   /** Ubah progress case (Sedang Diproses / Selesai) — otomatis masuk live chat. */
   setTfProgress: (id: string, progress: TfProgress) => void;
+  /** Chat dibuka lagi pada case Selesai — progress kembali ke Sedang Diproses. */
+  reopenTfCase: (id: string) => void;
   findTfByOrderNo: (orderNo: string) => TfCase | null;
   /** Hapus case permanen — hanya untuk Koordinator. */
   deleteTfCase: (id: string) => void;
@@ -294,6 +296,16 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  const reopenTfCase = useCallback<TfValue["reopenTfCase"]>((id) => {
+    setCases((prev) =>
+      prev.map((c) =>
+        c.id === id && c.progress === "Selesai"
+          ? { ...c, progress: "Sedang Diproses" as TfProgress }
+          : c,
+      ),
+    );
+  }, []);
+
   const findTfByOrderNo = useCallback<TfValue["findTfByOrderNo"]>(
     (orderNo) => {
       const key = orderNo.trim().toLowerCase();
@@ -362,6 +374,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
       sendTfMessage,
       acceptTfCase,
       setTfProgress,
+      reopenTfCase,
       findTfByOrderNo,
       deleteTfCase,
     }),
@@ -373,6 +386,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
       sendTfMessage,
       acceptTfCase,
       setTfProgress,
+      reopenTfCase,
       findTfByOrderNo,
       deleteTfCase,
     ],
