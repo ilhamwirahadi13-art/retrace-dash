@@ -153,7 +153,7 @@ function WarehouseDashboard() {
                     </div>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
-                    <SlaBadge createdAt={r.createdAt} doneAt={reshipDoneAt(r)} priority={r.priority} />
+                    <SlaBadge createdAt={r.createdAt} doneAt={reshipDoneAt(r)} priority={r.priority} status={r.status} />
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     {r.acceptedAt ? (
