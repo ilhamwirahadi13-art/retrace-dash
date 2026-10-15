@@ -117,6 +117,8 @@ type HeronValue = {
   /** Tim Operasional menerima case, wajib mencantumkan nama admin. */
   acceptHeronCase: (id: string, adminName: string) => void;
   findHeronByOrderNo: (orderNo: string) => HeronCase | null;
+  /** Chat dibuka lagi pada case Done — status kembali ke On Progress. */
+  reopenHeronCase: (id: string) => void;
   /** Hapus case permanen — hanya untuk Koordinator. */
   deleteHeronCase: (id: string) => void;
 };

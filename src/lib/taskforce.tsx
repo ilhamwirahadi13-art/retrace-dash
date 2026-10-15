@@ -386,6 +386,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
       sendTfMessage,
       acceptTfCase,
       setTfProgress,
+      reopenTfCase,
       findTfByOrderNo,
       deleteTfCase,
     ],
