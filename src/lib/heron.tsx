@@ -232,6 +232,16 @@ export function HeronProvider({ children }: { children: ReactNode }) {
     );
   }, [actorName]);
 
+  const reopenHeronCase = useCallback<HeronValue["reopenHeronCase"]>((id) => {
+    setCases((prev) =>
+      prev.map((c) =>
+        c.id === id && c.answeredAt
+          ? { ...c, answeredAt: undefined, answeredBy: undefined }
+          : c,
+      ),
+    );
+  }, []);
+
   const answerCase = useCallback<HeronValue["answerCase"]>(
     (id, input) => {
       const now = new Date().toISOString();
