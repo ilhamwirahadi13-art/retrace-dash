@@ -219,7 +219,14 @@ export function RequestTable({
               <TableCell className="whitespace-nowrap">{r.orderNo}</TableCell>
               <TableCell className="whitespace-nowrap">{r.product}</TableCell>
               <TableCell>
-                <StatusBadge status={r.status} />
+                <div className="flex flex-col gap-1">
+                  <StatusBadge status={r.status} />
+                  {pendingNote(r) && (
+                    <span className="text-[11px] font-medium whitespace-nowrap text-amber-600">
+                      Pending — {pendingNote(r)}
+                    </span>
+                  )}
+                </div>
               </TableCell>
               {showWorker && (
                 <TableCell className="whitespace-nowrap">
