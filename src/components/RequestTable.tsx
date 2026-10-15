@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Download, Eye } from "lucide-react";
 import { toast } from "sonner";
+import { Checkbox } from "@/components/ui/checkbox";
 import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { downloadMagpieXlsx } from "@/lib/magpie-xlsx";
 import { Button } from "@/components/ui/button";
@@ -24,6 +26,13 @@ function reshipDoneAt(r: ReshipRequest): string | undefined {
   return done?.at;
 }
 
+/** Catatan Pending terakhir (mis. "Stok Kosong") dari riwayat status. */
+function pendingNote(r: ReshipRequest): string | undefined {
+  if (r.status !== "Kendala") return undefined;
+  const last = [...r.history].reverse().find((h) => h.status === "Kendala" && h.note);
+  return last?.note;
+}
+
 export function RequestTable({
   rows,
   actionLabel = "Lihat",
@@ -42,6 +51,16 @@ export function RequestTable({
   const navigate = useNavigate();
   const { role, currentAccount, acceptRequest } = useStore();
   const canAssign = showAssign && role === "gudang" && currentAccount?.position !== "Koordinator";
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const toggleSelect = (ticket: string, checked: boolean) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(ticket);
+      else next.delete(ticket);
+      return next;
+    });
+  };
+  const selectedRows = rows.filter((r) => selected.has(r.ticket));
   const acceptCase = (ticket: string) => (admin: string) => {
     acceptRequest(ticket, admin);
     navigate({ to: "/request/$ticket", params: { ticket } });
@@ -50,8 +69,25 @@ export function RequestTable({
     downloadMagpieXlsx([r], `magpie-${r.ticket}.xlsx`);
     toast.success(`Case ${r.ticket} diunduh sebagai template Magpie (.xlsx).`);
   };
+  const downloadMagpieBatch = () => {
+    if (selectedRows.length === 0) return;
+    downloadMagpieXlsx(selectedRows, `magpie-${selectedRows.length}-case.xlsx`);
+    toast.success(`${selectedRows.length} case diunduh dalam satu template Magpie (.xlsx).`);
+    setSelected(new Set());
+  };
   return (
     <div>
+      {showMagpie && (
+        <div className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-3 py-2">
+          <p className="text-xs text-muted-foreground">
+            Centang beberapa case lalu unduh sekaligus — hasilnya satu file Magpie berisi semua case.
+          </p>
+          <Button size="sm" onClick={downloadMagpieBatch} disabled={selectedRows.length === 0}>
+            <Download className="size-4" />
+            Unduh Magpie Terpilih{selectedRows.length > 0 ? ` (${selectedRows.length})` : ""}
+          </Button>
+        </div>
+      )}
       <div className="grid gap-3 md:hidden">
         {rows.length === 0 && (
           <p className="rounded-lg border border-border bg-background px-4 py-8 text-center text-sm text-muted-foreground">
@@ -61,11 +97,26 @@ export function RequestTable({
         {rows.map((r) => (
           <article key={r.ticket} className="rounded-lg border border-border bg-background p-4 shadow-sm">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{r.ticket}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{formatDate(r.createdAt)}</p>
+              <div className="flex min-w-0 items-start gap-2">
+                {showMagpie && (
+                  <Checkbox
+                    aria-label={`Pilih case ${r.ticket}`}
+                    checked={selected.has(r.ticket)}
+                    onCheckedChange={(c) => toggleSelect(r.ticket, c === true)}
+                    className="mt-0.5"
+                  />
+                )}
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">{r.ticket}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{formatDate(r.createdAt)}</p>
+                </div>
               </div>
-              <StatusBadge status={r.status} />
+              <div className="flex flex-col items-end gap-1">
+                <StatusBadge status={r.status} />
+                {pendingNote(r) && (
+                  <span className="text-[11px] font-medium text-amber-600">Pending — {pendingNote(r)}</span>
+                )}
+              </div>
             </div>
             <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
               <div className="min-w-0">
@@ -121,6 +172,17 @@ export function RequestTable({
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/60">
+            {showMagpie && (
+              <TableHead className="w-10">
+                <Checkbox
+                  aria-label="Pilih semua case"
+                  checked={rows.length > 0 && rows.every((r) => selected.has(r.ticket))}
+                  onCheckedChange={(c) =>
+                    setSelected(c === true ? new Set(rows.map((r) => r.ticket)) : new Set())
+                  }
+                />
+              </TableHead>
+            )}
             <TableHead>No. Tiket</TableHead>
             <TableHead>Tanggal</TableHead>
             <TableHead>Customer</TableHead>
@@ -135,20 +197,36 @@ export function RequestTable({
         <TableBody>
           {rows.length === 0 && (
             <TableRow>
-              <TableCell colSpan={1 + 4 + (showWorker ? 1 : 0) + (showSla ? 1 : 0) + 1} className="py-10 text-center text-muted-foreground">
+              <TableCell colSpan={1 + 4 + (showMagpie ? 1 : 0) + (showWorker ? 1 : 0) + (showSla ? 1 : 0) + 1} className="py-10 text-center text-muted-foreground">
                 Tidak ada request yang cocok dengan filter.
               </TableCell>
             </TableRow>
           )}
           {rows.map((r) => (
             <TableRow key={r.ticket}>
+              {showMagpie && (
+                <TableCell>
+                  <Checkbox
+                    aria-label={`Pilih case ${r.ticket}`}
+                    checked={selected.has(r.ticket)}
+                    onCheckedChange={(c) => toggleSelect(r.ticket, c === true)}
+                  />
+                </TableCell>
+              )}
               <TableCell className="font-medium whitespace-nowrap">{r.ticket}</TableCell>
               <TableCell className="whitespace-nowrap">{formatDate(r.createdAt)}</TableCell>
               <TableCell className="whitespace-nowrap">{r.customerName}</TableCell>
               <TableCell className="whitespace-nowrap">{r.orderNo}</TableCell>
               <TableCell className="whitespace-nowrap">{r.product}</TableCell>
               <TableCell>
-                <StatusBadge status={r.status} />
+                <div className="flex flex-col gap-1">
+                  <StatusBadge status={r.status} />
+                  {pendingNote(r) && (
+                    <span className="text-[11px] font-medium whitespace-nowrap text-amber-600">
+                      Pending — {pendingNote(r)}
+                    </span>
+                  )}
+                </div>
               </TableCell>
               {showWorker && (
                 <TableCell className="whitespace-nowrap">
