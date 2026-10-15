@@ -118,6 +118,7 @@ function RequestDetail() {
             createdAt={request.createdAt}
             doneAt={[...request.history].reverse().find((h) => h.status === "Selesai")?.at}
             priority={request.priority}
+            status={request.status}
           />
           <StatusActions request={request} />
           <DeleteCaseButton caseLabel={request.ticket} onDelete={() => deleteRequest(request.ticket)} />
