@@ -97,11 +97,26 @@ export function RequestTable({
         {rows.map((r) => (
           <article key={r.ticket} className="rounded-lg border border-border bg-background p-4 shadow-sm">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{r.ticket}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{formatDate(r.createdAt)}</p>
+              <div className="flex min-w-0 items-start gap-2">
+                {showMagpie && (
+                  <Checkbox
+                    aria-label={`Pilih case ${r.ticket}`}
+                    checked={selected.has(r.ticket)}
+                    onCheckedChange={(c) => toggleSelect(r.ticket, c === true)}
+                    className="mt-0.5"
+                  />
+                )}
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">{r.ticket}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{formatDate(r.createdAt)}</p>
+                </div>
               </div>
-              <StatusBadge status={r.status} />
+              <div className="flex flex-col items-end gap-1">
+                <StatusBadge status={r.status} />
+                {pendingNote(r) && (
+                  <span className="text-[11px] font-medium text-amber-600">Pending — {pendingNote(r)}</span>
+                )}
+              </div>
             </div>
             <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
               <div className="min-w-0">
