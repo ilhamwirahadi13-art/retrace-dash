@@ -195,9 +195,28 @@ export type Priority = (typeof PRIORITIES)[number];
 export function priorityRank(p?: string): number {
   return p === "Urgent" ? 0 : p === "Low" ? 2 : 1;
 }
-/** Urutkan: prioritas (Urgent dulu), lalu terbaru. */
-export function sortByPriority<T extends { priority?: string | undefined; createdAt: string }>(rows: T[]): T[] {
-  return [...rows].sort(
-    (a, b) => priorityRank(a.priority) - priorityRank(b.priority) || b.createdAt.localeCompare(a.createdAt),
-  );
+/** SLA: semua case 6 jam, kecuali tahap Dispatched 8 jam. */
+export const SLA_HOURS = 6;
+export const SLA_DISPATCHED_HOURS = 8;
+export function slaHoursFor(status?: string): number {
+  return status === "Dispatched" ? SLA_DISPATCHED_HOURS : SLA_HOURS;
+}
+type Sortable = { priority?: string | undefined; createdAt: string; status?: string | undefined; progress?: string | undefined };
+export function isCaseDone(r: Sortable): boolean {
+  return r.status === "Selesai" || r.status === "Done" || r.status === "Cancel" || r.progress === "Selesai";
+}
+/** Sisa waktu SLA (ms); negatif = sudah lewat. */
+export function slaRemainingMs(r: Sortable, now = Date.now()): number {
+  return new Date(r.createdAt).getTime() + slaHoursFor(r.status) * 3_600_000 - now;
+}
+/** Urutkan: mendekati SLA (≤1 jam) paling atas, lalu prioritas & terbaru, case Done paling bawah. */
+export function sortByPriority<T extends Sortable>(rows: T[]): T[] {
+  const now = Date.now();
+  const tier = (r: T) => (isCaseDone(r) ? 2 : slaRemainingMs(r, now) <= 3_600_000 ? 0 : 1);
+  return [...rows].sort((a, b) => {
+    const ta = tier(a), tb = tier(b);
+    if (ta !== tb) return ta - tb;
+    if (ta === 0) return slaRemainingMs(a, now) - slaRemainingMs(b, now);
+    return priorityRank(a.priority) - priorityRank(b.priority) || b.createdAt.localeCompare(a.createdAt);
+  });
 }
