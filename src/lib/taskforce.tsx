@@ -296,6 +296,16 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  const reopenTfCase = useCallback<TfValue["reopenTfCase"]>((id) => {
+    setCases((prev) =>
+      prev.map((c) =>
+        c.id === id && c.progress === "Selesai"
+          ? { ...c, progress: "Sedang Diproses" as TfProgress }
+          : c,
+      ),
+    );
+  }, []);
+
   const findTfByOrderNo = useCallback<TfValue["findTfByOrderNo"]>(
     (orderNo) => {
       const key = orderNo.trim().toLowerCase();
@@ -364,6 +374,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
       sendTfMessage,
       acceptTfCase,
       setTfProgress,
+      reopenTfCase,
       findTfByOrderNo,
       deleteTfCase,
     }),
