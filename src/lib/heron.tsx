@@ -58,6 +58,7 @@ export type HeronCase = {
   cctvPath?: string | undefined;
   cctvName?: string | undefined;
   chat: HeronMessage[];
+  reopenedAt?: string | undefined;
 };
 
 export const HERON_ISSUE_TYPES = ["Kurang", "Salah", "Rusak", "Hilang"] as const;
@@ -236,7 +237,14 @@ export function HeronProvider({ children }: { children: ReactNode }) {
     setCases((prev) =>
       prev.map((c) =>
         c.id === id && c.answeredAt
-          ? { ...c, answeredAt: undefined, answeredBy: undefined }
+          ? {
+              ...c,
+              answeredAt: undefined,
+              answeredBy: undefined,
+              adminName: undefined,
+              adminDisplayName: undefined,
+              reopenedAt: new Date().toISOString(),
+            }
           : c,
       ),
     );

@@ -72,9 +72,9 @@ export function ChatNotifier() {
     for (const r of requests)
       push(`pu:${r.ticket}`, !r.acceptedAt, { ticket: r.ticket, customerName: `Pembeli: ${r.customerName}`, href: `/request/${r.ticket}`, label: "Pengiriman Ulang" });
     for (const c of tfCases)
-      push(`tf:${c.id}`, !c.adminName, { ticket: c.id, customerName: `No Order: ${c.orderNo}`, href: `/task-force/${c.id}`, label: "Task Force" });
+      push(`tf:${c.id}:${c.reopenedAt ?? ""}`, !c.adminName, { ticket: c.id, customerName: `No Order: ${c.orderNo}`, href: `/task-force/${c.id}`, label: "Task Force" });
     for (const c of heronCases)
-      push(`he:${c.id}`, !c.adminName, { ticket: c.id, customerName: `No Order: ${c.orderNo}`, href: `/heron/${c.id}`, label: "Heron & CCTV" });
+      push(`he:${c.id}:${c.reopenedAt ?? ""}`, !c.adminName, { ticket: c.id, customerName: `No Order: ${c.orderNo}`, href: `/heron/${c.id}`, label: "Heron & CCTV" });
     if (fresh.length === 0) return;
     playBeep();
   }, [requests, tfCases, heronCases, isAdminFulfillment, active]);

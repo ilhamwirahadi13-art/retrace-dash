@@ -127,6 +127,8 @@ export type TfCase = {
   warehouseNotes?: string | undefined;
   status?: TfStatus | undefined;
   chat: TfMessage[];
+  /** Waktu chat dibuka lagi — case kembali Waiting sampai Admin Assigned lagi. */
+  reopenedAt?: string | undefined;
 };
 
 export type NewTfCaseInput = {
@@ -299,8 +301,17 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
   const reopenTfCase = useCallback<TfValue["reopenTfCase"]>((id) => {
     setCases((prev) =>
       prev.map((c) =>
-        c.id === id && c.progress === "Selesai"
-          ? { ...c, progress: "Sedang Diproses" as TfProgress }
+        c.id === id && (c.progress === "Selesai" || c.answeredAt || c.status)
+          ? {
+              ...c,
+              progress: "Menunggu Diterima" as TfProgress,
+              adminName: undefined,
+              adminDisplayName: undefined,
+              answeredAt: undefined,
+              answeredBy: undefined,
+              status: undefined,
+              reopenedAt: new Date().toISOString(),
+            }
           : c,
       ),
     );
