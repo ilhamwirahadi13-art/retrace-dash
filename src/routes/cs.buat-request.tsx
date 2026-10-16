@@ -127,7 +127,9 @@ function CreateRequest() {
     return (
       <div className="mx-auto max-w-md space-y-3 rounded-lg border border-border bg-background p-6 text-center">
         <p className="text-sm text-muted-foreground">
-          Akun Admin Fulfillment tidak bisa membuat request. Request dibuat oleh Customer Service.
+          {currentAccount?.position === "Koordinator"
+            ? "Akun Koordinator hanya untuk monitoring dan tidak bisa membuat request."
+            : "Akun Admin Fulfillment tidak bisa membuat request. Request dibuat oleh Customer Service."}
         </p>
         <Button asChild variant="outline" size="sm">
           <Link to="/pengiriman-ulang">Kembali ke Dashboard</Link>
