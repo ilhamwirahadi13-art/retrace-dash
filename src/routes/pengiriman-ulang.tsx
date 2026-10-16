@@ -66,7 +66,7 @@ function CsDashboard() {
             {"\n"}
           </p>
         </div>
-        {currentAccount?.position !== "Admin Fulfillment" && (
+        {currentAccount?.position !== "Admin Fulfillment" && currentAccount?.position !== "Koordinator" && (
           <Button asChild className="shrink-0">
             <Link to="/cs/buat-request">
               <Plus className="size-4" />

@@ -49,12 +49,14 @@ const initial = { orderNo: "", marketplace: "", brand: "", agentName: "", priori
 
 function CreateHeronCase() {
   const { currentAccount } = useStore();
-  // Admin Fulfillment tidak boleh membuat case — hanya menerima dan mengerjakan.
-  if (currentAccount?.position === "Admin Fulfillment") {
+  // Admin Fulfillment & Koordinator tidak boleh membuat case.
+  if (currentAccount?.position === "Admin Fulfillment" || currentAccount?.position === "Koordinator") {
     return (
       <div className="mx-auto max-w-md space-y-3 rounded-lg border border-border bg-background p-6 text-center">
         <p className="text-sm text-muted-foreground">
-          Akun Admin Fulfillment tidak bisa membuat case. Case dibuat oleh Customer Service.
+          {currentAccount?.position === "Koordinator"
+            ? "Akun Koordinator hanya untuk monitoring dan tidak bisa membuat case."
+            : "Akun Admin Fulfillment tidak bisa membuat case. Case dibuat oleh Customer Service."}
         </p>
         <Button asChild variant="outline" size="sm">
           <Link to="/heron">Kembali ke Daftar Case</Link>

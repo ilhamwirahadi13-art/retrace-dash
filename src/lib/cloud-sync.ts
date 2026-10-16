@@ -5,6 +5,32 @@ type Collection = "requests" | "taskforce" | "heron" | "dispatch";
 
 const POLL_MS = 2000;
 
+// Catat id yang sudah dihapus permanen supaya tidak "hidup lagi" saat sinkron
+// berikutnya menarik data lama dari server.
+const tombstoneKey = (collection: string) => `cloud-tombstones:${collection}`;
+
+function loadTombstones(collection: string): Set<string> {
+  try {
+    const raw = localStorage.getItem(tombstoneKey(collection));
+    return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function addTombstones(collection: string, ids: string[]) {
+  if (!ids.length) return;
+  try {
+    const set = loadTombstones(collection);
+    for (const id of ids) set.add(id);
+    // Batasi ukuran agar localStorage tidak membengkak.
+    const arr = [...set].slice(-1000);
+    localStorage.setItem(tombstoneKey(collection), JSON.stringify(arr));
+  } catch {
+    /* noop */
+  }
+}
+
 /**
  * Sinkronkan array state dengan database online supaya semua akun & perangkat
  * melihat data yang sama. localStorage tetap dipakai sebagai cache.
@@ -37,8 +63,10 @@ export function useCloudSync<T>(
       try {
         const rows = await listRecords({ data: { collection } });
         if (stop || pending.current > 0) return;
-        const map = new Map(rows.map((r) => [r.id, r.data]));
-        if (initial && rows.length === 0 && itemsRef.current.length > 0) {
+        const tomb = loadTombstones(collection);
+        const alive = tomb.size ? rows.filter((r) => !tomb.has(r.id)) : rows;
+        const map = new Map(alive.map((r) => [r.id, r.data]));
+        if (initial && alive.length === 0 && itemsRef.current.length > 0) {
           // Pertama kali: unggah data lama dari perangkat ini.
           synced.current = new Map();
           setItems([...itemsRef.current]);
@@ -51,7 +79,7 @@ export function useCloudSync<T>(
           prev.size === map.size &&
           [...map].every(([id, json]) => prev.get(id) === json);
         if (!same || initial) {
-          const list = rows.map((r) => JSON.parse(r.data) as T & { createdAt?: string; submittedAt?: string });
+          const list = alive.map((r) => JSON.parse(r.data) as T & { createdAt?: string; submittedAt?: string });
           list.sort((a, b) =>
             String(b.createdAt ?? b.submittedAt ?? "").localeCompare(
               String(a.createdAt ?? a.submittedAt ?? ""),
@@ -90,6 +118,7 @@ export function useCloudSync<T>(
     for (const [id, json] of next) if (prev.get(id) !== json) upserts.push({ id, data: json });
     for (const id of prev.keys()) if (!next.has(id)) deletes.push(id);
     if (!upserts.length && !deletes.length) return;
+    addTombstones(collection, deletes);
     synced.current = next;
     pending.current++;
     syncRecords({ data: { collection, upserts, deletes } })
