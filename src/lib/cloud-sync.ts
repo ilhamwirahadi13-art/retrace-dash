@@ -66,7 +66,7 @@ export function useCloudSync<T>(
         const tomb = loadTombstones(collection);
         const alive = tomb.size ? rows.filter((r) => !tomb.has(r.id)) : rows;
         const map = new Map(alive.map((r) => [r.id, r.data]));
-        if (initial && rows.length === 0 && itemsRef.current.length > 0) {
+        if (initial && alive.length === 0 && itemsRef.current.length > 0) {
           // Pertama kali: unggah data lama dari perangkat ini.
           synced.current = new Map();
           setItems([...itemsRef.current]);
@@ -79,7 +79,7 @@ export function useCloudSync<T>(
           prev.size === map.size &&
           [...map].every(([id, json]) => prev.get(id) === json);
         if (!same || initial) {
-          const list = rows.map((r) => JSON.parse(r.data) as T & { createdAt?: string; submittedAt?: string });
+          const list = alive.map((r) => JSON.parse(r.data) as T & { createdAt?: string; submittedAt?: string });
           list.sort((a, b) =>
             String(b.createdAt ?? b.submittedAt ?? "").localeCompare(
               String(a.createdAt ?? a.submittedAt ?? ""),
@@ -118,6 +118,7 @@ export function useCloudSync<T>(
     for (const [id, json] of next) if (prev.get(id) !== json) upserts.push({ id, data: json });
     for (const id of prev.keys()) if (!next.has(id)) deletes.push(id);
     if (!upserts.length && !deletes.length) return;
+    addTombstones(collection, deletes);
     synced.current = next;
     pending.current++;
     syncRecords({ data: { collection, upserts, deletes } })

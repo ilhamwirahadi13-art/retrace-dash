@@ -123,7 +123,7 @@ const initial = {
 function CreateRequest() {
   const { currentAccount } = useStore();
   // Admin Fulfillment tidak boleh membuat request — hanya menerima dan mengerjakan.
-  if (currentAccount?.position === "Admin Fulfillment") {
+  if (currentAccount?.position === "Admin Fulfillment" || currentAccount?.position === "Koordinator") {
     return (
       <div className="mx-auto max-w-md space-y-3 rounded-lg border border-border bg-background p-6 text-center">
         <p className="text-sm text-muted-foreground">
