@@ -63,7 +63,9 @@ export function useCloudSync<T>(
       try {
         const rows = await listRecords({ data: { collection } });
         if (stop || pending.current > 0) return;
-        const map = new Map(rows.map((r) => [r.id, r.data]));
+        const tomb = loadTombstones(collection);
+        const alive = tomb.size ? rows.filter((r) => !tomb.has(r.id)) : rows;
+        const map = new Map(alive.map((r) => [r.id, r.data]));
         if (initial && rows.length === 0 && itemsRef.current.length > 0) {
           // Pertama kali: unggah data lama dari perangkat ini.
           synced.current = new Map();
