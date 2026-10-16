@@ -107,7 +107,7 @@ function HeronList() {
             Buat case baru dan pantau disini yaa
           </p>
         </div>
-        {!showIncomingNotice && (
+        {!showIncomingNotice && currentAccount?.position !== "Koordinator" && (
           <Button asChild>
             <Link to="/heron/buat">
               <Plus className="size-4" />

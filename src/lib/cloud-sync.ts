@@ -5,6 +5,32 @@ type Collection = "requests" | "taskforce" | "heron" | "dispatch";
 
 const POLL_MS = 2000;
 
+// Catat id yang sudah dihapus permanen supaya tidak "hidup lagi" saat sinkron
+// berikutnya menarik data lama dari server.
+const tombstoneKey = (collection: string) => `cloud-tombstones:${collection}`;
+
+function loadTombstones(collection: string): Set<string> {
+  try {
+    const raw = localStorage.getItem(tombstoneKey(collection));
+    return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function addTombstones(collection: string, ids: string[]) {
+  if (!ids.length) return;
+  try {
+    const set = loadTombstones(collection);
+    for (const id of ids) set.add(id);
+    // Batasi ukuran agar localStorage tidak membengkak.
+    const arr = [...set].slice(-1000);
+    localStorage.setItem(tombstoneKey(collection), JSON.stringify(arr));
+  } catch {
+    /* noop */
+  }
+}
+
 /**
  * Sinkronkan array state dengan database online supaya semua akun & perangkat
  * melihat data yang sama. localStorage tetap dipakai sebagai cache.
