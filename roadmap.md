@@ -46,3 +46,7 @@
 - [x] Tetap tampilkan banner case baru dan tombol Assigned di tabel Pengiriman Ulang setelah angka kuning di baris atas dihapus
 - [x] Case yang dihapus Koordinator tidak muncul lagi setelah sinkron (tombstone di cloud-sync)
 - [x] Akun Koordinator tidak bisa buat case/request (tombol disembunyikan + halaman buat case dikunci)
+
+# Urutan daftar case
+
+- [x] Case Done langsung jatuh ke paling bawah di semua daftar (Pengiriman Ulang, Follow Up Case Customer, Heron & CCTV)
