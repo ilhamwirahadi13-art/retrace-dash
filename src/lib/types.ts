@@ -201,9 +201,9 @@ export const SLA_DISPATCHED_HOURS = 8;
 export function slaHoursFor(status?: string): number {
   return status === "Dispatched" ? SLA_DISPATCHED_HOURS : SLA_HOURS;
 }
-type Sortable = { priority?: string | undefined; createdAt: string; status?: string | undefined; progress?: string | undefined };
+type Sortable = { priority?: string | undefined; createdAt: string; status?: string | undefined; progress?: string | undefined; answeredAt?: string | undefined };
 export function isCaseDone(r: Sortable): boolean {
-  return r.status === "Selesai" || r.status === "Done" || r.status === "Cancel" || r.progress === "Selesai";
+  return r.status === "Selesai" || r.status === "Done" || r.status === "Cancel" || r.progress === "Selesai" || !!r.answeredAt;
 }
 /** Sisa waktu SLA (ms); negatif = sudah lewat. */
 export function slaRemainingMs(r: Sortable, now = Date.now()): number {
