@@ -7,7 +7,7 @@ function isDeleted(data: unknown): boolean {
   return (
     typeof data === "object" &&
     data !== null &&
-    (data as Record<string, unknown>).__deleted === true
+    (data as Record<string, unknown>)["__deleted"] === true
   );
 }
 
