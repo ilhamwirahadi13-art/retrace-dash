@@ -3,7 +3,15 @@ import { z } from "zod";
 
 const collection = z.enum(["requests", "taskforce", "heron", "dispatch"]);
 
-/** Ambil semua data satu modul dari database online. */
+function isDeleted(data: unknown): boolean {
+  return (
+    typeof data === "object" &&
+    data !== null &&
+    (data as Record<string, unknown>)["__deleted"] === true
+  );
+}
+
+/** Ambil semua data satu modul dari database online (tanpa yang sudah dihapus). */
 export const listRecords = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ collection }).parse(data))
   .handler(async ({ data }): Promise<{ id: string; data: string }[]> => {
@@ -13,21 +21,28 @@ export const listRecords = createServerFn({ method: "POST" })
       .select("id,data")
       .eq("collection", data.collection);
     if (error) throw new Error(error.message);
-    return (rows ?? []).map((r) => ({ id: r.id, data: JSON.stringify(r.data) }));
+    return (rows ?? [])
+      .filter((r) => !isDeleted(r.data))
+      .map((r) => ({ id: r.id, data: JSON.stringify(r.data) }));
   });
 
-/** Hapus satu data permanen langsung di database online. */
+/**
+ * Hapus permanen: baris ditandai terhapus di server (bukan benar-benar dihapus)
+ * supaya perangkat lain yang masih menyimpan data lama tidak bisa
+ * mengunggahnya kembali dan "menghidupkan" case yang sudah dihapus.
+ */
 export const deleteRecord = createServerFn({ method: "POST" })
   .inputValidator((data) =>
     z.object({ collection, id: z.string().min(1) }).parse(data),
   )
   .handler(async ({ data }): Promise<{ ok: true }> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin
-      .from("app_records")
-      .delete()
-      .eq("collection", data.collection)
-      .eq("id", data.id);
+    const { error } = await supabaseAdmin.from("app_records").upsert({
+      collection: data.collection,
+      id: data.id,
+      data: { __deleted: true, deletedAt: new Date().toISOString() },
+      updated_at: new Date().toISOString(),
+    });
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -45,9 +60,24 @@ export const syncRecords = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<{ ok: true }> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    if (data.upserts.length) {
+    // Id yang pernah dihapus permanen ditolak saat di-upsert ulang —
+    // mencegah perangkat lain "menghidupkan" lagi data yang sudah dihapus.
+    const candidateIds = [...new Set([...data.upserts.map((u) => u.id), ...data.deletes])];
+    const tombstoned = new Set<string>();
+    if (candidateIds.length) {
+      const { data: existing, error } = await supabaseAdmin
+        .from("app_records")
+        .select("id,data")
+        .eq("collection", data.collection)
+        .in("id", candidateIds);
+      if (error) throw new Error(error.message);
+      for (const row of existing ?? []) if (isDeleted(row.data)) tombstoned.add(row.id);
+    }
+    const upserts = data.upserts.filter((u) => !tombstoned.has(u.id));
+    const deletes = data.deletes.filter((id) => !tombstoned.has(id));
+    if (upserts.length) {
       const { error } = await supabaseAdmin.from("app_records").upsert(
-        data.upserts.map((u) => ({
+        upserts.map((u) => ({
           collection: data.collection,
           id: u.id,
           data: JSON.parse(u.data),
@@ -56,12 +86,15 @@ export const syncRecords = createServerFn({ method: "POST" })
       );
       if (error) throw new Error(error.message);
     }
-    if (data.deletes.length) {
-      const { error } = await supabaseAdmin
-        .from("app_records")
-        .delete()
-        .eq("collection", data.collection)
-        .in("id", data.deletes);
+    if (deletes.length) {
+      const { error } = await supabaseAdmin.from("app_records").upsert(
+        deletes.map((id) => ({
+          collection: data.collection,
+          id,
+          data: { __deleted: true, deletedAt: new Date().toISOString() },
+          updated_at: new Date().toISOString(),
+        })),
+      );
       if (error) throw new Error(error.message);
     }
     return { ok: true };
