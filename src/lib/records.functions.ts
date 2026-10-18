@@ -3,7 +3,15 @@ import { z } from "zod";
 
 const collection = z.enum(["requests", "taskforce", "heron", "dispatch"]);
 
-/** Ambil semua data satu modul dari database online. */
+function isDeleted(data: unknown): boolean {
+  return (
+    typeof data === "object" &&
+    data !== null &&
+    (data as Record<string, unknown>).__deleted === true
+  );
+}
+
+/** Ambil semua data satu modul dari database online (tanpa yang sudah dihapus). */
 export const listRecords = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ collection }).parse(data))
   .handler(async ({ data }): Promise<{ id: string; data: string }[]> => {
@@ -13,21 +21,28 @@ export const listRecords = createServerFn({ method: "POST" })
       .select("id,data")
       .eq("collection", data.collection);
     if (error) throw new Error(error.message);
-    return (rows ?? []).map((r) => ({ id: r.id, data: JSON.stringify(r.data) }));
+    return (rows ?? [])
+      .filter((r) => !isDeleted(r.data))
+      .map((r) => ({ id: r.id, data: JSON.stringify(r.data) }));
   });
 
-/** Hapus satu data permanen langsung di database online. */
+/**
+ * Hapus permanen: baris ditandai terhapus di server (bukan benar-benar dihapus)
+ * supaya perangkat lain yang masih menyimpan data lama tidak bisa
+ * mengunggahnya kembali dan "menghidupkan" case yang sudah dihapus.
+ */
 export const deleteRecord = createServerFn({ method: "POST" })
   .inputValidator((data) =>
     z.object({ collection, id: z.string().min(1) }).parse(data),
   )
   .handler(async ({ data }): Promise<{ ok: true }> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin
-      .from("app_records")
-      .delete()
-      .eq("collection", data.collection)
-      .eq("id", data.id);
+    const { error } = await supabaseAdmin.from("app_records").upsert({
+      collection: data.collection,
+      id: data.id,
+      data: { __deleted: true, deletedAt: new Date().toISOString() },
+      updated_at: new Date().toISOString(),
+    });
     if (error) throw new Error(error.message);
     return { ok: true };
   });
