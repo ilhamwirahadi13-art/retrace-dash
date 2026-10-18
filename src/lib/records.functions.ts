@@ -60,9 +60,24 @@ export const syncRecords = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<{ ok: true }> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    if (data.upserts.length) {
+    // Id yang pernah dihapus permanen ditolak saat di-upsert ulang —
+    // mencegah perangkat lain "menghidupkan" lagi data yang sudah dihapus.
+    const candidateIds = [...new Set([...data.upserts.map((u) => u.id), ...data.deletes])];
+    const tombstoned = new Set<string>();
+    if (candidateIds.length) {
+      const { data: existing, error } = await supabaseAdmin
+        .from("app_records")
+        .select("id,data")
+        .eq("collection", data.collection)
+        .in("id", candidateIds);
+      if (error) throw new Error(error.message);
+      for (const row of existing ?? []) if (isDeleted(row.data)) tombstoned.add(row.id);
+    }
+    const upserts = data.upserts.filter((u) => !tombstoned.has(u.id));
+    const deletes = data.deletes.filter((id) => !tombstoned.has(id));
+    if (upserts.length) {
       const { error } = await supabaseAdmin.from("app_records").upsert(
-        data.upserts.map((u) => ({
+        upserts.map((u) => ({
           collection: data.collection,
           id: u.id,
           data: JSON.parse(u.data),
@@ -71,12 +86,15 @@ export const syncRecords = createServerFn({ method: "POST" })
       );
       if (error) throw new Error(error.message);
     }
-    if (data.deletes.length) {
-      const { error } = await supabaseAdmin
-        .from("app_records")
-        .delete()
-        .eq("collection", data.collection)
-        .in("id", data.deletes);
+    if (deletes.length) {
+      const { error } = await supabaseAdmin.from("app_records").upsert(
+        deletes.map((id) => ({
+          collection: data.collection,
+          id,
+          data: { __deleted: true, deletedAt: new Date().toISOString() },
+          updated_at: new Date().toISOString(),
+        })),
+      );
       if (error) throw new Error(error.message);
     }
     return { ok: true };
