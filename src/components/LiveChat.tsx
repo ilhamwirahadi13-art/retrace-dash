@@ -10,9 +10,9 @@ import { useStore } from "@/lib/store";
 import type { ReshipRequest } from "@/lib/types";
 import { isExternalWorkAccount } from "@/lib/chat-access";
 
-export function LiveChat({ request }: { request: ReshipRequest }) {
+export function LiveChat({ request, readOnly = false }: { request: ReshipRequest; readOnly?: boolean }) {
   const { role, sendMessage, actorName, chatClosedAt, currentAccount } = useStore();
-  const monitoringOnly = currentAccount?.position === "Koordinator";
+  const monitoringOnly = readOnly || currentAccount?.position === "Koordinator";
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const messages = request.chat ?? [];
@@ -23,6 +23,7 @@ export function LiveChat({ request }: { request: ReshipRequest }) {
   }, [messages.length]);
 
   function submit() {
+    if (monitoringOnly) return;
     const value = text.trim();
     if (!value) return;
     sendMessage(request.ticket, value);
@@ -88,7 +89,7 @@ export function LiveChat({ request }: { request: ReshipRequest }) {
 
       {monitoringOnly ? (
         <div className="border-t border-border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">
-          Mode monitoring — akun Koordinator hanya bisa melihat percakapan, tidak bisa mengirim pesan.
+          Percakapan hanya dapat dilihat oleh akun ini.
         </div>
       ) : closed ? (
         <div className="border-t border-border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">

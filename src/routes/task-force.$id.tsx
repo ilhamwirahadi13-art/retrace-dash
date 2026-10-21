@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/select";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { canViewCase, canWorkCase, isCoordinator } from "@/lib/access";
+import { canViewCase, canViewCaseDetail, canWorkCase, isCoordinator } from "@/lib/access";
 import { isExternalWorkAccount } from "@/lib/chat-access";
 import { CaseLocked } from "@/components/CaseLocked";
 import { TF_STATUSES, tfStatusLabel, useTaskForce, type TfStatus } from "@/lib/taskforce";
@@ -36,6 +36,8 @@ export const Route = createFileRoute("/task-force/$id")({
         content:
           "Detail case follow up: data dari Customer Service, jawaban Tim Operasional, dan live chat koordinasi.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:title", content: "Detail Task Force Follow Up Case" },
       {
         property: "og:description",
@@ -96,43 +98,14 @@ function CaseDetail() {
 
   const owner = { createdByName: item.createdByName, handledBy: item.adminName };
   const access = { role, actorName, position: currentAccount?.position };
-  // Koordinator hanya monitoring & hapus case — tidak bisa jawab/proses/chat.
-  const monitoringOnly = isCoordinator(currentAccount?.position);
-  if (!canViewCase(owner, access) || !canWorkCase(owner, access)) {
-    return (
-      <CaseLocked
-        caseLabel={item.id}
-        handledBy={item.adminName}
-        backTo="/task-force"
-        {...(!canViewCase(owner, access)
-          ? { reason: "Case ini milik akun Customer Care lain." }
-          : {})}
-      />
-    );
+  if (!canViewCaseDetail(currentAccount?.position)) {
+    return <CaseLocked caseLabel={item.id} backTo="/login" />;
   }
-
-  if (role === "gudang" && !item.adminName && !monitoringOnly) {
-    return (
-      <div className="flex flex-col items-center gap-4 py-16 text-center">
-        <Button variant="ghost" size="sm" asChild className="w-fit">
-          <Link to="/task-force">
-            <ArrowLeft className="size-4" />
-            Kembali ke Daftar Case
-          </Link>
-        </Button>
-        <div className="rounded-xl border border-status-wait/30 bg-status-wait-soft px-6 py-5 text-sm text-status-wait">
-          <p className="font-semibold">Case {item.id} belum dikerjakan.</p>
-          <p className="mt-1">Tekan tombol Kerjakan untuk membuka detail case ini.</p>
-        </div>
-        <AcceptAdminDialog
-          ticket={item.id}
-          onAccept={(admin) => acceptTfCase(item.id, admin)}
-        />
-      </div>
-    );
-  }
+  const monitoringOnly = isCoordinator(currentAccount?.position) || !canViewCase(owner, access) || !canWorkCase(owner, access);
+  const canRespond = role === "gudang" && !!item.adminName && !monitoringOnly;
 
   const submitAnswer = () => {
+    if (!canRespond) return;
     if (!status) {
       toast.error("Status wajib dipilih");
       return;
@@ -149,6 +122,7 @@ function CaseDetail() {
   };
 
   const submitChat = () => {
+    if (monitoringOnly) return;
     const value = text.trim();
     if (!value) return;
     sendTfMessage(item.id, value);
@@ -222,7 +196,7 @@ function CaseDetail() {
           </div>
         )}
 
-        {role === "gudang" && !monitoringOnly ? (
+        {canRespond ? (
           <div className="space-y-4">
             <div className="grid gap-4 md:grid-cols-3">
               <div>
@@ -331,7 +305,7 @@ function CaseDetail() {
 
         {monitoringOnly ? (
           <div className="border-t border-border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">
-            Mode monitoring — akun Koordinator hanya bisa melihat percakapan, tidak bisa mengirim pesan.
+            Percakapan hanya dapat dilihat oleh akun ini.
           </div>
         ) : chatClosedAt[item.id] ? (
           <div className="border-t border-border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">

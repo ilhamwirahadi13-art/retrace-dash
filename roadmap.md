@@ -50,3 +50,7 @@
 # Urutan daftar case
 
 - [x] Case Done langsung jatuh ke paling bawah di semua daftar (Pengiriman Ulang, Follow Up Case Customer, Heron & CCTV)
+
+# Detail case
+
+- [x] Buka detail semua case tanpa kunci atau wajib Assigned, dengan hak pengerjaan dan chat tetap terpisah

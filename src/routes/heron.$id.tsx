@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { canViewCase, canWorkCase, isCoordinator } from "@/lib/access";
+import { canViewCase, canViewCaseDetail, canWorkCase, isCoordinator } from "@/lib/access";
 import { isExternalWorkAccount } from "@/lib/chat-access";
 import { CaseLocked } from "@/components/CaseLocked";
 import { heronStatusOf, useHeron } from "@/lib/heron";
@@ -29,6 +29,8 @@ export const Route = createFileRoute("/heron/$id")({
         content:
           "Detail follow up case Heron & CCTV: data Customer Service, history Heron, rekaman CCTV, dan live chat.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:title", content: "Detail Case Heron & CCTV" },
       {
         property: "og:description",
@@ -110,43 +112,14 @@ function HeronDetail() {
 
   const owner = { createdByName: item.createdByName, handledBy: item.adminName };
   const access = { role, actorName, position: currentAccount?.position };
-  // Koordinator hanya monitoring & hapus case — tidak bisa jawab/proses/chat.
-  const monitoringOnly = isCoordinator(currentAccount?.position);
-  if (!canViewCase(owner, access) || !canWorkCase(owner, access)) {
-    return (
-      <CaseLocked
-        caseLabel={item.id}
-        handledBy={item.adminName}
-        backTo="/heron"
-        {...(!canViewCase(owner, access)
-          ? { reason: "Case ini milik akun Customer Care lain." }
-          : {})}
-      />
-    );
+  if (!canViewCaseDetail(currentAccount?.position)) {
+    return <CaseLocked caseLabel={item.id} backTo="/login" />;
   }
-
-  if (role === "gudang" && !item.adminName && !monitoringOnly) {
-    return (
-      <div className="flex flex-col items-center gap-4 py-16 text-center">
-        <Button variant="ghost" size="sm" asChild className="w-fit">
-          <Link to="/heron">
-            <ArrowLeft className="size-4" />
-            Kembali ke Daftar Case
-          </Link>
-        </Button>
-        <div className="rounded-xl border border-status-wait/30 bg-status-wait-soft px-6 py-5 text-sm text-status-wait">
-          <p className="font-semibold">Case {item.id} belum dikerjakan.</p>
-          <p className="mt-1">Tekan tombol Kerjakan untuk membuka detail case ini.</p>
-        </div>
-        <AcceptAdminDialog
-          ticket={item.id}
-          onAccept={(admin) => acceptHeronCase(item.id, admin)}
-        />
-      </div>
-    );
-  }
+  const monitoringOnly = isCoordinator(currentAccount?.position) || !canViewCase(owner, access) || !canWorkCase(owner, access);
+  const canRespond = role === "gudang" && !!item.adminName && !monitoringOnly;
 
   const submitAnswer = async () => {
+    if (!canRespond) return;
     const trimmed = link.trim();
     if (!item.adminName) {
       toast.error("Terima case dulu dan cantumkan nama admin");
@@ -191,6 +164,7 @@ function HeronDetail() {
   };
 
   const submitChat = () => {
+    if (monitoringOnly) return;
     const value = text.trim();
     if (!value) return;
     sendHeronMessage(item.id, value);
@@ -220,6 +194,9 @@ function HeronDetail() {
             className="px-3 py-1"
           />
           <SlaBadge createdAt={item.createdAt} doneAt={item.answeredAt} priority={item.priority} />
+          {role === "gudang" && !item.adminName && !monitoringOnly && (
+            <AcceptAdminDialog ticket={item.id} onAccept={(admin) => acceptHeronCase(item.id, admin)} />
+          )}
           <DeleteCaseButton caseLabel={item.id} onDelete={() => deleteHeronCase(item.id)} />
         </div>
       </div>
@@ -277,7 +254,7 @@ function HeronDetail() {
           </div>
         )}
 
-        {role === "gudang" && !monitoringOnly ? (
+        {canRespond ? (
           <div className="space-y-4">
             <div className="rounded-lg bg-muted/50 px-3 py-2">
               <p className="text-xs text-muted-foreground">Admin Gudang</p>
@@ -380,7 +357,7 @@ function HeronDetail() {
 
         {monitoringOnly ? (
           <div className="border-t border-border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">
-            Mode monitoring — akun Koordinator hanya bisa melihat percakapan, tidak bisa mengirim pesan.
+            Percakapan hanya dapat dilihat oleh akun ini.
           </div>
         ) : chatClosedAt[item.id] ? (
           <div className="border-t border-border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">
