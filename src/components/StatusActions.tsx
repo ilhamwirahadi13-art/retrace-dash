@@ -116,7 +116,7 @@ export function StatusActions({
       <Dialog open={openNext} onOpenChange={setOpenNext}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Packed</DialogTitle>
+            <DialogTitle>Proses Selanjutnya</DialogTitle>
             <DialogDescription>
               Tiket {request.ticket} — {request.customerName}
               {target && (
