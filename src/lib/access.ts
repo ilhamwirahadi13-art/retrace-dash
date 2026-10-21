@@ -4,7 +4,8 @@ import type { Position } from "./types";
 // - Koordinator: bisa melihat & membuka semua case (monitoring).
 // - Customer Service: hanya case yang dia buat sendiri.
 // - Tim Operasional: boleh melihat semua case masuk, tapi kalau case sudah
-//   di-accept admin lain, case itu terkunci untuk admin tersebut saja.
+//   di-accept admin lain, pengerjaannya dibatasi untuk admin tersebut saja.
+// - Detail case dapat dibuka semua akun yang sudah login, terpisah dari hak kerja.
 
 export type CaseOwner = {
   createdByName?: string | undefined;
@@ -16,6 +17,10 @@ export type CaseOwner = {
 
 export function isCoordinator(position: Position | undefined | null) {
   return position === "Koordinator";
+}
+
+export function canViewCaseDetail(position: Position | undefined | null) {
+  return position != null;
 }
 
 export function canViewCase(

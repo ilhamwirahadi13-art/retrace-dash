@@ -11,7 +11,7 @@ import { DeleteCaseButton } from "@/components/DeleteCaseButton";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useDispatchFlow } from "@/lib/dispatch";
-import { canViewCase, canWorkCase, isCoordinator } from "@/lib/access";
+import { canViewCase, canViewCaseDetail, canWorkCase, isCoordinator } from "@/lib/access";
 import { CaseLocked } from "@/components/CaseLocked";
 import { PackageCheck } from "lucide-react";
 
@@ -24,6 +24,8 @@ export const Route = createFileRoute("/request/$ticket")({
         content:
           "Detail request pengiriman ulang: data customer, detail pesanan, timeline riwayat status, nomor resi, dan catatan koordinasi.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:title", content: `Detail Request ${params.ticket}` },
       {
         property: "og:description",
@@ -66,39 +68,12 @@ function RequestDetail() {
 
   const owner = { createdByName: request.createdByName, handledBy: request.acceptedBy, handledByAccountId: request.acceptedByAccountId, completed: request.status === "Selesai" };
   const access = { role, actorName, position: currentAccount?.position, accountId: currentAccount?.id };
-  if (!canViewCase(owner, access) || !canWorkCase(owner, access)) {
-    return (
-      <CaseLocked
-        caseLabel={request.ticket}
-        handledBy={request.acceptedByDisplay || request.acceptedBy}
-        backTo={role === "cs" ? "/pengiriman-ulang" : "/gudang"}
-        {...(!canViewCase(owner, access)
-          ? { reason: "Case ini milik akun Customer Care lain." }
-          : {})}
-      />
-    );
+  if (!canViewCaseDetail(currentAccount?.position)) {
+    return <CaseLocked caseLabel={request.ticket} backTo="/login" />;
   }
 
-  // Koordinator hanya monitoring & hapus case — tidak bisa menerima/memproses/chat.
   const monitoringOnly = isCoordinator(currentAccount?.position);
-
-  if (role === "gudang" && !request.acceptedAt && !monitoringOnly) {
-    return (
-      <div className="flex flex-col items-center gap-4 py-16 text-center">
-        <div className="rounded-xl border border-status-wait/30 bg-status-wait-soft px-6 py-5 text-sm text-status-wait">
-          <p className="font-semibold">Request {request.ticket} belum dikerjakan.</p>
-          <p className="mt-1">Tekan tombol Kerjakan untuk membuka detail request ini.</p>
-        </div>
-        <AcceptAdminDialog
-          ticket={request.ticket}
-          onAccept={(admin) => acceptRequest(request.ticket, admin)}
-        />
-        <Button variant="outline" size="sm" onClick={() => router.history.back()}>
-          <ArrowLeft className="size-4" /> Kembali
-        </Button>
-      </div>
-    );
-  }
+  const canParticipate = !monitoringOnly && canViewCase(owner, access) && canWorkCase(owner, access);
 
   return (
     <div className="space-y-5">
@@ -120,7 +95,7 @@ function RequestDetail() {
             priority={request.priority}
             status={request.status}
           />
-          <StatusActions request={request} />
+          {canParticipate && request.acceptedAt && <StatusActions request={request} />}
           <DeleteCaseButton caseLabel={request.ticket} onDelete={() => deleteRequest(request.ticket)} />
         </div>
       </div>
@@ -132,7 +107,7 @@ function RequestDetail() {
       ) : role !== "cs" ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
           <span>Request sudah terkirim ke Tim Operasional dan menunggu konfirmasi penerimaan.</span>
-          {!monitoringOnly && (
+          {canParticipate && (
             <AcceptAdminDialog
               ticket={request.ticket}
               onAccept={(admin) => acceptRequest(request.ticket, admin)}
@@ -256,7 +231,7 @@ function RequestDetail() {
         </TabsContent>
 
         <TabsContent value="chat" className="mt-4">
-          <LiveChat request={request} />
+          <LiveChat request={request} readOnly={!canParticipate} />
         </TabsContent>
       </Tabs>
     </div>

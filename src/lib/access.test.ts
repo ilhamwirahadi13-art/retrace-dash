@@ -1,0 +1,25 @@
+import { describe, test } from "node:test";
+import { strict as assert } from "node:assert";
+import { canViewCaseDetail, canViewCase, canWorkCase } from "./access";
+import { POSITIONS } from "./types";
+
+describe("case details are separate from work access", () => {
+  for (const position of POSITIONS) {
+    test(`${position} can view case details without assignment`, () => {
+      assert.equal(canViewCaseDetail(position), true);
+    });
+  }
+  test("signed-out visitors do not gain detail access", () => {
+    assert.equal(canViewCaseDetail(undefined), false);
+    assert.equal(canViewCaseDetail(null), false);
+  });
+  test("viewing another admin's case does not grant work access", () => {
+    const owner = { handledBy: "Other admin", handledByAccountId: "other-account" };
+    assert.equal(canViewCaseDetail("Admin Fulfillment"), true);
+    assert.equal(canWorkCase(owner, { role: "gudang", position: "Admin Fulfillment", actorName: "Admin", accountId: "current-account" }), false);
+  });
+  test("viewing another CS case does not grant participation", () => {
+    assert.equal(canViewCaseDetail("Customer Service"), true);
+    assert.equal(canViewCase({ createdByName: "Other CS" }, { role: "cs", position: "Customer Service", actorName: "CS" }), false);
+  });
+});

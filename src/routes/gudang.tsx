@@ -184,8 +184,8 @@ function WarehouseDashboard() {
                       )}
                       {!r.acceptedAt && role === "gudang" ? (
                         <>
-                          <Button size="sm" variant="outline" disabled title="Kerjakan dulu untuk membuka detail">
-                            Detail
+                          <Button asChild size="sm" variant="outline">
+                            <Link to="/request/$ticket" params={{ ticket: r.ticket }}>Detail</Link>
                           </Button>
                         </>
                       ) : (
