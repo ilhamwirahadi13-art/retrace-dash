@@ -237,8 +237,8 @@ function HeronList() {
                       {role === "gudang" && !c.adminName ? (
                         <>
                           <AcceptAdminDialog ticket={c.id} onAccept={(admin) => { acceptHeronCase(c.id, admin); navigate({ to: "/heron/$id", params: { id: c.id } }); }} />
-                          <Button size="sm" variant="outline" disabled title="Kerjakan dulu untuk membuka detail">
-                            Detail
+                          <Button asChild size="sm" variant="outline">
+                            <Link to="/heron/$id" params={{ id: c.id }}>Detail</Link>
                           </Button>
                         </>
                       ) : (
