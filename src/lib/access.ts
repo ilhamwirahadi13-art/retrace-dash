@@ -32,6 +32,11 @@ export function canViewCase(
   return true;
 }
 
+// Nama placeholder lama yang dipakai sebelum akun admin dicatat — case dengan
+// nama ini belum benar-benar ditugaskan ke admin tertentu, jadi semua admin
+// (Tim Operasional) boleh mengerjakannya.
+const PLACEHOLDER_HANDLERS = new Set(["tim operasional", "tim gudang", "admin gudang"]);
+
 export function canWorkCase(
   c: CaseOwner,
   opts: { position?: Position | undefined | null; role: "cs" | "gudang"; actorName: string; accountId?: string | undefined },
@@ -41,7 +46,8 @@ export function canWorkCase(
   if (c.completed) return true;
   if (c.handledByAccountId) return c.handledByAccountId === opts.accountId;
   const handler = (c.handledBy ?? "").trim();
-  return handler === "" || handler === opts.actorName;
+  if (handler === "" || PLACEHOLDER_HANDLERS.has(handler.toLowerCase())) return true;
+  return handler === opts.actorName;
 }
 
 export function filterVisibleCases<T extends CaseOwner>(

@@ -18,6 +18,16 @@ describe("case details are separate from work access", () => {
     assert.equal(canViewCaseDetail("Admin Fulfillment"), true);
     assert.equal(canWorkCase(owner, { role: "gudang", position: "Admin Fulfillment", actorName: "Admin", accountId: "current-account" }), false);
   });
+  test("placeholder handler names count as unassigned so admins can answer", () => {
+    for (const handler of ["Tim Operasional", "Tim Gudang", "Admin Gudang"]) {
+      const owner = { handledBy: handler };
+      assert.equal(
+        canWorkCase(owner, { role: "gudang", position: "Admin Fulfillment", actorName: "Admin Fulfillment Tegal" }),
+        true,
+        handler,
+      );
+    }
+  });
   test("viewing another CS case does not grant participation", () => {
     assert.equal(canViewCaseDetail("Customer Service"), true);
     assert.equal(canViewCase({ createdByName: "Other CS" }, { role: "cs", position: "Customer Service", actorName: "CS" }), false);
