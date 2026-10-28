@@ -19,7 +19,7 @@ import { heronStatusOf, useHeron } from "@/lib/heron";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { SlaBadge } from "@/lib/sla";
-import { cctvUploadError, validateCctvSize } from "@/lib/cctv-upload";
+import { cctvUploadError, uploadCctvVideo, validateCctvSize } from "@/lib/cctv-upload";
 
 export const Route = createFileRoute("/heron/$id")({
   head: () => ({
@@ -64,6 +64,8 @@ function HeronDetail() {
   const [link, setLink] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const uploadPath = useRef<string | undefined>(undefined);
   const [text, setText] = useState("");
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -140,17 +142,15 @@ function HeronDetail() {
       return;
     }
     setSaving(true);
+    setUploadProgress(0);
     try {
       let path: string | undefined;
       let name: string | undefined;
       if (file) {
         const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-        path = `${item.id}/${Date.now()}-${safe}`;
-        const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
-          contentType: file.type || "video/mp4",
-          upsert: false,
-        });
-        if (error) throw error;
+        path = uploadPath.current ?? `${item.id}/${Date.now()}-${safe}`;
+        uploadPath.current = path;
+        await uploadCctvVideo(file, path, setUploadProgress);
         name = file.name;
       }
       answerCase(item.id, {
@@ -161,6 +161,7 @@ function HeronDetail() {
       });
       setLink("");
       setFile(null);
+      uploadPath.current = undefined;
       toast.success("Jawaban Tim Operasional terkirim");
     } catch (error) {
       toast.error(cctvUploadError(error));
@@ -251,7 +252,7 @@ function HeronDetail() {
                   Rekaman CCTV {item.cctvName ? `— ${item.cctvName}` : ""}
                 </p>
                 {videoUrl ? (
-                  <video src={videoUrl} controls className="w-full max-w-xl rounded-lg border border-border" />
+                  <video src={videoUrl} controls preload="none" className="w-full max-w-xl rounded-lg border border-border" />
                 ) : (
                   <p className="text-sm text-muted-foreground">Memuat video...</p>
                 )}
@@ -277,13 +278,15 @@ function HeronDetail() {
               />
             </div>
             <div>
-              <Label htmlFor="cctv">CCTV (unggah video, maks 50 MB)</Label>
+              <Label htmlFor="cctv">CCTV (unggah video, maks 200 MB)</Label>
               <Input
                 id="cctv"
                 type="file"
                 accept="video/*"
+                disabled={saving}
                 className="mt-1.5"
                 onChange={(e) => {
+                  uploadPath.current = undefined;
                   const selected = e.target.files?.[0] ?? null;
                   const sizeError = selected ? validateCctvSize(selected.size) : null;
                   if (sizeError) {
@@ -300,11 +303,17 @@ function HeronDetail() {
                   Dipilih: {file.name} ({(file.size / 1024 / 1024).toFixed(1)} MB)
                 </p>
               )}
+              {saving && file && (
+                <div className="mt-2 space-y-1" aria-live="polite">
+                  <progress aria-label="Progres unggah CCTV" value={uploadProgress} max={100} className="h-2 w-full accent-primary" />
+                  <p className="text-xs text-muted-foreground">Mengunggah {uploadProgress}%</p>
+                </div>
+              )}
             </div>
             <div className="flex justify-end">
               <Button onClick={submitAnswer} disabled={saving}>
                 <Upload className="size-4" />
-                {saving ? "Mengunggah..." : "Submit Attachment"}
+                {saving ? `Mengunggah ${uploadProgress}%` : "Submit Attachment"}
               </Button>
             </div>
           </div>

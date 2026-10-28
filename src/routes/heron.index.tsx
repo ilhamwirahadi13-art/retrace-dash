@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { ProcessBadge } from "@/components/ProcessBadge";
 import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { PriorityBadge } from "@/components/PriorityBadge";
-import { sortByPriority } from "@/lib/types";
+import { isCaseDone, sortByPriority } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -62,6 +62,7 @@ function HeronList() {
   const filtered = useMemo(() => {
     const key = q.trim().toLowerCase();
     return visible
+      .filter((c) => !isCaseDone(c))
       .filter((c) => inDateRange(c.createdAt, dateRange))
       .filter((c) => statusFilter === "all" || heronStatusOf(c) === statusFilter)
       .filter((c) =>
@@ -76,7 +77,7 @@ function HeronList() {
     }),
     [visible],
   );
-  const incoming = visible.filter((c) => !c.adminName);
+  const incoming = visible.filter((c) => !isCaseDone(c) && !c.adminName);
 
   function downloadRekap() {
     if (!filtered.length) {
@@ -148,7 +149,7 @@ function HeronList() {
           <p className="mt-2 text-2xl font-bold">{counts.progress}</p>
           <p className="text-[11px] text-muted-foreground">Sedang dikerjakan</p>
         </Button>
-        <Button type="button" variant="ghost" aria-pressed={statusFilter === "done"} onClick={() => setStatusFilter("done")} className={`h-auto min-w-0 flex-col items-stretch rounded-lg border bg-background p-3 text-left hover:bg-background sm:p-4 ${statusFilter === "done" ? "border-brand ring-2 ring-brand/30" : "border-border hover:border-brand/50"}`}>
+        <Button type="button" variant="ghost" onClick={() => navigate({ to: "/riwayat", search: { modul: "heron" } })} className="h-auto min-w-0 flex-col items-stretch rounded-lg border border-border bg-background p-3 text-left hover:bg-background hover:border-brand/50 sm:p-4">
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <span className="grid size-7 shrink-0 place-items-center rounded-md bg-status-done-soft text-status-done">
               <CheckCircle2 className="size-4" />
@@ -163,6 +164,7 @@ function HeronList() {
       <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
         <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
           <h2 className="text-base font-semibold">Daftar Case</h2>
+          <Button asChild variant="outline" size="sm"><Link to="/riwayat" search={{ modul: "heron" }}>Riwayat Saya</Link></Button>
           <Button variant="outline" size="sm" onClick={downloadRekap} className="w-full sm:w-auto">
             <Download className="size-4" />
             Unduh Rekap
@@ -184,7 +186,6 @@ function HeronList() {
               <SelectItem value="all">Semua Status</SelectItem>
               <SelectItem value="waiting">Waiting</SelectItem>
               <SelectItem value="progress">On Progress</SelectItem>
-              <SelectItem value="done">Done</SelectItem>
             </SelectContent>
           </Select>
         </div>

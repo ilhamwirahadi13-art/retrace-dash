@@ -43,7 +43,7 @@ function DispatchedPage() {
 
   // Masuk tab ini jika Tim Operasional/Admin sudah mengirim nomor resi baru.
   const items = requests.filter(
-    (r) => r.trackingNo?.trim() && ["Dispatched", "Dikirim", "Selesai"].includes(r.status),
+    (r) => r.trackingNo?.trim() && ["Dispatched", "Dikirim"].includes(r.status),
   );
   const pendingCount = dispatchedQueue(requests, entries).length;
 

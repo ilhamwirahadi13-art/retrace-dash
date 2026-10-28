@@ -1,12 +1,15 @@
 import { describe, test } from "node:test";
 import { strict as assert } from "node:assert";
-import { validateCctvSize, cctvUploadError } from "./cctv-upload";
+import { validateCctvSize, cctvUploadError, CCTV_CHUNK_BYTES } from "./cctv-upload";
 
 describe("CCTV upload", () => {
-  test("accepts videos below and at 50 MB but rejects larger files", () => {
+  test("accepts videos below and at 200 MB but rejects larger files", () => {
     assert.equal(validateCctvSize(49 * 1024 * 1024), null);
-    assert.equal(validateCctvSize(50 * 1024 * 1024), null);
-    assert.notEqual(validateCctvSize(50 * 1024 * 1024 + 1), null);
+    assert.equal(validateCctvSize(200 * 1024 * 1024), null);
+    assert.notEqual(validateCctvSize(200 * 1024 * 1024 + 1), null);
+  });
+  test("large video requests stay in six MB chunks", () => {
+    assert.equal(CCTV_CHUNK_BYTES, 6 * 1024 * 1024);
   });
   test("distinguishes network failures from size rejection", () => {
     assert.match(cctvUploadError(new TypeError("Failed to fetch")), /Koneksi terputus/);

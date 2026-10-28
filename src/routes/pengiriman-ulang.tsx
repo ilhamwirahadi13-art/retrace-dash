@@ -1,11 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Plus, ArrowLeft, Download, Bell } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { MetricCards } from "@/components/MetricCards";
 import { RequestTable } from "@/components/RequestTable";
-import { sortByPriority } from "@/lib/types";
+import { isCaseDone, sortByPriority } from "@/lib/types";
 import { RequestFilters, applyFilters, emptyFilters } from "@/components/RequestFilters";
 import { useStore } from "@/lib/store";
 import { canViewCase } from "@/lib/access";
@@ -34,6 +34,7 @@ export const Route = createFileRoute("/pengiriman-ulang")({
 });
 
 function CsDashboard() {
+  const navigate = useNavigate();
   const { requests, role, actorName, currentAccount } = useStore();
   const [filters, setFilters] = useState(emptyFilters);
   const visible = useMemo(
@@ -46,8 +47,8 @@ function CsDashboard() {
       ),
     [requests, role, actorName, currentAccount],
   );
-  const rows = useMemo(() => sortByPriority(applyFilters(visible, filters)), [visible, filters]);
-  const newCount = useMemo(() => visible.filter((r) => !r.acceptedAt).length, [visible]);
+  const rows = useMemo(() => sortByPriority(applyFilters(visible.filter((r) => !isCaseDone(r)), filters)), [visible, filters]);
+  const newCount = useMemo(() => visible.filter((r) => !isCaseDone(r) && !r.acceptedAt).length, [visible]);
   const showNewBanner = currentAccount?.position === "Admin Fulfillment" && newCount > 0;
 
   return (
@@ -79,7 +80,7 @@ function CsDashboard() {
       <MetricCards
         rows={visible}
         activeStatus={filters.status}
-        onSelectStatus={(status) => setFilters((f) => ({ ...f, status }))}
+        onSelectStatus={(status) => status === "Selesai" ? navigate({ to: "/riwayat", search: { modul: "pengiriman-ulang" } }) : setFilters((f) => ({ ...f, status }))}
       />
 
       {showNewBanner && (
@@ -95,6 +96,7 @@ function CsDashboard() {
       <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold">Daftar Request Pengiriman Ulang</h2>
+          <Button asChild variant="outline" size="sm"><Link to="/riwayat" search={{ modul: "pengiriman-ulang" }}>Riwayat Saya</Link></Button>
           <Button variant="outline" size="sm" onClick={() => {
             if (!rows.length) {
               toast.info("Tidak ada case untuk diunduh.");

@@ -4,7 +4,7 @@ import { BellRing, Check, Download, MessageSquare, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { PriorityBadge } from "@/components/PriorityBadge";
-import { sortByPriority } from "@/lib/types";
+import { isCaseDone, sortByPriority } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -41,6 +41,8 @@ export const Route = createFileRoute("/gudang")({
           "Tim Operasional memproses request pengiriman ulang: perbarui status, catat kendala, dan input nomor resi pengiriman baru.",
       },
       { property: "og:title", content: "Dashboard Gudang — Proses Pengiriman Ulang" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content: "Antarmuka Tim Operasional untuk memproses request pengiriman ulang barang.",
@@ -54,10 +56,10 @@ function WarehouseDashboard() {
   const { requests, role, acceptRequest, actorName, currentAccount } = useStore();
   const navigate = useNavigate();
   const showIncomingNotice = currentAccount?.position === "Admin Fulfillment";
-  const incoming = requests.filter((r) => !r.acceptedAt);
+  const incoming = requests.filter((r) => !isCaseDone(r) && !r.acceptedAt);
   const [filters, setFilters] = useState(emptyFilters);
   const [dateRange, setDateRange] = useState<DateRange>(emptyDateRange);
-  const rows = sortByPriority(applyFilters(requests, filters)).filter((r) =>
+  const rows = sortByPriority(applyFilters(requests.filter((r) => !isCaseDone(r)), filters)).filter((r) =>
     inDateRange(r.createdAt, dateRange),
   );
 
@@ -92,11 +94,12 @@ function WarehouseDashboard() {
         </div>
       )}
 
-      <MetricCards rows={requests} />
+      <MetricCards rows={requests} onSelectStatus={(status) => status === "Selesai" ? navigate({ to: "/riwayat", search: { modul: "pengiriman-ulang" } }) : setFilters((f) => ({ ...f, status }))} />
 
       <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
           <h2 className="text-base font-semibold">Daftar Request Pengiriman Ulang</h2>
+          <Button asChild variant="outline" size="sm"><Link to="/riwayat" search={{ modul: "pengiriman-ulang" }}>Riwayat Saya</Link></Button>
         </div>
         <RequestFilters value={filters} onChange={setFilters} />
         <DateRangeFilter value={dateRange} onChange={setDateRange} />

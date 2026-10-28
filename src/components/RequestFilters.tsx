@@ -42,7 +42,7 @@ export function RequestFilters({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="all">Semua Status</SelectItem>
-          {STATUSES.map((s) => (
+          {STATUSES.filter((s) => s !== "Selesai").map((s) => (
             <SelectItem key={s} value={s}>
               {statusLabel(s)}
             </SelectItem>
