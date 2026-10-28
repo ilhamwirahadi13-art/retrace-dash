@@ -179,6 +179,7 @@ function RiwayatPage() {
     .filter((r) => {
       return (
         (currentAccount && r.createdBy === currentAccount.id) ||
+        (currentAccount && r.acceptedByAccountId === currentAccount.id) ||
         r.createdByName === actorName ||
         r.acceptedBy === actorName ||
         r.acceptedByDisplay === actorName ||

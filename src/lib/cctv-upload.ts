@@ -6,9 +6,9 @@ export function validateCctvSize(size: number): string | null {
 }
 
 export function cctvUploadError(error: unknown): string {
-  const detail = error && typeof error === "object" ? error as { message?: unknown; statusCode?: unknown; status?: unknown } : {};
+  const detail = error && typeof error === "object" ? error as { message?: unknown; statusCode?: unknown; status?: unknown; originalResponse?: { getStatus?: () => number } } : {};
   const message = typeof detail.message === "string" ? detail.message.toLowerCase() : "";
-  const status = String(detail.statusCode ?? detail.status ?? "");
+  const status = String(detail.statusCode ?? detail.status ?? detail.originalResponse?.getStatus?.() ?? "");
   if (status === "413" || /maximum allowed size|payload too large|exceeded.*size/.test(message)) {
     return "Penyimpanan menolak ukuran video. Batas unggahan adalah 200 MB.";
   }
