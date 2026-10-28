@@ -49,7 +49,12 @@
 
 # Urutan daftar case
 
-- [x] Case Done langsung jatuh ke paling bawah di semua daftar (Pengiriman Ulang, Follow Up Case Customer, Heron & CCTV)
+- [ ] Case selesai/Done hanya tampil di Riwayat Saya, bukan daftar case aktif
+
+# Video CCTV
+
+- [ ] Naikkan kapasitas unggahan dan gunakan unggahan bertahap dengan progres dan percobaan ulang
+- [ ] Uji daftar aktif, riwayat, dan unggahan video besar
 
 # Detail case
 
