@@ -23,6 +23,8 @@ import { AppShell } from "@/components/AppShell";
 import { Toaster } from "@/components/ui/sonner";
 import { ChatNotifier } from "@/components/ChatNotifier";
 import { ChatBubble } from "@/components/ChatBubble";
+import { Button } from "@/components/ui/button";
+import { isChunkLoadError, recoverBrowserChunk } from "@/lib/chunk-recovery";
 
 function NotFoundComponent() {
   return (
@@ -47,9 +49,10 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  console.error(error);
   const router = useRouter();
+  const chunkFailure = isChunkLoadError(error);
   useEffect(() => {
+    if (recoverBrowserChunk(error)) return;
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
@@ -57,27 +60,27 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          Halaman belum berhasil dimuat
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          {chunkFailure ? "File halaman tidak tersedia atau koneksi terputus. Muat ulang untuk mencoba kembali." : "Terjadi kendala saat membuka halaman. Silakan coba lagi."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
+          <Button
             onClick={() => {
+              if (chunkFailure) {
+                window.location.reload();
+                return;
+              }
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
-          </a>
+            Muat ulang
+          </Button>
+          <Button variant="outline" asChild>
+            <a href="/">Ke halaman utama</a>
+          </Button>
         </div>
       </div>
     </div>
