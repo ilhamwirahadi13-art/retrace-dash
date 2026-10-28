@@ -19,6 +19,7 @@ import { heronStatusOf, useHeron } from "@/lib/heron";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { SlaBadge } from "@/lib/sla";
+import { cctvUploadError, validateCctvSize } from "@/lib/cctv-upload";
 
 export const Route = createFileRoute("/heron/$id")({
   head: () => ({
@@ -120,6 +121,11 @@ function HeronDetail() {
 
   const submitAnswer = async () => {
     if (!canRespond) return;
+    const sizeError = file ? validateCctvSize(file.size) : null;
+    if (sizeError) {
+      toast.error(sizeError);
+      return;
+    }
     const trimmed = link.trim();
     if (!item.adminName) {
       toast.error("Terima case dulu dan cantumkan nama admin");
@@ -156,8 +162,8 @@ function HeronDetail() {
       setLink("");
       setFile(null);
       toast.success("Jawaban Tim Operasional terkirim");
-    } catch {
-      toast.error("Video gagal diunggah. Coba lagi atau gunakan file lebih kecil (maks 50 MB).");
+    } catch (error) {
+      toast.error(cctvUploadError(error));
     } finally {
       setSaving(false);
     }
@@ -277,7 +283,17 @@ function HeronDetail() {
                 type="file"
                 accept="video/*"
                 className="mt-1.5"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                onChange={(e) => {
+                  const selected = e.target.files?.[0] ?? null;
+                  const sizeError = selected ? validateCctvSize(selected.size) : null;
+                  if (sizeError) {
+                    toast.error(sizeError);
+                    e.target.value = "";
+                    setFile(null);
+                    return;
+                  }
+                  setFile(selected);
+                }}
               />
               {file && (
                 <p className="mt-1 text-xs text-muted-foreground">

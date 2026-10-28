@@ -19,3 +19,4 @@
 - Treat server-side AbortError / "aborted" from browser-cancelled requests as non-errors (silent 499, not logged); they come from refresh/navigation mid-request, not app bugs.
 - Centralize chat role checks in chat-access and separate manual sendMessage from automated sendWorkUpdate so restricting external chat never suppresses submitted work results.
 - Keep existing human-to-human chat primitives for access-only edits; AI Elements migration applies when composing AI chat, not hiding existing staff chat surfaces.
+- Keep CCTV upload validation and failure classification in a shared browser-safe helper so connection and permission failures are not misreported as file-size errors.
