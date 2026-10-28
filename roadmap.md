@@ -49,12 +49,12 @@
 
 # Urutan daftar case
 
-- [ ] Case selesai/Done hanya tampil di Riwayat Saya, bukan daftar case aktif
+- [x] Case selesai/Done hanya tampil di Riwayat Saya, bukan daftar case aktif
 
 # Video CCTV
 
-- [ ] Naikkan kapasitas unggahan dan gunakan unggahan bertahap dengan progres dan percobaan ulang
-- [ ] Uji daftar aktif, riwayat, dan unggahan video besar
+- [x] Naikkan kapasitas unggahan dan gunakan unggahan bertahap dengan progres dan percobaan ulang
+- [x] Uji daftar aktif, riwayat, dan unggahan video besar
 
 # Detail case
 
