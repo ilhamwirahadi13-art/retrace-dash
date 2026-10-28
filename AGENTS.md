@@ -19,4 +19,5 @@
 - Treat server-side AbortError / "aborted" from browser-cancelled requests as non-errors (silent 499, not logged); they come from refresh/navigation mid-request, not app bugs.
 - Centralize chat role checks in chat-access and separate manual sendMessage from automated sendWorkUpdate so restricting external chat never suppresses submitted work results.
 - Keep existing human-to-human chat primitives for access-only edits; AI Elements migration applies when composing AI chat, not hiding existing staff chat surfaces.
-- Keep CCTV upload validation and failure classification in a shared browser-safe helper so connection and permission failures are not misreported as file-size errors.
+- Keep CCTV validation and error classification in a browser-safe helper; dynamically import resumable chunked uploads there to reduce request size and provide progress/retries without buffering whole videos.
+- Filter completed cases from active queues using isCaseDone, never delete their records; personal history retains account-scoped records and independent Dispatched/JNE submissions.
