@@ -52,7 +52,7 @@ export async function uploadCctvVideo(file: File, path: string, onProgress: (per
       metadata: { bucketName: "cctv-videos", objectName: path, contentType: file.type || "video/mp4", cacheControl: "3600" },
       onProgress: (sent, total) => onProgress(total ? Math.round(sent / total * 100) : 0),
       onError: reject,
-      onSuccess: resolve,
+      onSuccess: () => resolve(),
     });
     upload.findPreviousUploads().then((previous) => {
       if (previous[0]) upload.resumeFromPreviousUpload(previous[0]);
