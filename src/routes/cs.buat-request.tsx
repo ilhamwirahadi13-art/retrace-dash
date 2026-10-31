@@ -468,7 +468,11 @@ function CreateRequestForm() {
         <div className="border-t border-border pt-5">
           <h2 className="mb-4 text-base font-semibold">Pengiriman &amp; Barang</h2>
           <div className="grid gap-4 md:grid-cols-3">
-            {renderPick({ label: "Kurir *", field: "courier", options: COURIERS, placeholder: "Pilih kurir" })}
+            <div>
+              <Label htmlFor="courier">Kurir *</Label>
+              <Input id="courier" className="mt-1.5 font-medium" value={LOCKED_COURIER} readOnly disabled />
+              <p className="mt-1 text-xs text-muted-foreground">Kurir dikunci ke JNE</p>
+            </div>
             <div>
               <Label htmlFor="awb">No. AWB (otomatis)</Label>
               <Input
@@ -534,25 +538,24 @@ function CreateRequestForm() {
         <div className="border-t border-border pt-5">
           <h2 className="mb-1 text-base font-semibold">Budget</h2>
           <p className="mb-4 text-xs text-muted-foreground">
-            Diisi apabila tipe pesanan adalah Manual Order.
+            Terisi otomatis dari Alasan: Produk Kurang/Salah/Rusak/Hilang → Operasional, Quality/Kompensasi → Customer Care.
           </p>
           <div className="grid gap-4 md:grid-cols-3">
             {renderPick({
               label: `Tipe Budget ${isManual ? "*" : ""}`,
               field: "budgetType",
               options: BUDGET_TYPES,
-              placeholder: isManual ? "Pilih tipe budget" : "Khusus Manual Order",
-              disabled: !isManual,
+              placeholder: autoBudget ? "Pilih tipe budget" : "Pilih alasan dulu",
+              disabled: true,
             })}
             <div>
               <Label htmlFor="budgetCode">Kode Budget {isManual ? "*" : ""}</Label>
               <Input
                 id="budgetCode"
-                className="mt-1.5"
-                placeholder={isManual ? "BDG-001" : "Khusus Manual Order"}
+                className="mt-1.5 font-medium"
+                placeholder="Pilih alasan dulu"
                 value={form.budgetCode}
-                disabled={!isManual}
-                onChange={(e) => set("budgetCode", e.target.value)}
+                readOnly
               />
               {err("budgetCode")}
             </div>
