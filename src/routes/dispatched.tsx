@@ -105,7 +105,7 @@ function DispatchedPage() {
               {items.map((r) => {
                 const entry = entryOf(r.ticket);
                 return (
-                  <tr key={r.ticket} className={`border-b border-border/60 last:border-0">
+                  <tr key={r.ticket} className="border-b border-border/60 last:border-0">
                     <td className="py-2.5 pr-3 font-medium">{r.ticket}</td>
                     <td className="py-2.5 pr-3">{r.customerName}</td>
                     <td className="py-2.5 pr-3 text-lg font-bold">{r.trackingNo}</td>
