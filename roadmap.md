@@ -67,3 +67,4 @@
 - [x] Ceklis Follow Up dipindah ke kanan kolom tanggal/"Dibuat"; yang sudah FU tetap di tanggalnya (paling bawah) dan tiap tanggal menampilkan jumlah belum FU
 
 - [x] Form Pengiriman Ulang: budget otomatis dari alasan, No. HP +62 (form & Unduh Magpie), kurir dikunci JNE
+- [x] Ceklis Follow Up hanya di Riwayat Saya (dihapus dari semua daftar case); urutan daftar: paling mendekati SLA di atas, request baru di bawah
