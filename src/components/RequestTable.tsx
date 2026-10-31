@@ -42,6 +42,7 @@ export function RequestTable({
   showSla = false,
   showMagpie = false,
   showAssign = false,
+  showFollowUp = false,
 }: {
   rows: ReshipRequest[];
   actionLabel?: string;
@@ -49,9 +50,12 @@ export function RequestTable({
   showSla?: boolean;
   showMagpie?: boolean;
   showAssign?: boolean;
+  /** Ceklis Follow Up Customer hanya di Riwayat Saya. */
+  showFollowUp?: boolean;
 }) {
   const followUp = useCustomerFollowUp();
-  const rows = followUp.sort(inputRows, "pengiriman-ulang", r => r.ticket);
+  const rows = showFollowUp ? followUp.sort(inputRows, "pengiriman-ulang", r => r.ticket) : inputRows;
+  const fuDone = (ticket: string) => showFollowUp && followUp.confirmed("pengiriman-ulang", ticket);
   const navigate = useNavigate();
   const { role, currentAccount, acceptRequest } = useStore();
   const canAssign = showAssign && role === "gudang" && currentAccount?.position !== "Koordinator";
@@ -99,7 +103,7 @@ export function RequestTable({
           </p>
         )}
         {rows.map((r) => (
-          <article key={r.ticket} className={`rounded-lg border border-border bg-background p-4 shadow-sm ${followUp.confirmed("pengiriman-ulang", r.ticket) ? "customer-followed-up" : ""}`}>
+          <article key={r.ticket} className={`rounded-lg border border-border bg-background p-4 shadow-sm ${fuDone(r.ticket) ? "customer-followed-up" : ""}`}>
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
               <div className="flex min-w-0 items-start gap-2">
                 {showMagpie && (
@@ -152,7 +156,7 @@ export function RequestTable({
                 </div>
               )}
             </dl>
-            <div className="mt-3"><CustomerFollowUpCheckbox module="pengiriman-ulang" id={r.ticket} orderNo={r.orderNo} /></div>
+            {showFollowUp && <div className="mt-3"><CustomerFollowUpCheckbox module="pengiriman-ulang" id={r.ticket} orderNo={r.orderNo} /></div>}
             <div className="mt-4 flex gap-2">
               {canAssign && !r.acceptedAt && (
                 <AcceptAdminDialog ticket={r.ticket} onAccept={acceptCase(r.ticket)} />
@@ -190,7 +194,7 @@ export function RequestTable({
             )}
             <TableHead>No. Tiket</TableHead>
             <TableHead>Tanggal</TableHead>
-            <TableHead>Follow Up Customer</TableHead>
+            {showFollowUp && <TableHead>Follow Up Customer</TableHead>}
             <TableHead>Customer</TableHead>
             <TableHead>No. Pesanan</TableHead>
             <TableHead>Produk</TableHead>
@@ -203,13 +207,13 @@ export function RequestTable({
         <TableBody>
           {rows.length === 0 && (
             <TableRow>
-              <TableCell colSpan={2 + 5 + (showMagpie ? 1 : 0) + (showWorker ? 1 : 0) + (showSla ? 1 : 0) + 1} className="py-10 text-center text-muted-foreground">
+              <TableCell colSpan={2 + 4 + (showFollowUp ? 1 : 0) + (showMagpie ? 1 : 0) + (showWorker ? 1 : 0) + (showSla ? 1 : 0) + 1} className="py-10 text-center text-muted-foreground">
                 Tidak ada request yang cocok dengan filter.
               </TableCell>
             </TableRow>
           )}
           {rows.map((r) => (
-            <TableRow key={r.ticket} className={followUp.confirmed("pengiriman-ulang", r.ticket) ? "customer-followed-up" : undefined}>
+            <TableRow key={r.ticket} className={fuDone(r.ticket) ? "customer-followed-up" : undefined}>
               {showMagpie && (
                 <TableCell>
                   <Checkbox
@@ -221,7 +225,7 @@ export function RequestTable({
               )}
               <TableCell className="font-medium whitespace-nowrap">{r.ticket}</TableCell>
               <TableCell className="whitespace-nowrap">{formatDate(r.createdAt)}</TableCell>
-              <TableCell><CustomerFollowUpCheckbox module="pengiriman-ulang" id={r.ticket} orderNo={r.orderNo} /></TableCell>
+              {showFollowUp && <TableCell><CustomerFollowUpCheckbox module="pengiriman-ulang" id={r.ticket} orderNo={r.orderNo} /></TableCell>}
               <TableCell className="whitespace-nowrap">{r.customerName}</TableCell>
               <TableCell className="whitespace-nowrap">{r.orderNo}</TableCell>
               <TableCell className="whitespace-nowrap">{r.product}</TableCell>

@@ -479,7 +479,7 @@ function RiwayatPage() {
                 countLabel="request"
                 onDownload={downloadGroup}
                 renderTable={(rows) => (
-                  <RequestTable rows={rows} actionLabel="Detail" showWorker />
+                  <RequestTable rows={rows} actionLabel="Detail" showWorker showFollowUp />
                 )}
               />
             )}
