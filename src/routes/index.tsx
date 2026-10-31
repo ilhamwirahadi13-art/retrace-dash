@@ -14,6 +14,7 @@ import {
   BookOpen,
   MessageCircle,
   CheckCircle2,
+  LayoutDashboard,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -65,6 +66,14 @@ type ServiceCard = {
 };
 
 const CARDS: ServiceCard[] = [
+  {
+    title: "Dashboard Monitoring",
+    description: "Pantau KPI, SLA & performa tim.",
+    icon: LayoutDashboard,
+    to: "/dashboard",
+    accent: "brand",
+    key: "dashboard",
+  },
   {
     title: "Follow Up Case Customer",
     description: "Case Belum Close? Yuk follow Up!",
@@ -121,14 +130,14 @@ const CARDS: ServiceCard[] = [
   },
 ];
 
-type CardKey = "task-force" | "heron" | "reship" | "dispatched" | "jne" | "monitoring";
+type CardKey = "dashboard" | "task-force" | "heron" | "reship" | "dispatched" | "jne" | "monitoring";
 
 const POSITION_ACCESS: Record<Position, CardKey[]> = {
-  "Customer Service": ["task-force", "heron", "reship"],
-  "Admin Fulfillment": ["task-force", "heron", "reship", "dispatched", "jne"],
-  Dispatched: ["dispatched"],
-  JNE: ["jne"],
-  Koordinator: ["task-force", "heron", "reship", "dispatched", "jne", "monitoring"],
+  "Customer Service": ["dashboard", "task-force", "heron", "reship"],
+  "Admin Fulfillment": ["dashboard", "task-force", "heron", "reship", "dispatched", "jne"],
+  Dispatched: ["dashboard", "dispatched"],
+  JNE: ["dashboard", "jne"],
+  Koordinator: ["dashboard", "task-force", "heron", "reship", "dispatched", "jne", "monitoring"],
 };
 
 const ACCENT_STYLES: Record<
