@@ -173,11 +173,17 @@ function CreateRequestForm() {
   };
 
   const isManual = form.orderType === "Manual Order";
-  const isSpx = form.courier === "SPX";
+  const autoBudget = budgetForReason(form.reshipReason);
+
+  // Alasan menentukan Tipe & Kode Budget secara otomatis.
+  const pickReason = (v: string) => {
+    const b = budgetForReason(v);
+    setForm((prev) => ({ ...prev, reshipReason: v, ...(b ?? {}) }));
+  };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = schema.safeParse(form);
+    const parsed = schema.safeParse({ ...form, courier: LOCKED_COURIER, phone: formatPhone62(form.phone) });
     if (!parsed.success) {
       const next: Record<string, string> = {};
       for (const issue of parsed.error.issues) next[String(issue.path[0])] = issue.message;
