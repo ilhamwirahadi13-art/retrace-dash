@@ -76,6 +76,38 @@ export function autoAwb(reason: string, poNumber: string): string {
   return `${code}${po}`;
 }
 
+/** Kurir Pengiriman Ulang dikunci ke satu kurir. */
+export const LOCKED_COURIER = "JNE";
+
+/** Budget otomatis berdasarkan alasan pengiriman ulang. */
+const OPERASIONAL_BUDGET = { budgetType: "Operasional", budgetCode: "ID03407507" } as const;
+const CUSTOMER_CARE_BUDGET = { budgetType: "Customer Care", budgetCode: "ID03500106" } as const;
+export const REASON_BUDGET: Record<ReshipReason, { budgetType: string; budgetCode: string }> = {
+  "Produk Kurang": OPERASIONAL_BUDGET,
+  "Produk Salah": OPERASIONAL_BUDGET,
+  "Produk Rusak": OPERASIONAL_BUDGET,
+  "Produk Hilang": OPERASIONAL_BUDGET,
+  Quality: CUSTOMER_CARE_BUDGET,
+  Kompensasi: CUSTOMER_CARE_BUDGET,
+};
+export function budgetForReason(reason: string): { budgetType: string; budgetCode: string } | null {
+  return REASON_BUDGET[reason as ReshipReason] ?? null;
+}
+
+/** Bagian nomor HP setelah +62 (tanpa 0/62 di depan, hanya angka). */
+export function phoneLocalPart(phone: string): string {
+  let d = (phone ?? "").replace(/\D/g, "");
+  if (d.startsWith("62")) d = d.slice(2);
+  while (d.startsWith("0")) d = d.slice(1);
+  return d;
+}
+
+/** Nomor HP selalu diawali +62 (contoh 0812… / 62812… → +62812…). */
+export function formatPhone62(phone: string): string {
+  const local = phoneLocalPart(phone);
+  return local ? `+62${local}` : "";
+}
+
 export type Role = "cs" | "gudang";
 
 export const POSITIONS = [
