@@ -5,7 +5,7 @@ import {
   Hourglass, PauseCircle, RotateCcw, Target,
 } from "lucide-react";
 import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart,
+  Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { useStore } from "@/lib/store";
@@ -519,6 +519,3 @@ function ChartBox({ empty, height = 260, children }: { empty: boolean; height?: 
   return <div style={{ height }}><ResponsiveContainer width="100%" height="100%">{children}</ResponsiveContainer></div>;
 }
 
-function shortDept(v: string) {
-  return v === "Follow Up Case Customer" ? "FU Customer" : v;
-}
