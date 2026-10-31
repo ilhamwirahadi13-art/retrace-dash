@@ -24,7 +24,6 @@ import {
   formatPhone62,
   LOCKED_COURIER,
   ORDER_TYPES,
-  phoneLocalPart,
   RESHIP_REASONS,
   WAREHOUSES,
 } from "@/lib/types";
@@ -94,6 +93,14 @@ const schema = base.superRefine((v, ctx) => {
       });
   }
 });
+
+/** Input HP: hanya angka, 0 di depan dibuang, selalu disimpan dengan +62. */
+function typedPhone(raw: string): string {
+  let d = raw.replace(/\D/g, "");
+  if (raw.trim().startsWith("+62")) d = d.slice(2);
+  d = d.replace(/^0+/, "");
+  return d ? `+62${d}` : "";
+}
 
 const initial = {
   agentName: "",
@@ -395,8 +402,8 @@ function CreateRequestForm() {
                 inputMode="numeric"
                 className="rounded-l-none"
                 placeholder="81234567890"
-                value={phoneLocalPart(form.phone)}
-                onChange={(e) => set("phone", formatPhone62(e.target.value))}
+                value={form.phone.startsWith("+62") ? form.phone.slice(3) : form.phone}
+                onChange={(e) => set("phone", typedPhone(e.target.value))}
               />
             </div>
             {err("phone")}
