@@ -64,3 +64,4 @@
 
 - [x] Tambahkan ceklis dan konfirmasi tersinkron di seluruh dashboard dan Riwayat Saya
 - [x] Warnai hijau dan tempatkan hasil Follow Up paling bawah; uji konfirmasi dan penyimpanan
+- [x] Ceklis Follow Up dipindah ke kanan kolom tanggal/"Dibuat"; yang sudah FU tetap di tanggalnya (paling bawah) dan tiap tanggal menampilkan jumlah belum FU
