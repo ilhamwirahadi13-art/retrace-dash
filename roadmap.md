@@ -59,3 +59,8 @@
 # Detail case
 
 - [x] Buka detail semua case tanpa kunci atau wajib Assigned, dengan hak pengerjaan dan chat tetap terpisah
+
+# Follow Up Customer
+
+- [ ] Tambahkan ceklis dan konfirmasi tersinkron di seluruh dashboard dan Riwayat Saya
+- [ ] Warnai hijau dan tempatkan hasil Follow Up paling bawah; uji konfirmasi dan penyimpanan

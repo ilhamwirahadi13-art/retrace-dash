@@ -1,3 +1,5 @@
+import { CustomerFollowUpCheckbox } from "@/components/CustomerFollowUpCheckbox";
+import { useCustomerFollowUp } from "@/lib/use-customer-follow-up";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, BellRing, CheckCircle2, Clock, Download, Loader, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -42,6 +44,7 @@ export const Route = createFileRoute("/heron/")({
 });
 
 function HeronList() {
+  const followUp = useCustomerFollowUp();
   const { cases, acceptHeronCase } = useHeron();
   const { role, actorName, currentAccount } = useStore();
   const navigate = useNavigate();
@@ -194,6 +197,7 @@ function HeronList() {
           <Table className="min-w-[1000px]">
             <TableHeader>
               <TableRow className="bg-muted/60">
+                <TableHead>Follow Up Customer</TableHead>
                 <TableHead>No. Case</TableHead>
                 <TableHead>Priority</TableHead>
                 <TableHead>No. Order</TableHead>
@@ -207,8 +211,9 @@ function HeronList() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map((c) => (
-                <TableRow key={c.id} className={showIncomingNotice && !c.adminName ? "bg-status-wait-soft/40" : undefined}>
+              {followUp.sort(filtered, "heron", c => c.id).map((c) => (
+                <TableRow key={c.id} className={followUp.confirmed("heron", c.id) ? "customer-followed-up" : showIncomingNotice && !c.adminName ? "bg-status-wait-soft/40" : undefined}>
+                  <TableCell><CustomerFollowUpCheckbox module="heron" id={c.id} orderNo={c.orderNo} /></TableCell>
                   <TableCell className="whitespace-nowrap font-medium">
                     <span className="inline-flex items-center gap-2">
                       {c.id}
@@ -255,7 +260,7 @@ function HeronList() {
               ))}
               {filtered.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={10} className="py-10 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={11} className="py-10 text-center text-sm text-muted-foreground">
                     Belum ada case.
                   </TableCell>
                 </TableRow>

@@ -1,4 +1,5 @@
 import { useCloudSync } from "./cloud-sync";
+import { confirmCustomerFollowUp, type CustomerFollowUp } from "./customer-follow-up";
 import { deleteRecord } from "./records.functions";
 import {
   createContext,
@@ -39,7 +40,7 @@ export type HeronMessage = {
   text: string;
 };
 
-export type HeronCase = {
+export type HeronCase = CustomerFollowUp & {
   id: string;
   createdAt: string;
   orderNo: string;
@@ -110,6 +111,7 @@ export function heronStatusClass(status: HeronDisplayStatus): string {
 }
 
 type HeronValue = {
+  confirmHeronFollowUp: (id: string) => void;
   cases: HeronCase[];
   hydrated: boolean;
   createCase: (input: NewHeronCaseInput) => string;
@@ -312,9 +314,14 @@ export function HeronProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const confirmHeronFollowUp = useCallback((id: string) => {
+    if (!currentAccount || currentAccount.position === "Koordinator") return;
+    setCases(prev => prev.map(c => c.id === id ? confirmCustomerFollowUp(c, currentAccount) : c));
+  }, [currentAccount]);
+
   const value = useMemo<HeronValue>(
-    () => ({ cases, hydrated, createCase, answerCase, sendHeronMessage, acceptHeronCase, findHeronByOrderNo, reopenHeronCase, deleteHeronCase }),
-    [cases, hydrated, createCase, answerCase, sendHeronMessage, acceptHeronCase, findHeronByOrderNo, reopenHeronCase, deleteHeronCase],
+    () => ({ cases, confirmHeronFollowUp, hydrated, createCase, answerCase, sendHeronMessage, acceptHeronCase, findHeronByOrderNo, reopenHeronCase, deleteHeronCase }),
+    [cases, confirmHeronFollowUp, hydrated, createCase, answerCase, sendHeronMessage, acceptHeronCase, findHeronByOrderNo, reopenHeronCase, deleteHeronCase],
   );
 
   return <HeronContext.Provider value={value}>{children}</HeronContext.Provider>;

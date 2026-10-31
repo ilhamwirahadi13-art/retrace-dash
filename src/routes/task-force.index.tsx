@@ -1,3 +1,5 @@
+import { CustomerFollowUpCheckbox } from "@/components/CustomerFollowUpCheckbox";
+import { useCustomerFollowUp } from "@/lib/use-customer-follow-up";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, BellRing, CheckCircle2, Clock, Download, Loader, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -48,6 +50,7 @@ function tfGroup(c: TfCase): "waiting" | "progress" | "done" {
 type CaseStatusFilter = "all" | "waiting" | "progress" | "done";
 
 function TaskForceList() {
+  const followUp = useCustomerFollowUp();
   const { cases, acceptTfCase } = useTaskForce();
   const { role, actorName, currentAccount } = useStore();
   const navigate = useNavigate();
@@ -201,6 +204,7 @@ function TaskForceList() {
           <Table className="min-w-[1200px]">
             <TableHeader>
               <TableRow className="bg-muted/60">
+                <TableHead>Follow Up Customer</TableHead>
                 <TableHead>No. Case</TableHead>
                 <TableHead>Priority</TableHead>
                 <TableHead>No. Order</TableHead>
@@ -216,8 +220,9 @@ function TaskForceList() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map((c) => (
-                <TableRow key={c.id} className={showIncomingNotice && !c.adminName ? "bg-status-wait-soft/40" : undefined}>
+              {followUp.sort(filtered, "task-force", c => c.id).map((c) => (
+                <TableRow key={c.id} className={followUp.confirmed("task-force", c.id) ? "customer-followed-up" : showIncomingNotice && !c.adminName ? "bg-status-wait-soft/40" : undefined}>
+                  <TableCell><CustomerFollowUpCheckbox module="task-force" id={c.id} orderNo={c.orderNo} /></TableCell>
                   <TableCell className="whitespace-nowrap font-medium">
                     <span className="inline-flex items-center gap-2">
                       {c.id}
@@ -277,7 +282,7 @@ function TaskForceList() {
               ))}
               {filtered.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={12} className="py-10 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={13} className="py-10 text-center text-sm text-muted-foreground">
                     Belum ada case.
                   </TableCell>
                 </TableRow>

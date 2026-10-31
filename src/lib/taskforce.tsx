@@ -1,4 +1,5 @@
 import { useCloudSync } from "./cloud-sync";
+import { confirmCustomerFollowUp, type CustomerFollowUp } from "./customer-follow-up";
 import { deleteRecord } from "./records.functions";
 import {
   createContext,
@@ -106,7 +107,7 @@ export type TfMessage = {
   text: string;
 };
 
-export type TfCase = {
+export type TfCase = CustomerFollowUp & {
   id: string;
   createdAt: string;
   progress?: TfProgress | undefined;
@@ -148,6 +149,7 @@ export type TfAnswerInput = {
 };
 
 type TfValue = {
+  confirmTfFollowUp: (id: string) => void;
   cases: TfCase[];
   hydrated: boolean;
   createCase: (input: NewTfCaseInput) => string;
@@ -376,9 +378,15 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const confirmTfFollowUp = useCallback((id: string) => {
+    if (!currentAccount || currentAccount.position === "Koordinator") return;
+    setCases(prev => prev.map(c => c.id === id ? confirmCustomerFollowUp(c, currentAccount) : c));
+  }, [currentAccount]);
+
   const value = useMemo<TfValue>(
     () => ({
       cases,
+      confirmTfFollowUp,
       hydrated,
       createCase,
       answerCase,
@@ -391,6 +399,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
     }),
     [
       cases,
+      confirmTfFollowUp,
       hydrated,
       createCase,
       answerCase,
