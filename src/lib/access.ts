@@ -19,6 +19,11 @@ export function isCoordinator(position: Position | undefined | null) {
   return position === "Koordinator";
 }
 
+/** Unduh Magpie hanya untuk akun Admin Fulfillment. */
+export function canDownloadMagpie(position?: string | null): boolean {
+  return position === "Admin Fulfillment";
+}
+
 export function canViewCaseDetail(position: Position | undefined | null) {
   return position != null;
 }

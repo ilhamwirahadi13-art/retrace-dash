@@ -169,7 +169,7 @@ function WarehouseDashboard() {
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-2">
-                      {role !== "cs" && (
+                      {canDownloadMagpie(currentAccount?.position) && (
                         <Button
                           size="sm"
                           variant="outline"

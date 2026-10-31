@@ -113,7 +113,7 @@ function CsDashboard() {
           </Button>
         </div>
         <RequestFilters value={filters} onChange={setFilters} />
-        <RequestTable rows={rows} actionLabel="Detail" showWorker showSla showAssign showMagpie />
+        <RequestTable rows={rows} actionLabel="Detail" showWorker showSla showAssign showMagpie={canDownloadMagpie(currentAccount?.position)} />
       </section>
     </div>
   );
