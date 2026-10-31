@@ -409,7 +409,7 @@ function DashboardPage() {
 
 function PerformanceTable({ rows, nameLabel, handledLabel = "Handled" }: { rows: CsRow[]; nameLabel: string; handledLabel?: string }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="max-h-[480px] overflow-auto">
       <Table>
         <TableHeader>
           <TableRow>
