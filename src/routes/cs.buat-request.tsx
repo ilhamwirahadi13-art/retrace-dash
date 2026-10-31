@@ -20,8 +20,11 @@ import { useStore } from "@/lib/store";
 import {
   autoAwb,
   BUDGET_TYPES,
-  COURIERS,
+  budgetForReason,
+  formatPhone62,
+  LOCKED_COURIER,
   ORDER_TYPES,
+  phoneLocalPart,
   RESHIP_REASONS,
   WAREHOUSES,
 } from "@/lib/types";
@@ -61,9 +64,7 @@ const base = z.object({
   phone: z
     .string()
     .trim()
-    .min(9, "Awali dengan kode area, contoh 021-5551234")
-    .max(20)
-    .regex(/^[0-9+\-\s()]+$/, "Nomor HP hanya boleh angka"),
+    .regex(/^\+62[1-9][0-9]{7,12}$/, "Nomor HP harus diawali +62, contoh +6281234567890"),
   email: z.string().trim().email("Format email tidak valid").max(120),
   address: z.string().trim().min(10, "Alamat pengiriman terlalu pendek").max(300),
   province: z.string().min(1, "Provinsi wajib dipilih"),
@@ -109,14 +110,14 @@ const initial = {
   province: "",
   city: "",
   district: "",
-  courier: "",
+  courier: LOCKED_COURIER,
   awb: "",
   sku: "",
   erpCode: "",
   qty: "1",
   product: "",
   orderNo: "",
-  budgetType: "Customer Care",
+  budgetType: "",
   budgetCode: "",
 };
 
