@@ -24,12 +24,12 @@ describe("kurir dikunci JNE", () => {
   it("kurir = JNE", () => expect(LOCKED_COURIER).toBe("JNE"));
   it("import massal memaksa JNE, +62, dan budget dari alasan", () => {
     const csv = [
-      "Alasan Pengiriman Ulang;PO Number;Nama Pembeli;No. HP;Kurir",
-      "Quality;PO-1;Budi;08123456789;SPX",
+      "Alasan Pengiriman Ulang;PO Number;Nama Pembeli;No. HP;Alamat Pengiriman;SKU;Kurir",
+      "Quality;PO-1;Budi;08123456789;Jl. Mawar 1;SKU-1;SPX",
     ].join("\n");
-    const { rows } = parseRequestsCsv(csv);
-    const row = rows[0];
-    if (!row) return; // template wajib lain bisa membuat baris ditolak — diuji di helper di atas
+    const { rows, errors } = parseRequestsCsv(csv);
+    expect(errors).toEqual([]);
+    const row = rows[0]!;
     expect(row.courier).toBe("JNE");
     expect(row.phone).toBe("+628123456789");
     expect(row.budgetCode).toBe("ID03500106");
