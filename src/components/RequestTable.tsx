@@ -1,3 +1,5 @@
+import { CustomerFollowUpCheckbox } from "@/components/CustomerFollowUpCheckbox";
+import { useCustomerFollowUp } from "@/lib/use-customer-follow-up";
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Download, Eye } from "lucide-react";
@@ -34,7 +36,7 @@ function pendingNote(r: ReshipRequest): string | undefined {
 }
 
 export function RequestTable({
-  rows,
+  rows: inputRows,
   actionLabel = "Lihat",
   showWorker = false,
   showSla = false,
@@ -48,6 +50,8 @@ export function RequestTable({
   showMagpie?: boolean;
   showAssign?: boolean;
 }) {
+  const followUp = useCustomerFollowUp();
+  const rows = followUp.sort(inputRows, "pengiriman-ulang", r => r.ticket);
   const navigate = useNavigate();
   const { role, currentAccount, acceptRequest } = useStore();
   const canAssign = showAssign && role === "gudang" && currentAccount?.position !== "Koordinator";
@@ -95,7 +99,7 @@ export function RequestTable({
           </p>
         )}
         {rows.map((r) => (
-          <article key={r.ticket} className="rounded-lg border border-border bg-background p-4 shadow-sm">
+          <article key={r.ticket} className={`rounded-lg border border-border bg-background p-4 shadow-sm ${followUp.confirmed("pengiriman-ulang", r.ticket) ? "customer-followed-up" : ""}`}>
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
               <div className="flex min-w-0 items-start gap-2">
                 {showMagpie && (
@@ -148,6 +152,7 @@ export function RequestTable({
                 </div>
               )}
             </dl>
+            <div className="mt-3"><CustomerFollowUpCheckbox module="pengiriman-ulang" id={r.ticket} orderNo={r.orderNo} /></div>
             <div className="mt-4 flex gap-2">
               {canAssign && !r.acceptedAt && (
                 <AcceptAdminDialog ticket={r.ticket} onAccept={acceptCase(r.ticket)} />
@@ -183,6 +188,7 @@ export function RequestTable({
                 />
               </TableHead>
             )}
+            <TableHead>Follow Up Customer</TableHead>
             <TableHead>No. Tiket</TableHead>
             <TableHead>Tanggal</TableHead>
             <TableHead>Customer</TableHead>
@@ -197,13 +203,14 @@ export function RequestTable({
         <TableBody>
           {rows.length === 0 && (
             <TableRow>
-              <TableCell colSpan={1 + 4 + (showMagpie ? 1 : 0) + (showWorker ? 1 : 0) + (showSla ? 1 : 0) + 1} className="py-10 text-center text-muted-foreground">
+              <TableCell colSpan={2 + 5 + (showMagpie ? 1 : 0) + (showWorker ? 1 : 0) + (showSla ? 1 : 0) + 1} className="py-10 text-center text-muted-foreground">
                 Tidak ada request yang cocok dengan filter.
               </TableCell>
             </TableRow>
           )}
           {rows.map((r) => (
-            <TableRow key={r.ticket}>
+            <TableRow key={r.ticket} className={followUp.confirmed("pengiriman-ulang", r.ticket) ? "customer-followed-up" : undefined}>
+              <TableCell><CustomerFollowUpCheckbox module="pengiriman-ulang" id={r.ticket} orderNo={r.orderNo} /></TableCell>
               {showMagpie && (
                 <TableCell>
                   <Checkbox

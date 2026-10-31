@@ -1,3 +1,5 @@
+import { CustomerFollowUpCheckbox } from "@/components/CustomerFollowUpCheckbox";
+import { useCustomerFollowUp } from "@/lib/use-customer-follow-up";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, History, ScanBarcode, Send } from "lucide-react";
 import { useState } from "react";
@@ -32,6 +34,7 @@ export const Route = createFileRoute("/dispatched")({
 });
 
 function DispatchedPage() {
+  const followUp = useCustomerFollowUp();
   const { requests, actorName, updateStatus, sendWorkUpdate, currentAccount } = useStore();
   const { entries, entryOf, submitDispatch } = useDispatchFlow();
   // Admin Fulfillment hanya memantau — tidak bisa mengisi Dispatched.
@@ -92,6 +95,7 @@ function DispatchedPage() {
           <table className="w-full min-w-[760px] text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                <th className="py-2 pr-3 font-medium">Follow Up Customer</th>
                 <th className="py-2 pr-3 font-medium">No. Tiket</th>
                 <th className="py-2 pr-3 font-medium">Pembeli</th>
                 <th className="py-2 pr-3 text-lg font-semibold">No. Resi Baru</th>
@@ -102,10 +106,11 @@ function DispatchedPage() {
               </tr>
             </thead>
             <tbody>
-              {items.map((r) => {
+              {followUp.sort(items, "dispatched", r => r.ticket).map((r) => {
                 const entry = entryOf(r.ticket);
                 return (
-                  <tr key={r.ticket} className="border-b border-border/60 last:border-0">
+                  <tr key={r.ticket} className={`border-b border-border/60 last:border-0 ${followUp.confirmed("dispatched", r.ticket) ? "customer-followed-up" : ""}`}>
+                    <td className="py-2.5 pr-3"><CustomerFollowUpCheckbox module="dispatched" id={r.ticket} orderNo={r.orderNo} /></td>
                     <td className="py-2.5 pr-3 font-medium">{r.ticket}</td>
                     <td className="py-2.5 pr-3">{r.customerName}</td>
                     <td className="py-2.5 pr-3 text-lg font-bold">{r.trackingNo}</td>
@@ -185,7 +190,7 @@ function DispatchedPage() {
               })}
               {items.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-sm text-muted-foreground">
+                  <td colSpan={8} className="py-8 text-center text-sm text-muted-foreground">
                     Belum ada request dengan nomor resi baru dari Tim Operasional.
                   </td>
                 </tr>

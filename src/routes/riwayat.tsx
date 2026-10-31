@@ -1,3 +1,5 @@
+import { CustomerFollowUpCheckbox } from "@/components/CustomerFollowUpCheckbox";
+import { useCustomerFollowUp } from "@/lib/use-customer-follow-up";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { ArrowLeft, CalendarDays, ChevronRight, Download, Search } from "lucide-react";
@@ -73,7 +75,9 @@ function DateGroups<T>({
   countLabel,
   renderTable,
   onDownload,
+  isConfirmed,
 }: {
+  isConfirmed: (item: T) => boolean;
   items: T[];
   getDate: (item: T) => string;
   countLabel: string;
@@ -82,16 +86,19 @@ function DateGroups<T>({
   onDownload?: (rows: T[], key: string) => void;
 }) {
   const [closed, setClosed] = useState<Record<string, boolean>>({});
-  const groups: { key: string; label: string; rows: T[] }[] = [];
+  const groups: { key: string; dateKey: string; confirmed: boolean; label: string; rows: T[] }[] = [];
   for (const it of items) {
     const iso = getDate(it);
-    const key = localDateKey(iso) || "tanpa-tanggal";
-    const label = key === "tanpa-tanggal" ? "Tanpa Tanggal" : DAY_FMT.format(new Date(iso));
+    const dateKey = localDateKey(iso) || "tanpa-tanggal";
+    const confirmed = isConfirmed(it);
+    const key = `${dateKey}:${confirmed}`;
+    const label = (dateKey === "tanpa-tanggal" ? "Tanpa Tanggal" : DAY_FMT.format(new Date(iso))) + (confirmed ? " — Sudah Follow Up" : "");
     const g = groups.find((x) => x.key === key);
     if (g) g.rows.push(it);
-    else groups.push({ key, label, rows: [it] });
+    else groups.push({ key, dateKey, confirmed, label, rows: [it] });
   }
   if (!groups.length) return null;
+  groups.sort((a, b) => Number(a.confirmed) - Number(b.confirmed));
 
   return (
     <div className="space-y-2">
@@ -123,7 +130,7 @@ function DateGroups<T>({
                   size="sm"
                   className="mx-2 h-8 shrink-0 px-2 text-xs"
                   title={`Unduh rekap tanggal ${g.label}`}
-                  onClick={() => onDownload(g.rows, g.key)}
+                  onClick={() => onDownload(g.rows, g.dateKey)}
                 >
                   <Download className="size-3.5" />
                   Unduh
@@ -139,6 +146,7 @@ function DateGroups<T>({
 }
 
 function RiwayatPage() {
+  const followUp = useCustomerFollowUp();
   const { modul } = Route.useSearch();
   const { requests, currentAccount, actorName } = useStore();
   const { cases: tfCases } = useTaskForce();
@@ -382,7 +390,8 @@ function RiwayatPage() {
               </p>
              ) : tab === "jne" ? (
               <DateGroups
-                 items={myJne}
+                 items={followUp.sort(myJne, "jne", e => e.ticket)}
+                isConfirmed={(e) => followUp.confirmed("jne", e.ticket)}
                  getDate={(e) => e.jne?.at ?? ""}
                 countLabel="paket"
                 onDownload={downloadGroup}
@@ -391,6 +400,7 @@ function RiwayatPage() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                          <th className="py-2 pr-4 font-medium">Follow Up Customer</th>
                           <th className="py-2 pr-4 font-medium">No Resi Pengiriman Ulang</th>
                           <th className="py-2 pr-4 font-medium">Nama Penerima Paket</th>
                           <th className="py-2 pr-4 font-medium">No Resi Terbaru</th>
@@ -400,7 +410,8 @@ function RiwayatPage() {
                       </thead>
                       <tbody>
                          {rows.map((e) => (
-                             <tr key={e.ticket} className="border-b border-border/60 last:border-0">
+                             <tr key={e.ticket} className={`border-b border-border/60 last:border-0 ${followUp.confirmed("jne", e.ticket) ? "customer-followed-up" : ""}`}>
+                              <td className="py-2 pr-4"><CustomerFollowUpCheckbox module="jne" id={e.ticket} orderNo={requests.find(r => r.ticket === e.ticket)?.orderNo ?? e.ticket} /></td>
                                <td className="py-2 pr-4 font-medium">{e.trackingNo}</td>
                               <td className="py-2 pr-4">{e?.jne?.receiverName ?? "-"}</td>
                               <td className="py-2 pr-4 font-semibold">{e?.jne?.newAwb ?? "-"}</td>
@@ -419,7 +430,8 @@ function RiwayatPage() {
               />
              ) : tab === "dispatched" ? (
               <DateGroups
-                 items={myDispatch}
+                 items={followUp.sort(myDispatch, "dispatched", e => e.ticket)}
+                isConfirmed={(e) => followUp.confirmed("dispatched", e.ticket)}
                  getDate={(e) => e.submittedAt}
                  countLabel="hasil scan"
                  onDownload={downloadGroup}
@@ -428,6 +440,7 @@ function RiwayatPage() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                          <th className="py-2 pr-4 font-medium">Follow Up Customer</th>
                           <th className="py-2 pr-4 font-medium">No Resi Pengiriman Ulang</th>
                           <th className="py-2 pr-4 font-medium">PIC Dispatched</th>
                           <th className="py-2 pr-4 font-medium">Waktu Dispatch</th>
@@ -436,7 +449,8 @@ function RiwayatPage() {
                       </thead>
                       <tbody>
                          {rows.map((e) => (
-                             <tr key={e.ticket} className="border-b border-border/60 last:border-0">
+                             <tr key={e.ticket} className={`border-b border-border/60 last:border-0 ${followUp.confirmed("dispatched", e.ticket) ? "customer-followed-up" : ""}`}>
+                              <td className="py-2 pr-4"><CustomerFollowUpCheckbox module="dispatched" id={e.ticket} orderNo={requests.find(r => r.ticket === e.ticket)?.orderNo ?? e.ticket} /></td>
                                <td className="py-2 pr-4 font-medium">{e.trackingNo}</td>
                                <td className="py-2 pr-4">{e.pic}</td>
                               <td className="py-2 pr-4 text-muted-foreground">
@@ -454,7 +468,8 @@ function RiwayatPage() {
               />
             ) : (
               <DateGroups
-                items={mine}
+                items={followUp.sort(mine, "pengiriman-ulang", r => r.ticket)}
+                isConfirmed={(r) => followUp.confirmed("pengiriman-ulang", r.ticket)}
                  getDate={(r) => r.createdAt}
                 countLabel="request"
                 onDownload={downloadGroup}
@@ -480,7 +495,8 @@ function RiwayatPage() {
             </p>
           ) : (
             <DateGroups
-              items={myTf}
+              items={followUp.sort(myTf, "task-force", c => c.id)}
+                isConfirmed={(c) => followUp.confirmed("task-force", c.id)}
               getDate={(c) => c.createdAt}
               countLabel="case"
               onDownload={downloadGroup}
@@ -489,6 +505,7 @@ function RiwayatPage() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                        <th className="py-2 pr-4 font-medium">Follow Up Customer</th>
                         <th className="py-2 pr-4 font-medium">ID Case</th>
                         <th className="py-2 pr-4 font-medium">No. Order</th>
                         <th className="py-2 pr-4 font-medium">Marketplace</th>
@@ -501,7 +518,8 @@ function RiwayatPage() {
                     </thead>
                     <tbody>
                       {rows.map((c) => (
-                        <tr key={c.id} className="border-b border-border/60 last:border-0">
+                        <tr key={c.id} className={`border-b border-border/60 last:border-0 ${followUp.confirmed("task-force", c.id) ? "customer-followed-up" : ""}`}>
+                              <td className="py-2 pr-4"><CustomerFollowUpCheckbox module="task-force" id={c.id} orderNo={c.orderNo} /></td>
                           <td className="py-2 pr-4">
                             <Link
                               to="/task-force/$id"
@@ -543,7 +561,8 @@ function RiwayatPage() {
             </p>
           ) : (
             <DateGroups
-              items={myHeron}
+              items={followUp.sort(myHeron, "heron", c => c.id)}
+                isConfirmed={(c) => followUp.confirmed("heron", c.id)}
               getDate={(c) => c.createdAt}
               countLabel="case"
               onDownload={downloadGroup}
@@ -552,6 +571,7 @@ function RiwayatPage() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                        <th className="py-2 pr-4 font-medium">Follow Up Customer</th>
                         <th className="py-2 pr-4 font-medium">ID Case</th>
                         <th className="py-2 pr-4 font-medium">No. Order</th>
                         <th className="py-2 pr-4 font-medium">Marketplace</th>
@@ -563,7 +583,8 @@ function RiwayatPage() {
                     </thead>
                     <tbody>
                       {rows.map((c) => (
-                        <tr key={c.id} className="border-b border-border/60 last:border-0">
+                        <tr key={c.id} className={`border-b border-border/60 last:border-0 ${followUp.confirmed("heron", c.id) ? "customer-followed-up" : ""}`}>
+                              <td className="py-2 pr-4"><CustomerFollowUpCheckbox module="heron" id={c.id} orderNo={c.orderNo} /></td>
                           <td className="py-2 pr-4">
                             <Link
                               to="/heron/$id"
