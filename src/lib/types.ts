@@ -1,3 +1,5 @@
+import type { CustomerFollowUp } from "./customer-follow-up";
+
 export const STATUSES = [
   "Menunggu Diproses",
   "Sedang Diproses",
@@ -117,7 +119,7 @@ export type ChatMessage = {
   text: string;
 };
 
-export type ReshipRequest = {
+export type ReshipRequest = CustomerFollowUp & {
   ticket: string;
   createdAt: string; // ISO
   customerName: string;

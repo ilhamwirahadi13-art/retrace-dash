@@ -1,4 +1,5 @@
 import { useCloudSync } from "./cloud-sync";
+import { confirmCustomerFollowUp } from "./customer-follow-up";
 import { deleteRecord } from "./records.functions";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
@@ -574,9 +575,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const confirmRequestFollowUp = useCallback((ticket: string) => {
+    if (!currentAccount || currentAccount.position === "Koordinator") return;
+    setRequests(prev => prev.map(r => r.ticket === ticket ? confirmCustomerFollowUp(r, currentAccount) : r));
+  }, [currentAccount]);
+
   const value = useMemo<StoreValue>(
     () => ({
       requests,
+      confirmRequestFollowUp,
       role,
       createRequest,
       findDuplicate,
@@ -610,6 +617,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }),
     [
       requests,
+      confirmRequestFollowUp,
       role,
       createRequest,
       updateStatus,

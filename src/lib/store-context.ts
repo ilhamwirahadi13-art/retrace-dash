@@ -35,6 +35,7 @@ export type NewAccountInput = {
 };
 
 export type StoreValue = {
+  confirmRequestFollowUp: (ticket: string) => void;
   requests: ReshipRequest[];
   role: Role;
   createRequest: (input: NewRequestInput) => string;

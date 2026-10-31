@@ -22,3 +22,4 @@
 - Keep CCTV validation and error classification in a browser-safe helper; dynamically import resumable chunked uploads there to reduce request size and provide progress/retries without buffering whole videos.
 - Filter completed cases from active queues using isCaseDone, never delete their records; personal history retains account-scoped records and independent Dispatched/JNE submissions.
 - Handle stale route chunks in the browser with a session-scoped reload cooldown and a full-reload error action; cached rejected imports cannot be repaired by router invalidation alone.
+- Store customer-follow-up confirmation on the original case with account and time; Dispatched/JNE use the same request confirmation to keep every view consistent, with a stable final partition after existing filters and sorting.
