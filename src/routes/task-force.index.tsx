@@ -1,5 +1,3 @@
-import { CustomerFollowUpCheckbox } from "@/components/CustomerFollowUpCheckbox";
-import { useCustomerFollowUp } from "@/lib/use-customer-follow-up";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, BellRing, CheckCircle2, Clock, Download, Loader, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -50,7 +48,6 @@ function tfGroup(c: TfCase): "waiting" | "progress" | "done" {
 type CaseStatusFilter = "all" | "waiting" | "progress" | "done";
 
 function TaskForceList() {
-  const followUp = useCustomerFollowUp();
   const { cases, acceptTfCase } = useTaskForce();
   const { role, actorName, currentAccount } = useStore();
   const navigate = useNavigate();
@@ -215,13 +212,12 @@ function TaskForceList() {
                 <TableHead>Status Orderan</TableHead>
                 <TableHead>SLA</TableHead>
                 <TableHead>Dibuat</TableHead>
-                <TableHead>Follow Up Customer</TableHead>
                 <TableHead className="text-right">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {followUp.sort(filtered, "task-force", c => c.id).map((c) => (
-                <TableRow key={c.id} className={followUp.confirmed("task-force", c.id) ? "customer-followed-up" : showIncomingNotice && !c.adminName ? "bg-status-wait-soft/40" : undefined}>
+              {filtered.map((c) => (
+                <TableRow key={c.id} className={showIncomingNotice && !c.adminName ? "bg-status-wait-soft/40" : undefined}>
                   <TableCell className="whitespace-nowrap font-medium">
                     <span className="inline-flex items-center gap-2">
                       {c.id}
@@ -259,7 +255,6 @@ function TaskForceList() {
                   <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                     {formatDateTime(c.createdAt)}
                   </TableCell>
-                  <TableCell><CustomerFollowUpCheckbox module="task-force" id={c.id} orderNo={c.orderNo} /></TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-2">
                       {role === "gudang" && !c.adminName ? (
@@ -282,7 +277,7 @@ function TaskForceList() {
               ))}
               {filtered.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={13} className="py-10 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={12} className="py-10 text-center text-sm text-muted-foreground">
                     Belum ada case.
                   </TableCell>
                 </TableRow>
