@@ -1,5 +1,5 @@
 import * as XLSX from "xlsx";
-import { autoAwb, type ReshipRequest } from "./types";
+import { autoAwb, formatPhone62, type ReshipRequest } from "./types";
 
 /**
  * Ekspor request Pengiriman Ulang ke format "Mass Create Custom Order" Magpie
@@ -78,7 +78,7 @@ export function buildMagpieWorkbook(rows: ReshipRequest[]): XLSX.WorkBook {
         "", // Marketplace — kosong (Manual Order)
         "", // Nama Toko — kosong
         r.customerName,
-        r.phone,
+        formatPhone62(r.phone),
         r.email ?? "",
         r.address,
         r.province ?? "",

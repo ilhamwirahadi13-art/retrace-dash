@@ -83,13 +83,13 @@ const schema = base.superRefine((v, ctx) => {
       ctx.addIssue({
         code: "custom",
         path: ["budgetType"],
-        message: "Tipe budget wajib untuk Manual Order",
+        message: "Pilih alasan agar tipe budget terisi otomatis",
       });
     if (!v.budgetCode?.trim())
       ctx.addIssue({
         code: "custom",
         path: ["budgetCode"],
-        message: "Kode budget wajib untuk Manual Order",
+        message: "Pilih alasan agar kode budget terisi otomatis",
       });
   }
 });
