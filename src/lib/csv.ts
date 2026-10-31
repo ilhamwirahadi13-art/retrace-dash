@@ -165,13 +165,13 @@ const TEMPLATE_HEADERS = [
 /** Template kosong untuk pengisian request secara massal. */
 export function requestTemplateCsv(): string {
   const example = [
-    "Kurang",
+    "Produk Kurang",
     "https://drive.google.com/file/contoh",
     "Manual Order",
     "DC Ecommerce Tegal",
     "PO-2026-0001",
     "Budi Santoso",
-    "021-5551234",
+    "+6281234567890",
     "budi@email.com",
     "Jl. Melati No. 10, RT 03/RW 05",
     "Jawa Tengah",
@@ -181,8 +181,8 @@ export function requestTemplateCsv(): string {
     "SKU-001",
     "ERP-001",
     "1",
-    "Customer Care",
-    "BDG-001",
+    "Operasional",
+    "ID03407507",
   ];
   return (
     "\uFEFF" + [TEMPLATE_HEADERS.map(escape).join(";"), example.map(escape).join(";")].join("\r\n")
