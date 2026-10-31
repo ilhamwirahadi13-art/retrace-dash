@@ -246,8 +246,8 @@ function DashboardPage() {
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
               <Tooltip />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Line type="monotone" dataKey="dibuat" name="Laporan masuk" stroke={C.navy} strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="selesai" name="Selesai" stroke={C.done} strokeWidth={2} dot={false} />
+              <Line isAnimationActive={false} type="monotone" dataKey="dibuat" name="Laporan masuk" stroke={C.navy} strokeWidth={2} dot={false} />
+              <Line isAnimationActive={false} type="monotone" dataKey="selesai" name="Selesai" stroke={C.done} strokeWidth={2} dot={false} />
             </LineChart>
           </ChartBox>
         </Panel>
@@ -255,7 +255,7 @@ function DashboardPage() {
         <Panel title="Ticket Status Distribution">
           <ChartBox empty={!kpi.total}>
             <PieChart>
-              <Pie data={statusData} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={2}>
+              <Pie isAnimationActive={false} data={statusData} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={2}>
                 {statusData.map((d) => <Cell key={d.name} fill={STATUS_COLOR[d.name]} />)}
               </Pie>
               <Tooltip />
@@ -271,7 +271,7 @@ function DashboardPage() {
               <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
               <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Bar dataKey="value" name="Laporan" fill={C.navy} radius={[0, 4, 4, 0]} />
+              <Bar isAnimationActive={false} dataKey="value" name="Laporan" fill={C.navy} radius={[0, 4, 4, 0]} />
             </BarChart>
           </ChartBox>
         </Panel>
@@ -281,10 +281,10 @@ function DashboardPage() {
             <ChartBox empty={!kpi.total} height={220}>
               <BarChart data={deptData} margin={{ left: -20 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-                <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} />
+                <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} tickFormatter={shortDept} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="value" name="Kendala" radius={[4, 4, 0, 0]}>
+                <Bar isAnimationActive={false} dataKey="value" name="Kendala" radius={[4, 4, 0, 0]}>
                   {deptData.map((d, i) => <Cell key={d.name} fill={SERIES[i % SERIES.length]} />)}
                 </Bar>
               </BarChart>
@@ -295,7 +295,7 @@ function DashboardPage() {
                 <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={50} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="value" name="Kendala per Zone" fill={C.brand} radius={[4, 4, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="value" name="Kendala per Zone" fill={C.brand} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ChartBox>
           </div>
@@ -310,16 +310,16 @@ function DashboardPage() {
                 <XAxis dataKey="bucket" tick={{ fontSize: 10 }} />
                 <YAxis tick={{ fontSize: 11 }} unit="j" />
                 <Tooltip formatter={(v: number) => fmtH(v)} />
-                <Area type="monotone" dataKey="jam" name="Rata-rata" stroke={C.navy} fill={C.brand} fillOpacity={0.15} />
+                <Area isAnimationActive={false} type="monotone" dataKey="jam" name="Rata-rata" stroke={C.navy} fill={C.brand} fillOpacity={0.15} />
               </AreaChart>
             </ChartBox>
             <ChartBox empty={!resData.some((d) => d.jumlah)} height={220}>
               <BarChart data={resData} margin={{ left: -20 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-                <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} />
+                <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} tickFormatter={shortDept} />
                 <YAxis tick={{ fontSize: 11 }} unit="j" />
                 <Tooltip formatter={(v: number) => fmtH(v)} />
-                <Bar dataKey="jam" name="Rata-rata per departemen" fill={C.teal} radius={[4, 4, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="jam" name="Rata-rata per departemen" fill={C.teal} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ChartBox>
           </div>
@@ -459,4 +459,8 @@ function Panel({ title, action, className = "", children }: { title: string; act
 function ChartBox({ empty, height = 260, children }: { empty: boolean; height?: number; children: React.ReactElement }) {
   if (empty) return <div className="flex items-center justify-center text-sm text-muted-foreground" style={{ height }}>Belum ada data pada filter ini.</div>;
   return <div style={{ height }}><ResponsiveContainer width="100%" height="100%">{children}</ResponsiveContainer></div>;
+}
+
+function shortDept(v: string) {
+  return v === "Follow Up Case Customer" ? "FU Customer" : v;
 }
