@@ -367,7 +367,7 @@ function DashboardPage() {
                       <button type="button" className="block w-full text-left" onClick={() => set("marketplace")(filters.marketplace === d.name ? ALL : d.name)}>
                         <div className="flex items-center justify-between gap-2">
                           <span className="flex items-center gap-2 text-sm font-medium">
-                            {meta ? <img src={meta.logo} alt={`Logo ${d.name}`} className={`${meta.wide ? "h-4 w-auto" : "size-5"} object-contain`} /> : null}
+                            {meta ? <img src={meta.logo} alt={`Logo ${d.name}`} className={`${meta.wide ? "h-5 w-auto" : "size-5"} object-contain`} /> : null}
                             {meta?.wide ? null : d.name}
                           </span>
                           <span className="text-xs text-muted-foreground">{d.value} · {pct}%</span>
