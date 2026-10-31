@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { UserRound, Bell, Users, History, Home, LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { UserRound, Bell, Users, History, Home, LogOut, LayoutDashboard, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useStore } from "@/lib/store";
@@ -12,11 +12,13 @@ import type { Role } from "@/lib/types";
 const MENUS: Record<Role, { label: string; to: string; icon: typeof Home }[]> = {
   cs: [
     { label: "Halaman Utama", to: "/", icon: Home },
+    { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
     { label: "Riwayat Saya", to: "/riwayat", icon: History },
     { label: "Kelola Akun", to: "/akun", icon: Users },
   ],
   gudang: [
     { label: "Halaman Utama", to: "/", icon: Home },
+    { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
     { label: "Riwayat Saya", to: "/riwayat", icon: History },
     { label: "Kelola Akun", to: "/akun", icon: Users },
   ],

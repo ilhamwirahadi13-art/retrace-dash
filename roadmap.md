@@ -69,3 +69,7 @@
 - [x] Form Pengiriman Ulang: budget otomatis dari alasan, No. HP +62 (form & Unduh Magpie), kurir dikunci JNE
 - [x] Ceklis Follow Up hanya di Riwayat Saya (dihapus dari semua daftar case); urutan daftar: paling mendekati SLA di atas, request baru di bawah
 - [x] Unduh Magpie hanya untuk Admin Fulfillment; 3 ceklis Follow Up percobaan dikembalikan
+
+# Dashboard Monitoring
+
+- [x] Halaman /dashboard: KPI, tren, status, kategori, departemen & zone, performa CS, resolution time, priority, aktivitas, filter, perbandingan periode, ekspor Excel/PDF, akses per role
