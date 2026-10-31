@@ -1,5 +1,3 @@
-import { CustomerFollowUpCheckbox } from "@/components/CustomerFollowUpCheckbox";
-import { useCustomerFollowUp } from "@/lib/use-customer-follow-up";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Check, Download, History, Upload } from "lucide-react";
 import { useState } from "react";
@@ -37,7 +35,6 @@ export const Route = createFileRoute("/update-jne")({
 });
 
 function EntryCard({ entry, onUpdated }: { entry: DispatchEntry; onUpdated: (message: string) => void }) {
-  const followUp = useCustomerFollowUp();
   const { requests, sendWorkUpdate, currentAccount } = useStore();
   const { submitJne } = useDispatchFlow();
   const request = requests.find((r) => r.ticket === entry.ticket);
@@ -83,8 +80,7 @@ function EntryCard({ entry, onUpdated }: { entry: DispatchEntry; onUpdated: (mes
   };
 
   return (
-    <section className={`space-y-4 rounded-lg border border-border bg-background p-4 sm:p-5 ${followUp.confirmed("jne", entry.ticket) ? "customer-followed-up" : ""}`}>
-      <CustomerFollowUpCheckbox module="jne" id={entry.ticket} orderNo={request?.orderNo ?? entry.ticket} />
+    <section className="space-y-4 rounded-lg border border-border bg-background p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-base font-semibold">{entry.trackingNo}</h3>
@@ -190,7 +186,6 @@ function EntryCard({ entry, onUpdated }: { entry: DispatchEntry; onUpdated: (mes
 }
 
 function UpdateJnePage() {
-  const followUp = useCustomerFollowUp();
   const { entries, submitJne } = useDispatchFlow();
   const { requests, sendWorkUpdate, currentAccount } = useStore();
   const pending = jneQueue(requests, entries);
@@ -318,7 +313,7 @@ function UpdateJnePage() {
         </TabsList>
 
         <TabsContent value="manual" className="space-y-4">
-          {followUp.sort(pending, "jne", entry => entry.ticket).map((entry) => (
+          {pending.map((entry) => (
             <EntryCard key={entry.ticket} entry={entry} onUpdated={setUpdateResult} />
           ))}
           {entries.length === 0 && (

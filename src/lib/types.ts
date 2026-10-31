@@ -243,14 +243,14 @@ export function isCaseDone(r: Sortable): boolean {
 export function slaRemainingMs(r: Sortable, now = Date.now()): number {
   return new Date(r.createdAt).getTime() + slaHoursFor(r.status) * 3_600_000 - now;
 }
-/** Urutkan: mendekati SLA (≤1 jam) paling atas, lalu prioritas & terbaru, case Done paling bawah. */
-export function sortByPriority<T extends Sortable>(rows: T[]): T[] {
-  const now = Date.now();
-  const tier = (r: T) => (isCaseDone(r) ? 2 : slaRemainingMs(r, now) <= 3_600_000 ? 0 : 1);
+/**
+ * Urutkan: case yang paling mendekati (atau sudah lewat) SLA paling atas,
+ * request terbaru di bawahnya; prioritas hanya pemecah seri; case Done paling bawah.
+ */
+export function sortByPriority<T extends Sortable>(rows: T[], now = Date.now()): T[] {
   return [...rows].sort((a, b) => {
-    const ta = tier(a), tb = tier(b);
-    if (ta !== tb) return ta - tb;
-    if (ta === 0) return slaRemainingMs(a, now) - slaRemainingMs(b, now);
-    return priorityRank(a.priority) - priorityRank(b.priority) || b.createdAt.localeCompare(a.createdAt);
+    const da = isCaseDone(a) ? 1 : 0, db = isCaseDone(b) ? 1 : 0;
+    if (da !== db) return da - db;
+    return slaRemainingMs(a, now) - slaRemainingMs(b, now) || priorityRank(a.priority) - priorityRank(b.priority);
   });
 }

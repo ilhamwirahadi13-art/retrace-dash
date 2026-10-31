@@ -1,5 +1,3 @@
-import { CustomerFollowUpCheckbox } from "@/components/CustomerFollowUpCheckbox";
-import { useCustomerFollowUp } from "@/lib/use-customer-follow-up";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, BellRing, CheckCircle2, Clock, Download, Loader, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -44,7 +42,6 @@ export const Route = createFileRoute("/heron/")({
 });
 
 function HeronList() {
-  const followUp = useCustomerFollowUp();
   const { cases, acceptHeronCase } = useHeron();
   const { role, actorName, currentAccount } = useStore();
   const navigate = useNavigate();
@@ -206,13 +203,12 @@ function HeronList() {
                 <TableHead>Status Case</TableHead>
                 <TableHead>SLA</TableHead>
                 <TableHead>Created</TableHead>
-                <TableHead>Follow Up Customer</TableHead>
                 <TableHead className="text-right">Response</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {followUp.sort(filtered, "heron", c => c.id).map((c) => (
-                <TableRow key={c.id} className={followUp.confirmed("heron", c.id) ? "customer-followed-up" : showIncomingNotice && !c.adminName ? "bg-status-wait-soft/40" : undefined}>
+              {filtered.map((c) => (
+                <TableRow key={c.id} className={showIncomingNotice && !c.adminName ? "bg-status-wait-soft/40" : undefined}>
                   <TableCell className="whitespace-nowrap font-medium">
                     <span className="inline-flex items-center gap-2">
                       {c.id}
@@ -237,7 +233,6 @@ function HeronList() {
                   <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                     {formatDateTime(c.createdAt)}
                   </TableCell>
-                  <TableCell><CustomerFollowUpCheckbox module="heron" id={c.id} orderNo={c.orderNo} /></TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-2">
                       {role === "gudang" && !c.adminName ? (
@@ -260,7 +255,7 @@ function HeronList() {
               ))}
               {filtered.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={11} className="py-10 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={10} className="py-10 text-center text-sm text-muted-foreground">
                     Belum ada case.
                   </TableCell>
                 </TableRow>
