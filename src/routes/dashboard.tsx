@@ -161,10 +161,6 @@ function DashboardPage() {
     })));
     XLSX.utils.book_append_sheet(wb, perfSheet(csRows, "Nama Agent"), "Agent Performance");
     XLSX.utils.book_append_sheet(wb, perfSheet(adminRows, "Nama Admin"), "Admin Performance");
-    void (() => ({
-      CS: "", "Total Handled": r.handled, "Total Resolved": r.resolved, "SLA (%)": r.sla ?? "-",
-      "Avg Response (jam)": r.avgResponseH ?? "-", "Avg Resolution (jam)": r.avgResolutionH ?? "-",
-    }));
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([
       ...countBy(rows, (t) => t.category).map((x) => ({ Jenis: "Kategori", Nama: x.name, Jumlah: x.value })),
       ...deptData.map((x) => ({ Jenis: "Departemen", Nama: x.name, Jumlah: x.value })),
