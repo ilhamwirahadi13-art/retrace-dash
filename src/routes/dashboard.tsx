@@ -14,9 +14,9 @@ import { useHeron } from "@/lib/heron";
 import { canViewCase } from "@/lib/access";
 import { formatDateTime } from "@/lib/format";
 import {
-  ALL, DASH_PRIORITIES, DASH_STATUSES, DEPARTMENTS, avgResolutionHours, computeKpis, countBy, csPerformance,
+  ALL, adminPerformance, DASH_PRIORITIES, DASH_STATUSES, DEPARTMENTS, avgResolutionHours, computeKpis, countBy, csPerformance,
   fromHeron, fromReship, fromTaskForce, inRange, localDateKey, matchesFilters, pctChange, previousRange,
-  recentActivity, resolutionByDepartment, trend, type DashFilters, type DashTicket, type Granularity, type Kpis,
+  recentActivity, resolutionByDepartment, trend, type CsRow, type DashFilters, type DashTicket, type Granularity, type Kpis,
 } from "@/lib/dashboard-metrics";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,7 +54,7 @@ const SERIES = [C.navy, C.brand, C.teal, C.violet, C.wait, C.issue];
 function defaultFilters(): DashFilters {
   const to = new Date();
   const from = new Date(to.getTime() - 29 * 86_400_000);
-  return { from: localDateKey(from), to: localDateKey(to), department: ALL, zone: ALL, cs: ALL, category: ALL, status: ALL, priority: ALL };
+  return { from: localDateKey(from), to: localDateKey(to), department: ALL, zone: ALL, cs: ALL, category: ALL, status: ALL, priority: ALL, brand: ALL, marketplace: ALL };
 }
 
 const fmtH = (v: number | null) => (v == null ? "-" : v < 1 ? `${Math.round(v * 60)} mnt` : `${v.toFixed(1)} jam`);
@@ -96,6 +96,8 @@ function DashboardPage() {
       zone: uniq(scoped.map((t) => t.zone)),
       cs: uniq(scoped.map((t) => t.cs)),
       category: uniq(scoped.map((t) => t.category)),
+      brand: uniq(scoped.map((t) => t.brand)),
+      marketplace: uniq(scoped.map((t) => t.marketplace)),
     };
   }, [scoped]);
 
@@ -112,6 +114,9 @@ function DashboardPage() {
   const deptData = useMemo(() => DEPARTMENTS.map((d) => ({ name: d, value: rows.filter((t) => t.department === d).length })), [rows]);
   const zoneData = useMemo(() => countBy(rows, (t) => t.zone).slice(0, 8), [rows]);
   const csRows = useMemo(() => csPerformance(rows), [rows]);
+  const adminRows = useMemo(() => adminPerformance(rows), [rows]);
+  const brandData = useMemo(() => countBy(rows, (t) => t.brand).filter((x) => x.name !== "Tanpa Brand").slice(0, 10), [rows]);
+  const marketplaceData = useMemo(() => countBy(rows, (t) => t.marketplace).filter((x) => x.name !== "Tanpa Marketplace"), [rows]);
   const resData = useMemo(() => resolutionByDepartment(rows), [rows]);
   const resTrend = useMemo(() => {
     const byBucket = new Map<string, DashTicket[]>();
@@ -145,19 +150,23 @@ function DashboardPage() {
     ];
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(kpiSheet), "KPI");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.map((t) => ({
-      ID: t.id, "No. Order": t.orderNo, Departemen: t.department, Zone: t.zone, Kategori: t.category, CS: t.cs,
+      ID: t.id, "No. Order": t.orderNo, Departemen: t.department, Brand: t.brand, Marketplace: t.marketplace, Zone: t.zone, Kategori: t.category, "Nama Agent": t.cs,
       "Assign to": t.handler, Priority: t.priority, Status: t.status, Dibuat: formatDateTime(t.createdAt),
       Selesai: t.resolvedAt ? formatDateTime(t.resolvedAt) : "",
       "Waktu Penyelesaian (jam)": t.resolvedAt ? Math.round(((Date.parse(t.resolvedAt) - Date.parse(t.createdAt)) / 3_600_000) * 10) / 10 : "",
     }))), "Tiket");
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(csRows.map((r, i) => ({
-      Rank: i + 1, CS: r.cs, "Total Handled": r.handled, "Total Resolved": r.resolved, "SLA (%)": r.sla ?? "-",
+    const perfSheet = (list: CsRow[], label: string) => XLSX.utils.json_to_sheet(list.map((r, i) => ({
+      Rank: i + 1, [label]: r.name, "Total Handled": r.handled, "Total Resolved": r.resolved, "SLA (%)": r.sla ?? "-",
       "Avg Response (jam)": r.avgResponseH ?? "-", "Avg Resolution (jam)": r.avgResolutionH ?? "-",
-    }))), "CS Performance");
+    })));
+    XLSX.utils.book_append_sheet(wb, perfSheet(csRows, "Nama Agent"), "Agent Performance");
+    XLSX.utils.book_append_sheet(wb, perfSheet(adminRows, "Nama Admin"), "Admin Performance");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([
       ...countBy(rows, (t) => t.category).map((x) => ({ Jenis: "Kategori", Nama: x.name, Jumlah: x.value })),
       ...deptData.map((x) => ({ Jenis: "Departemen", Nama: x.name, Jumlah: x.value })),
       ...countBy(rows, (t) => t.zone).map((x) => ({ Jenis: "Zone", Nama: x.name, Jumlah: x.value })),
+      ...countBy(rows, (t) => t.brand).map((x) => ({ Jenis: "Brand", Nama: x.name, Jumlah: x.value })),
+      ...countBy(rows, (t) => t.marketplace).map((x) => ({ Jenis: "Marketplace", Nama: x.name, Jumlah: x.value })),
       ...priorityData.map((x) => ({ Jenis: "Priority", Nama: x.name, Jumlah: x.value })),
       ...statusData.map((x) => ({ Jenis: "Status", Nama: x.name, Jumlah: x.value })),
     ]), "Analisis");
@@ -197,7 +206,7 @@ function DashboardPage() {
 
       {/* FILTER */}
       <section className="rounded-xl border border-border bg-background p-3 shadow-sm print:hidden">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-11">
           <label className="text-xs text-muted-foreground">Dari
             <Input type="date" className="mt-1 h-9 text-xs" value={filters.from} onChange={(e) => set("from")(e.target.value)} />
           </label>
@@ -206,7 +215,9 @@ function DashboardPage() {
           </label>
           <FilterSelect label="Departemen" value={filters.department} onChange={set("department")} items={[...DEPARTMENTS]} />
           <FilterSelect label="Zone" value={filters.zone} onChange={set("zone")} items={options.zone} />
-          <FilterSelect label="CS" value={filters.cs} onChange={set("cs")} items={options.cs} />
+          <FilterSelect label="Brand" value={filters.brand} onChange={set("brand")} items={options.brand} />
+          <FilterSelect label="Marketplace" value={filters.marketplace} onChange={set("marketplace")} items={options.marketplace} />
+          <FilterSelect label="Nama Agent" value={filters.cs} onChange={set("cs")} items={options.cs} />
           <FilterSelect label="Kategori" value={filters.category} onChange={set("category")} items={options.category} />
           <FilterSelect label="Status" value={filters.status} onChange={set("status")} items={[...DASH_STATUSES]} />
           <FilterSelect label="Priority" value={filters.priority} onChange={set("priority")} items={[...DASH_PRIORITIES]} />
@@ -346,40 +357,32 @@ function DashboardPage() {
           </div>
         </Panel>
 
-        <Panel title="CS Performance" className="lg:col-span-2">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-10">#</TableHead>
-                  <TableHead>CS</TableHead>
-                  <TableHead className="text-right">Handled</TableHead>
-                  <TableHead className="text-right">Resolved</TableHead>
-                  <TableHead className="text-right">SLA</TableHead>
-                  <TableHead className="text-right">Avg Response</TableHead>
-                  <TableHead className="text-right">Avg Resolution</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {csRows.length === 0 && (
-                  <TableRow><TableCell colSpan={7} className="py-8 text-center text-muted-foreground">Belum ada data.</TableCell></TableRow>
-                )}
-                {csRows.map((r, i) => (
-                  <TableRow key={r.cs}>
-                    <TableCell className="font-semibold text-navy">{i + 1}</TableCell>
-                    <TableCell className="font-medium">{r.cs}</TableCell>
-                    <TableCell className="text-right">{r.handled}</TableCell>
-                    <TableCell className="text-right">{r.resolved}</TableCell>
-                    <TableCell className={`text-right font-medium ${r.sla == null ? "" : r.sla >= 90 ? "text-status-sent" : r.sla >= 70 ? "text-status-wait" : "text-status-issue"}`}>
-                      {r.sla == null ? "-" : `${r.sla}%`}
-                    </TableCell>
-                    <TableCell className="text-right">{fmtH(r.avgResponseH)}</TableCell>
-                    <TableCell className="text-right">{fmtH(r.avgResolutionH)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+        <Panel title="Brand & Marketplace Analysis" className="lg:col-span-3">
+          <div className="grid gap-3 md:grid-cols-2">
+            <ChartBox empty={!brandData.length} height={240}>
+              <BarChart data={brandData} margin={{ left: -20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
+                <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={50} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                <Tooltip />
+                <Bar isAnimationActive={false} dataKey="value" name="Case per Brand" fill={C.navy} radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ChartBox>
+            <ChartBox empty={!marketplaceData.length} height={240}>
+              <PieChart>
+                <Pie isAnimationActive={false} data={marketplaceData} dataKey="value" nameKey="name" outerRadius={85} label={{ fontSize: 11 }}>
+                  {marketplaceData.map((d, i) => <Cell key={d.name} fill={SERIES[i % SERIES.length]} />)}
+                </Pie>
+                <Tooltip />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+              </PieChart>
+            </ChartBox>
           </div>
+          <p className="mt-2 text-[11px] text-muted-foreground">Brand & Marketplace berasal dari Follow Up Case Customer dan Heron & CCTV (Pengiriman Ulang tidak memiliki kolom ini).</p>
+        </Panel>
+
+        <Panel title="Agent Performance (nama agent yang request)" className="lg:col-span-2">
+          <PerformanceTable rows={csRows} nameLabel="Nama Agent" />
           <p className="mt-2 text-[11px] text-muted-foreground">Response = request dibuat sampai di-Assigned Admin. Resolution = request dibuat sampai Done.</p>
         </Panel>
 
@@ -395,7 +398,49 @@ function DashboardPage() {
             ))}
           </ul>
         </Panel>
+        <Panel title="Admin Performance (admin yang mengerjakan & menyelesaikan)" className="lg:col-span-3">
+          <PerformanceTable rows={adminRows} nameLabel="Nama Admin" handledLabel="Assigned" />
+          <p className="mt-2 text-[11px] text-muted-foreground">Nama admin diambil dari PIC yang diisi saat Assigned. Response = request dibuat sampai Assigned; Resolution = sampai Done.</p>
+        </Panel>
       </div>
+    </div>
+  );
+}
+
+function PerformanceTable({ rows, nameLabel, handledLabel = "Handled" }: { rows: CsRow[]; nameLabel: string; handledLabel?: string }) {
+  return (
+    <div className="max-h-[480px] overflow-auto">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-10">#</TableHead>
+            <TableHead>{nameLabel}</TableHead>
+            <TableHead className="text-right">{handledLabel}</TableHead>
+            <TableHead className="text-right">Resolved</TableHead>
+            <TableHead className="text-right">SLA</TableHead>
+            <TableHead className="text-right">Avg Response</TableHead>
+            <TableHead className="text-right">Avg Resolution</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.length === 0 && (
+            <TableRow><TableCell colSpan={7} className="py-8 text-center text-muted-foreground">Belum ada data.</TableCell></TableRow>
+          )}
+          {rows.map((r, i) => (
+            <TableRow key={r.name}>
+              <TableCell className="font-semibold text-navy">{i + 1}</TableCell>
+              <TableCell className="font-medium">{r.name}</TableCell>
+              <TableCell className="text-right">{r.handled}</TableCell>
+              <TableCell className="text-right">{r.resolved}</TableCell>
+              <TableCell className={`text-right font-medium ${r.sla == null ? "" : r.sla >= 90 ? "text-status-sent" : r.sla >= 70 ? "text-status-wait" : "text-status-issue"}`}>
+                {r.sla == null ? "-" : `${r.sla}%`}
+              </TableCell>
+              <TableCell className="text-right">{fmtH(r.avgResponseH)}</TableCell>
+              <TableCell className="text-right">{fmtH(r.avgResolutionH)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </div>
   );
 }

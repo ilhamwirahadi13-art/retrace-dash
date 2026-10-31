@@ -20,6 +20,8 @@ export type DashTicket = {
   category: string;
   cs: string;
   handler: string;
+  brand: string;
+  marketplace: string;
   priority: string;
   status: DashStatus;
   rawStatus?: string | undefined;
@@ -43,8 +45,10 @@ export function fromReship(r: ReshipRequest): DashTicket {
     department: "Pengiriman Ulang",
     zone: clean(r.province, "Tanpa Zone"),
     category: clean(r.reshipReason, "Tanpa Kategori"),
-    cs: clean(r.createdByName ?? r.agentName, "Tanpa CS"),
-    handler: clean(r.acceptedByDisplay ?? r.acceptedBy, "-"),
+    cs: clean(r.agentName || r.createdByName, "Tanpa Agent"),
+    handler: clean(r.acceptedByDisplay || r.acceptedBy, "-"),
+    brand: "Tanpa Brand",
+    marketplace: "Tanpa Marketplace",
     priority: normPriority(r.priority),
     status,
     rawStatus: r.status,
@@ -68,8 +72,10 @@ export function fromTaskForce(c: TfCase): DashTicket {
     department: "Follow Up Case Customer",
     zone: clean(c.marketplace, "Tanpa Zone"),
     category: clean(c.caseCategory, "Tanpa Kategori"),
-    cs: clean(c.createdByName ?? c.agentName, "Tanpa CS"),
-    handler: clean(c.adminDisplayName ?? c.adminName, "-"),
+    cs: clean(c.agentName || c.createdByName, "Tanpa Agent"),
+    handler: clean(c.adminDisplayName || c.adminName, "-"),
+    brand: clean(c.brand, "Tanpa Brand"),
+    marketplace: clean(c.marketplace, "Tanpa Marketplace"),
     priority: normPriority(c.priority),
     status,
     rawStatus: c.status ?? c.progress,
@@ -93,8 +99,10 @@ export function fromHeron(c: HeronCase): DashTicket {
     department: "Heron & CCTV",
     zone: clean(c.marketplace, "Tanpa Zone"),
     category: clean(c.issueType, "Tanpa Kategori"),
-    cs: clean(c.createdByName ?? c.agentName, "Tanpa CS"),
-    handler: clean(c.adminDisplayName ?? c.adminName, "-"),
+    cs: clean(c.agentName || c.createdByName, "Tanpa Agent"),
+    handler: clean(c.adminDisplayName || c.adminName, "-"),
+    brand: clean(c.brand, "Tanpa Brand"),
+    marketplace: clean(c.marketplace, "Tanpa Marketplace"),
     priority: normPriority(c.priority),
     status,
     createdAt: c.createdAt,
@@ -124,6 +132,8 @@ export type DashFilters = {
   category: string;
   status: string;
   priority: string;
+  brand: string;
+  marketplace: string;
 };
 
 export const ALL = "all";
@@ -136,6 +146,8 @@ export function matchesFilters(t: DashTicket, f: DashFilters): boolean {
   if (f.category !== ALL && t.category !== f.category) return false;
   if (f.status !== ALL && t.status !== f.status) return false;
   if (f.priority !== ALL && t.priority !== f.priority) return false;
+  if (f.brand !== ALL && t.brand !== f.brand) return false;
+  if (f.marketplace !== ALL && t.marketplace !== f.marketplace) return false;
   return true;
 }
 
@@ -245,7 +257,7 @@ export function resolutionByDepartment(rows: DashTicket[]): { name: string; jam:
 }
 
 export type CsRow = {
-  cs: string;
+  name: string;
   handled: number;
   resolved: number;
   sla: number | null;
@@ -253,15 +265,15 @@ export type CsRow = {
   avgResolutionH: number | null;
 };
 
-export function csPerformance(rows: DashTicket[]): CsRow[] {
+function performanceBy(rows: DashTicket[], key: (t: DashTicket) => string): CsRow[] {
   const groups = new Map<string, DashTicket[]>();
-  for (const t of rows) groups.set(t.cs, [...(groups.get(t.cs) ?? []), t]);
+  for (const t of rows) groups.set(key(t), [...(groups.get(key(t)) ?? []), t]);
   const out: CsRow[] = [];
-  for (const [cs, list] of groups) {
+  for (const [name, list] of groups) {
     const resolved = list.filter((t) => t.status === "Resolved");
     const resp = avg(list.filter((t) => t.acceptedAt).map((t) => (Date.parse(t.acceptedAt!) - Date.parse(t.createdAt)) / 3_600_000));
     out.push({
-      cs,
+      name,
       handled: list.length,
       resolved: resolved.length,
       sla: resolved.length ? Math.round((resolved.filter(metSla).length / resolved.length) * 1000) / 10 : null,
@@ -270,6 +282,16 @@ export function csPerformance(rows: DashTicket[]): CsRow[] {
     });
   }
   return out.sort((a, b) => b.resolved - a.resolved || (b.sla ?? -1) - (a.sla ?? -1) || b.handled - a.handled);
+}
+
+/** Performa per nama agent yang me-request case. */
+export function csPerformance(rows: DashTicket[]): CsRow[] {
+  return performanceBy(rows, (t) => t.cs);
+}
+
+/** Performa per admin yang mengerjakan/menyelesaikan case (case belum di-Assigned tidak dihitung). */
+export function adminPerformance(rows: DashTicket[]): CsRow[] {
+  return performanceBy(rows.filter((t) => t.handler !== "-"), (t) => t.handler);
 }
 
 export function recentActivity(rows: DashTicket[], limit = 15) {
