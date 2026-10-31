@@ -62,5 +62,5 @@
 
 # Follow Up Customer
 
-- [ ] Tambahkan ceklis dan konfirmasi tersinkron di seluruh dashboard dan Riwayat Saya
-- [ ] Warnai hijau dan tempatkan hasil Follow Up paling bawah; uji konfirmasi dan penyimpanan
+- [x] Tambahkan ceklis dan konfirmasi tersinkron di seluruh dashboard dan Riwayat Saya
+- [x] Warnai hijau dan tempatkan hasil Follow Up paling bawah; uji konfirmasi dan penyimpanan
