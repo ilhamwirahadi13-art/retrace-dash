@@ -118,10 +118,10 @@ function WarehouseDashboard() {
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/60">
-                <TableHead>Follow Up Customer</TableHead>
                 <TableHead>No. Tiket</TableHead>
                 <TableHead>Priority</TableHead>
                 <TableHead>Tanggal</TableHead>
+                <TableHead>Follow Up Customer</TableHead>
                 <TableHead>Customer</TableHead>
                 <TableHead>Produk</TableHead>
                 <TableHead>Status</TableHead>
@@ -140,7 +140,6 @@ function WarehouseDashboard() {
               )}
               {followUp.sort(rows, "pengiriman-ulang", r => r.ticket).map((r) => (
                 <TableRow key={r.ticket} className={followUp.confirmed("pengiriman-ulang", r.ticket) ? "customer-followed-up" : showIncomingNotice && !r.acceptedAt ? "bg-status-wait-soft/40" : undefined}>
-                  <TableCell><CustomerFollowUpCheckbox module="pengiriman-ulang" id={r.ticket} orderNo={r.orderNo} /></TableCell>
                   <TableCell className="font-medium whitespace-nowrap">
                     <span className="inline-flex items-center gap-2">
                       {r.ticket}
@@ -153,6 +152,7 @@ function WarehouseDashboard() {
                   </TableCell>
                   <TableCell><PriorityBadge priority={r.priority} /></TableCell>
                   <TableCell className="whitespace-nowrap">{formatDate(r.createdAt)}</TableCell>
+                  <TableCell><CustomerFollowUpCheckbox module="pengiriman-ulang" id={r.ticket} orderNo={r.orderNo} /></TableCell>
                   <TableCell className="whitespace-nowrap">{r.customerName}</TableCell>
                   <TableCell className="whitespace-nowrap">{r.product}</TableCell>
                   <TableCell>

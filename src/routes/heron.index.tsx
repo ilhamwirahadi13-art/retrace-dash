@@ -197,7 +197,6 @@ function HeronList() {
           <Table className="min-w-[1000px]">
             <TableHeader>
               <TableRow className="bg-muted/60">
-                <TableHead>Follow Up Customer</TableHead>
                 <TableHead>No. Case</TableHead>
                 <TableHead>Priority</TableHead>
                 <TableHead>No. Order</TableHead>
@@ -207,13 +206,13 @@ function HeronList() {
                 <TableHead>Status Case</TableHead>
                 <TableHead>SLA</TableHead>
                 <TableHead>Created</TableHead>
+                <TableHead>Follow Up Customer</TableHead>
                 <TableHead className="text-right">Response</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {followUp.sort(filtered, "heron", c => c.id).map((c) => (
                 <TableRow key={c.id} className={followUp.confirmed("heron", c.id) ? "customer-followed-up" : showIncomingNotice && !c.adminName ? "bg-status-wait-soft/40" : undefined}>
-                  <TableCell><CustomerFollowUpCheckbox module="heron" id={c.id} orderNo={c.orderNo} /></TableCell>
                   <TableCell className="whitespace-nowrap font-medium">
                     <span className="inline-flex items-center gap-2">
                       {c.id}
@@ -238,6 +237,7 @@ function HeronList() {
                   <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                     {formatDateTime(c.createdAt)}
                   </TableCell>
+                  <TableCell><CustomerFollowUpCheckbox module="heron" id={c.id} orderNo={c.orderNo} /></TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-2">
                       {role === "gudang" && !c.adminName ? (

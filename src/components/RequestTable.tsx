@@ -188,9 +188,9 @@ export function RequestTable({
                 />
               </TableHead>
             )}
-            <TableHead>Follow Up Customer</TableHead>
             <TableHead>No. Tiket</TableHead>
             <TableHead>Tanggal</TableHead>
+            <TableHead>Follow Up Customer</TableHead>
             <TableHead>Customer</TableHead>
             <TableHead>No. Pesanan</TableHead>
             <TableHead>Produk</TableHead>
@@ -210,7 +210,6 @@ export function RequestTable({
           )}
           {rows.map((r) => (
             <TableRow key={r.ticket} className={followUp.confirmed("pengiriman-ulang", r.ticket) ? "customer-followed-up" : undefined}>
-              <TableCell><CustomerFollowUpCheckbox module="pengiriman-ulang" id={r.ticket} orderNo={r.orderNo} /></TableCell>
               {showMagpie && (
                 <TableCell>
                   <Checkbox
@@ -222,6 +221,7 @@ export function RequestTable({
               )}
               <TableCell className="font-medium whitespace-nowrap">{r.ticket}</TableCell>
               <TableCell className="whitespace-nowrap">{formatDate(r.createdAt)}</TableCell>
+              <TableCell><CustomerFollowUpCheckbox module="pengiriman-ulang" id={r.ticket} orderNo={r.orderNo} /></TableCell>
               <TableCell className="whitespace-nowrap">{r.customerName}</TableCell>
               <TableCell className="whitespace-nowrap">{r.orderNo}</TableCell>
               <TableCell className="whitespace-nowrap">{r.product}</TableCell>

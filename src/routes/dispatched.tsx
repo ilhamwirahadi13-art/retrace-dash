@@ -95,13 +95,13 @@ function DispatchedPage() {
           <table className="w-full min-w-[760px] text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                <th className="py-2 pr-3 font-medium">Follow Up Customer</th>
                 <th className="py-2 pr-3 font-medium">No. Tiket</th>
                 <th className="py-2 pr-3 font-medium">Pembeli</th>
                 <th className="py-2 pr-3 text-lg font-semibold">No. Resi Baru</th>
                 <th className="py-2 pr-3 font-medium">PIC</th>
                 <th className="py-2 pr-3 font-medium">Status</th>
                 <th className="py-2 pr-3 font-medium">Dibuat</th>
+                <th className="py-2 pr-3 font-medium">Follow Up Customer</th>
                 <th className="py-2 font-medium" />
               </tr>
             </thead>
@@ -110,7 +110,6 @@ function DispatchedPage() {
                 const entry = entryOf(r.ticket);
                 return (
                   <tr key={r.ticket} className={`border-b border-border/60 last:border-0 ${followUp.confirmed("dispatched", r.ticket) ? "customer-followed-up" : ""}`}>
-                    <td className="py-2.5 pr-3"><CustomerFollowUpCheckbox module="dispatched" id={r.ticket} orderNo={r.orderNo} /></td>
                     <td className="py-2.5 pr-3 font-medium">{r.ticket}</td>
                     <td className="py-2.5 pr-3">{r.customerName}</td>
                     <td className="py-2.5 pr-3 text-lg font-bold">{r.trackingNo}</td>
@@ -121,6 +120,7 @@ function DispatchedPage() {
                     <td className="py-2.5 pr-3 text-muted-foreground">
                       {formatDateTime(r.createdAt)}
                     </td>
+                    <td className="py-2.5 pr-3"><CustomerFollowUpCheckbox module="dispatched" id={r.ticket} orderNo={r.orderNo} /></td>
                     <td className="py-2.5">
                       {entry ? (
                         <span className="text-xs text-muted-foreground">

@@ -204,7 +204,6 @@ function TaskForceList() {
           <Table className="min-w-[1200px]">
             <TableHeader>
               <TableRow className="bg-muted/60">
-                <TableHead>Follow Up Customer</TableHead>
                 <TableHead>No. Case</TableHead>
                 <TableHead>Priority</TableHead>
                 <TableHead>No. Order</TableHead>
@@ -216,13 +215,13 @@ function TaskForceList() {
                 <TableHead>Status Orderan</TableHead>
                 <TableHead>SLA</TableHead>
                 <TableHead>Dibuat</TableHead>
+                <TableHead>Follow Up Customer</TableHead>
                 <TableHead className="text-right">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {followUp.sort(filtered, "task-force", c => c.id).map((c) => (
                 <TableRow key={c.id} className={followUp.confirmed("task-force", c.id) ? "customer-followed-up" : showIncomingNotice && !c.adminName ? "bg-status-wait-soft/40" : undefined}>
-                  <TableCell><CustomerFollowUpCheckbox module="task-force" id={c.id} orderNo={c.orderNo} /></TableCell>
                   <TableCell className="whitespace-nowrap font-medium">
                     <span className="inline-flex items-center gap-2">
                       {c.id}
@@ -260,6 +259,7 @@ function TaskForceList() {
                   <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                     {formatDateTime(c.createdAt)}
                   </TableCell>
+                  <TableCell><CustomerFollowUpCheckbox module="task-force" id={c.id} orderNo={c.orderNo} /></TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-2">
                       {role === "gudang" && !c.adminName ? (
