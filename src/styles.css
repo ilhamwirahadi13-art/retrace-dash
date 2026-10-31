@@ -167,6 +167,9 @@
   --color-navy: oklch(0.35 0.08 245);
   --color-navy-light: oklch(0.44 0.08 230);
   --color-surface: oklch(0.975 0.01 215);
+  --color-shopee: oklch(0.65 0.21 35);
+  --color-tiktok: oklch(0.18 0 0);
+  --color-lazada: oklch(0.38 0.2 268);
 
   --color-status-wait: oklch(0.72 0.17 80);
   --color-status-wait-soft: oklch(0.96 0.05 90);
