@@ -1,4 +1,4 @@
-import { autoAwb, type ReshipRequest } from "./types";
+import { autoAwb, formatPhone62, type ReshipRequest } from "./types";
 import { formatDateTime } from "./format";
 
 const HEADERS = [
@@ -52,7 +52,7 @@ export function requestsToCsv(rows: ReshipRequest[]): string {
         r.agentName ?? "",
         r.poNumber ?? "",
         r.customerName,
-        r.phone,
+        formatPhone62(r.phone),
         r.email ?? "",
         r.address,
         r.province ?? "",
@@ -116,7 +116,7 @@ export function requestsToRekapCsv(rows: ReshipRequest[]): string {
         r.warehouse ?? "",
         r.poNumber ?? "",
         r.customerName,
-        r.phone,
+        formatPhone62(r.phone),
         r.email ?? "",
         r.address,
         r.province ?? "",
