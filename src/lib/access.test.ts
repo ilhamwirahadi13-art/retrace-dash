@@ -33,3 +33,10 @@ describe("case details are separate from work access", () => {
     assert.equal(canViewCase({ createdByName: "Other CS" }, { role: "cs", position: "Customer Service", actorName: "CS" }), false);
   });
 });
+describe("unduh Magpie", () => {
+  test("hanya Admin Fulfillment", async () => {
+    const { canDownloadMagpie } = await import("./access");
+    assert.equal(canDownloadMagpie("Admin Fulfillment"), true);
+    for (const p of ["Customer Service", "Koordinator", "Dispatched", "JNE", undefined]) assert.equal(canDownloadMagpie(p), false);
+  });
+});

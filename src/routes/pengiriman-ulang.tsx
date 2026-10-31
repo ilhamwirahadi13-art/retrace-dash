@@ -8,7 +8,7 @@ import { RequestTable } from "@/components/RequestTable";
 import { isCaseDone, sortByPriority } from "@/lib/types";
 import { RequestFilters, applyFilters, emptyFilters } from "@/components/RequestFilters";
 import { useStore } from "@/lib/store";
-import { canViewCase } from "@/lib/access";
+import { canDownloadMagpie, canViewCase } from "@/lib/access";
 import { downloadCsv, requestsToCsv } from "@/lib/csv";
 import { dateRangeSuffix } from "@/components/DateRangeFilter";
 
@@ -113,7 +113,7 @@ function CsDashboard() {
           </Button>
         </div>
         <RequestFilters value={filters} onChange={setFilters} />
-        <RequestTable rows={rows} actionLabel="Detail" showWorker showSla showAssign showMagpie />
+        <RequestTable rows={rows} actionLabel="Detail" showWorker showSla showAssign showMagpie={canDownloadMagpie(currentAccount?.position)} />
       </section>
     </div>
   );
