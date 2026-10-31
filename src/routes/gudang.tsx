@@ -20,6 +20,7 @@ import { StatusActions } from "@/components/StatusActions";
 import { RequestFilters, applyFilters, emptyFilters } from "@/components/RequestFilters";
 import { formatDate } from "@/lib/format";
 import { downloadMagpieXlsx } from "@/lib/magpie-xlsx";
+import { canDownloadMagpie } from "@/lib/access";
 import { useStore } from "@/lib/store";
 import { SlaBadge } from "@/lib/sla";
 import { DateRangeFilter, emptyDateRange, inDateRange, type DateRange } from "@/components/DateRangeFilter";
