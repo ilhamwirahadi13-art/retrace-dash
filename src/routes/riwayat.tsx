@@ -1,5 +1,6 @@
 import { CustomerFollowUpCheckbox } from "@/components/CustomerFollowUpCheckbox";
 import { useCustomerFollowUp } from "@/lib/use-customer-follow-up";
+import { sortCustomerFollowUp } from "@/lib/customer-follow-up";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { ArrowLeft, CalendarDays, ChevronRight, Download, Search } from "lucide-react";
@@ -86,19 +87,21 @@ function DateGroups<T>({
   onDownload?: (rows: T[], key: string) => void;
 }) {
   const [closed, setClosed] = useState<Record<string, boolean>>({});
-  const groups: { key: string; dateKey: string; confirmed: boolean; label: string; rows: T[] }[] = [];
+  // Satu kelompok per tanggal; yang sudah Follow Up tetap di tanggalnya, hanya turun ke bawah.
+  const groups: { key: string; dateKey: string; label: string; rows: T[]; pending: number }[] = [];
   for (const it of items) {
     const iso = getDate(it);
     const dateKey = localDateKey(iso) || "tanpa-tanggal";
-    const confirmed = isConfirmed(it);
-    const key = `${dateKey}:${confirmed}`;
-    const label = (dateKey === "tanpa-tanggal" ? "Tanpa Tanggal" : DAY_FMT.format(new Date(iso))) + (confirmed ? " — Sudah Follow Up" : "");
-    const g = groups.find((x) => x.key === key);
+    const label = dateKey === "tanpa-tanggal" ? "Tanpa Tanggal" : DAY_FMT.format(new Date(iso));
+    const g = groups.find((x) => x.key === dateKey);
     if (g) g.rows.push(it);
-    else groups.push({ key, dateKey, confirmed, label, rows: [it] });
+    else groups.push({ key: dateKey, dateKey, label, rows: [it], pending: 0 });
   }
   if (!groups.length) return null;
-  groups.sort((a, b) => Number(a.confirmed) - Number(b.confirmed));
+  for (const g of groups) {
+    g.rows = sortCustomerFollowUp(g.rows, isConfirmed);
+    g.pending = g.rows.filter((r) => !isConfirmed(r)).length;
+  }
 
   return (
     <div className="space-y-2">
@@ -111,7 +114,7 @@ function DateGroups<T>({
                 type="button"
                 variant="ghost"
                 onClick={() => setClosed((s) => ({ ...s, [g.key]: isOpen }))}
-                className="grid h-auto min-w-0 flex-1 grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-none px-3 py-2.5 text-left transition-colors hover:bg-muted/50"
+                className="grid h-auto min-w-0 flex-1 grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-center gap-2 rounded-none px-3 py-2.5 text-left transition-colors hover:bg-muted/50"
                 aria-expanded={isOpen}
               >
                 <ChevronRight
@@ -119,6 +122,11 @@ function DateGroups<T>({
                 />
                 <CalendarDays className="size-4 text-brand" />
                 <span className="truncate text-sm font-semibold">{g.label}</span>
+                <span
+                  className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${g.pending ? "bg-status-wait-soft text-status-wait" : "bg-status-done-soft text-status-done"}`}
+                >
+                  {g.pending ? `${g.pending} belum FU ke customer` : "Semua sudah FU"}
+                </span>
                 <span className="whitespace-nowrap text-xs text-muted-foreground">
                   <span className="font-semibold text-brand">{g.rows.length}</span> {countLabel}
                 </span>
@@ -400,27 +408,27 @@ function RiwayatPage() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                          <th className="py-2 pr-4 font-medium">Follow Up Customer</th>
                           <th className="py-2 pr-4 font-medium">No Resi Pengiriman Ulang</th>
                           <th className="py-2 pr-4 font-medium">Nama Penerima Paket</th>
                           <th className="py-2 pr-4 font-medium">No Resi Terbaru</th>
                           <th className="py-2 pr-4 font-medium">Ongkir</th>
-                          <th className="py-2 font-medium">Waktu Update</th>
+                          <th className="py-2 pr-4 font-medium">Waktu Update</th>
+                          <th className="py-2 font-medium">Follow Up Customer</th>
                         </tr>
                       </thead>
                       <tbody>
                          {rows.map((e) => (
                              <tr key={e.ticket} className={`border-b border-border/60 last:border-0 ${followUp.confirmed("jne", e.ticket) ? "customer-followed-up" : ""}`}>
-                              <td className="py-2 pr-4"><CustomerFollowUpCheckbox module="jne" id={e.ticket} orderNo={requests.find(r => r.ticket === e.ticket)?.orderNo ?? e.ticket} /></td>
                                <td className="py-2 pr-4 font-medium">{e.trackingNo}</td>
                               <td className="py-2 pr-4">{e?.jne?.receiverName ?? "-"}</td>
                               <td className="py-2 pr-4 font-semibold">{e?.jne?.newAwb ?? "-"}</td>
                               <td className="py-2 pr-4">
                                 {e?.jne ? `Rp${e.jne.ongkir.toLocaleString("id-ID")}` : "-"}
                               </td>
-                              <td className="py-2 text-muted-foreground">
+                              <td className="py-2 pr-4 text-muted-foreground">
                                 {e?.jne ? formatDateTime(e.jne.at) : "-"}
                               </td>
+                              <td className="py-2"><CustomerFollowUpCheckbox module="jne" id={e.ticket} orderNo={requests.find(r => r.ticket === e.ticket)?.orderNo ?? e.ticket} /></td>
                              </tr>
                          ))}
                       </tbody>
@@ -440,22 +448,22 @@ function RiwayatPage() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                          <th className="py-2 pr-4 font-medium">Follow Up Customer</th>
                           <th className="py-2 pr-4 font-medium">No Resi Pengiriman Ulang</th>
                           <th className="py-2 pr-4 font-medium">PIC Dispatched</th>
                           <th className="py-2 pr-4 font-medium">Waktu Dispatch</th>
+                          <th className="py-2 pr-4 font-medium">Follow Up Customer</th>
                           <th className="py-2 font-medium">Status JNE</th>
                         </tr>
                       </thead>
                       <tbody>
                          {rows.map((e) => (
                              <tr key={e.ticket} className={`border-b border-border/60 last:border-0 ${followUp.confirmed("dispatched", e.ticket) ? "customer-followed-up" : ""}`}>
-                              <td className="py-2 pr-4"><CustomerFollowUpCheckbox module="dispatched" id={e.ticket} orderNo={requests.find(r => r.ticket === e.ticket)?.orderNo ?? e.ticket} /></td>
                                <td className="py-2 pr-4 font-medium">{e.trackingNo}</td>
                                <td className="py-2 pr-4">{e.pic}</td>
                               <td className="py-2 pr-4 text-muted-foreground">
                                  {formatDateTime(e.submittedAt)}
                               </td>
+                              <td className="py-2 pr-4"><CustomerFollowUpCheckbox module="dispatched" id={e.ticket} orderNo={requests.find(r => r.ticket === e.ticket)?.orderNo ?? e.ticket} /></td>
                               <td className="py-2">
                                 {e?.jne ? "Sudah Update JNE" : "Menunggu Update JNE"}
                               </td>
@@ -505,7 +513,6 @@ function RiwayatPage() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                        <th className="py-2 pr-4 font-medium">Follow Up Customer</th>
                         <th className="py-2 pr-4 font-medium">ID Case</th>
                         <th className="py-2 pr-4 font-medium">No. Order</th>
                         <th className="py-2 pr-4 font-medium">Marketplace</th>
@@ -513,13 +520,13 @@ function RiwayatPage() {
                         <th className="py-2 pr-4 font-medium">Kategori</th>
                         <th className="py-2 pr-4 font-medium">Status</th>
                         <th className="py-2 pr-4 font-medium">Dikerjakan Oleh</th>
-                        <th className="py-2 font-medium">Dibuat</th>
+                        <th className="py-2 pr-4 font-medium">Dibuat</th>
+                        <th className="py-2 font-medium">Follow Up Customer</th>
                       </tr>
                     </thead>
                     <tbody>
                       {rows.map((c) => (
                         <tr key={c.id} className={`border-b border-border/60 last:border-0 ${followUp.confirmed("task-force", c.id) ? "customer-followed-up" : ""}`}>
-                              <td className="py-2 pr-4"><CustomerFollowUpCheckbox module="task-force" id={c.id} orderNo={c.orderNo} /></td>
                           <td className="py-2 pr-4">
                             <Link
                               to="/task-force/$id"
@@ -537,7 +544,8 @@ function RiwayatPage() {
                           <td className="py-2 pr-4">
                             {c.adminDisplayName || c.adminName || "-"}
                           </td>
-                          <td className="py-2 text-muted-foreground">{formatDateTime(c.createdAt)}</td>
+                          <td className="py-2 pr-4 text-muted-foreground">{formatDateTime(c.createdAt)}</td>
+                          <td className="py-2"><CustomerFollowUpCheckbox module="task-force" id={c.id} orderNo={c.orderNo} /></td>
                         </tr>
                       ))}
                     </tbody>
@@ -571,20 +579,19 @@ function RiwayatPage() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                        <th className="py-2 pr-4 font-medium">Follow Up Customer</th>
                         <th className="py-2 pr-4 font-medium">ID Case</th>
                         <th className="py-2 pr-4 font-medium">No. Order</th>
                         <th className="py-2 pr-4 font-medium">Marketplace</th>
                         <th className="py-2 pr-4 font-medium">Brand</th>
                         <th className="py-2 pr-4 font-medium">Status</th>
                         <th className="py-2 pr-4 font-medium">Dikerjakan Oleh</th>
-                        <th className="py-2 font-medium">Dibuat</th>
+                        <th className="py-2 pr-4 font-medium">Dibuat</th>
+                        <th className="py-2 font-medium">Follow Up Customer</th>
                       </tr>
                     </thead>
                     <tbody>
                       {rows.map((c) => (
                         <tr key={c.id} className={`border-b border-border/60 last:border-0 ${followUp.confirmed("heron", c.id) ? "customer-followed-up" : ""}`}>
-                              <td className="py-2 pr-4"><CustomerFollowUpCheckbox module="heron" id={c.id} orderNo={c.orderNo} /></td>
                           <td className="py-2 pr-4">
                             <Link
                               to="/heron/$id"
@@ -603,7 +610,8 @@ function RiwayatPage() {
                           <td className="py-2 pr-4">
                             {c.adminDisplayName || c.adminName || "-"}
                           </td>
-                          <td className="py-2 text-muted-foreground">{formatDateTime(c.createdAt)}</td>
+                          <td className="py-2 pr-4 text-muted-foreground">{formatDateTime(c.createdAt)}</td>
+                          <td className="py-2"><CustomerFollowUpCheckbox module="heron" id={c.id} orderNo={c.orderNo} /></td>
                         </tr>
                       ))}
                     </tbody>
