@@ -17,5 +17,5 @@ export function useCustomerFollowUp() {
     else if (module === "heron") heron.confirmHeronFollowUp(id);
     else confirmRequestFollowUp(id);
   };
-  return { confirmed, confirm, record, canConfirm: !!currentAccount && currentAccount.position !== "Koordinator", sort: <T,>(rows: T[], module: FollowUpModule, idOf: (row: T) => string) => sortCustomerFollowUp(rows, row => confirmed(module, idOf(row))) };
+  return { confirmed, confirm, record, canConfirm: currentAccount?.position === "Customer Service", sort: <T,>(rows: T[], module: FollowUpModule, idOf: (row: T) => string) => sortCustomerFollowUp(rows, row => confirmed(module, idOf(row))) };
 }

@@ -158,6 +158,7 @@ function RiwayatPage() {
   const { cases: heronCases } = useHeron();
   const { entries: dispatchEntries } = useDispatchFlow();
   const position = currentAccount?.position ?? "";
+  const showFU = position === "Customer Service";
   // Riwayat selalu per kartu/modul — tidak ada tampilan gabungan semua case.
   const tab: ModuleKey = modul ?? (position === "Dispatched" ? "dispatched" : position === "JNE" ? "jne" : "pengiriman-ulang");
   const [q, setQ] = useState("");
@@ -410,7 +411,7 @@ function RiwayatPage() {
                           <th className="py-2 pr-4 font-medium">No Resi Terbaru</th>
                           <th className="py-2 pr-4 font-medium">Ongkir</th>
                           <th className="py-2 pr-4 font-medium">Waktu Update</th>
-                          <th className="py-2 font-medium">Follow Up Customer</th>
+                          {showFU && <th className="py-2 font-medium">Follow Up Customer</th>}
                         </tr>
                       </thead>
                       <tbody>
@@ -425,7 +426,7 @@ function RiwayatPage() {
                               <td className="py-2 pr-4 text-muted-foreground">
                                 {e?.jne ? formatDateTime(e.jne.at) : "-"}
                               </td>
-                              <td className="py-2"><CustomerFollowUpCheckbox module="jne" id={e.ticket} orderNo={requests.find(r => r.ticket === e.ticket)?.orderNo ?? e.ticket} /></td>
+                              {showFU && <td className="py-2"><CustomerFollowUpCheckbox module="jne" id={e.ticket} orderNo={requests.find(r => r.ticket === e.ticket)?.orderNo ?? e.ticket} /></td>}
                              </tr>
                          ))}
                       </tbody>
@@ -448,7 +449,7 @@ function RiwayatPage() {
                           <th className="py-2 pr-4 font-medium">No Resi Pengiriman Ulang</th>
                           <th className="py-2 pr-4 font-medium">PIC Dispatched</th>
                           <th className="py-2 pr-4 font-medium">Waktu Dispatch</th>
-                          <th className="py-2 pr-4 font-medium">Follow Up Customer</th>
+                          {showFU && <th className="py-2 pr-4 font-medium">Follow Up Customer</th>}
                           <th className="py-2 font-medium">Status JNE</th>
                         </tr>
                       </thead>
@@ -460,7 +461,7 @@ function RiwayatPage() {
                               <td className="py-2 pr-4 text-muted-foreground">
                                  {formatDateTime(e.submittedAt)}
                               </td>
-                              <td className="py-2 pr-4"><CustomerFollowUpCheckbox module="dispatched" id={e.ticket} orderNo={requests.find(r => r.ticket === e.ticket)?.orderNo ?? e.ticket} /></td>
+                              {showFU && <td className="py-2 pr-4"><CustomerFollowUpCheckbox module="dispatched" id={e.ticket} orderNo={requests.find(r => r.ticket === e.ticket)?.orderNo ?? e.ticket} /></td>}
                               <td className="py-2">
                                 {e?.jne ? "Sudah Update JNE" : "Menunggu Update JNE"}
                               </td>
@@ -479,7 +480,7 @@ function RiwayatPage() {
                 countLabel="request"
                 onDownload={downloadGroup}
                 renderTable={(rows) => (
-                  <RequestTable rows={rows} actionLabel="Detail" showWorker showFollowUp />
+                  <RequestTable rows={rows} actionLabel="Detail" showWorker showFollowUp={showFU} />
                 )}
               />
             )}
@@ -518,7 +519,7 @@ function RiwayatPage() {
                         <th className="py-2 pr-4 font-medium">Status</th>
                         <th className="py-2 pr-4 font-medium">Dikerjakan Oleh</th>
                         <th className="py-2 pr-4 font-medium">Dibuat</th>
-                        <th className="py-2 font-medium">Follow Up Customer</th>
+                        {showFU && <th className="py-2 font-medium">Follow Up Customer</th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -542,7 +543,7 @@ function RiwayatPage() {
                             {c.adminDisplayName || c.adminName || "-"}
                           </td>
                           <td className="py-2 pr-4 text-muted-foreground">{formatDateTime(c.createdAt)}</td>
-                          <td className="py-2"><CustomerFollowUpCheckbox module="task-force" id={c.id} orderNo={c.orderNo} /></td>
+                          {showFU && <td className="py-2"><CustomerFollowUpCheckbox module="task-force" id={c.id} orderNo={c.orderNo} /></td>}
                         </tr>
                       ))}
                     </tbody>
@@ -583,7 +584,7 @@ function RiwayatPage() {
                         <th className="py-2 pr-4 font-medium">Status</th>
                         <th className="py-2 pr-4 font-medium">Dikerjakan Oleh</th>
                         <th className="py-2 pr-4 font-medium">Dibuat</th>
-                        <th className="py-2 font-medium">Follow Up Customer</th>
+                        {showFU && <th className="py-2 font-medium">Follow Up Customer</th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -608,7 +609,7 @@ function RiwayatPage() {
                             {c.adminDisplayName || c.adminName || "-"}
                           </td>
                           <td className="py-2 pr-4 text-muted-foreground">{formatDateTime(c.createdAt)}</td>
-                          <td className="py-2"><CustomerFollowUpCheckbox module="heron" id={c.id} orderNo={c.orderNo} /></td>
+                          {showFU && <td className="py-2"><CustomerFollowUpCheckbox module="heron" id={c.id} orderNo={c.orderNo} /></td>}
                         </tr>
                       ))}
                     </tbody>
