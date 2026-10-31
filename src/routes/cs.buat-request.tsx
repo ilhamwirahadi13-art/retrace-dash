@@ -305,6 +305,7 @@ function CreateRequestForm() {
             field: "reshipReason",
             options: RESHIP_REASONS,
             placeholder: "Pilih alasan",
+            onPick: pickReason,
           })}
           <div>
             <Label htmlFor="complaintLink">Link Bukti Customer Complain *</Label>
@@ -384,14 +385,20 @@ function CreateRequestForm() {
             {err("customerName")}
           </div>
           <div>
-            <Label htmlFor="phone">No. HP (diawali kode area) *</Label>
-            <Input
-              id="phone"
-              className="mt-1.5"
-              placeholder="021-5551234 / +62812xxxx"
-              value={form.phone}
-              onChange={(e) => set("phone", e.target.value)}
-            />
+            <Label htmlFor="phone">No. HP (diawali +62) *</Label>
+            <div className="mt-1.5 flex">
+              <span className="inline-flex items-center rounded-l-md border border-r-0 border-input bg-muted px-3 text-sm font-medium text-muted-foreground">
+                +62
+              </span>
+              <Input
+                id="phone"
+                inputMode="numeric"
+                className="rounded-l-none"
+                placeholder="81234567890"
+                value={phoneLocalPart(form.phone)}
+                onChange={(e) => set("phone", formatPhone62(e.target.value))}
+              />
+            </div>
             {err("phone")}
           </div>
           <div>
