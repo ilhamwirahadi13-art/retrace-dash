@@ -54,6 +54,7 @@ import reshipLogo from "@/assets/opt/reship-logo-square.webp";
 import dispatchedLogo from "@/assets/opt/dispatched-logo-square.webp";
 import jneLogo from "@/assets/opt/jne-logo-square.webp";
 import monitoringLogo from "@/assets/opt/monitoring-logo-square.webp";
+import dashboardPenguin from "@/assets/dashboard-penguin.png.asset.json";
 
 type ServiceCard = {
   key: CardKey;
@@ -70,6 +71,7 @@ const CARDS: ServiceCard[] = [
     title: "Dashboard Monitoring",
     description: "Pantau KPI, SLA & performa tim.",
     icon: LayoutDashboard,
+    image: dashboardPenguin.url,
     to: "/dashboard",
     accent: "brand",
     key: "dashboard",
