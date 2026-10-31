@@ -1,37 +1,39 @@
-import { describe, expect, it } from "vitest";
+import { describe, test } from "node:test";
+import { strict as assert } from "node:assert";
 import { budgetForReason, formatPhone62, LOCKED_COURIER } from "./types";
 import { parseRequestsCsv } from "./csv";
 
 describe("budget otomatis dari alasan", () => {
-  it.each(["Produk Kurang", "Produk Rusak", "Produk Salah", "Produk Hilang"])(
-    "%s → Operasional ID03407507",
-    (reason) => {
-      expect(budgetForReason(reason)).toEqual({ budgetType: "Operasional", budgetCode: "ID03407507" });
-    },
-  );
-  it.each(["Quality", "Kompensasi"])("%s → Customer Care ID03500106", (reason) => {
-    expect(budgetForReason(reason)).toEqual({ budgetType: "Customer Care", budgetCode: "ID03500106" });
-  });
+  for (const reason of ["Produk Kurang", "Produk Rusak", "Produk Salah", "Produk Hilang"]) {
+    test(`${reason} → Operasional ID03407507`, () => {
+      assert.deepEqual(budgetForReason(reason), { budgetType: "Operasional", budgetCode: "ID03407507" });
+    });
+  }
+  for (const reason of ["Quality", "Kompensasi"]) {
+    test(`${reason} → Customer Care ID03500106`, () => {
+      assert.deepEqual(budgetForReason(reason), { budgetType: "Customer Care", budgetCode: "ID03500106" });
+    });
+  }
 });
 
 describe("nomor HP diawali +62", () => {
-  it("0812… menjadi +62812…", () => expect(formatPhone62("081234567890")).toBe("+6281234567890"));
-  it("62812… menjadi +62812…", () => expect(formatPhone62("6281234567890")).toBe("+6281234567890"));
-  it("+62 812-3456 tetap +62", () => expect(formatPhone62("+62 812-3456-7890")).toBe("+6281234567890"));
+  test("0812… menjadi +62812…", () => assert.equal(formatPhone62("081234567890"), "+6281234567890"));
+  test("62812… menjadi +62812…", () => assert.equal(formatPhone62("6281234567890"), "+6281234567890"));
+  test("+62 812-3456 tetap +62", () => assert.equal(formatPhone62("+62 812-3456-7890"), "+6281234567890"));
 });
 
 describe("kurir dikunci JNE", () => {
-  it("kurir = JNE", () => expect(LOCKED_COURIER).toBe("JNE"));
-  it("import massal memaksa JNE, +62, dan budget dari alasan", () => {
+  test("kurir = JNE", () => assert.equal(LOCKED_COURIER, "JNE"));
+  test("import massal memaksa JNE, +62, dan budget dari alasan", () => {
     const csv = [
       "Alasan Pengiriman Ulang;PO Number;Nama Pembeli;No. HP;Alamat Pengiriman;SKU;Kurir",
       "Quality;PO-1;Budi;08123456789;Jl. Mawar 1;SKU-1;SPX",
     ].join("\n");
     const { rows, errors } = parseRequestsCsv(csv);
-    expect(errors).toEqual([]);
+    assert.deepEqual(errors, []);
     const row = rows[0]!;
-    expect(row.courier).toBe("JNE");
-    expect(row.phone).toBe("+628123456789");
-    expect(row.budgetCode).toBe("ID03500106");
+    assert.equal(row.courier, "JNE");
+    assert.equal(row.phone, "+628123456789");
+    assert.equal(row.budgetCode, "ID03500106");
   });
 });
