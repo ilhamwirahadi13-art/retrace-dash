@@ -1,4 +1,4 @@
-import { autoAwb, formatPhone62, type ReshipRequest } from "./types";
+import { autoAwb, budgetForReason, formatPhone62, LOCKED_COURIER, type ReshipRequest } from "./types";
 import { formatDateTime } from "./format";
 
 const HEADERS = [
@@ -322,6 +322,10 @@ export function parseRequestsCsv(text: string): { rows: ParsedRequestRow[]; erro
       product: obj["sku"] ?? "",
       awb: autoAwb(obj["reshipReason"] ?? "", po),
       qty: Number.isFinite(qty) && qty > 0 ? qty : 1,
+      // Aturan form: HP +62, kurir JNE, budget dari alasan.
+      phone: formatPhone62(obj["phone"] ?? ""),
+      courier: LOCKED_COURIER,
+      ...(budgetForReason(obj["reshipReason"] ?? "") ?? {}),
     });
   }
   return { rows, errors };
