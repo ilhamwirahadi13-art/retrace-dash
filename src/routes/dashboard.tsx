@@ -5,7 +5,7 @@ import {
   Hourglass, PauseCircle, RotateCcw, Target,
 } from "lucide-react";
 import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart,
+  Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { useStore } from "@/lib/store";
@@ -18,6 +18,9 @@ import {
   fromHeron, fromReship, fromTaskForce, inRange, localDateKey, matchesFilters, pctChange, previousRange,
   recentActivity, resolutionByDepartment, trend, type CsRow, type DashFilters, type DashTicket, type Granularity, type Kpis,
 } from "@/lib/dashboard-metrics";
+import shopeeLogo from "@/assets/marketplace/shopee.svg";
+import tiktokLogo from "@/assets/marketplace/tiktok.svg";
+import lazadaLogo from "@/assets/marketplace/lazada.svg";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -49,6 +52,11 @@ const C = {
 };
 const STATUS_COLOR: Record<string, string> = { Waiting: C.wait, "In Progress": C.process, Pending: C.issue, Resolved: C.done };
 const PRIORITY_COLOR: Record<string, string> = { Urgent: C.issue, Medium: C.wait, Low: C.teal };
+const MARKETPLACE: Record<string, { color: string; logo: string; wide?: boolean }> = {
+  Shopee: { color: "var(--color-shopee)", logo: shopeeLogo },
+  TikTok: { color: "var(--color-tiktok)", logo: tiktokLogo },
+  Lazada: { color: "var(--color-lazada)", logo: lazadaLogo, wide: true },
+};
 const SERIES = [C.navy, C.brand, C.teal, C.violet, C.wait, C.issue];
 
 function defaultFilters(): DashFilters {
@@ -112,20 +120,17 @@ function DashboardPage() {
   const statusData = useMemo(() => DASH_STATUSES.map((s) => ({ name: s, value: rows.filter((t) => t.status === s).length })), [rows]);
   const categoryData = useMemo(() => countBy(rows, (t) => t.category).slice(0, 5), [rows]);
   const deptData = useMemo(() => DEPARTMENTS.map((d) => ({ name: d, value: rows.filter((t) => t.department === d).length })), [rows]);
-  const zoneData = useMemo(() => countBy(rows, (t) => t.zone).slice(0, 8), [rows]);
   const csRows = useMemo(() => csPerformance(rows), [rows]);
   const adminRows = useMemo(() => adminPerformance(rows), [rows]);
   const brandData = useMemo(() => countBy(rows, (t) => t.brand).filter((x) => x.name !== "Tanpa Brand").slice(0, 10), [rows]);
   const marketplaceData = useMemo(() => countBy(rows, (t) => t.marketplace).filter((x) => x.name !== "Tanpa Marketplace"), [rows]);
   const resData = useMemo(() => resolutionByDepartment(rows), [rows]);
-  const resTrend = useMemo(() => {
-    const byBucket = new Map<string, DashTicket[]>();
-    for (const t of rows.filter((x) => x.resolvedAt)) {
-      const k = granularity === "month" ? localDateKey(t.resolvedAt!).slice(0, 7) : localDateKey(t.resolvedAt!);
-      byBucket.set(k, [...(byBucket.get(k) ?? []), t]);
-    }
-    return [...byBucket.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([bucket, list]) => ({ bucket, jam: avgResolutionHours(list) ?? 0 }));
-  }, [rows, granularity]);
+  const resStats = useMemo(() => {
+    const hrs = rows.filter((t) => t.resolvedAt).map((t) => (Date.parse(t.resolvedAt!) - Date.parse(t.createdAt)) / 3_600_000).sort((x, y) => x - y);
+    const mid = Math.floor(hrs.length / 2);
+    const median = hrs.length ? (hrs.length % 2 ? hrs[mid]! : (hrs[mid - 1]! + hrs[mid]!) / 2) : null;
+    return { count: hrs.length, min: hrs[0] ?? null, max: hrs[hrs.length - 1] ?? null, median };
+  }, [rows]);
   const priorityData = useMemo(() => DASH_PRIORITIES.map((p) => ({ name: p, value: rows.filter((t) => t.priority === p).length })), [rows]);
   const activity = useMemo(() => recentActivity(rows, 15), [rows]);
 
@@ -287,52 +292,26 @@ function DashboardPage() {
           </ChartBox>
         </Panel>
 
-        <Panel title="Department & Zone Analysis" className="lg:col-span-2">
-          <div className="grid gap-3 md:grid-cols-2">
-            <ChartBox empty={!kpi.total} height={220}>
-              <BarChart data={deptData} margin={{ left: -20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-                <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} tickFormatter={shortDept} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Bar isAnimationActive={false} dataKey="value" name="Kendala" radius={[4, 4, 0, 0]}>
-                  {deptData.map((d, i) => <Cell key={d.name} fill={SERIES[i % SERIES.length]} />)}
-                </Bar>
-              </BarChart>
-            </ChartBox>
-            <ChartBox empty={!zoneData.length} height={220}>
-              <BarChart data={zoneData} margin={{ left: -20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-                <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={50} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Bar isAnimationActive={false} dataKey="value" name="Kendala per Zone" fill={C.brand} radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ChartBox>
-          </div>
-          <p className="mt-2 text-[11px] text-muted-foreground">Zone = Marketplace (Follow Up & Heron) atau Provinsi (Pengiriman Ulang).</p>
-        </Panel>
-
-        <Panel title="Resolution Time (rata-rata)" className="lg:col-span-2" action={<span className="text-xs text-muted-foreground">Rata-rata keseluruhan: <b className="text-navy">{fmtH(avgResolutionHours(rows))}</b></span>}>
-          <div className="grid gap-3 md:grid-cols-2">
-            <ChartBox empty={!resTrend.length} height={220}>
-              <AreaChart data={resTrend} margin={{ left: -20, right: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-                <XAxis dataKey="bucket" tick={{ fontSize: 10 }} />
-                <YAxis tick={{ fontSize: 11 }} unit="j" />
-                <Tooltip formatter={(v: number) => fmtH(v)} />
-                <Area isAnimationActive={false} type="monotone" dataKey="jam" name="Rata-rata" stroke={C.navy} fill={C.brand} fillOpacity={0.15} />
-              </AreaChart>
-            </ChartBox>
-            <ChartBox empty={!resData.some((d) => d.jumlah)} height={220}>
-              <BarChart data={resData} margin={{ left: -20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-                <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} tickFormatter={shortDept} />
-                <YAxis tick={{ fontSize: 11 }} unit="j" />
-                <Tooltip formatter={(v: number) => fmtH(v)} />
-                <Bar isAnimationActive={false} dataKey="jam" name="Rata-rata per departemen" fill={C.teal} radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ChartBox>
+        <Panel title="Rata-rata Penyelesaian 1 Tiket">
+          <div className="space-y-4">
+            <div className="rounded-lg bg-brand-soft p-4 text-center">
+              <p className="text-xs font-medium text-muted-foreground">Dari request dibuat sampai Done</p>
+              <p className="mt-1 text-3xl font-bold text-navy">{fmtH(avgResolutionHours(rows))}</p>
+              <p className="text-[11px] text-muted-foreground">per tiket · {resStats.count} tiket selesai</p>
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <MiniStat label="Tercepat" value={fmtH(resStats.min)} />
+              <MiniStat label="Median" value={fmtH(resStats.median)} />
+              <MiniStat label="Terlama" value={fmtH(resStats.max)} />
+            </div>
+            <ul className="space-y-1.5 text-sm">
+              {resData.map((d) => (
+                <li key={d.name} className="flex items-center justify-between border-b border-border/60 pb-1.5 last:border-0">
+                  <span className="text-muted-foreground">{d.name}</span>
+                  <span className="font-semibold text-navy">{d.jumlah ? fmtH(d.jam) : "-"} <span className="text-[11px] font-normal text-muted-foreground">({d.jumlah})</span></span>
+                </li>
+              ))}
+            </ul>
           </div>
         </Panel>
 
@@ -368,15 +347,40 @@ function DashboardPage() {
                 <Bar isAnimationActive={false} dataKey="value" name="Case per Brand" fill={C.navy} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ChartBox>
-            <ChartBox empty={!marketplaceData.length} height={240}>
-              <PieChart>
-                <Pie isAnimationActive={false} data={marketplaceData} dataKey="value" nameKey="name" outerRadius={85} label={{ fontSize: 11 }}>
-                  {marketplaceData.map((d, i) => <Cell key={d.name} fill={SERIES[i % SERIES.length]} />)}
-                </Pie>
-                <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-              </PieChart>
-            </ChartBox>
+            <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+              <ChartBox empty={!marketplaceData.length} height={220}>
+                <PieChart>
+                  <Pie isAnimationActive={false} data={marketplaceData} dataKey="value" nameKey="name" innerRadius={45} outerRadius={85} paddingAngle={2}>
+                    {marketplaceData.map((d, i) => <Cell key={d.name} fill={MARKETPLACE[d.name]?.color ?? SERIES[i % SERIES.length]} />)}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ChartBox>
+              <ul className="space-y-3">
+                {marketplaceData.map((d, i) => {
+                  const meta = MARKETPLACE[d.name];
+                  const total = marketplaceData.reduce((a, x) => a + x.value, 0);
+                  const pct = total ? Math.round((d.value / total) * 100) : 0;
+                  const color = meta?.color ?? SERIES[i % SERIES.length];
+                  return (
+                    <li key={d.name}>
+                      <button type="button" className="block w-full text-left" onClick={() => set("marketplace")(filters.marketplace === d.name ? ALL : d.name)}>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="flex items-center gap-2 text-sm font-medium">
+                            {meta ? <img src={meta.logo} alt={`Logo ${d.name}`} className={`${meta.wide ? "h-5 w-auto" : "size-5"} object-contain`} /> : null}
+                            {meta?.wide ? null : d.name}
+                          </span>
+                          <span className="text-xs text-muted-foreground">{d.value} · {pct}%</span>
+                        </div>
+                        <div className="mt-1 h-2.5 rounded-full bg-muted">
+                          <div className="h-2.5 rounded-full" style={{ width: `${pct}%`, background: color }} />
+                        </div>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </div>
           <p className="mt-2 text-[11px] text-muted-foreground">Brand & Marketplace berasal dari Follow Up Case Customer dan Heron & CCTV (Pengiriman Ulang tidak memiliki kolom ini).</p>
         </Panel>
@@ -445,6 +449,15 @@ function PerformanceTable({ rows, nameLabel, handledLabel = "Handled" }: { rows:
   );
 }
 
+function MiniStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-lg border border-border p-2">
+      <p className="text-[11px] text-muted-foreground">{label}</p>
+      <p className="text-sm font-semibold text-navy">{value}</p>
+    </div>
+  );
+}
+
 function FilterSelect({ label, value, onChange, items }: { label: string; value: string; onChange: (v: string) => void; items: string[] }) {
   return (
     <label className="text-xs text-muted-foreground">{label}
@@ -506,6 +519,3 @@ function ChartBox({ empty, height = 260, children }: { empty: boolean; height?: 
   return <div style={{ height }}><ResponsiveContainer width="100%" height="100%">{children}</ResponsiveContainer></div>;
 }
 
-function shortDept(v: string) {
-  return v === "Follow Up Case Customer" ? "FU Customer" : v;
-}
