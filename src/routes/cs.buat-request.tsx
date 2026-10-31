@@ -20,7 +20,9 @@ import { useStore } from "@/lib/store";
 import {
   autoAwb,
   BUDGET_TYPES,
-  COURIERS,
+  budgetForReason,
+  formatPhone62,
+  LOCKED_COURIER,
   ORDER_TYPES,
   RESHIP_REASONS,
   WAREHOUSES,
@@ -61,9 +63,7 @@ const base = z.object({
   phone: z
     .string()
     .trim()
-    .min(9, "Awali dengan kode area, contoh 021-5551234")
-    .max(20)
-    .regex(/^[0-9+\-\s()]+$/, "Nomor HP hanya boleh angka"),
+    .regex(/^\+62[1-9][0-9]{7,12}$/, "Nomor HP harus diawali +62, contoh +6281234567890"),
   email: z.string().trim().email("Format email tidak valid").max(120),
   address: z.string().trim().min(10, "Alamat pengiriman terlalu pendek").max(300),
   province: z.string().min(1, "Provinsi wajib dipilih"),
@@ -83,16 +83,24 @@ const schema = base.superRefine((v, ctx) => {
       ctx.addIssue({
         code: "custom",
         path: ["budgetType"],
-        message: "Tipe budget wajib untuk Manual Order",
+        message: "Pilih alasan agar tipe budget terisi otomatis",
       });
     if (!v.budgetCode?.trim())
       ctx.addIssue({
         code: "custom",
         path: ["budgetCode"],
-        message: "Kode budget wajib untuk Manual Order",
+        message: "Pilih alasan agar kode budget terisi otomatis",
       });
   }
 });
+
+/** Input HP: hanya angka, 0 di depan dibuang, selalu disimpan dengan +62. */
+function typedPhone(raw: string): string {
+  let d = raw.replace(/\D/g, "");
+  if (raw.trim().startsWith("+62")) d = d.slice(2);
+  d = d.replace(/^0+/, "");
+  return d ? `+62${d}` : "";
+}
 
 const initial = {
   agentName: "",
@@ -109,14 +117,14 @@ const initial = {
   province: "",
   city: "",
   district: "",
-  courier: "",
+  courier: LOCKED_COURIER,
   awb: "",
   sku: "",
   erpCode: "",
   qty: "1",
   product: "",
   orderNo: "",
-  budgetType: "Customer Care",
+  budgetType: "",
   budgetCode: "",
 };
 
@@ -172,11 +180,17 @@ function CreateRequestForm() {
   };
 
   const isManual = form.orderType === "Manual Order";
-  const isSpx = form.courier === "SPX";
+  const autoBudget = budgetForReason(form.reshipReason);
+
+  // Alasan menentukan Tipe & Kode Budget secara otomatis.
+  const pickReason = (v: string) => {
+    const b = budgetForReason(v);
+    setForm((prev) => ({ ...prev, reshipReason: v, ...(b ?? {}) }));
+  };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = schema.safeParse(form);
+    const parsed = schema.safeParse({ ...form, courier: LOCKED_COURIER, phone: formatPhone62(form.phone) });
     if (!parsed.success) {
       const next: Record<string, string> = {};
       for (const issue of parsed.error.issues) next[String(issue.path[0])] = issue.message;
@@ -298,6 +312,7 @@ function CreateRequestForm() {
             field: "reshipReason",
             options: RESHIP_REASONS,
             placeholder: "Pilih alasan",
+            onPick: pickReason,
           })}
           <div>
             <Label htmlFor="complaintLink">Link Bukti Customer Complain *</Label>
@@ -377,14 +392,20 @@ function CreateRequestForm() {
             {err("customerName")}
           </div>
           <div>
-            <Label htmlFor="phone">No. HP (diawali kode area) *</Label>
-            <Input
-              id="phone"
-              className="mt-1.5"
-              placeholder="021-5551234 / +62812xxxx"
-              value={form.phone}
-              onChange={(e) => set("phone", e.target.value)}
-            />
+            <Label htmlFor="phone">No. HP (diawali +62) *</Label>
+            <div className="mt-1.5 flex">
+              <span className="inline-flex items-center rounded-l-md border border-r-0 border-input bg-muted px-3 text-sm font-medium text-muted-foreground">
+                +62
+              </span>
+              <Input
+                id="phone"
+                inputMode="numeric"
+                className="rounded-l-none"
+                placeholder="81234567890"
+                value={form.phone.startsWith("+62") ? form.phone.slice(3) : form.phone}
+                onChange={(e) => set("phone", typedPhone(e.target.value))}
+              />
+            </div>
             {err("phone")}
           </div>
           <div>
@@ -447,7 +468,11 @@ function CreateRequestForm() {
         <div className="border-t border-border pt-5">
           <h2 className="mb-4 text-base font-semibold">Pengiriman &amp; Barang</h2>
           <div className="grid gap-4 md:grid-cols-3">
-            {renderPick({ label: "Kurir *", field: "courier", options: COURIERS, placeholder: "Pilih kurir" })}
+            <div>
+              <Label htmlFor="courier">Kurir *</Label>
+              <Input id="courier" className="mt-1.5 font-medium" value={LOCKED_COURIER} readOnly disabled />
+              <p className="mt-1 text-xs text-muted-foreground">Kurir dikunci ke JNE</p>
+            </div>
             <div>
               <Label htmlFor="awb">No. AWB (otomatis)</Label>
               <Input
@@ -513,25 +538,24 @@ function CreateRequestForm() {
         <div className="border-t border-border pt-5">
           <h2 className="mb-1 text-base font-semibold">Budget</h2>
           <p className="mb-4 text-xs text-muted-foreground">
-            Diisi apabila tipe pesanan adalah Manual Order.
+            Terisi otomatis dari Alasan: Produk Kurang/Salah/Rusak/Hilang → Operasional, Quality/Kompensasi → Customer Care.
           </p>
           <div className="grid gap-4 md:grid-cols-3">
             {renderPick({
               label: `Tipe Budget ${isManual ? "*" : ""}`,
               field: "budgetType",
               options: BUDGET_TYPES,
-              placeholder: isManual ? "Pilih tipe budget" : "Khusus Manual Order",
-              disabled: !isManual,
+              placeholder: autoBudget ? "Pilih tipe budget" : "Pilih alasan dulu",
+              disabled: true,
             })}
             <div>
               <Label htmlFor="budgetCode">Kode Budget {isManual ? "*" : ""}</Label>
               <Input
                 id="budgetCode"
-                className="mt-1.5"
-                placeholder={isManual ? "BDG-001" : "Khusus Manual Order"}
+                className="mt-1.5 font-medium"
+                placeholder="Pilih alasan dulu"
                 value={form.budgetCode}
-                disabled={!isManual}
-                onChange={(e) => set("budgetCode", e.target.value)}
+                readOnly
               />
               {err("budgetCode")}
             </div>

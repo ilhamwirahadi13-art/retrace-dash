@@ -1,4 +1,4 @@
-import { autoAwb, type ReshipRequest } from "./types";
+import { autoAwb, budgetForReason, formatPhone62, LOCKED_COURIER, type ReshipRequest } from "./types";
 import { formatDateTime } from "./format";
 
 const HEADERS = [
@@ -52,7 +52,7 @@ export function requestsToCsv(rows: ReshipRequest[]): string {
         r.agentName ?? "",
         r.poNumber ?? "",
         r.customerName,
-        r.phone,
+        formatPhone62(r.phone),
         r.email ?? "",
         r.address,
         r.province ?? "",
@@ -116,7 +116,7 @@ export function requestsToRekapCsv(rows: ReshipRequest[]): string {
         r.warehouse ?? "",
         r.poNumber ?? "",
         r.customerName,
-        r.phone,
+        formatPhone62(r.phone),
         r.email ?? "",
         r.address,
         r.province ?? "",
@@ -165,13 +165,13 @@ const TEMPLATE_HEADERS = [
 /** Template kosong untuk pengisian request secara massal. */
 export function requestTemplateCsv(): string {
   const example = [
-    "Kurang",
+    "Produk Kurang",
     "https://drive.google.com/file/contoh",
     "Manual Order",
     "DC Ecommerce Tegal",
     "PO-2026-0001",
     "Budi Santoso",
-    "021-5551234",
+    "+6281234567890",
     "budi@email.com",
     "Jl. Melati No. 10, RT 03/RW 05",
     "Jawa Tengah",
@@ -181,8 +181,8 @@ export function requestTemplateCsv(): string {
     "SKU-001",
     "ERP-001",
     "1",
-    "Customer Care",
-    "BDG-001",
+    "Operasional",
+    "ID03407507",
   ];
   return (
     "\uFEFF" + [TEMPLATE_HEADERS.map(escape).join(";"), example.map(escape).join(";")].join("\r\n")
@@ -322,6 +322,10 @@ export function parseRequestsCsv(text: string): { rows: ParsedRequestRow[]; erro
       product: obj["sku"] ?? "",
       awb: autoAwb(obj["reshipReason"] ?? "", po),
       qty: Number.isFinite(qty) && qty > 0 ? qty : 1,
+      // Aturan form: HP +62, kurir JNE, budget dari alasan.
+      phone: formatPhone62(obj["phone"] ?? ""),
+      courier: LOCKED_COURIER,
+      ...(budgetForReason(obj["reshipReason"] ?? "") ?? {}),
     });
   }
   return { rows, errors };
