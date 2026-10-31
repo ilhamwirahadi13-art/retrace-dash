@@ -1,6 +1,6 @@
 import { CustomerFollowUpCheckbox } from "@/components/CustomerFollowUpCheckbox";
 import { useCustomerFollowUp } from "@/lib/use-customer-follow-up";
-import { sortCustomerFollowUp } from "@/lib/customer-follow-up";
+import { summarizeFollowUpGroup } from "@/lib/customer-follow-up";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { ArrowLeft, CalendarDays, ChevronRight, Download, Search } from "lucide-react";
@@ -98,10 +98,7 @@ function DateGroups<T>({
     else groups.push({ key: dateKey, dateKey, label, rows: [it], pending: 0 });
   }
   if (!groups.length) return null;
-  for (const g of groups) {
-    g.rows = sortCustomerFollowUp(g.rows, isConfirmed);
-    g.pending = g.rows.filter((r) => !isConfirmed(r)).length;
-  }
+  for (const g of groups) Object.assign(g, summarizeFollowUpGroup(g.rows, isConfirmed));
 
   return (
     <div className="space-y-2">
