@@ -183,3 +183,10 @@
   --color-status-issue: oklch(0.55 0.23 15);
   --color-status-issue-soft: oklch(0.94 0.05 15);
 }
+
+/* Ekspor PDF Dashboard Monitoring: cetak hanya isi dashboard */
+@media print {
+  body:has(.dashboard-print) aside,
+  body:has(.dashboard-print) header,
+  body:has(.dashboard-print) nav { display: none !important; }
+}
