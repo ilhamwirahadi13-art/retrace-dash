@@ -1,5 +1,8 @@
+import type { CustomerFollowUp } from "./customer-follow-up";
 import { autoAwb, budgetForReason, formatPhone62, LOCKED_COURIER, type ReshipRequest } from "./types";
 import { formatDateTime } from "./format";
+
+export const FU_HEADERS = ["Follow Up Customer", "FU Oleh", "Waktu FU"];
 
 const HEADERS = [
   "No. Tiket",
@@ -31,7 +34,14 @@ const HEADERS = [
   "Kendala",
   "Urgent",
   "Dikerjakan Oleh",
+  ...FU_HEADERS,
 ];
+
+/** Kolom konfirmasi Follow Up Customer pada setiap unduhan rekap. */
+export function followUpCells(r?: CustomerFollowUp | null): string[] {
+  if (!r?.customerFollowedUpAt) return ["Belum", "", ""];
+  return ["Sudah", r.customerFollowedUpBy ?? "", formatDateTime(r.customerFollowedUpAt)];
+}
 
 function escape(value: string | number): string {
   const s = String(value ?? "");
@@ -72,6 +82,7 @@ export function requestsToCsv(rows: ReshipRequest[]): string {
         r.issueReason ?? "",
         r.priority === "Urgent" ? "URGENT" : (r.priority ?? "Medium"),
         r.acceptedByDisplay || r.acceptedBy || r.dispatchedBy || "",
+        ...followUpCells(r),
       ]
         .map(escape)
         .join(";"),
@@ -131,6 +142,7 @@ export function requestsToRekapCsv(rows: ReshipRequest[]): string {
         r.budgetCode ?? "",
         "",
         r.priority === "Urgent" ? "URGENT" : (r.priority ?? "Medium"),
+        ...followUpCells(r),
       ]
         .map(escape)
         .join(";"),
@@ -344,7 +356,7 @@ type TaskForceRecapRow = {
   statusLabel: string;
   orderStatus?: string | undefined;
   adminName?: string | undefined;
-};
+} & CustomerFollowUp;
 
 /** Rekap Task Force Follow Up Case. */
 export function taskforceToCsv(rows: TaskForceRecapRow[]): string {
@@ -362,6 +374,7 @@ export function taskforceToCsv(rows: TaskForceRecapRow[]): string {
     "Status Orderan",
     "Admin",
     "Urgent",
+    ...FU_HEADERS,
   ];
   const lines = [headers.map(escape).join(";")];
   for (const r of rows) {
@@ -380,6 +393,7 @@ export function taskforceToCsv(rows: TaskForceRecapRow[]): string {
         r.orderStatus ?? "",
         r.adminName ?? "",
         r.priority === "Urgent" ? "URGENT" : (r.priority ?? "Medium"),
+        ...followUpCells(r),
       ]
         .map(escape)
         .join(";"),
@@ -400,7 +414,7 @@ type HeronRecapRow = {
   heronLink?: string | undefined;
   cctvName?: string | undefined;
   adminName?: string | undefined;
-};
+} & CustomerFollowUp;
 
 /** Rekap Follow Up Case Heron & CCTV. */
 export function heronToCsv(rows: HeronRecapRow[]): string {
@@ -417,6 +431,7 @@ export function heronToCsv(rows: HeronRecapRow[]): string {
     "Video CCTV",
     "Admin",
     "Urgent",
+    ...FU_HEADERS,
   ];
   const lines = [headers.map(escape).join(";")];
   for (const r of rows) {
@@ -434,6 +449,7 @@ export function heronToCsv(rows: HeronRecapRow[]): string {
         r.cctvName ?? "",
         r.adminName ?? "",
         r.priority === "Urgent" ? "URGENT" : (r.priority ?? "Medium"),
+        ...followUpCells(r),
       ]
         .map(escape)
         .join(";"),
