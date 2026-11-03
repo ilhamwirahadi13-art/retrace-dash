@@ -14,7 +14,7 @@ import { useStore } from "@/lib/store";
 import { tfStatusLabel, useTaskForce } from "@/lib/taskforce";
 import { heronStatusLabel, heronStatusOf, useHeron } from "@/lib/heron";
 import { useDispatchFlow } from "@/lib/dispatch";
-import { downloadCsv, heronToCsv, requestsToCsv, taskforceToCsv } from "@/lib/csv";
+import { FU_HEADERS, followUpCells, downloadCsv, heronToCsv, requestsToCsv, taskforceToCsv } from "@/lib/csv";
 
 type ModuleKey = "pengiriman-ulang" | "task-force" | "heron" | "dispatched" | "jne";
 
@@ -236,18 +236,20 @@ function RiwayatPage() {
     rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
 
   const jneCsvRows = (rows: typeof myJne) => [
-    ["No Tiket", "No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir", "Diupdate Oleh", "Waktu Update"],
+    ["No Tiket", "No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir", "Diupdate Oleh", "Waktu Update", ...FU_HEADERS],
     ...rows.map((e) => [
       e.ticket, e.trackingNo, e.jne?.receiverName ?? "", e.jne?.newAwb ?? "",
       e.jne?.ongkir ?? "", e.jne?.by ?? "", e.jne ? formatDateTime(e.jne.at) : "",
+      ...followUpCells(followUp.record("jne", e.ticket)),
     ]),
   ];
 
   const dispatchCsvRows = (rows: typeof myDispatch) => [
-    ["No Tiket", "No Resi Pengiriman Ulang", "PIC Dispatched", "Waktu Dispatch", "Status JNE"],
+    ["No Tiket", "No Resi Pengiriman Ulang", "PIC Dispatched", "Waktu Dispatch", "Status JNE", ...FU_HEADERS],
     ...rows.map((e) => [
       e.ticket, e.trackingNo, e.pic, formatDateTime(e.submittedAt),
       e.jne ? "Sudah Update JNE" : "Menunggu Update JNE",
+      ...followUpCells(followUp.record("dispatched", e.ticket)),
     ]),
   ];
 
