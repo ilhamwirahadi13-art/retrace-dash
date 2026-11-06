@@ -73,3 +73,8 @@
 # Dashboard Monitoring
 
 - [x] Halaman /dashboard: KPI, tren, status, kategori, departemen & zone, performa CS, resolution time, priority, aktivitas, filter, perbandingan periode, ekspor Excel/PDF, akses per role
+
+# Google Drive
+
+- [x] Simpan rekap riwayat terfilter/per tanggal beserta file CCTV ke Drive bersama tim, dengan akses akun terverifikasi
+- [ ] Uji rekap dan video masuk Drive tanpa mengubah case asli — perlu konfirmasi kata sandi akun oleh pengguna; tombol semua modul dan penolakan kata sandi salah sudah diuji

@@ -1,4 +1,5 @@
 import { CustomerFollowUpCheckbox } from "@/components/CustomerFollowUpCheckbox";
+import { DriveHistoryDialog } from "@/components/DriveHistoryDialog";
 import { useCustomerFollowUp } from "@/lib/use-customer-follow-up";
 import { summarizeFollowUpGroup } from "@/lib/customer-follow-up";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -78,8 +79,10 @@ function DateGroups<T>({
   renderTable,
   onDownload,
   isConfirmed,
+  renderDrive,
 }: {
   isConfirmed: (item: T) => boolean;
+  renderDrive?: (rows: T[], key: string) => ReactNode;
   items: T[];
   getDate: (item: T) => string;
   countLabel: string;
@@ -107,7 +110,7 @@ function DateGroups<T>({
         const isOpen = !closed[g.key];
         return (
           <div key={g.key} className="overflow-hidden rounded-lg border border-border bg-background">
-            <div className="flex items-center">
+            <div className="flex flex-wrap items-center gap-y-1">
               <Button
                 type="button"
                 variant="ghost"
@@ -129,6 +132,7 @@ function DateGroups<T>({
                   <span className="font-semibold text-brand">{g.rows.length}</span> {countLabel}
                 </span>
               </Button>
+              {renderDrive && <div className="shrink-0">{renderDrive(g.rows, g.dateKey)}</div>}
               {onDownload && (
                 <Button
                   type="button"
@@ -236,6 +240,14 @@ function RiwayatPage() {
 
   const activeCount = tab === "dispatched" ? myDispatch.length : tab === "jne" ? myJne.length :
     tab === "pengiriman-ulang" ? mine.length : tab === "task-force" ? myTf.length : myHeron.length;
+
+  const driveIds = (rows: unknown[]) => rows.map(row => {
+    const record = row as { id?: string; ticket?: string };
+    return record.id ?? record.ticket ?? "";
+  }).filter(Boolean);
+  const driveGroup = (rows: unknown[], stamp: string) => <DriveHistoryDialog module={tab} ids={driveIds(rows)} stamp={stamp} />;
+  const activeRows = tab === "dispatched" ? myDispatch : tab === "jne" ? myJne : tab === "pengiriman-ulang" ? mine : tab === "task-force" ? myTf : myHeron;
+  const driveStamp = dateFrom && dateTo ? `${dateFrom}_${dateTo}` : dateFrom || dateTo || new Date().toISOString().slice(0, 10);
 
   const toCsvLines = (rows: (string | number)[][]) =>
     rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
@@ -389,6 +401,7 @@ function RiwayatPage() {
           <Download className="size-4" />
           Unduh Rekap
         </Button>
+        {driveGroup(activeRows, driveStamp)}
       </div>
       <p className="-mt-3 text-xs text-muted-foreground">
         {activeCount} {tab === "dispatched" || tab === "jne" ? "hasil pengerjaan" : "case"} pada rentang ini
@@ -417,6 +430,7 @@ function RiwayatPage() {
                  getDate={(e) => e.jne?.at ?? ""}
                 countLabel="paket"
                 onDownload={downloadGroup}
+                renderDrive={driveGroup}
                 renderTable={(rows) => (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
@@ -457,6 +471,7 @@ function RiwayatPage() {
                  getDate={(e) => e.submittedAt}
                  countLabel="hasil scan"
                  onDownload={downloadGroup}
+                 renderDrive={driveGroup}
                 renderTable={(rows) => (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
@@ -495,6 +510,7 @@ function RiwayatPage() {
                  getDate={(r) => r.createdAt}
                 countLabel="request"
                 onDownload={downloadGroup}
+                renderDrive={driveGroup}
                 renderTable={(rows) => (
                   <RequestTable rows={rows} actionLabel="Detail" showWorker showFollowUp={showFU} />
                 )}
@@ -522,6 +538,7 @@ function RiwayatPage() {
               getDate={(c) => c.createdAt}
               countLabel="case"
               onDownload={downloadGroup}
+              renderDrive={driveGroup}
               renderTable={(rows) => (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
@@ -588,6 +605,7 @@ function RiwayatPage() {
               getDate={(c) => c.createdAt}
               countLabel="case"
               onDownload={downloadGroup}
+              renderDrive={driveGroup}
               renderTable={(rows) => (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
