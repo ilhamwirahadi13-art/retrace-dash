@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import { strict as assert } from "node:assert";
-import { canViewCaseDetail, canViewCase, canWorkCase } from "./access";
+import { canViewCaseDetail, canViewCase, canWorkCase, canViewHistory } from "./access";
 import { POSITIONS } from "./types";
 
 describe("case details are separate from work access", () => {
@@ -38,5 +38,23 @@ describe("unduh Magpie", () => {
     const { canDownloadMagpie } = await import("./access");
     assert.equal(canDownloadMagpie("Admin Fulfillment"), true);
     for (const p of ["Customer Service", "Koordinator", "Dispatched", "JNE", undefined]) assert.equal(canDownloadMagpie(p), false);
+  });
+});
+
+describe("history monitoring", () => {
+  for (const module of ["pengiriman-ulang", "task-force", "heron", "dispatched", "jne"]) {
+    test(`Koordinator sees other accounts' ${module} history`, () => {
+      assert.equal(canViewHistory("Koordinator", false), true);
+    });
+  }
+  test("other roles retain account-scoped history", () => {
+    for (const position of POSITIONS.filter(p => p !== "Koordinator")) {
+      assert.equal(canViewHistory(position, false), false);
+      assert.equal(canViewHistory(position, true), true);
+    }
+  });
+  test("signed-out visitors have no history access", () => {
+    assert.equal(canViewHistory(undefined, true), false);
+    assert.equal(canViewHistory(null, false), false);
   });
 });

@@ -11,6 +11,7 @@ import { RequestTable } from "@/components/RequestTable";
 import { MetricCards } from "@/components/MetricCards";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { canViewHistory } from "@/lib/access";
 import { tfStatusLabel, useTaskForce } from "@/lib/taskforce";
 import { heronStatusLabel, heronStatusOf, useHeron } from "@/lib/heron";
 import { useDispatchFlow } from "@/lib/dispatch";
@@ -27,16 +28,16 @@ export const Route = createFileRoute("/riwayat")({
   },
   head: () => ({
     meta: [
-      { title: "Riwayat Akun Saya — Pengiriman Ulang Barang" },
+      { title: "Riwayat Case — Provio Care" },
       {
         name: "description",
         content:
-          "Riwayat request dan aktivitas per halaman yang hanya berkaitan dengan akun yang sedang aktif.",
+          "Riwayat case dan hasil pengerjaan Provio Care sesuai akses akun, termasuk monitoring seluruh akun untuk Koordinator.",
       },
-      { property: "og:title", content: "Riwayat Akun Saya — Pengiriman Ulang Barang" },
+      { property: "og:title", content: "Riwayat Case — Provio Care" },
       {
         property: "og:description",
-        content: "Lihat request dan aktivitas milik akun Anda sendiri per halaman.",
+        content: "Riwayat case per layanan dan monitoring seluruh akun bagi Koordinator.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -158,6 +159,8 @@ function RiwayatPage() {
   const { cases: heronCases } = useHeron();
   const { entries: dispatchEntries } = useDispatchFlow();
   const position = currentAccount?.position ?? "";
+  const monitoring = position === "Koordinator";
+  const visibleHistory = (ownsEntry: boolean) => canViewHistory(currentAccount?.position, ownsEntry);
   const showFU = position === "Customer Service";
   // Riwayat selalu per kartu/modul — tidak ada tampilan gabungan semua case.
   const tab: ModuleKey = modul ?? (position === "Dispatched" ? "dispatched" : position === "JNE" ? "jne" : "pengiriman-ulang");
@@ -178,12 +181,12 @@ function RiwayatPage() {
 
   // Dispatched dan JNE memakai hasil submit, bukan daftar request yang masuk.
   const myDispatch = dispatchEntries
-    .filter((e) => !!e.submittedAt && (e.accountId ? e.accountId === currentAccount?.id : e.pic === actorName))
+    .filter((e) => !!e.submittedAt && visibleHistory(e.accountId ? e.accountId === currentAccount?.id : e.pic === actorName))
     .filter((e) => inRange(e.submittedAt))
     .filter((e) => matchOrder(e.ticket, e.trackingNo, e.jne?.newAwb))
     .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
   const myJne = dispatchEntries
-    .filter((e) => !!e.jne?.at && (e.jne?.accountId ? e.jne.accountId === currentAccount?.id : e.jne?.by === actorName))
+    .filter((e) => !!e.jne?.at && visibleHistory(e.jne?.accountId ? e.jne.accountId === currentAccount?.id : e.jne?.by === actorName))
     .filter((e) => inRange(e.jne?.at ?? ""))
     .filter((e) => matchOrder(e.ticket, e.trackingNo, e.jne?.newAwb, e.jne?.receiverName))
     .sort((a, b) => (b.jne?.at ?? "").localeCompare(a.jne?.at ?? ""));
@@ -191,9 +194,9 @@ function RiwayatPage() {
   // Akun operasional juga melihat case yang dikerjakannya, bukan hanya yang dibuat.
   const mine = requests
     .filter((r) => {
-      return (
-        (currentAccount && r.createdBy === currentAccount.id) ||
-        (currentAccount && r.acceptedByAccountId === currentAccount.id) ||
+      return visibleHistory(
+        (!!currentAccount && r.createdBy === currentAccount.id) ||
+        (!!currentAccount && r.acceptedByAccountId === currentAccount.id) ||
         r.createdByName === actorName ||
         r.acceptedBy === actorName ||
         r.acceptedByDisplay === actorName ||
@@ -210,9 +213,10 @@ function RiwayatPage() {
   const myTf = tfCases
     .filter(
       (c) =>
+        visibleHistory(
         c.createdByName === actorName ||
         c.adminName === actorName ||
-        c.adminDisplayName === actorName,
+        c.adminDisplayName === actorName),
     )
     .filter((c) => inRange(c.createdAt))
     .filter((c) => matchOrder(c.orderNo, c.id))
@@ -221,9 +225,10 @@ function RiwayatPage() {
   const myHeron = heronCases
     .filter(
       (c) =>
+        visibleHistory(
         c.createdByName === actorName ||
         c.adminName === actorName ||
-        c.adminDisplayName === actorName,
+        c.adminDisplayName === actorName),
     )
     .filter((c) => inRange(c.createdAt))
     .filter((c) => matchOrder(c.orderNo, c.id))
@@ -327,10 +332,9 @@ function RiwayatPage() {
     <div className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
         <div className="min-w-0">
-          <h1 className="text-xl font-bold">Riwayat Saya — {MODULE_LABEL[tab]}</h1>
+          <h1 className="text-xl font-bold">{monitoring ? "Riwayat Semua Akun" : "Riwayat Saya"} — {MODULE_LABEL[tab]}</h1>
            <p className="text-sm text-muted-foreground">
-             Hanya menampilkan {tab === "dispatched" || tab === "jne" ? "hasil pengerjaan" : "case"} {MODULE_LABEL[tab]} milik {actorName}
-            {currentAccount ? ` (${currentAccount.position})` : ""}.
+             {monitoring ? "Semua akun" : `${actorName}${currentAccount ? ` (${currentAccount.position})` : ""}`} · {MODULE_LABEL[tab]}
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex">
@@ -342,6 +346,16 @@ function RiwayatPage() {
           </Button>
         </div>
       </div>
+
+      {monitoring && <nav aria-label="Layanan riwayat" className="flex flex-wrap gap-2">
+        {(Object.keys(MODULE_LABEL) as ModuleKey[]).map(module => (
+          <Button key={module} asChild size="sm" variant={tab === module ? "default" : "outline"}>
+            <Link to="/riwayat" search={{ modul: module }} aria-current={tab === module ? "page" : undefined}>
+              {MODULE_LABEL[module]}
+            </Link>
+          </Button>
+        ))}
+      </nav>}
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1">
@@ -387,14 +401,14 @@ function RiwayatPage() {
           <section className="space-y-3">
             <h2 className="text-base font-semibold">
                {tab === "dispatched"
-                ? "Hasil Scan yang Saya Submit"
+                ? monitoring ? "Hasil Scan Semua Akun" : "Hasil Scan yang Saya Submit"
                  : tab === "jne"
-                   ? "Hasil Update JNE Saya"
+                   ? monitoring ? "Hasil Update JNE Semua Akun" : "Hasil Update JNE Saya"
                   : "History Request Pengiriman Ulang"}
             </h2>
              {activeCount === 0 ? (
               <p className="rounded-xl border border-border bg-background p-4 text-sm text-muted-foreground">
-                 Belum ada pekerjaan {MODULE_LABEL[tab]} dari akun ini pada rentang tanggal ini.
+                 Belum ada pekerjaan {MODULE_LABEL[tab]} pada rentang tanggal ini.
               </p>
              ) : tab === "jne" ? (
               <DateGroups
@@ -493,13 +507,13 @@ function RiwayatPage() {
 
       {tab === "task-force" && (
         <section className="space-y-3">
-          <h2 className="text-base font-semibold">Case Task Force yang Saya Buat</h2>
+          <h2 className="text-base font-semibold">{monitoring ? "Riwayat Task Force Semua Akun" : "Case Task Force yang Saya Buat"}</h2>
           {myTf.length === 0 ? (
             <p className="rounded-xl border border-border bg-background p-4 text-sm text-muted-foreground">
-              Belum ada case dari akun ini pada rentang tanggal ini.{" "}
-              <Link to="/task-force/buat" className="text-brand underline">
+              Belum ada case pada rentang tanggal ini.{" "}
+              {!monitoring && <Link to="/task-force/buat" className="text-brand underline">
                 Buat case
-              </Link>
+              </Link>}
             </p>
           ) : (
             <DateGroups
@@ -559,13 +573,13 @@ function RiwayatPage() {
 
       {tab === "heron" && (
         <section className="space-y-3">
-          <h2 className="text-base font-semibold">Case Heron & CCTV yang Saya Buat</h2>
+          <h2 className="text-base font-semibold">{monitoring ? "Riwayat Heron & CCTV Semua Akun" : "Case Heron & CCTV yang Saya Buat"}</h2>
           {myHeron.length === 0 ? (
             <p className="rounded-xl border border-border bg-background p-4 text-sm text-muted-foreground">
-              Belum ada case dari akun ini pada rentang tanggal ini.{" "}
-              <Link to="/heron/buat" className="text-brand underline">
+              Belum ada case pada rentang tanggal ini.{" "}
+              {!monitoring && <Link to="/heron/buat" className="text-brand underline">
                 Buat case
-              </Link>
+              </Link>}
             </p>
           ) : (
             <DateGroups
