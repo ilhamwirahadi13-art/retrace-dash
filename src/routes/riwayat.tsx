@@ -454,7 +454,9 @@ function RiwayatPage() {
 
       {(tab === "pengiriman-ulang" || tab === "dispatched" || tab === "jne") && (
         <>
-          {tab === "pengiriman-ulang" && <MetricCards rows={mine} />}
+          {tab === "pengiriman-ulang" && (
+            <MetricCards rows={mine} activeStatus={statusFilter} onSelectStatus={setStatusFilter} />
+          )}
 
           <section className="space-y-3">
             <h2 className="text-base font-semibold">
