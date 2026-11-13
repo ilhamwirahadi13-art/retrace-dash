@@ -33,15 +33,25 @@ export const BRANDS = [
 ] as const;
 
 export const CASE_CATEGORIES = [
-  "queued",
-  "sorted",
-  "in picking",
-  "picked",
-  "in checking",
-  "Checked",
-  "In Dispatched",
-  "Dispatched",
+  "Gagal Alokasi",
+  "Pending",
+  "Pesanan dikonfirmasi",
+  "Sudah KIRIM",
+  "Postponed tp Ready",
+  "lost tracking",
   "Postponed",
+  "perlu proses",
+  "Dispatched",
+  "In Dispatch",
+  "In Checking",
+  "In Picking",
+  "Picked",
+  "Sorted",
+  "Checked",
+  "Queued",
+  "Dalam Proses",
+  "Sudah Diprint",
+  "Atur Pengiriman",
 ] as const;
 
 export const TF_STATUSES = ["Done", "Cancel"] as const;
