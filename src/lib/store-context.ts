@@ -24,6 +24,7 @@ export type NewRequestInput = {
   budgetCode?: string;
   reshipReason?: string;
   complaintLink?: string;
+  note?: string;
 };
 
 export type NewAccountInput = {

@@ -191,6 +191,7 @@ export type ReshipRequest = CustomerFollowUp & {
   budgetCode?: string | undefined;
   reshipReason?: string | undefined; // Produk Kurang / Produk Salah / Produk Rusak / Produk Hilang / Quality
   complaintLink?: string | undefined; // Link bukti komplain customer (Google Drive dll)
+  note?: string | undefined; // Catatan opsional dari pembuat request
   createdBy?: string | undefined; // id akun pembuat
   createdByName?: string | undefined;
 };

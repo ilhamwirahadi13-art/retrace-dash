@@ -75,6 +75,7 @@ const base = z.object({
   qty: z.coerce.number().int().min(1, "QTY minimal 1").max(999),
   budgetType: z.string().trim().max(60).optional(),
   budgetCode: z.string().trim().max(60).optional(),
+  note: z.string().trim().max(300, "Note maksimal 300 karakter").optional(),
 });
 
 const schema = base.superRefine((v, ctx) => {
@@ -126,6 +127,7 @@ const initial = {
   orderNo: "",
   budgetType: "",
   budgetCode: "",
+  note: "",
 };
 
 function CreateRequest() {
@@ -224,6 +226,7 @@ function CreateRequestForm() {
       budgetCode: d.budgetCode ?? "",
       reshipReason: d.reshipReason,
       complaintLink: d.complaintLink,
+      note: d.note ?? "",
     };
 
     const duplicate = findDuplicate(payload);
@@ -419,6 +422,18 @@ function CreateRequestForm() {
               onChange={(e) => set("email", e.target.value)}
             />
             {err("email")}
+          </div>
+          <div className="md:col-span-3">
+            <Label htmlFor="note">Note (Opsional)</Label>
+            <Textarea
+              id="note"
+              className="mt-1.5"
+              rows={2}
+              placeholder="Catatan tambahan untuk tim operasional, misalnya instruksi khusus pengiriman"
+              value={form.note}
+              onChange={(e) => set("note", e.target.value)}
+            />
+            {err("note")}
           </div>
         </div>
 
