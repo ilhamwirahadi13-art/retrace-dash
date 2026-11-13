@@ -16,7 +16,8 @@ import { useStore } from "@/lib/store";
 import { canViewCase } from "@/lib/access";
 import { SlaBadge } from "@/lib/sla";
 import { DateRangeFilter, dateRangeSuffix, emptyDateRange, inDateRange, type DateRange } from "@/components/DateRangeFilter";
-import { tfStatusLabel, useTaskForce, type TfCase } from "@/lib/taskforce";
+import { tfStatusLabel, useTaskForce } from "@/lib/taskforce";
+import { taskForceStatusGroup as tfGroup } from "@/lib/taskforce-status";
 
 export const Route = createFileRoute("/task-force/")({
   head: () => ({
@@ -38,12 +39,6 @@ export const Route = createFileRoute("/task-force/")({
   }),
   component: TaskForceList,
 });
-
-function tfGroup(c: TfCase): "waiting" | "progress" | "done" {
-  if (c.status || c.progress === "Selesai") return "done";
-  if (c.adminName || c.progress === "Diterima" || c.progress === "Sedang Diproses") return "progress";
-  return "waiting";
-}
 
 type CaseStatusFilter = "all" | "waiting" | "progress" | "done";
 

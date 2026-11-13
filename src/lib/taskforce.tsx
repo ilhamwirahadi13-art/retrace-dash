@@ -95,12 +95,12 @@ export function tfProgressClass(progress?: TfProgress | string): string {
 
 export const TF_STATUS_LABEL: Record<TfStatus, string> = {
   Done: "Done",
-  Cancel: "Done",
+  Cancel: "Cancel",
 };
 
 export function tfStatusLabel(status?: TfStatus | TfProgress | string): string {
   if (!status) return "Waiting";
-  if (status === "Done" || status === "Cancel") return "Done";
+  if (status === "Done" || status === "Cancel") return status;
   return tfProgressLabel(status);
 }
 

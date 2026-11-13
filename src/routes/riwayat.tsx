@@ -15,6 +15,7 @@ import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { canViewHistory } from "@/lib/access";
 import { tfStatusLabel, useTaskForce } from "@/lib/taskforce";
+import { taskForceStatusGroup as tfGroup } from "@/lib/taskforce-status";
 import { heronStatusLabel, heronStatusOf, useHeron } from "@/lib/heron";
 import { useDispatchFlow } from "@/lib/dispatch";
 import { STATUSES, statusLabel } from "@/lib/types";
@@ -64,13 +65,6 @@ function localDateKey(iso: string): string {
   const m = `${d.getMonth() + 1}`.padStart(2, "0");
   const day = `${d.getDate()}`.padStart(2, "0");
   return `${d.getFullYear()}-${m}-${day}`;
-}
-
-/** Pengelompokan status Task Force seperti di kartu daftar case. */
-function tfGroup(c: { status?: string | undefined; progress?: string | undefined; adminName?: string | undefined }): "waiting" | "progress" | "done" {
-  if (c.status || c.progress === "Selesai") return "done";
-  if (c.adminName || c.progress === "Diterima" || c.progress === "Sedang Diproses") return "progress";
-  return "waiting";
 }
 
 const DAY_FMT = new Intl.DateTimeFormat("id-ID", {
@@ -427,6 +421,7 @@ function RiwayatPage() {
                 <SelectItem value="waiting">Waiting</SelectItem>
                 <SelectItem value="progress">On Progress</SelectItem>
                 <SelectItem value="done">Done</SelectItem>
+                {tab === "task-force" && <SelectItem value="cancel">Cancel</SelectItem>}
               </>
             )}
             {(tab === "dispatched" || tab === "jne") && (

@@ -26,3 +26,4 @@
 - Handle stale route chunks in the browser with a session-scoped reload cooldown and a full-reload error action; cached rejected imports cannot be repaired by router invalidation alone.
 - Store customer-follow-up confirmation on the original case with account and time; Dispatched/JNE use the same request confirmation to keep every view consistent, with a stable final partition after existing filters and sorting.
 - Dashboard Monitoring metrics live in src/lib/dashboard-metrics.ts as pure functions over the existing synced case stores (no separate tables), so KPIs stay consistent with case statuses and update with sync.
+- Use taskforce-status for Task Force list/history grouping; explicit Done and Cancel are distinct so Done filters never include cancelled cases.
