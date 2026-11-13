@@ -76,5 +76,6 @@
 
 # Google Drive
 
+- [ ] Arsip otomatis Heron & CCTV setiap 14 hari: rekap, data lengkap, dan video terverifikasi sebelum menghapus riwayat/video dari Provio
 - [x] Simpan rekap riwayat terfilter/per tanggal beserta file CCTV ke Drive bersama tim, dengan akses akun terverifikasi
 - [ ] Uji rekap dan video masuk Drive tanpa mengubah case asli — perlu konfirmasi kata sandi akun oleh pengguna; tombol semua modul dan penolakan kata sandi salah sudah diuji
