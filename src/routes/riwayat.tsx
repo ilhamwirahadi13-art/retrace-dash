@@ -223,12 +223,16 @@ function RiwayatPage() {
       );
     })
     .filter((r) => inRange(r.createdAt))
-    .filter((r) => statusFilter === "all" || r.status === statusFilter)
     .filter((r) => {
       const entry = dispatchEntries.find((e) => e.ticket === r.ticket);
       return matchOrder(r.orderNo, r.poNumber, r.ticket, r.awb, entry?.trackingNo, entry?.jne?.newAwb);
     })
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  // Kartu ringkasan menghitung semua status agar sisa tiap status tetap terlihat
+  // walaupun daftar sedang difilter ke satu status.
+  const mineAll = mine;
+  const mineFiltered = mine.filter((r) => statusFilter === "all" || r.status === statusFilter);
 
   const myTf = tfCases
     .filter(
@@ -257,14 +261,14 @@ function RiwayatPage() {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   const activeCount = tab === "dispatched" ? myDispatch.length : tab === "jne" ? myJne.length :
-    tab === "pengiriman-ulang" ? mine.length : tab === "task-force" ? myTf.length : myHeron.length;
+    tab === "pengiriman-ulang" ? mineFiltered.length : tab === "task-force" ? myTf.length : myHeron.length;
 
   const driveIds = (rows: unknown[]) => rows.map(row => {
     const record = row as { id?: string; ticket?: string };
     return record.id ?? record.ticket ?? "";
   }).filter(Boolean);
   const driveGroup = (rows: unknown[], stamp: string) => <DriveHistoryDialog module={tab} ids={driveIds(rows)} stamp={stamp} />;
-  const activeRows = tab === "dispatched" ? myDispatch : tab === "jne" ? myJne : tab === "pengiriman-ulang" ? mine : tab === "task-force" ? myTf : myHeron;
+  const activeRows = tab === "dispatched" ? myDispatch : tab === "jne" ? myJne : tab === "pengiriman-ulang" ? mineFiltered : tab === "task-force" ? myTf : myHeron;
   const driveStamp = dateFrom && dateTo ? `${dateFrom}_${dateTo}` : dateFrom || dateTo || new Date().toISOString().slice(0, 10);
 
   const toCsvLines = (rows: (string | number)[][]) =>
@@ -455,7 +459,7 @@ function RiwayatPage() {
       {(tab === "pengiriman-ulang" || tab === "dispatched" || tab === "jne") && (
         <>
           {tab === "pengiriman-ulang" && (
-            <MetricCards rows={mine} activeStatus={statusFilter} onSelectStatus={setStatusFilter} />
+            <MetricCards rows={mineAll} activeStatus={statusFilter} onSelectStatus={setStatusFilter} />
           )}
 
           <section className="space-y-3">
@@ -552,7 +556,7 @@ function RiwayatPage() {
               />
             ) : (
               <DateGroups
-                items={followUp.sort(mine, "pengiriman-ulang", r => r.ticket)}
+                items={followUp.sort(mineFiltered, "pengiriman-ulang", r => r.ticket)}
                 isConfirmed={(r) => followUp.confirmed("pengiriman-ulang", r.ticket)}
                  getDate={(r) => r.createdAt}
                 countLabel="request"
