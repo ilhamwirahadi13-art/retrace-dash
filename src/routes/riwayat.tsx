@@ -3,10 +3,11 @@ import { DriveHistoryDialog } from "@/components/DriveHistoryDialog";
 import { useCustomerFollowUp } from "@/lib/use-customer-follow-up";
 import { summarizeFollowUpGroup } from "@/lib/customer-follow-up";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowLeft, CalendarDays, ChevronRight, Download, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { RequestTable } from "@/components/RequestTable";
 import { MetricCards } from "@/components/MetricCards";
@@ -16,6 +17,7 @@ import { canViewHistory } from "@/lib/access";
 import { tfStatusLabel, useTaskForce } from "@/lib/taskforce";
 import { heronStatusLabel, heronStatusOf, useHeron } from "@/lib/heron";
 import { useDispatchFlow } from "@/lib/dispatch";
+import { STATUSES, statusLabel } from "@/lib/types";
 import { FU_HEADERS, followUpCells, downloadCsv, heronToCsv, requestsToCsv, taskforceToCsv } from "@/lib/csv";
 
 type ModuleKey = "pengiriman-ulang" | "task-force" | "heron" | "dispatched" | "jne";
@@ -62,6 +64,13 @@ function localDateKey(iso: string): string {
   const m = `${d.getMonth() + 1}`.padStart(2, "0");
   const day = `${d.getDate()}`.padStart(2, "0");
   return `${d.getFullYear()}-${m}-${day}`;
+}
+
+/** Pengelompokan status Task Force seperti di kartu daftar case. */
+function tfGroup(c: { status?: string | undefined; progress?: string | undefined; adminName?: string | undefined }): "waiting" | "progress" | "done" {
+  if (c.status || c.progress === "Selesai") return "done";
+  if (c.adminName || c.progress === "Diterima" || c.progress === "Sedang Diproses") return "progress";
+  return "waiting";
 }
 
 const DAY_FMT = new Intl.DateTimeFormat("id-ID", {
@@ -171,6 +180,10 @@ function RiwayatPage() {
   const [q, setQ] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  // Filter status mengikuti kartu masing-masing modul.
+  const [statusFilter, setStatusFilter] = useState("all");
+  // Pindah kartu = kembali ke Semua Status agar pilihan modul lain tidak terbawa.
+  useEffect(() => setStatusFilter("all"), [tab]);
   const key = q.trim().toLowerCase();
   const matchOrder = (...values: (string | undefined)[]) =>
     !key || values.some((v) => (v ?? "").toLowerCase().includes(key));
@@ -187,11 +200,13 @@ function RiwayatPage() {
   const myDispatch = dispatchEntries
     .filter((e) => !!e.submittedAt && visibleHistory(e.accountId ? e.accountId === currentAccount?.id : e.pic === actorName))
     .filter((e) => inRange(e.submittedAt))
+    .filter((e) => statusFilter === "all" || (statusFilter === "sudah" ? !!e.jne : !e.jne))
     .filter((e) => matchOrder(e.ticket, e.trackingNo, e.jne?.newAwb))
     .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
   const myJne = dispatchEntries
     .filter((e) => !!e.jne?.at && visibleHistory(e.jne?.accountId ? e.jne.accountId === currentAccount?.id : e.jne?.by === actorName))
     .filter((e) => inRange(e.jne?.at ?? ""))
+    .filter((e) => statusFilter === "all" || statusFilter === "sudah")
     .filter((e) => matchOrder(e.ticket, e.trackingNo, e.jne?.newAwb, e.jne?.receiverName))
     .sort((a, b) => (b.jne?.at ?? "").localeCompare(a.jne?.at ?? ""));
 
@@ -208,6 +223,7 @@ function RiwayatPage() {
       );
     })
     .filter((r) => inRange(r.createdAt))
+    .filter((r) => statusFilter === "all" || r.status === statusFilter)
     .filter((r) => {
       const entry = dispatchEntries.find((e) => e.ticket === r.ticket);
       return matchOrder(r.orderNo, r.poNumber, r.ticket, r.awb, entry?.trackingNo, entry?.jne?.newAwb);
@@ -223,6 +239,7 @@ function RiwayatPage() {
         c.adminDisplayName === actorName),
     )
     .filter((c) => inRange(c.createdAt))
+    .filter((c) => statusFilter === "all" || tfGroup(c) === statusFilter)
     .filter((c) => matchOrder(c.orderNo, c.id))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
@@ -235,6 +252,7 @@ function RiwayatPage() {
         c.adminDisplayName === actorName),
     )
     .filter((c) => inRange(c.createdAt))
+    .filter((c) => statusFilter === "all" || heronStatusOf(c) === statusFilter)
     .filter((c) => matchOrder(c.orderNo, c.id))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
@@ -388,6 +406,33 @@ function RiwayatPage() {
             className="h-8 w-[8.5rem] border-0 bg-transparent p-0 text-xs shadow-none focus-visible:ring-0"
           />
         </div>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger aria-label="Filter status" className="w-full sm:w-44">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Semua Status</SelectItem>
+            {tab === "pengiriman-ulang" &&
+              STATUSES.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {statusLabel(s)}
+                </SelectItem>
+              ))}
+            {(tab === "task-force" || tab === "heron") && (
+              <>
+                <SelectItem value="waiting">Waiting</SelectItem>
+                <SelectItem value="progress">On Progress</SelectItem>
+                <SelectItem value="done">Done</SelectItem>
+              </>
+            )}
+            {(tab === "dispatched" || tab === "jne") && (
+              <>
+                <SelectItem value="sudah">Sudah Update JNE</SelectItem>
+                {tab === "dispatched" && <SelectItem value="belum">Menunggu Update JNE</SelectItem>}
+              </>
+            )}
+          </SelectContent>
+        </Select>
         <div className="relative w-full sm:w-64">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
