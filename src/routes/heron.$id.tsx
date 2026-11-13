@@ -16,7 +16,6 @@ import { canViewCase, canViewCaseDetail, canWorkCase, isCoordinator } from "@/li
 import { isExternalWorkAccount } from "@/lib/chat-access";
 import { CaseLocked } from "@/components/CaseLocked";
 import { heronStatusOf, useHeron } from "@/lib/heron";
-import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { SlaBadge } from "@/lib/sla";
 import { cctvUploadError, uploadCctvVideo, validateCctvSize } from "@/lib/cctv-upload";
@@ -42,7 +41,6 @@ export const Route = createFileRoute("/heron/$id")({
   component: HeronDetail,
 });
 
-const BUCKET = "cctv-videos";
 
 function Row({ label, value }: { label: string; value?: string | undefined }) {
   return (
@@ -82,11 +80,13 @@ function HeronDetail() {
       setVideoUrl(null);
       return;
     }
-    supabase.storage
-      .from(BUCKET)
-      .createSignedUrl(cctvPath, 60 * 60)
-      .then(({ data }) => {
-        if (active) setVideoUrl(data?.signedUrl ?? null);
+    import("@/lib/cctv.functions")
+      .then(({ getCctvViewUrl }) => getCctvViewUrl({ data: { path: cctvPath } }))
+      .then(({ url }) => {
+        if (active) setVideoUrl(url);
+      })
+      .catch(() => {
+        if (active) setVideoUrl(null);
       });
     return () => {
       active = false;

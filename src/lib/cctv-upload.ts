@@ -27,36 +27,34 @@ export function cctvUploadError(error: unknown): string {
   return "Video belum berhasil diunggah. File tetap dipilih; coba lagi. Kegagalan ini belum tentu karena ukuran video.";
 }
 
-/** Upload sliced blobs rather than buffering a whole video into memory. */
+/** Upload through a server-issued signed URL scoped to the case folder, with progress and retries. */
 export async function uploadCctvVideo(file: File, path: string, onProgress: (percent: number) => void): Promise<void> {
   const validation = validateCctvSize(file.size);
   if (validation) throw new Error(validation);
-  const [{ Upload }, { supabase }] = await Promise.all([
-    import("tus-js-client"),
-    import("@/integrations/supabase/client"),
-  ]);
-  const { data } = await supabase.auth.getSession();
-  const headers: Record<string, string> = {
-    apikey: import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"],
-  };
-  if (data.session?.access_token) headers["Authorization"] = `Bearer ${data.session.access_token}`;
-  await new Promise<void>((resolve, reject) => {
-    const upload = new Upload(file, {
-      endpoint: `${import.meta.env["VITE_SUPABASE_URL"]}/storage/v1/upload/resumable`,
-      headers,
-      chunkSize: CCTV_CHUNK_BYTES,
-      retryDelays: [0, 1000, 3000, 5000, 10000],
-      uploadDataDuringCreation: true,
-      removeFingerprintOnSuccess: true,
-      fingerprint: async () => ["cctv", path, file.size, file.lastModified].join("/"),
-      metadata: { bucketName: "cctv-videos", objectName: path, contentType: file.type || "video/mp4", cacheControl: "3600" },
-      onProgress: (sent, total) => onProgress(total ? Math.round(sent / total * 100) : 0),
-      onError: reject,
-      onSuccess: () => resolve(),
-    });
-    upload.findPreviousUploads().then((previous) => {
-      if (previous[0]) upload.resumeFromPreviousUpload(previous[0]);
-      upload.start();
-    }).catch(reject);
-  });
+  const { getCctvUploadUrl } = await import("./cctv.functions");
+  const delays = [0, 1000, 3000, 5000];
+  let lastError: unknown;
+  for (const delay of delays) {
+    if (delay) await new Promise((r) => setTimeout(r, delay));
+    try {
+      const { signedUrl } = await getCctvUploadUrl({ data: { path } });
+      await new Promise<void>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("PUT", signedUrl);
+        xhr.setRequestHeader("Content-Type", file.type || "video/mp4");
+        xhr.setRequestHeader("x-upsert", "true");
+        xhr.upload.onprogress = (e) => onProgress(e.total ? Math.round(e.loaded / e.total * 100) : 0);
+        xhr.onload = () => xhr.status < 300 ? resolve() : reject({ statusCode: String(xhr.status), message: xhr.responseText });
+        xhr.onerror = () => reject(new TypeError("network error"));
+        xhr.ontimeout = () => reject(new TypeError("timeout"));
+        xhr.send(file);
+      });
+      return;
+    } catch (e) {
+      lastError = e;
+      const status = String((e as { statusCode?: unknown })?.statusCode ?? "");
+      if (status === "413" || status === "400") break;
+    }
+  }
+  throw lastError;
 }

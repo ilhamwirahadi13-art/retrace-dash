@@ -15,6 +15,13 @@
       "when": 1790212430511,
       "tag": "0001_create_app_records",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794533229906,
+      "tag": "0002_lock_profiles_and_cctv_storage",
+      "breakpoints": true
     }
   ]
 }
