@@ -16,6 +16,7 @@ import { useStore } from "@/lib/store";
 import { canViewHistory } from "@/lib/access";
 import { tfStatusLabel, useTaskForce } from "@/lib/taskforce";
 import { taskForceStatusGroup as tfGroup } from "@/lib/taskforce-status";
+import { validateHistorySearch } from "@/lib/history-search";
 import { heronStatusLabel, heronStatusOf, useHeron } from "@/lib/heron";
 import { useDispatchFlow } from "@/lib/dispatch";
 import { STATUSES, statusLabel } from "@/lib/types";
@@ -24,12 +25,7 @@ import { FU_HEADERS, followUpCells, downloadCsv, heronToCsv, requestsToCsv, task
 type ModuleKey = "pengiriman-ulang" | "task-force" | "heron" | "dispatched" | "jne";
 
 export const Route = createFileRoute("/riwayat")({
-  validateSearch: (search: Record<string, unknown>): { modul?: ModuleKey } => {
-    const m = search["modul"];
-    return m === "pengiriman-ulang" || m === "task-force" || m === "heron" || m === "dispatched" || m === "jne"
-      ? { modul: m }
-      : {};
-  },
+  validateSearch: validateHistorySearch,
   head: () => ({
     meta: [
       { title: "Riwayat Case — Provio Care" },
@@ -160,7 +156,7 @@ function DateGroups<T>({
 
 function RiwayatPage() {
   const followUp = useCustomerFollowUp();
-  const { modul } = Route.useSearch();
+  const { modul, status: requestedStatus } = Route.useSearch();
   const { requests, currentAccount, actorName } = useStore();
   const { cases: tfCases } = useTaskForce();
   const { cases: heronCases } = useHeron();
@@ -175,9 +171,9 @@ function RiwayatPage() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   // Filter status mengikuti kartu masing-masing modul.
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState<string>(requestedStatus ?? "all");
   // Pindah kartu = kembali ke Semua Status agar pilihan modul lain tidak terbawa.
-  useEffect(() => setStatusFilter("all"), [tab]);
+  useEffect(() => setStatusFilter(requestedStatus ?? "all"), [tab, requestedStatus]);
   const key = q.trim().toLowerCase();
   const matchOrder = (...values: (string | undefined)[]) =>
     !key || values.some((v) => (v ?? "").toLowerCase().includes(key));

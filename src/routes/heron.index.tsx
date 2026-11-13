@@ -149,7 +149,7 @@ function HeronList() {
           <p className="mt-2 text-2xl font-bold">{counts.progress}</p>
           <p className="text-[11px] text-muted-foreground">Sedang dikerjakan</p>
         </Button>
-        <Button type="button" variant="ghost" onClick={() => navigate({ to: "/riwayat", search: { modul: "heron" } })} className="h-auto min-w-0 flex-col items-stretch rounded-lg border border-border bg-background p-3 text-left hover:bg-background hover:border-brand/50 sm:p-4">
+        <Button type="button" variant="ghost" onClick={() => navigate({ to: "/riwayat", search: { modul: "heron", status: "done" } })} className="h-auto min-w-0 flex-col items-stretch rounded-lg border border-border bg-background p-3 text-left hover:bg-background hover:border-brand/50 sm:p-4">
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <span className="grid size-7 shrink-0 place-items-center rounded-md bg-status-done-soft text-status-done">
               <CheckCircle2 className="size-4" />
