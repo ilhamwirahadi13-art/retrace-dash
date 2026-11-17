@@ -1,6 +1,6 @@
 import { useCloudSync } from "./cloud-sync";
 import { confirmCustomerFollowUp } from "./customer-follow-up";
-import { deleteRecord } from "./records.functions";
+import type { DeletionAudit } from "./deletion-audit";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   statusLabel,
@@ -48,6 +48,7 @@ function makeTicket(existing: ReshipRequest[], now: Date, agentName: string) {
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [requests, setRequests] = useState<ReshipRequest[]>([]);
   const [locallyDeletedRequestIds, setLocallyDeletedRequestIds] = useState<string[]>([]);
+  const [requestDeletionAudit, setRequestDeletionAudit] = useState<Record<string, DeletionAudit>>({});
   // Daftar akun disimpan di database Lovable Cloud supaya bisa dipakai
   // dari perangkat/browser mana pun.
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -159,7 +160,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  const serverDeletedRequestIds = useCloudSync("requests", requests, setRequests, hydrated, (r) => r.ticket);
+  const serverDeletedRequestIds = useCloudSync("requests", requests, setRequests, hydrated, (r) => r.ticket, setRequestDeletionAudit);
   const deletedRequestIds = useMemo(() => [...new Set([...serverDeletedRequestIds, ...locallyDeletedRequestIds])], [serverDeletedRequestIds, locallyDeletedRequestIds]);
 
   const currentAccount = useMemo(
@@ -573,9 +574,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const deleteRequest = useCallback((ticket: string) => {
     setLocallyDeletedRequestIds(prev => prev.includes(ticket) ? prev : [...prev, ticket]);
     setRequests((prev) => prev.filter((r) => r.ticket !== ticket));
-    void deleteRecord({ data: { collection: "requests", id: ticket } }).catch(() => {
-      /* sinkron berikutnya akan mencoba lagi */
-    });
   }, []);
 
   const confirmRequestFollowUp = useCallback((ticket: string) => {
@@ -587,6 +585,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => ({
       requests,
       deletedRequestIds,
+      requestDeletionAudit,
       confirmRequestFollowUp,
       role,
       createRequest,
@@ -622,6 +621,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [
       requests,
       deletedRequestIds,
+      requestDeletionAudit,
       confirmRequestFollowUp,
       role,
       createRequest,

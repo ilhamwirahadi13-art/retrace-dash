@@ -15,20 +15,28 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useStore } from "@/lib/store";
+import { useServerFn } from "@tanstack/react-start";
+import { deleteRecord } from "@/lib/records.functions";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 /**
  * Tombol hapus case — hanya tampil untuk akun berposisi Koordinator.
  * Setelah dihapus, pengguna diarahkan kembali ke halaman sebelumnya.
  */
-export function DeleteCaseButton({ caseLabel, onDelete }: { caseLabel: string; onDelete: () => void }) {
+export function DeleteCaseButton({ caseLabel, collection, onDelete }: { caseLabel: string; collection: "requests" | "taskforce" | "heron"; onDelete: () => void }) {
   const { currentAccount } = useStore();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const remove = useServerFn(deleteRecord);
 
   if (currentAccount?.position !== "Koordinator") return null;
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
+    <AlertDialog open={open} onOpenChange={value => { if (!busy) { setOpen(value); setPassword(""); setError(""); } }}>
       <AlertDialogTrigger asChild>
         <Button variant="destructive" size="sm">
           <Trash2 className="size-4" /> Hapus
@@ -42,16 +50,28 @@ export function DeleteCaseButton({ caseLabel, onDelete }: { caseLabel: string; o
             dikembalikan.
           </AlertDialogDescription>
         </AlertDialogHeader>
+        <div className="space-y-2">
+          <Label htmlFor="delete-password">Konfirmasi kata sandi akun {currentAccount.name}</Label>
+          <Input id="delete-password" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} disabled={busy} />
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        </div>
         <AlertDialogFooter>
-          <AlertDialogCancel>Batal</AlertDialogCancel>
+          <AlertDialogCancel disabled={busy}>Batal</AlertDialogCancel>
           <AlertDialogAction
-            onClick={() => {
-              onDelete();
-              toast.success(`Case ${caseLabel} berhasil dihapus.`);
-              router.history.back();
+            disabled={busy || !password}
+            onClick={async e => {
+              e.preventDefault();
+              setBusy(true); setError("");
+              try {
+                await remove({ data: { collection, id: caseLabel, email: currentAccount.email, password } });
+                setPassword(""); onDelete(); setOpen(false);
+                toast.success(`Case ${caseLabel} berhasil dihapus.`);
+                router.history.back();
+              } catch (err) { setError(err instanceof Error ? err.message : "Penghapusan gagal. Coba kembali."); }
+              finally { setBusy(false); }
             }}
           >
-            Hapus Permanen
+            {busy ? "Menghapus…" : "Hapus Permanen"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

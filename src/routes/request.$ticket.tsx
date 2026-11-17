@@ -96,7 +96,7 @@ function RequestDetail() {
             status={request.status}
           />
           {canParticipate && request.acceptedAt && <StatusActions request={request} />}
-          <DeleteCaseButton caseLabel={request.ticket} onDelete={() => deleteRequest(request.ticket)} />
+          <DeleteCaseButton collection="requests" caseLabel={request.ticket} onDelete={() => deleteRequest(request.ticket)} />
         </div>
       </div>
 

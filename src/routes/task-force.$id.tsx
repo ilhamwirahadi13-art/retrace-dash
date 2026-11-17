@@ -158,7 +158,7 @@ function CaseDetail() {
               onAccept={(admin) => acceptTfCase(item.id, admin)}
             />
           )}
-          <DeleteCaseButton caseLabel={item.id} onDelete={() => deleteTfCase(item.id)} />
+          <DeleteCaseButton collection="taskforce" caseLabel={item.id} onDelete={() => deleteTfCase(item.id)} />
           {role === "gudang" && item.adminName && item.progress === "Diterima" && !monitoringOnly && (
             <Button size="sm" variant="outline" onClick={() => setTfProgress(item.id, "Sedang Diproses")}>
               Mulai Proses

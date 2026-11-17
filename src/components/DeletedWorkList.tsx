@@ -20,9 +20,9 @@ export function DeletedWorkList() {
         </tr></thead>
         <tbody>{rows.map(entry => <tr key={entry.ticket} className="border-b border-border/60">
           <td className="hidden py-3 pr-4 font-medium sm:table-cell">{entry.ticket}</td>
-          <td className="py-3 pr-4"><span className="break-all">{entry.trackingNo}</span><div className="mt-1 sm:hidden"><DeletedCaseNotice /></div></td>
+          <td className="py-3 pr-4"><span className="break-all">{entry.trackingNo}</span><div className="mt-1 sm:hidden"><DeletedCaseNotice ticket={entry.ticket} /></div></td>
           <td className="py-3 pr-4">{entry.pic}</td>
-          <td className="hidden py-3 sm:table-cell"><DeletedCaseNotice /></td>
+          <td className="hidden py-3 sm:table-cell"><DeletedCaseNotice ticket={entry.ticket} /></td>
         </tr>)}</tbody>
       </table>
     </div>

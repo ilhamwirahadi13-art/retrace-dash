@@ -204,7 +204,7 @@ function HeronDetail() {
           {role === "gudang" && !item.adminName && !monitoringOnly && (
             <AcceptAdminDialog ticket={item.id} onAccept={(admin) => acceptHeronCase(item.id, admin)} />
           )}
-          <DeleteCaseButton caseLabel={item.id} onDelete={() => deleteHeronCase(item.id)} />
+          <DeleteCaseButton collection="heron" caseLabel={item.id} onDelete={() => deleteHeronCase(item.id)} />
         </div>
       </div>
 

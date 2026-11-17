@@ -1,6 +1,7 @@
 import { CustomerFollowUpCheckbox } from "@/components/CustomerFollowUpCheckbox";
 import { DriveHistoryDialog } from "@/components/DriveHistoryDialog";
 import { DeletedCaseNotice } from "@/components/DeletedCaseNotice";
+import { DeletionHistory } from "@/components/DeletionHistory";
 import { useCustomerFollowUp } from "@/lib/use-customer-follow-up";
 import { summarizeFollowUpGroup } from "@/lib/customer-follow-up";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -372,6 +373,8 @@ function RiwayatPage() {
         </div>
       </div>
 
+      {monitoring && <DeletionHistory collection={tab === "task-force" ? "taskforce" : tab === "heron" ? "heron" : "requests"} query={key} dateFrom={dateFrom} dateTo={dateTo} />}
+
       {monitoring && <nav aria-label="Layanan riwayat" className="flex flex-wrap gap-2">
         {(Object.keys(MODULE_LABEL) as ModuleKey[]).map(module => (
           <Button key={module} asChild size="sm" variant={tab === module ? "default" : "outline"}>
@@ -490,7 +493,7 @@ function RiwayatPage() {
                       <tbody>
                          {rows.map((e) => (
                              <tr key={e.ticket} className={`border-b border-border/60 last:border-0 ${followUp.confirmed("jne", e.ticket) ? "customer-followed-up" : ""}`}>
-                               <td className="py-2 pr-4 font-medium">{e.trackingNo}{deletedRequestIds.includes(e.ticket) && <DeletedCaseNotice />}</td>
+                               <td className="py-2 pr-4 font-medium">{e.trackingNo}{deletedRequestIds.includes(e.ticket) && <DeletedCaseNotice ticket={e.ticket} />}</td>
                               <td className="py-2 pr-4">{e?.jne?.receiverName ?? "-"}</td>
                               <td className="py-2 pr-4 font-semibold">{e?.jne?.newAwb ?? "-"}</td>
                               <td className="py-2 pr-4">
@@ -530,7 +533,7 @@ function RiwayatPage() {
                       <tbody>
                          {rows.map((e) => (
                              <tr key={e.ticket} className={`border-b border-border/60 last:border-0 ${followUp.confirmed("dispatched", e.ticket) ? "customer-followed-up" : ""}`}>
-                               <td className="py-2 pr-4 font-medium">{e.trackingNo}{deletedRequestIds.includes(e.ticket) && <DeletedCaseNotice />}</td>
+                               <td className="py-2 pr-4 font-medium">{e.trackingNo}{deletedRequestIds.includes(e.ticket) && <DeletedCaseNotice ticket={e.ticket} />}</td>
                                <td className="py-2 pr-4">{e.pic}</td>
                               <td className="py-2 pr-4 text-muted-foreground">
                                  {formatDateTime(e.submittedAt)}

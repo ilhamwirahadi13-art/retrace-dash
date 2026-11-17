@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { listRecords, syncRecords } from "./records.functions";
+import type { DeletionAudit } from "./deletion-audit";
 
 type Collection = "requests" | "taskforce" | "heron" | "dispatch";
 
@@ -41,6 +42,7 @@ export function useCloudSync<T>(
   setItems: (items: T[]) => void,
   hydrated: boolean,
   idOf: (item: T) => string,
+  onDeletions?: (records: Record<string, DeletionAudit>) => void,
 ) {
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
   const synced = useRef<Map<string, string> | null>(null); // id -> json terakhir di server
@@ -49,6 +51,8 @@ export function useCloudSync<T>(
   itemsRef.current = items;
   const idRef = useRef(idOf);
   idRef.current = idOf;
+  const deletionCallback = useRef(onDeletions);
+  deletionCallback.current = onDeletions;
 
   // Ambil data dari server (awal + polling).
   useEffect(() => {
@@ -65,6 +69,7 @@ export function useCloudSync<T>(
         const result = await listRecords({ data: { collection, includeDeleted: true } });
         if (stop || pending.current > 0) return;
         const deleted = result.filter(r => r.deleted).map(r => r.id);
+        deletionCallback.current?.(Object.fromEntries(result.filter(r => r.deleted).map(r => [r.id, JSON.parse(r.data) as DeletionAudit])));
         setDeletedIds(prev => prev.length === deleted.length && prev.every((id, i) => id === deleted[i]) ? prev : deleted);
         addTombstones(collection, deleted);
         const rows = result.filter(r => !r.deleted);

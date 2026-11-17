@@ -82,6 +82,8 @@
 
 # Case terhapus pada pekerjaan terkait
 
+- [x] Catat akun dan waktu penghapusan terverifikasi; tampilkan pada pekerjaan terkait dan riwayat penghapusan Koordinator; uji penghapusan dan penolakan sandi salah dengan akun percobaan
+
 - [x] Sinkronkan penanda penghapusan tanpa mengembalikan request
 - [x] Tampilkan keterangan kembalikan ke Admin pada Dispatched, Update JNE, dan riwayat hasil pekerjaan
 - [x] Uji penanda case terhapus pada hasil scan yang masih menunggu Update JNE

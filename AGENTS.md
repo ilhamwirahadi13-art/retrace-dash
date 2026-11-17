@@ -29,3 +29,4 @@
 - Use taskforce-status for Task Force list/history grouping; explicit Done and Cancel are distinct so Done filters never include cancelled cases.
 - Pass Done-card history filters through validated route search so FU Customer and CCTV navigation opens only completed records.
 - Keep synced deletion IDs separate from live case rows; show explicit deletion notices on retained external work without restoring requests or inferring deletion from missing/loading rows.
+- Delete cases only through the credential-verified coordinator endpoint; preserve the first actor/time in tombstones and never let sync diffs erase audit attribution.

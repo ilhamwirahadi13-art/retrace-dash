@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
 import type { Account, Position, ReshipRequest, Role, Status } from "./types";
+import type { DeletionAudit } from "./deletion-audit";
 
 export type NewRequestInput = {
   customerName: string;
@@ -39,6 +40,7 @@ export type StoreValue = {
   confirmRequestFollowUp: (ticket: string) => void;
   requests: ReshipRequest[];
   deletedRequestIds: string[];
+  requestDeletionAudit: Record<string, DeletionAudit>;
   role: Role;
   createRequest: (input: NewRequestInput) => string;
   // Request dengan nomor order (PO number) yang sama — dipakai untuk menolak duplikat.
