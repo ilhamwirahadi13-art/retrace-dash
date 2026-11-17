@@ -13,8 +13,8 @@ function isDeleted(data: unknown): boolean {
 
 /** Ambil semua data satu modul dari database online (tanpa yang sudah dihapus). */
 export const listRecords = createServerFn({ method: "POST" })
-  .inputValidator((data) => z.object({ collection }).parse(data))
-  .handler(async ({ data }): Promise<{ id: string; data: string }[]> => {
+  .inputValidator((data) => z.object({ collection, includeDeleted: z.boolean().optional() }).parse(data))
+  .handler(async ({ data }): Promise<{ id: string; data: string; deleted?: boolean }[]> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
       .from("app_records")
@@ -22,8 +22,8 @@ export const listRecords = createServerFn({ method: "POST" })
       .eq("collection", data.collection);
     if (error) throw new Error(error.message);
     return (rows ?? [])
-      .filter((r) => !isDeleted(r.data))
-      .map((r) => ({ id: r.id, data: JSON.stringify(r.data) }));
+      .filter((r) => data.includeDeleted || !isDeleted(r.data))
+      .map((r) => ({ id: r.id, data: JSON.stringify(r.data), deleted: isDeleted(r.data) }));
   });
 
 /**

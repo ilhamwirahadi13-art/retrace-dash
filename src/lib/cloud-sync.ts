@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { listRecords, syncRecords } from "./records.functions";
 
 type Collection = "requests" | "taskforce" | "heron" | "dispatch";
@@ -42,6 +42,7 @@ export function useCloudSync<T>(
   hydrated: boolean,
   idOf: (item: T) => string,
 ) {
+  const [deletedIds, setDeletedIds] = useState<string[]>([]);
   const synced = useRef<Map<string, string> | null>(null); // id -> json terakhir di server
   const pending = useRef(0);
   const itemsRef = useRef(items);
@@ -61,15 +62,19 @@ export function useCloudSync<T>(
       if (!initial && typeof document !== "undefined" && document.visibilityState === "hidden") return;
       inFlight = true;
       try {
-        const rows = await listRecords({ data: { collection } });
+        const result = await listRecords({ data: { collection, includeDeleted: true } });
         if (stop || pending.current > 0) return;
+        const deleted = result.filter(r => r.deleted).map(r => r.id);
+        setDeletedIds(prev => prev.length === deleted.length && prev.every((id, i) => id === deleted[i]) ? prev : deleted);
+        addTombstones(collection, deleted);
+        const rows = result.filter(r => !r.deleted);
         const tomb = loadTombstones(collection);
         const alive = tomb.size ? rows.filter((r) => !tomb.has(r.id)) : rows;
         const map = new Map(alive.map((r) => [r.id, r.data]));
         if (initial && alive.length === 0 && itemsRef.current.length > 0) {
           // Pertama kali: unggah data lama dari perangkat ini.
           synced.current = new Map();
-          setItems([...itemsRef.current]);
+          setItems(itemsRef.current.filter(item => !tomb.has(idRef.current(item))));
           return;
         }
         const prev = synced.current;
@@ -129,4 +134,5 @@ export function useCloudSync<T>(
         pending.current--;
       });
   }, [items, hydrated, collection]);
+  return deletedIds;
 }

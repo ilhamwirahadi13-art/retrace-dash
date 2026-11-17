@@ -28,3 +28,4 @@
 - Dashboard Monitoring metrics live in src/lib/dashboard-metrics.ts as pure functions over the existing synced case stores (no separate tables), so KPIs stay consistent with case statuses and update with sync.
 - Use taskforce-status for Task Force list/history grouping; explicit Done and Cancel are distinct so Done filters never include cancelled cases.
 - Pass Done-card history filters through validated route search so FU Customer and CCTV navigation opens only completed records.
+- Keep synced deletion IDs separate from live case rows; show explicit deletion notices on retained external work without restoring requests or inferring deletion from missing/loading rows.

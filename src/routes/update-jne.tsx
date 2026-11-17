@@ -12,6 +12,8 @@ import { formatDateTime } from "@/lib/format";
 import { useDispatchFlow, type DispatchEntry } from "@/lib/dispatch";
 import { useStore } from "@/lib/store";
 import { jneQueue } from "@/lib/work-queue";
+import { DeletedWorkList } from "@/components/DeletedWorkList";
+import { deletedPendingWork } from "@/lib/deleted-work";
 
 export const Route = createFileRoute("/update-jne")({
   head: () => ({
@@ -187,8 +189,9 @@ function EntryCard({ entry, onUpdated }: { entry: DispatchEntry; onUpdated: (mes
 
 function UpdateJnePage() {
   const { entries, submitJne } = useDispatchFlow();
-  const { requests, sendWorkUpdate, currentAccount } = useStore();
+  const { requests, deletedRequestIds, sendWorkUpdate, currentAccount } = useStore();
   const pending = jneQueue(requests, entries);
+  const hasDeletedWork = deletedPendingWork(entries, deletedRequestIds).length > 0;
   // Admin Fulfillment hanya memantau — update massal disembunyikan.
   const readOnly = currentAccount?.position === "Admin Fulfillment" || currentAccount?.position === "Koordinator";
   // Nama PIC wajib untuk update massal agar semua baris terekap atas nama PIC-nya.
@@ -323,7 +326,7 @@ function UpdateJnePage() {
           )}
           {entries.length > 0 && pending.length === 0 && (
             <p className="rounded-xl border border-border bg-background p-8 text-center text-sm text-muted-foreground">
-              Semua paket sudah diupdate. Lihat hasilnya di Riwayat Saya.
+              {hasDeletedWork ? "Tidak ada case aktif untuk diupdate. Case terhapus tercantum di bawah." : "Semua paket sudah diupdate. Lihat hasilnya di Riwayat Saya."}
             </p>
           )}
         </TabsContent>
@@ -377,6 +380,7 @@ function UpdateJnePage() {
         </TabsContent>
         )}
       </Tabs>
+      <DeletedWorkList />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { CustomerFollowUpCheckbox } from "@/components/CustomerFollowUpCheckbox";
 import { DriveHistoryDialog } from "@/components/DriveHistoryDialog";
+import { DeletedCaseNotice } from "@/components/DeletedCaseNotice";
 import { useCustomerFollowUp } from "@/lib/use-customer-follow-up";
 import { summarizeFollowUpGroup } from "@/lib/customer-follow-up";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -157,7 +158,7 @@ function DateGroups<T>({
 function RiwayatPage() {
   const followUp = useCustomerFollowUp();
   const { modul, status: requestedStatus } = Route.useSearch();
-  const { requests, currentAccount, actorName } = useStore();
+  const { requests, deletedRequestIds, currentAccount, actorName } = useStore();
   const { cases: tfCases } = useTaskForce();
   const { cases: heronCases } = useHeron();
   const { entries: dispatchEntries } = useDispatchFlow();
@@ -489,7 +490,7 @@ function RiwayatPage() {
                       <tbody>
                          {rows.map((e) => (
                              <tr key={e.ticket} className={`border-b border-border/60 last:border-0 ${followUp.confirmed("jne", e.ticket) ? "customer-followed-up" : ""}`}>
-                               <td className="py-2 pr-4 font-medium">{e.trackingNo}</td>
+                               <td className="py-2 pr-4 font-medium">{e.trackingNo}{deletedRequestIds.includes(e.ticket) && <DeletedCaseNotice />}</td>
                               <td className="py-2 pr-4">{e?.jne?.receiverName ?? "-"}</td>
                               <td className="py-2 pr-4 font-semibold">{e?.jne?.newAwb ?? "-"}</td>
                               <td className="py-2 pr-4">
@@ -529,7 +530,7 @@ function RiwayatPage() {
                       <tbody>
                          {rows.map((e) => (
                              <tr key={e.ticket} className={`border-b border-border/60 last:border-0 ${followUp.confirmed("dispatched", e.ticket) ? "customer-followed-up" : ""}`}>
-                               <td className="py-2 pr-4 font-medium">{e.trackingNo}</td>
+                               <td className="py-2 pr-4 font-medium">{e.trackingNo}{deletedRequestIds.includes(e.ticket) && <DeletedCaseNotice />}</td>
                                <td className="py-2 pr-4">{e.pic}</td>
                               <td className="py-2 pr-4 text-muted-foreground">
                                  {formatDateTime(e.submittedAt)}

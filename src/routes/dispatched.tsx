@@ -9,6 +9,7 @@ import { formatDateTime } from "@/lib/format";
 import { useDispatchFlow } from "@/lib/dispatch";
 import { useStore } from "@/lib/store";
 import { dispatchedQueue } from "@/lib/work-queue";
+import { DeletedWorkList } from "@/components/DeletedWorkList";
 
 export const Route = createFileRoute("/dispatched")({
   head: () => ({
@@ -194,6 +195,7 @@ function DispatchedPage() {
           </table>
         </div>
       </section>
+      <DeletedWorkList />
     </div>
   );
 }

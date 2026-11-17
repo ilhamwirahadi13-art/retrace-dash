@@ -47,6 +47,7 @@ function makeTicket(existing: ReshipRequest[], now: Date, agentName: string) {
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [requests, setRequests] = useState<ReshipRequest[]>([]);
+  const [locallyDeletedRequestIds, setLocallyDeletedRequestIds] = useState<string[]>([]);
   // Daftar akun disimpan di database Lovable Cloud supaya bisa dipakai
   // dari perangkat/browser mana pun.
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -158,7 +159,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  useCloudSync("requests", requests, setRequests, hydrated, (r) => r.ticket);
+  const serverDeletedRequestIds = useCloudSync("requests", requests, setRequests, hydrated, (r) => r.ticket);
+  const deletedRequestIds = useMemo(() => [...new Set([...serverDeletedRequestIds, ...locallyDeletedRequestIds])], [serverDeletedRequestIds, locallyDeletedRequestIds]);
 
   const currentAccount = useMemo(
     () => accounts.find((a) => a.id === currentAccountId) ?? null,
@@ -569,6 +571,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const deleteRequest = useCallback((ticket: string) => {
+    setLocallyDeletedRequestIds(prev => prev.includes(ticket) ? prev : [...prev, ticket]);
     setRequests((prev) => prev.filter((r) => r.ticket !== ticket));
     void deleteRecord({ data: { collection: "requests", id: ticket } }).catch(() => {
       /* sinkron berikutnya akan mencoba lagi */
@@ -583,6 +586,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value = useMemo<StoreValue>(
     () => ({
       requests,
+      deletedRequestIds,
       confirmRequestFollowUp,
       role,
       createRequest,
@@ -617,6 +621,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }),
     [
       requests,
+      deletedRequestIds,
       confirmRequestFollowUp,
       role,
       createRequest,

@@ -38,6 +38,7 @@ export type NewAccountInput = {
 export type StoreValue = {
   confirmRequestFollowUp: (ticket: string) => void;
   requests: ReshipRequest[];
+  deletedRequestIds: string[];
   role: Role;
   createRequest: (input: NewRequestInput) => string;
   // Request dengan nomor order (PO number) yang sama — dipakai untuk menolak duplikat.
