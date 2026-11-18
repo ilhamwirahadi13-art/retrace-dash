@@ -156,7 +156,7 @@ function CaseDetail() {
             className="px-3 py-1"
           />
           {item.pendingReason && (
-            <span className="rounded-full border border-status-pending/40 bg-status-pending/10 px-3 py-1 text-xs font-medium text-status-pending">
+            <span className="rounded-full border border-status-wait/40 bg-status-wait-soft px-3 py-1 text-xs font-medium text-status-wait">
               Pending: {item.pendingReason}
             </span>
           )}
