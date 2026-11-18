@@ -24,7 +24,8 @@ import { useStore } from "@/lib/store";
 import { canViewCase, canViewCaseDetail, canWorkCase, isCoordinator } from "@/lib/access";
 import { isExternalWorkAccount } from "@/lib/chat-access";
 import { CaseLocked } from "@/components/CaseLocked";
-import { TF_STATUSES, tfStatusLabel, useTaskForce, type TfStatus } from "@/lib/taskforce";
+import { TF_STATUSES,
+  TF_PENDING_REASONS, tfStatusLabel, useTaskForce, type TfStatus } from "@/lib/taskforce";
 import { cn } from "@/lib/utils";
 import { SlaBadge } from "@/lib/sla";
 
@@ -69,6 +70,7 @@ function CaseDetail() {
   const [sku, setSku] = useState("");
   const [notes, setNotes] = useState("");
   const [status, setStatus] = useState<string>("");
+  const [pendingReason, setPendingReason] = useState<string>("");
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const chatLen = item?.chat.length ?? 0;
@@ -115,7 +117,8 @@ function CaseDetail() {
       toast.error("Terima case dulu dan cantumkan nama admin");
       return;
     }
-    answerCase(item.id, { sku, notes, status: status as TfStatus });
+    answerCase(item.id, { sku, notes, status: status as TfStatus, pendingReason });
+    setPendingReason("");
     setSku("");
     setNotes("");
     setStatus("");
@@ -152,6 +155,11 @@ function CaseDetail() {
             status={item.progress ?? "Menunggu Diterima"}
             className="px-3 py-1"
           />
+          {item.pendingReason && (
+            <span className="rounded-full border border-status-pending/40 bg-status-pending/10 px-3 py-1 text-xs font-medium text-status-pending">
+              Pending: {item.pendingReason}
+            </span>
+          )}
           <SlaBadge createdAt={item.createdAt} doneAt={item.answeredAt} priority={item.priority} />
           {role === "gudang" && !item.adminName && !monitoringOnly && (
             <AcceptAdminDialog
@@ -190,7 +198,10 @@ function CaseDetail() {
           <div className="grid gap-4 rounded-lg bg-muted/40 p-4 sm:grid-cols-3">
             <Row label="SKU" value={item.sku} />
             <Row label="Notes Gudang" value={item.warehouseNotes} />
-            <Row label="Status" value={tfStatusLabel(item.status)} />
+            <Row
+              label="Status"
+              value={tfStatusLabel(item.status) + (item.pendingReason ? ` — Pending: ${item.pendingReason}` : "")}
+            />
             <Row
               label="Dijawab"
               value={`${formatDateTime(item.answeredAt)} — ${item.answeredBy ?? "-"}`}
@@ -219,6 +230,22 @@ function CaseDetail() {
                   </SelectTrigger>
                   <SelectContent>
                     {TF_STATUSES.map((s) => (
+                      <SelectItem key={s} value={s}>
+                        {s}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>Status Pending (opsional)</Label>
+                <Select value={pendingReason || "none"} onValueChange={(v) => setPendingReason(v === "none" ? "" : v)}>
+                  <SelectTrigger className="mt-1.5 w-full">
+                    <SelectValue placeholder="Pilih status pending" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Tidak ada</SelectItem>
+                    {TF_PENDING_REASONS.map((s) => (
                       <SelectItem key={s} value={s}>
                         {s}
                       </SelectItem>

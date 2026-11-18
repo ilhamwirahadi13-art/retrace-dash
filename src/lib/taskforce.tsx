@@ -54,6 +54,7 @@ export const CASE_CATEGORIES = [
 ] as const;
 
 export const TF_STATUSES = ["Done", "Cancel"] as const;
+export const TF_PENDING_REASONS = ["Stok Kosong", "Postponed", "Pergantian GWP"] as const;
 
 export type TfStatus = (typeof TF_STATUSES)[number];
 
@@ -136,6 +137,7 @@ export type TfCase = CustomerFollowUp & {
   sku?: string | undefined;
   warehouseNotes?: string | undefined;
   status?: TfStatus | undefined;
+  pendingReason?: string;
   chat: TfMessage[];
   /** Waktu chat dibuka lagi — case kembali Waiting sampai Admin Assigned lagi. */
   reopenedAt?: string | undefined;
@@ -155,6 +157,7 @@ export type TfAnswerInput = {
   sku?: string | undefined;
   notes?: string | undefined;
   status: TfStatus;
+  pendingReason?: string;
 };
 
 type TfValue = {
@@ -345,6 +348,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
           if (c.id !== id) return c;
           const text =
             `Jawaban Tim Operasional — Status: ${input.status}` +
+            (input.pendingReason ? ` | Pending: ${input.pendingReason}` : "") +
             (input.sku?.trim() ? ` | SKU: ${input.sku.trim()}` : "") +
             (input.notes?.trim() ? ` | Catatan: ${input.notes.trim()}` : "");
           return {
@@ -354,6 +358,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
             sku: input.sku,
             warehouseNotes: input.notes,
             status: input.status,
+            pendingReason: input.pendingReason || undefined,
             progress: "Selesai" as TfProgress,
             chat: [
               ...c.chat,
