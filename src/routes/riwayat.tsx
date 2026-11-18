@@ -6,7 +6,7 @@ import { useCustomerFollowUp } from "@/lib/use-customer-follow-up";
 import { summarizeFollowUpGroup } from "@/lib/customer-follow-up";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowLeft, CalendarDays, ChevronRight, Download, Search } from "lucide-react";
+import { ArrowLeft, CalendarDays, ChevronRight, Download, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -54,6 +54,14 @@ const MODULE_LABEL: Record<ModuleKey, string> = {
   heron: "Follow Up Case Heron & CCTV",
   dispatched: "FU Taskforce Dispatched",
   jne: "Update JNE",
+};
+
+const TF_STATUS_LABEL: Record<ReturnType<typeof tfGroup>, string> = {
+  waiting: "Waiting",
+  pending: "Pending",
+  progress: "On Progress",
+  done: "Done",
+  cancel: "Cancel",
 };
 
 /** Tanggal lokal dalam format YYYY-MM-DD untuk pembanding rentang. */
@@ -159,6 +167,7 @@ function DateGroups<T>({
 function RiwayatPage() {
   const followUp = useCustomerFollowUp();
   const { modul, status: requestedStatus } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const { requests, deletedRequestIds, currentAccount, actorName } = useStore();
   const { cases: tfCases } = useTaskForce();
   const { cases: heronCases } = useHeron();
@@ -177,6 +186,14 @@ function RiwayatPage() {
   // Pindah kartu = kembali ke Semua Status agar pilihan modul lain tidak terbawa.
   useEffect(() => setStatusFilter(requestedStatus ?? "all"), [tab, requestedStatus]);
   const key = q.trim().toLowerCase();
+  const hasFilters = statusFilter !== "all" || Boolean(key || dateFrom || dateTo);
+  function resetFilters() {
+    setQ("");
+    setDateFrom("");
+    setDateTo("");
+    setStatusFilter("all");
+    if (requestedStatus) void navigate({ to: "/riwayat", search: { modul: tab }, replace: true });
+  }
   const matchOrder = (...values: (string | undefined)[]) =>
     !key || values.some((v) => (v ?? "").toLowerCase().includes(key));
 
@@ -288,7 +305,7 @@ function RiwayatPage() {
     taskforceToCsv(
       rows.map((c) => ({
         ...c,
-        statusLabel: tfStatusLabel(c.status ?? c.progress),
+        statusLabel: tfGroup(c) === "pending" ? `Pending: ${c.pendingReason}` : tfStatusLabel(c.status ?? c.progress),
         orderStatus:
           c.status === "Done" ? "Done Pengiriman" : c.status === "Cancel" ? "Cancel" : "",
         adminName: c.adminDisplayName || c.adminName,
@@ -338,7 +355,7 @@ function RiwayatPage() {
         downloadCsv(`riwayat-dispatched-${stamp}.csv`, toCsvLines(dispatchCsvRows(myDispatch)));
         return;
       }
-      downloadCsv(`riwayat-pengiriman-ulang-${stamp}.csv`, requestsToCsv(mine));
+      downloadCsv(`riwayat-pengiriman-ulang-${stamp}.csv`, requestsToCsv(mineFiltered));
     } else if (tab === "task-force") {
       if (!myTf.length) {
         toast.info("Tidak ada case untuk diunduh pada rentang ini.");
@@ -420,6 +437,7 @@ function RiwayatPage() {
               <>
                 <SelectItem value="waiting">Waiting</SelectItem>
                 <SelectItem value="progress">On Progress</SelectItem>
+                {tab === "task-force" && <SelectItem value="pending">Pending</SelectItem>}
                 <SelectItem value="done">Done</SelectItem>
                 {tab === "task-force" && <SelectItem value="cancel">Cancel</SelectItem>}
               </>
@@ -441,6 +459,12 @@ function RiwayatPage() {
             onChange={(e) => setQ(e.target.value)}
           />
         </div>
+        {hasFilters && (
+          <Button type="button" variant="ghost" onClick={resetFilters}>
+            <X className="size-4" />
+            Hapus Filter
+          </Button>
+        )}
         <Button variant="outline" onClick={exportCsv} className="w-full sm:w-auto">
           <Download className="size-4" />
           Unduh Rekap
@@ -617,7 +641,10 @@ function RiwayatPage() {
                           <td className="py-2 pr-4">{c.marketplace}</td>
                           <td className="py-2 pr-4">{c.brand}</td>
                           <td className="py-2 pr-4">{c.caseCategory}</td>
-                          <td className="py-2 pr-4">{c.status ?? "Menunggu Jawaban"}</td>
+                          <td className="py-2 pr-4">
+                            {TF_STATUS_LABEL[tfGroup(c)]}
+                            {tfGroup(c) === "pending" && c.pendingReason ? `: ${c.pendingReason}` : ""}
+                          </td>
                           <td className="py-2 pr-4">
                             {c.adminDisplayName || c.adminName || "-"}
                           </td>

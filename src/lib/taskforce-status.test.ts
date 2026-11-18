@@ -8,4 +8,10 @@ describe("pending group", () => {
   test("Done overrides pending", () => {
     assert.equal(taskForceStatusGroup({ status: "Done", pendingReason: "Postponed" }), "done");
   });
+  test("new cases awaiting acceptance are Waiting, not Done", () => {
+    assert.equal(taskForceStatusGroup({ progress: "Menunggu Diterima" }), "waiting");
+  });
+  test("cancelled cases remain Cancel even when their progress is Selesai", () => {
+    assert.equal(taskForceStatusGroup({ status: "Cancel", progress: "Selesai" }), "cancel");
+  });
 });
