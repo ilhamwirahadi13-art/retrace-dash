@@ -2,6 +2,10 @@
 
 - [x] Tampilkan panduan penggunaan dari pojok kiri atas halaman depan, mencakup alur utama dan setiap layanan
 
+# Dokumentasi aplikasi
+
+- [x] Buat PDF terperinci dengan gambar dan tujuh bagian dokumentasi; cantumkan tanggal Go Live resmi yang dikonfirmasi pengguna
+
 # Responsive usability
 
 - [x] Audit shared shell, login, main cards, tables, and forms on mobile/tablet/desktop
