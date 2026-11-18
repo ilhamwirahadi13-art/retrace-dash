@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, test } from "node:test";
+import { strict as assert } from "node:assert";
 import { taskForceStatusGroup } from "./taskforce-status";
 describe("pending group", () => {
-  it("pending reason without final status is pending, not done", () => {
-    expect(taskForceStatusGroup({ adminName: "A", progress: "Sedang Diproses", pendingReason: "Stok Kosong" })).toBe("pending");
+  test("pending reason without final status is pending, not done", () => {
+    assert.equal(taskForceStatusGroup({ adminName: "A", progress: "Sedang Diproses", pendingReason: "Stok Kosong" }), "pending");
   });
-  it("Done overrides pending", () => {
-    expect(taskForceStatusGroup({ status: "Done", pendingReason: "Postponed" })).toBe("done");
+  test("Done overrides pending", () => {
+    assert.equal(taskForceStatusGroup({ status: "Done", pendingReason: "Postponed" }), "done");
   });
 });
