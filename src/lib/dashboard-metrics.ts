@@ -2,9 +2,10 @@ import type { ReshipRequest } from "./types";
 import { slaHoursFor } from "./types";
 import type { TfCase } from "./taskforce";
 import type { HeronCase } from "./heron";
+import { taskForceStatusGroup } from "./taskforce-status";
 
 /** Status tiket yang dinormalkan untuk dashboard monitoring. */
-export const DASH_STATUSES = ["Waiting", "In Progress", "Pending", "Resolved"] as const;
+export const DASH_STATUSES = ["Waiting", "In Progress", "Pending", "Resolved", "Cancel"] as const;
 export type DashStatus = (typeof DASH_STATUSES)[number];
 
 export const DEPARTMENTS = ["Pengiriman Ulang", "Follow Up Case Customer", "Heron & CCTV"] as const;
@@ -63,8 +64,8 @@ export function fromReship(r: ReshipRequest): DashTicket {
 }
 
 export function fromTaskForce(c: TfCase): DashTicket {
-  const done = c.progress === "Selesai" || !!c.answeredAt;
-  const status: DashStatus = done ? "Resolved" : c.adminName ? "In Progress" : "Waiting";
+  const group = taskForceStatusGroup(c);
+  const status: DashStatus = group === "done" ? "Resolved" : group === "cancel" ? "Cancel" : group === "pending" ? "Pending" : group === "progress" ? "In Progress" : "Waiting";
   const acceptedAt = acceptMsgAt(c.chat);
   return {
     id: c.id,
@@ -81,7 +82,7 @@ export function fromTaskForce(c: TfCase): DashTicket {
     rawStatus: c.status ?? c.progress,
     createdAt: c.createdAt,
     acceptedAt,
-    resolvedAt: done ? c.answeredAt ?? c.createdAt : undefined,
+    resolvedAt: group === "done" ? c.answeredAt ?? c.createdAt : undefined,
     events: [
       { at: c.createdAt, text: "Case dibuat" },
       ...(acceptedAt ? [{ at: acceptedAt, text: "Status → On Progress" }] : []),
@@ -178,7 +179,7 @@ export function metSla(t: DashTicket): boolean {
 }
 
 export function isOverdue(t: DashTicket, now: number): boolean {
-  if (t.resolvedAt) return false;
+  if (t.resolvedAt || t.status === "Cancel") return false;
   return now - Date.parse(t.createdAt) > slaTargetHours(t) * 3_600_000;
 }
 

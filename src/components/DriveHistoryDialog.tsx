@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { CloudUpload, ExternalLink, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { saveHistoryToDrive, startDriveVideo, transferDriveVideo } from "@/lib/d
 import type { DriveModule } from "@/lib/drive-history";
 
 export function DriveHistoryDialog({ module, ids, stamp }: { module: DriveModule; ids: string[]; stamp: string }) {
+  const passwordId = useId();
   const { currentAccount } = useStore();
   const save = useServerFn(saveHistoryToDrive);
   const start = useServerFn(startDriveVideo);
@@ -67,8 +68,8 @@ export function DriveHistoryDialog({ module, ids, stamp }: { module: DriveModule
       <DialogContent>
         <DialogHeader><DialogTitle>Simpan Riwayat ke Google Drive</DialogTitle><DialogDescription>{ids.length} case{module === "heron" ? " beserta file video CCTV" : ""} · Folder Provio Care di Drive tim</DialogDescription></DialogHeader>
         {!url && <form onSubmit={e => { e.preventDefault(); void run(); }} className="space-y-3">
-          <Label htmlFor={`drive-password-${stamp}`}>Konfirmasi kata sandi akun {currentAccount?.name}</Label>
-          <Input id={`drive-password-${stamp}`} type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} disabled={busy} required />
+          <Label htmlFor={passwordId}>Konfirmasi kata sandi akun {currentAccount?.name}</Label>
+          <Input id={passwordId} type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} disabled={busy} required />
           <Button type="submit" disabled={busy || !password}>{busy ? <LoaderCircle className="size-4 animate-spin" /> : <CloudUpload className="size-4" />} Simpan Rekap{module === "heron" ? " & Video" : ""}</Button>
         </form>}
         {progress && <p role="status" className="break-words text-sm">{progress}</p>}

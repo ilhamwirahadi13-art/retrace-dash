@@ -1,6 +1,7 @@
 import { describe, test } from "node:test";
 import { strict as assert } from "node:assert";
-import { adminPerformance, computeKpis, previousRange, pctChange, csPerformance, type DashTicket } from "./dashboard-metrics";
+import { adminPerformance, computeKpis, previousRange, pctChange, csPerformance, fromTaskForce, type DashTicket } from "./dashboard-metrics";
+import type { TfCase } from "./taskforce";
 
 const now = new Date("2026-10-31T12:00:00Z").getTime();
 const h = (n: number) => new Date(now - n * 3_600_000).toISOString();
@@ -8,6 +9,7 @@ const t = (p: Partial<DashTicket>): DashTicket => ({
   id: Math.random().toString(), orderNo: "1", department: "Pengiriman Ulang", zone: "z", category: "c",
   cs: "Rina", handler: "-", brand: "b", marketplace: "m", priority: "Medium", status: "Waiting", createdAt: h(1), events: [], ...p,
 });
+const tf = (p: Partial<TfCase>) => fromTaskForce({ id: "FU-1", createdAt: h(8), ...p } as TfCase);
 
 describe("KPI dashboard", () => {
   test("SLA achievement = tiket selesai dalam 6 jam dibagi semua tiket selesai", () => {
@@ -28,6 +30,17 @@ describe("KPI dashboard", () => {
     const k = computeKpis([t({ status: "Pending" }), t({ status: "In Progress" }), t({ status: "In Progress" })], now);
     assert.equal(k.pending, 1);
     assert.equal(k.inProgress, 2);
+  });
+
+  test("FU Pending masuk hitungan Pending, bukan In Progress atau Resolved", () => {
+    const k = computeKpis([tf({ adminName: "A", progress: "Sedang Diproses", pendingReason: "Stok Kosong" })], now);
+    assert.deepEqual([k.pending, k.inProgress, k.resolved, k.overdue], [1, 0, 0, 1]);
+  });
+
+  test("FU Cancel tetap direkap, tetapi bukan Done atau overdue", () => {
+    const row = tf({ status: "Cancel", progress: "Selesai", answeredAt: h(7) });
+    const k = computeKpis([row], now);
+    assert.deepEqual([row.status, k.total, k.resolved, k.overdue, row.resolvedAt], ["Cancel", 1, 0, 0, undefined]);
   });
 
   test("periode sebelumnya punya panjang hari yang sama", () => {

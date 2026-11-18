@@ -95,3 +95,8 @@
 - [x] Sinkronkan penanda penghapusan tanpa mengembalikan request
 - [x] Tampilkan keterangan kembalikan ke Admin pada Dispatched, Update JNE, dan riwayat hasil pekerjaan
 - [x] Uji penanda case terhapus pada hasil scan yang masih menunggu Update JNE
+
+# Riwayat dan rekap case terbaru
+
+- [x] Selaraskan filter Done, status daftar dan rekap, pencarian lima layanan, serta pembacaan koleksi di atas 1.000 case
+- [x] Verifikasi riwayat dan unduhan tiap layanan di ponsel dan desktop; cek pilihan rekap Drive tanpa menulis ke Drive tim

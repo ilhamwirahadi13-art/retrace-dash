@@ -1,10 +1,16 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { validateHistorySearch } from "./history-search";
+import { historyStatusFilter, validateHistorySearch } from "./history-search";
 
 test("FU Customer Done navigation preserves the Done filter", () => {
   assert.deepEqual(validateHistorySearch({ modul: "task-force", status: "done" }), { modul: "task-force", status: "done" });
 });
 test("CCTV Done navigation preserves the Done filter", () => {
   assert.deepEqual(validateHistorySearch({ modul: "heron", status: "done" }), { modul: "heron", status: "done" });
+});
+test("Pengiriman Ulang Done navigation selects Selesai, while normal Riwayat includes all statuses", () => {
+  const search = validateHistorySearch({ modul: "pengiriman-ulang", status: "done" });
+  assert.deepEqual(search, { modul: "pengiriman-ulang", status: "done" });
+  assert.equal(historyStatusFilter("pengiriman-ulang", search.status), "Selesai");
+  assert.equal(historyStatusFilter("pengiriman-ulang"), "all");
 });

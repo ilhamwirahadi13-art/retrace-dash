@@ -50,7 +50,7 @@ const C = {
   teal: "var(--color-status-dispatched)",
   violet: "var(--color-status-done)",
 };
-const STATUS_COLOR: Record<string, string> = { Waiting: C.wait, "In Progress": C.process, Pending: C.issue, Resolved: C.done };
+const STATUS_COLOR: Record<string, string> = { Waiting: C.wait, "In Progress": C.process, Pending: C.issue, Resolved: C.done, Cancel: "var(--color-muted-foreground)" };
 const PRIORITY_COLOR: Record<string, string> = { Urgent: C.issue, Medium: C.wait, Low: C.teal };
 const MARKETPLACE: Record<string, { color: string; logo: string; wide?: boolean }> = {
   Shopee: { color: "var(--color-shopee)", logo: shopeeLogo },

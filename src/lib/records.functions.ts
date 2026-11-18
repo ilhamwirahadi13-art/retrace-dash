@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { deletionMarker } from "./deletion-audit";
 import { applyCaseEdit, preserveCaseInputs, validateCasePatch } from "./case-edit";
+import { readRecordPages } from "./record-pages";
 
 const collection = z.enum(["requests", "taskforce", "heron", "dispatch"]);
 
@@ -18,12 +19,13 @@ export const listRecords = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ collection, includeDeleted: z.boolean().optional() }).parse(data))
   .handler(async ({ data }): Promise<{ id: string; data: string; deleted?: boolean }[]> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: rows, error } = await supabaseAdmin
-      .from("app_records")
-      .select("id,data")
-      .eq("collection", data.collection);
-    if (error) throw new Error(error.message);
-    return (rows ?? [])
+    const rows = await readRecordPages(async (after, size) => {
+      const query = supabaseAdmin.from("app_records").select("id,data").eq("collection", data.collection);
+      const { data: page, error } = await (after === undefined ? query : query.gt("id", after)).order("id").limit(size);
+      if (error) throw new Error(error.message);
+      return page ?? [];
+    });
+    return rows
       .filter((r) => data.includeDeleted || !isDeleted(r.data))
       .map((r) => ({ id: r.id, data: JSON.stringify(r.data), deleted: isDeleted(r.data) }));
   });

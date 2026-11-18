@@ -26,8 +26,9 @@
 - Handle stale route chunks in the browser with a session-scoped reload cooldown and a full-reload error action; cached rejected imports cannot be repaired by router invalidation alone.
 - Store customer-follow-up confirmation on the original case with account and time; Dispatched/JNE use the same request confirmation to keep every view consistent, with a stable final partition after existing filters and sorting.
 - Dashboard Monitoring metrics live in src/lib/dashboard-metrics.ts as pure functions over the existing synced case stores (no separate tables), so KPIs stay consistent with case statuses and update with sync.
-- Use taskforce-status for Task Force list/history grouping; explicit Done and Cancel are distinct so Done filters never include cancelled cases.
-- Pass Done-card history filters through validated route search so FU Customer and CCTV navigation opens only completed records.
+- Use taskforce-status for Task Force list/history grouping and recap fields so local CSVs and Drive use the same Waiting, Pending, Done, and Cancel meanings.
+- Pass Done-card history filters through validated route search so every case module opens only completed records.
+- Page complete case snapshots by ID and batch selected Drive lookups so Data API limits do not silently omit records or reject a valid recap.
 - Keep synced deletion IDs separate from live case rows; show explicit deletion notices on retained external work without restoring requests or inferring deletion from missing/loading rows.
 - Delete cases only through the credential-verified coordinator endpoint; preserve the first actor/time in tombstones and never let sync diffs erase audit attribution.
 - Edit case inputs only through the credential-verified coordinator endpoint with allowlisted fields and optimistic concurrency; ordinary sync preserves those inputs so other roles cannot bypass edit authorization.

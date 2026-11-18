@@ -16,9 +16,9 @@ import { MetricCards } from "@/components/MetricCards";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { canViewHistory } from "@/lib/access";
-import { tfStatusLabel, useTaskForce } from "@/lib/taskforce";
-import { taskForceStatusGroup as tfGroup } from "@/lib/taskforce-status";
-import { validateHistorySearch } from "@/lib/history-search";
+import { useTaskForce } from "@/lib/taskforce";
+import { taskForceRecapFields, taskForceStatusGroup as tfGroup } from "@/lib/taskforce-status";
+import { historyStatusFilter, validateHistorySearch } from "@/lib/history-search";
 import { heronStatusLabel, heronStatusOf, useHeron } from "@/lib/heron";
 import { useDispatchFlow } from "@/lib/dispatch";
 import { STATUSES, statusLabel } from "@/lib/types";
@@ -54,14 +54,6 @@ const MODULE_LABEL: Record<ModuleKey, string> = {
   heron: "Follow Up Case Heron & CCTV",
   dispatched: "FU Taskforce Dispatched",
   jne: "Update JNE",
-};
-
-const TF_STATUS_LABEL: Record<ReturnType<typeof tfGroup>, string> = {
-  waiting: "Waiting",
-  pending: "Pending",
-  progress: "On Progress",
-  done: "Done",
-  cancel: "Cancel",
 };
 
 /** Tanggal lokal dalam format YYYY-MM-DD untuk pembanding rentang. */
@@ -111,37 +103,38 @@ function DateGroups<T>({
     else groups.push({ key: dateKey, dateKey, label, rows: [it], pending: 0 });
   }
   if (!groups.length) return null;
+  groups.sort((a, b) => a.dateKey === "tanpa-tanggal" ? 1 : b.dateKey === "tanpa-tanggal" ? -1 : b.dateKey.localeCompare(a.dateKey));
   for (const g of groups) Object.assign(g, summarizeFollowUpGroup(g.rows, isConfirmed));
 
   return (
     <div className="space-y-2">
       {groups.map((g) => {
-        const isOpen = !closed[g.key];
+          const isOpen = !closed[g.key];
         return (
           <div key={g.key} className="overflow-hidden rounded-lg border border-border bg-background">
-            <div className="flex flex-wrap items-center gap-y-1">
+            <div className="flex flex-wrap items-center gap-y-1 max-sm:pb-1">
               <Button
                 type="button"
                 variant="ghost"
                 onClick={() => setClosed((s) => ({ ...s, [g.key]: isOpen }))}
-                className="grid h-auto min-w-0 flex-1 grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] items-center gap-2 rounded-none px-3 py-2.5 text-left transition-colors hover:bg-muted/50"
+                className="grid h-auto min-w-0 flex-1 grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-2 rounded-none px-3 py-2.5 text-left transition-colors hover:bg-muted/50 max-sm:basis-full sm:grid-cols-[auto_auto_minmax(0,1fr)_auto_auto]"
                 aria-expanded={isOpen}
               >
                 <ChevronRight
                   className={`size-4 text-muted-foreground transition-transform ${isOpen ? "rotate-90" : ""}`}
                 />
                 <CalendarDays className="size-4 text-brand" />
-                <span className="truncate text-sm font-semibold">{g.label}</span>
+                <span className="whitespace-normal text-sm font-semibold">{g.label}</span>
                 <span
-                  className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${g.pending ? "bg-status-wait-soft text-status-wait" : "bg-status-done-soft text-status-done"}`}
+                  className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold max-sm:col-start-3 max-sm:row-start-2 max-sm:justify-self-start ${g.pending ? "bg-status-wait-soft text-status-wait" : "bg-status-done-soft text-status-done"}`}
                 >
                   {g.pending ? `${g.pending} belum FU ke customer` : "Semua sudah FU"}
                 </span>
-                <span className="whitespace-nowrap text-xs text-muted-foreground">
+                <span className="whitespace-nowrap text-xs text-muted-foreground max-sm:col-start-4 max-sm:row-span-2 max-sm:row-start-1">
                   <span className="font-semibold text-brand">{g.rows.length}</span> {countLabel}
                 </span>
               </Button>
-              {renderDrive && <div className="shrink-0">{renderDrive(g.rows, g.dateKey)}</div>}
+              {renderDrive && <div className="shrink-0 max-sm:ml-3">{renderDrive(g.rows, g.dateKey)}</div>}
               {onDownload && (
                 <Button
                   type="button"
@@ -182,9 +175,10 @@ function RiwayatPage() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   // Filter status mengikuti kartu masing-masing modul.
-  const [statusFilter, setStatusFilter] = useState<string>(requestedStatus ?? "all");
+  const entryStatus = historyStatusFilter(tab, requestedStatus);
+  const [statusFilter, setStatusFilter] = useState(entryStatus);
   // Pindah kartu = kembali ke Semua Status agar pilihan modul lain tidak terbawa.
-  useEffect(() => setStatusFilter(requestedStatus ?? "all"), [tab, requestedStatus]);
+  useEffect(() => setStatusFilter(entryStatus), [tab, entryStatus]);
   const key = q.trim().toLowerCase();
   const hasFilters = statusFilter !== "all" || Boolean(key || dateFrom || dateTo);
   function resetFilters() {
@@ -206,17 +200,18 @@ function RiwayatPage() {
   };
 
   // Dispatched dan JNE memakai hasil submit, bukan daftar request yang masuk.
+  const requestsByTicket = new Map(requests.map(r => [r.ticket, r]));
   const myDispatch = dispatchEntries
     .filter((e) => !!e.submittedAt && visibleHistory(e.accountId ? e.accountId === currentAccount?.id : e.pic === actorName))
     .filter((e) => inRange(e.submittedAt))
     .filter((e) => statusFilter === "all" || (statusFilter === "sudah" ? !!e.jne : !e.jne))
-    .filter((e) => matchOrder(e.ticket, e.trackingNo, e.jne?.newAwb))
+    .filter((e) => matchOrder(e.ticket, requestsByTicket.get(e.ticket)?.orderNo, e.trackingNo, e.jne?.newAwb))
     .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
   const myJne = dispatchEntries
     .filter((e) => !!e.jne?.at && visibleHistory(e.jne?.accountId ? e.jne.accountId === currentAccount?.id : e.jne?.by === actorName))
     .filter((e) => inRange(e.jne?.at ?? ""))
     .filter((e) => statusFilter === "all" || statusFilter === "sudah")
-    .filter((e) => matchOrder(e.ticket, e.trackingNo, e.jne?.newAwb, e.jne?.receiverName))
+    .filter((e) => matchOrder(e.ticket, requestsByTicket.get(e.ticket)?.orderNo, e.trackingNo, e.jne?.newAwb, e.jne?.receiverName))
     .sort((a, b) => (b.jne?.at ?? "").localeCompare(a.jne?.at ?? ""));
 
   // Akun operasional juga melihat case yang dikerjakannya, bukan hanya yang dibuat.
@@ -301,16 +296,7 @@ function RiwayatPage() {
     ]),
   ];
 
-  const tfCsv = (rows: typeof myTf) =>
-    taskforceToCsv(
-      rows.map((c) => ({
-        ...c,
-        statusLabel: tfGroup(c) === "pending" ? `Pending: ${c.pendingReason}` : tfStatusLabel(c.status ?? c.progress),
-        orderStatus:
-          c.status === "Done" ? "Done Pengiriman" : c.status === "Cancel" ? "Cancel" : "",
-        adminName: c.adminDisplayName || c.adminName,
-      })),
-    );
+  const tfCsv = (rows: typeof myTf) => taskforceToCsv(rows.map(taskForceRecapFields));
 
   const heronCsv = (rows: typeof myHeron) =>
     heronToCsv(
@@ -486,7 +472,7 @@ function RiwayatPage() {
                {tab === "dispatched"
                 ? monitoring ? "Hasil Scan Semua Akun" : "Hasil Scan yang Saya Submit"
                  : tab === "jne"
-                   ? monitoring ? "Hasil Update JNE Semua Akun" : "Hasil Update JNE Saya"
+                   ? "Hasil Update JNE Semua Akun"
                   : "History Request Pengiriman Ulang"}
             </h2>
              {activeCount === 0 ? (
@@ -593,7 +579,7 @@ function RiwayatPage() {
 
       {tab === "task-force" && (
         <section className="space-y-3">
-          <h2 className="text-base font-semibold">{monitoring ? "Riwayat Task Force Semua Akun" : "Case Task Force yang Saya Buat"}</h2>
+          <h2 className="text-base font-semibold">Riwayat Task Force Semua Akun</h2>
           {myTf.length === 0 ? (
             <p className="rounded-xl border border-border bg-background p-4 text-sm text-muted-foreground">
               Belum ada case pada rentang tanggal ini.{" "}
@@ -641,10 +627,7 @@ function RiwayatPage() {
                           <td className="py-2 pr-4">{c.marketplace}</td>
                           <td className="py-2 pr-4">{c.brand}</td>
                           <td className="py-2 pr-4">{c.caseCategory}</td>
-                          <td className="py-2 pr-4">
-                            {TF_STATUS_LABEL[tfGroup(c)]}
-                            {tfGroup(c) === "pending" && c.pendingReason ? `: ${c.pendingReason}` : ""}
-                          </td>
+                          <td className="py-2 pr-4">{taskForceRecapFields(c).statusLabel}</td>
                           <td className="py-2 pr-4">
                             {c.adminDisplayName || c.adminName || "-"}
                           </td>
@@ -663,7 +646,7 @@ function RiwayatPage() {
 
       {tab === "heron" && (
         <section className="space-y-3">
-          <h2 className="text-base font-semibold">{monitoring ? "Riwayat Heron & CCTV Semua Akun" : "Case Heron & CCTV yang Saya Buat"}</h2>
+          <h2 className="text-base font-semibold">Riwayat Heron & CCTV Semua Akun</h2>
           {myHeron.length === 0 ? (
             <p className="rounded-xl border border-border bg-background p-4 text-sm text-muted-foreground">
               Belum ada case pada rentang tanggal ini.{" "}
@@ -710,7 +693,7 @@ function RiwayatPage() {
                           <td className="py-2 pr-4">{c.marketplace}</td>
                           <td className="py-2 pr-4">{c.brand}</td>
                           <td className="py-2 pr-4">
-                            {c.answeredAt ? "Sudah Dijawab" : "Menunggu Jawaban"}
+                            {heronStatusLabel(heronStatusOf(c))}
                           </td>
                           <td className="py-2 pr-4">
                             {c.adminDisplayName || c.adminName || "-"}

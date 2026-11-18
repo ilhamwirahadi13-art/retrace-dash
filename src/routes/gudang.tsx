@@ -95,7 +95,7 @@ function WarehouseDashboard() {
         </div>
       )}
 
-      <MetricCards rows={requests} onSelectStatus={(status) => status === "Selesai" ? navigate({ to: "/riwayat", search: { modul: "pengiriman-ulang" } }) : setFilters((f) => ({ ...f, status }))} />
+      <MetricCards rows={requests} onSelectStatus={(status) => status === "Selesai" ? navigate({ to: "/riwayat", search: { modul: "pengiriman-ulang", status: "done" } }) : setFilters((f) => ({ ...f, status }))} />
 
       <section className="space-y-3 rounded-lg border border-border bg-background p-3 sm:p-4">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">

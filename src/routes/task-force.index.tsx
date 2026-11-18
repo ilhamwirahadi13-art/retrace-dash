@@ -17,8 +17,8 @@ import { useStore } from "@/lib/store";
 import { canViewCase } from "@/lib/access";
 import { SlaBadge } from "@/lib/sla";
 import { DateRangeFilter, dateRangeSuffix, emptyDateRange, inDateRange, type DateRange } from "@/components/DateRangeFilter";
-import { tfStatusLabel, useTaskForce } from "@/lib/taskforce";
-import { taskForceStatusGroup as tfGroup } from "@/lib/taskforce-status";
+import { useTaskForce } from "@/lib/taskforce";
+import { taskForceRecapFields, taskForceStatusGroup as tfGroup } from "@/lib/taskforce-status";
 
 export const Route = createFileRoute("/task-force/")({
   head: () => ({
@@ -87,12 +87,7 @@ function TaskForceList() {
       toast.info("Tidak ada case untuk diunduh.");
       return;
     }
-    const rows = filtered.map((c) => ({
-      ...c,
-      statusLabel: tfStatusLabel(c.status ?? c.progress),
-      orderStatus: c.status === "Done" ? "Done Pengiriman" : c.status === "Cancel" ? "Cancel" : "",
-      adminName: c.adminDisplayName || c.adminName,
-    }));
+    const rows = filtered.map(taskForceRecapFields);
     downloadCsv(`rekap-task-force-${new Date().toISOString().slice(0, 10)}${dateRangeSuffix(dateRange)}.csv`, taskforceToCsv(rows));
   }
 

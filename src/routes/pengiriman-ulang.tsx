@@ -80,7 +80,7 @@ function CsDashboard() {
       <MetricCards
         rows={visible}
         activeStatus={filters.status}
-        onSelectStatus={(status) => status === "Selesai" ? navigate({ to: "/riwayat", search: { modul: "pengiriman-ulang" } }) : setFilters((f) => ({ ...f, status }))}
+        onSelectStatus={(status) => status === "Selesai" ? navigate({ to: "/riwayat", search: { modul: "pengiriman-ulang", status: "done" } }) : setFilters((f) => ({ ...f, status }))}
       />
 
       {showNewBanner && (

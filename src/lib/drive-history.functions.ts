@@ -7,6 +7,8 @@ import type { HeronCase } from "./heron";
 import type { TfCase } from "./taskforce";
 import type { DispatchEntry } from "./dispatch";
 import type { CustomerFollowUp } from "./customer-follow-up";
+import { readSelectedRecords } from "./record-pages";
+import { taskForceRecapFields } from "./taskforce-status";
 
 const COLLECTION = { "pengiriman-ulang": "requests", "task-force": "taskforce", heron: "heron", dispatched: "dispatch", jne: "dispatch" } as const;
 function csvRows(rows: unknown[][]) {
@@ -21,18 +23,21 @@ export const saveHistoryToDrive = createServerFn({ method: "POST" })
     const raw = verified.data as unknown as { id: string; name: string; position_name: string } | null;
     if (verified.error || !raw || !POSITIONS.includes(raw.position_name as Account["position"])) throw new Error("Kata sandi tidak sesuai. Penyimpanan dibatalkan.");
     const account = { id: raw.id, name: raw.name, position: raw.position_name as Account["position"] };
-    const result = await supabaseAdmin.from("app_records").select("id,data").eq("collection", COLLECTION[data.module]).in("id", [...new Set(data.ids)]);
-    if (result.error) throw new Error("Riwayat tidak dapat dibaca.");
-    const rows = (result.data ?? []).map(r => r.data as Record<string, unknown>);
+    const selectRecords = (collection: string, errorMessage: string) => readSelectedRecords(data.ids, async ids => {
+      const result = await supabaseAdmin.from("app_records").select("id,data").eq("collection", collection).in("id", ids);
+      if (result.error) throw new Error(errorMessage);
+      return result.data ?? [];
+    });
+    const selected = await selectRecords(COLLECTION[data.module], "Riwayat tidak dapat dibaca.");
+    const rows = selected.map(r => r.data as Record<string, unknown>);
     if (rows.length !== new Set(data.ids).size || rows.some(row => !ownsDriveHistory(data.module, row, account))) throw new Error("Ada case yang tidak tersedia atau bukan riwayat akun Anda. Muat ulang riwayat dan coba lagi.");
     let csv: string;
     if (data.module === "pengiriman-ulang") csv = requestsToCsv(rows as unknown as ReshipRequest[]);
-    else if (data.module === "task-force") csv = taskforceToCsv((rows as unknown as TfCase[]).map(r => ({ ...r, statusLabel: r.status === "Done" || r.status === "Cancel" || r.progress === "Selesai" ? "Done" : r.progress || "Waiting", adminName: r.adminDisplayName || r.adminName })));
+    else if (data.module === "task-force") csv = taskforceToCsv((rows as unknown as TfCase[]).map(taskForceRecapFields));
     else if (data.module === "heron") csv = heronToCsv((rows as unknown as HeronCase[]).map(r => ({ ...r, statusLabel: r.answeredAt ? "Done" : r.adminName ? "On Progress" : "Waiting", adminName: r.adminDisplayName || r.adminName })));
     else {
-      const requests = await supabaseAdmin.from("app_records").select("id,data").eq("collection", "requests").in("id", data.ids);
-      if (requests.error) throw new Error("Konfirmasi Follow Up tidak dapat dibaca.");
-      const originals = new Map((requests.data ?? []).map(r => [r.id, r.data as CustomerFollowUp]));
+      const requests = await selectRecords("requests", "Konfirmasi Follow Up tidak dapat dibaca.");
+      const originals = new Map(requests.map(r => [r.id, r.data as CustomerFollowUp]));
       const entries = rows as unknown as DispatchEntry[];
       csv = data.module === "jne" ? csvRows([
         ["No Tiket", "No Resi Pengiriman Ulang", "Nama Penerima Paket", "No Resi Terbaru", "Ongkir", "Diupdate Oleh", "Waktu Update", ...FU_HEADERS],
