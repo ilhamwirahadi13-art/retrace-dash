@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { SlaBadge } from "@/lib/sla";
 import { LiveChat } from "@/components/LiveChat";
 import { DeleteCaseButton } from "@/components/DeleteCaseButton";
+import { EditCaseButton } from "@/components/EditCaseButton";
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useDispatchFlow } from "@/lib/dispatch";
@@ -97,6 +98,7 @@ function RequestDetail() {
           />
           {canParticipate && request.acceptedAt && <StatusActions request={request} />}
           <DeleteCaseButton collection="requests" caseLabel={request.ticket} onDelete={() => deleteRequest(request.ticket)} />
+          <EditCaseButton collection="requests" caseId={request.ticket} record={request} />
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { deletionMarker } from "./deletion-audit";
+import { applyCaseEdit, preserveCaseInputs, validateCasePatch } from "./case-edit";
 
 const collection = z.enum(["requests", "taskforce", "heron", "dispatch"]);
 
@@ -56,6 +57,37 @@ export const deleteRecord = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const editRecord = createServerFn({ method: "POST" })
+  .inputValidator((input) => z.object({
+    collection: z.enum(["requests", "taskforce", "heron"]), id: z.string().min(1),
+    email: z.string().email(), password: z.string().min(1),
+    original: z.record(z.unknown()), patch: z.record(z.unknown()),
+  }).parse(input))
+  .handler(async ({ data }): Promise<{ ok: true }> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const verified = await supabaseAdmin.rpc("app_account_login", { p_email: data.email, p_password: data.password });
+    const account = verified.data as unknown as { id: string; name: string; position_name: string } | null;
+    if (verified.error || !account || account.position_name !== "Koordinator") throw new Error("Kata sandi tidak sesuai atau akun tidak memiliki akses edit.");
+    const patch = validateCasePatch(data.collection, data.patch);
+    const existing = await supabaseAdmin.from("app_records").select("data,updated_at").eq("collection", data.collection).eq("id", data.id).maybeSingle();
+    if (existing.error || !existing.data) throw new Error("Case tidak ditemukan. Muat ulang halaman.");
+    const row = existing.data.data as Record<string, unknown>;
+    for (const key of Object.keys(patch)) {
+      if (String(row[key] ?? "") !== String(data.original[key] ?? "")) throw new Error("Data sudah berubah. Tutup form lalu buka kembali sebelum mengedit.");
+    }
+    if (patch["orderNo"] && patch["orderNo"] !== row["orderNo"]) {
+      const others = await supabaseAdmin.from("app_records").select("id,data").eq("collection", data.collection).neq("id", data.id);
+      if (others.error) throw new Error("Pemeriksaan nomor order gagal. Coba kembali.");
+      if ((others.data ?? []).some(r => !isDeleted(r.data) && String((r.data as Record<string, unknown>)["orderNo"] ?? "").trim().toLowerCase() === String(patch["orderNo"]).toLowerCase())) throw new Error("Nomor order sudah digunakan case lain.");
+    }
+    const now = new Date().toISOString();
+    const next = applyCaseEdit(data.collection, row, patch, account, now);
+    const updated = await supabaseAdmin.from("app_records").update({ data: next as never, updated_at: now }).eq("collection", data.collection).eq("id", data.id).eq("updated_at", existing.data.updated_at).select("id");
+    if (updated.error) throw new Error("Perubahan gagal disimpan. Coba kembali.");
+    if (!updated.data?.length) throw new Error("Case sedang diperbarui akun lain. Coba kembali.");
+    return { ok: true };
+  });
+
 /** Simpan perubahan (upsert) & hapus data yang dihapus. */
 export const syncRecords = createServerFn({ method: "POST" })
   .inputValidator((data) =>
@@ -73,6 +105,7 @@ export const syncRecords = createServerFn({ method: "POST" })
     // mencegah perangkat lain "menghidupkan" lagi data yang sudah dihapus.
     const candidateIds = [...new Set([...data.upserts.map((u) => u.id), ...data.deletes])];
     const tombstoned = new Set<string>();
+    const currentRows = new Map<string, Record<string, unknown>>();
     if (candidateIds.length) {
       const { data: existing, error } = await supabaseAdmin
         .from("app_records")
@@ -80,7 +113,10 @@ export const syncRecords = createServerFn({ method: "POST" })
         .eq("collection", data.collection)
         .in("id", candidateIds);
       if (error) throw new Error(error.message);
-      for (const row of existing ?? []) if (isDeleted(row.data)) tombstoned.add(row.id);
+      for (const row of existing ?? []) {
+        if (isDeleted(row.data)) tombstoned.add(row.id);
+        currentRows.set(row.id, row.data as Record<string, unknown>);
+      }
     }
     // Deletion must use the credential-verified endpoint, never an array diff.
     const upserts = data.upserts.filter((u) => !tombstoned.has(u.id) && !isDeleted(JSON.parse(u.data)));
@@ -89,7 +125,9 @@ export const syncRecords = createServerFn({ method: "POST" })
         upserts.map((u) => ({
           collection: data.collection,
           id: u.id,
-          data: JSON.parse(u.data),
+          data: currentRows.has(u.id)
+            ? preserveCaseInputs(data.collection, JSON.parse(u.data), currentRows.get(u.id) ?? {})
+            : JSON.parse(u.data),
           updated_at: new Date().toISOString(),
         })),
       );

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { DeleteCaseButton } from "@/components/DeleteCaseButton";
+import { EditCaseButton } from "@/components/EditCaseButton";
 import { ProcessBadge } from "@/components/ProcessBadge";
 import { ReopenChatButton } from "@/components/ReopenChatButton";
 import { Button } from "@/components/ui/button";
@@ -205,6 +206,7 @@ function HeronDetail() {
             <AcceptAdminDialog ticket={item.id} onAccept={(admin) => acceptHeronCase(item.id, admin)} />
           )}
           <DeleteCaseButton collection="heron" caseLabel={item.id} onDelete={() => deleteHeronCase(item.id)} />
+          <EditCaseButton collection="heron" caseId={item.id} record={item} />
         </div>
       </div>
 

@@ -2,6 +2,10 @@
 
 - [x] Tampilkan panduan penggunaan dari pojok kiri atas halaman depan, mencakup alur utama dan setiap layanan
 
+# Edit Koordinator
+
+- [x] Tambahkan edit data case Pengiriman Ulang, FU Customer, Heron & CCTV khusus Koordinator dengan verifikasi kata sandi dan pengujian akses
+
 # Dokumentasi aplikasi
 
 - [x] Buat PDF terperinci dengan gambar dan tujuh bagian dokumentasi; cantumkan tanggal Go Live resmi yang dikonfirmasi pengguna

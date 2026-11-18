@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AcceptAdminDialog } from "@/components/AcceptAdminDialog";
 import { DeleteCaseButton } from "@/components/DeleteCaseButton";
+import { EditCaseButton } from "@/components/EditCaseButton";
 import { ProcessBadge } from "@/components/ProcessBadge";
 import { ReopenChatButton } from "@/components/ReopenChatButton";
 import { Button } from "@/components/ui/button";
@@ -159,6 +160,7 @@ function CaseDetail() {
             />
           )}
           <DeleteCaseButton collection="taskforce" caseLabel={item.id} onDelete={() => deleteTfCase(item.id)} />
+          <EditCaseButton collection="taskforce" caseId={item.id} record={item} />
           {role === "gudang" && item.adminName && item.progress === "Diterima" && !monitoringOnly && (
             <Button size="sm" variant="outline" onClick={() => setTfProgress(item.id, "Sedang Diproses")}>
               Mulai Proses
