@@ -38,7 +38,7 @@ export const loginAccount = createServerFn({ method: "POST" })
   .inputValidator((data) =>
     z.object({ email: z.string().email(), password: z.string().min(1) }).parse(data),
   )
-  .handler(async ({ data }): Promise<Account | null> => {
+  .handler(async ({ data }): Promise<{ account: Account; cctvBackupSession: string | null } | null> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin.rpc("app_account_login", {
       p_email: data.email,
@@ -46,7 +46,12 @@ export const loginAccount = createServerFn({ method: "POST" })
     });
     if (error) throw new Error(error.message);
     if (!row) return null;
-    return toAccount(row as unknown as Row);
+    const account = toAccount(row as unknown as Row);
+    const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"];
+    const cctvBackupSession = secret && account.position === "Admin Fulfillment"
+      ? await (await import("./cctv-backup-session.server")).issueCctvBackupSession(secret, account.id)
+      : null;
+    return { account, cctvBackupSession };
   });
 
 /** Buat akun baru (dipakai Koordinator di halaman Kelola Akun). */

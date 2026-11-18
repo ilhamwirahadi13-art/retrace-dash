@@ -1,10 +1,16 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { cctvBackupFilename, mayBackUpCctv } from "./cctv-backup";
+import { cctvBackupFilename, isCctvBackupDestination, mayBackUpCctv } from "./cctv-backup";
 import { issueCctvBackupSession, readCctvBackupSession } from "./cctv-backup-session.server";
 
 const id = "DWI-261117-HC-0001";
 const row = { adminName: "Admin A", answeredAt: "2026-11-18T10:46:00Z", cctvPath: `${id}/1794998760000-video.mp4` };
+
+test("only the Provio Customer Care Drive may receive the CCTV backup", () => {
+  assert.equal(isCctvBackupDestination("proviocustomercare@gmail.com"), true);
+  assert.equal(isCctvBackupDestination("koordinattegal@gmail.com"), false);
+  assert.equal(isCctvBackupDestination(undefined), false);
+});
 
 test("only the assigned Admin Fulfillment can back up a saved CCTV answer", () => {
   assert.equal(mayBackUpCctv("Admin Fulfillment", "Admin A", id, row), true);

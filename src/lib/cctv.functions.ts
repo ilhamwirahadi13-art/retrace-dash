@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { mayBackUpCctv } from "./cctv-backup";
 
 const BUCKET = "cctv-videos";
 const pathSchema = z.string().max(300).regex(/^[A-Za-z0-9_-]+\/\d+-[A-Za-z0-9._-]+$/);
@@ -32,4 +33,24 @@ export const getCctvViewUrl = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const res = await supabaseAdmin.storage.from(BUCKET).createSignedUrl(data.path, 3600);
     return { url: res.data?.signedUrl ?? null };
+  });
+
+/** Back up only the current CCTV attachment on a saved answer by its assigned Admin. */
+export const startCctvBackup = createServerFn({ method: "POST" })
+  .inputValidator(input => z.object({ session: z.string().min(1).max(180), path: pathSchema }).parse(input))
+  .handler(async ({ data }) => {
+    const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"];
+    if (!secret) throw new Error("Pencadangan belum tersedia.");
+    const { readCctvBackupSession } = await import("./cctv-backup-session.server");
+    const accountId = await readCctvBackupSession(secret, data.session);
+    if (!accountId) throw new Error("Masuk kembali sebagai Admin Fulfillment untuk mencadangkan video.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: account } = await supabaseAdmin.from("app_accounts").select("position_name,name").eq("id", accountId).maybeSingle();
+    const id = data.path.slice(0, data.path.indexOf("/"));
+    const row = await heronCase(id);
+    if (!account || account.position_name !== "Admin Fulfillment" || !row) throw new Error("Tidak memiliki akses untuk mencadangkan video ini.");
+    if (row["cctvPath"] !== data.path) return { status: "waiting" as const };
+    if (!mayBackUpCctv(account.position_name, account.name, id, row)) throw new Error("Tidak memiliki akses untuk mencadangkan video ini.");
+    const { startCctvBackupVideo } = await import("./drive-history.server");
+    return startCctvBackupVideo(accountId, data.path);
   });

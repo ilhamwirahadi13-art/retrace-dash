@@ -84,7 +84,8 @@
 
 # Google Drive
 
-- [ ] Cadangkan video CCTV saat jawaban tersimpan ke Drive Provio Customer Care tanpa menghapus video asli; verifikasi tujuan dan hasil salinan
+- [x] Mulai cadangan CCTV saat jawaban tersimpan, tanpa menghapus video asli; batasi tujuan ke Drive Provio Customer Care
+- [ ] Aktifkan dan verifikasi salinan di Drive Provio Customer Care — sambungan masih memakai akun Koordinat Tegal, penyambungan ulang belum disetujui
 - [ ] Arsip otomatis Heron & CCTV setiap 14 hari: rekap, data lengkap, dan video terverifikasi sebelum menghapus riwayat/video dari Provio — terblokir: koneksi layanan otomatisasi Inngest ditolak; tidak ada jadwal atau penghapusan yang diaktifkan
 - [x] Simpan rekap riwayat terfilter/per tanggal beserta file CCTV ke Drive bersama tim, dengan akses akun terverifikasi
 - [ ] Uji rekap dan video masuk Drive tanpa mengubah case asli — perlu konfirmasi kata sandi akun oleh pengguna; tombol semua modul dan penolakan kata sandi salah sudah diuji

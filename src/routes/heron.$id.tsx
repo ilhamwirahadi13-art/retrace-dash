@@ -20,6 +20,7 @@ import { heronStatusOf, useHeron } from "@/lib/heron";
 import { cn } from "@/lib/utils";
 import { SlaBadge } from "@/lib/sla";
 import { cctvUploadError, uploadCctvVideo, validateCctvSize } from "@/lib/cctv-upload";
+import { backupSavedCctv } from "@/lib/cctv-backup-transfer";
 
 export const Route = createFileRoute("/heron/$id")({
   head: () => ({
@@ -64,6 +65,8 @@ function HeronDetail() {
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [backup, setBackup] = useState<{ path: string; phase: "copying" | "done" | "failed"; percent?: number; message?: string } | null>(null);
+  const backupInFlight = useRef(false);
   const uploadPath = useRef<string | undefined>(undefined);
   const [text, setText] = useState("");
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
@@ -125,9 +128,29 @@ function HeronDetail() {
   }
   const monitoringOnly = isCoordinator(currentAccount?.position) || !canViewCase(owner, access) || !canWorkCase(owner, access);
   const canRespond = role === "gudang" && !!item.adminName && !monitoringOnly;
+  const canBackUp = canRespond && currentAccount?.position === "Admin Fulfillment";
+  const currentBackup = backup?.path === cctvPath ? backup : null;
+
+  const backupVideo = async (path: string) => {
+    if (backupInFlight.current || !canBackUp) return;
+    backupInFlight.current = true;
+    setBackup({ path, phase: "copying", percent: 0 });
+    try {
+      await backupSavedCctv(path, percent => setBackup({ path, phase: "copying", percent }));
+      setBackup({ path, phase: "done" });
+      toast.success("Cadangan CCTV tersimpan di Google Drive");
+    } catch (error) {
+      const message = error instanceof Error && error.message.startsWith("Google Drive menolak penyimpanan")
+        ? "Google Drive menolak cadangan. Coba lagi atau hubungi Koordinator."
+        : error instanceof Error ? error.message : "Cadangan CCTV gagal. Coba lagi.";
+      setBackup({ path, phase: "failed", message });
+    } finally {
+      backupInFlight.current = false;
+    }
+  };
 
   const submitAnswer = async () => {
-    if (!canRespond) return;
+    if (!canRespond || backupInFlight.current) return;
     const sizeError = file ? validateCctvSize(file.size) : null;
     if (sizeError) {
       toast.error(sizeError);
@@ -168,6 +191,7 @@ function HeronDetail() {
       setFile(null);
       uploadPath.current = undefined;
       toast.success("Jawaban Tim Operasional terkirim");
+      if (path) void backupVideo(path);
     } catch (error) {
       toast.error(cctvUploadError(error));
     } finally {
@@ -264,6 +288,22 @@ function HeronDetail() {
                 ) : (
                   <p className="text-sm text-muted-foreground">Memuat video...</p>
                 )}
+                {canBackUp && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-sm" aria-live="polite">
+                    {currentBackup?.phase === "copying" ? (
+                      <p role="status" className="text-muted-foreground">Mencadangkan ke Google Drive… {currentBackup.percent}%</p>
+                    ) : currentBackup?.phase === "done" ? (
+                      <p role="status" className="text-status-done">Cadangan CCTV tersimpan di Google Drive.</p>
+                    ) : (
+                      <>
+                        {currentBackup?.message && <p role="alert" className="text-destructive">{currentBackup.message} Video asli tetap di Provio.</p>}
+                        <Button variant="outline" size="sm" disabled={saving || backup?.phase === "copying"} onClick={() => void backupVideo(item.cctvPath ?? "")}>
+                          {currentBackup?.phase === "failed" ? "Coba Cadangkan Lagi" : "Cadangkan Video ke Drive"}
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -324,7 +364,7 @@ function HeronDetail() {
               )}
             </div>
             <div className="flex justify-end">
-              <Button onClick={submitAnswer} disabled={saving}>
+              <Button onClick={submitAnswer} disabled={saving || backup?.phase === "copying"}>
                 <Upload className="size-4" />
                 {saving ? `Mengunggah ${uploadProgress}%` : "Submit Attachment"}
               </Button>

@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useStore } from "@/lib/store";
 import { loginAccount } from "@/lib/accounts.functions";
+import { CCTV_BACKUP_SESSION_KEY } from "@/lib/cctv-backup";
 
 export const DEFAULT_ACCOUNT_PASSWORD = "provio123";
 
@@ -50,12 +51,14 @@ function LoginPage() {
     }
     setLoading(true);
     try {
-      const acc = await loginAccount({ data: { email: value, password } });
-      if (!acc) {
+      const result = await loginAccount({ data: { email: value, password } });
+      if (!result) {
         toast.error("Email atau password salah");
         return;
       }
+      const { account: acc, cctvBackupSession } = result;
       signIn(acc);
+      if (cctvBackupSession) sessionStorage.setItem(CCTV_BACKUP_SESSION_KEY, cctvBackupSession);
       void refreshAccounts();
       toast.success(`Selamat datang, ${acc.name} (${acc.position})`);
       navigate({ to: "/" });

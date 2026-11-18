@@ -16,6 +16,7 @@ import {
 import { StoreContext, type NewRequestInput, type StoreValue } from "./store-context";
 import { canSendManualChat } from "./chat-access";
 import { makeTicketNo } from "./ticket";
+import { CCTV_BACKUP_SESSION_KEY } from "./cctv-backup";
 import {
   createAccount as createAccountFn,
   deleteAccount as deleteAccountFn,
@@ -182,6 +183,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     (id: string | null) => {
       setCurrentAccountIdState(id);
       try {
+        if (id !== currentAccountId) sessionStorage.removeItem(CCTV_BACKUP_SESSION_KEY);
         const acc = id ? accounts.find((a) => a.id === id) : null;
         if (acc) {
           const raw = JSON.stringify(acc);
@@ -193,7 +195,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         /* noop */
       }
     },
-    [accounts],
+    [accounts, currentAccountId],
   );
 
   // Dipakai halaman login setelah email & password diverifikasi di server.
@@ -201,6 +203,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setAccounts((prev) => [account, ...prev.filter((a) => a.id !== account.id)]);
     setCurrentAccountIdState(account.id);
     try {
+      sessionStorage.removeItem(CCTV_BACKUP_SESSION_KEY);
       const raw = JSON.stringify(account);
       sessionStorage.setItem(CURRENT_ACCOUNT_KEY, raw);
     } catch {
@@ -237,6 +240,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (cur !== id) return cur;
       try {
         sessionStorage.removeItem(CURRENT_ACCOUNT_KEY);
+        sessionStorage.removeItem(CCTV_BACKUP_SESSION_KEY);
       } catch {
         /* noop */
       }

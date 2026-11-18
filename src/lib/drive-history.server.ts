@@ -1,4 +1,5 @@
 import { DRIVE_VIDEO_CHUNK, driveUploadPath } from "./drive-history";
+import { CCTV_BACKUP_DRIVE_OWNER, cctvBackupFilename, isCctvBackupDestination } from "./cctv-backup";
 
 export async function driveFetch(path: string, init?: RequestInit) {
   const key = process.env["GOOGLE_DRIVE_API_KEY"];
@@ -27,7 +28,7 @@ export async function uploadDriveCsv(folder: string, name: string, csv: string) 
   await driveFetch("/upload/drive/v3/files?uploadType=multipart&fields=id", { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${boundary}` }, body });
 }
 
-type VideoJob = { accountId: string; path: string; upload: string; size: number; expires: number; folder?: string; name?: string; mime?: string };
+type VideoJob = { accountId: string; path: string; upload: string; size: number; expires: number; folder?: string; name?: string; mime?: string; cctvBackup?: boolean };
 async function signingKey() {
   const secret = process.env["GOOGLE_DRIVE_API_KEY"];
   if (!secret) throw new Error("Google Drive belum terhubung.");
@@ -47,7 +48,29 @@ export async function readJob(token: string): Promise<VideoJob> {
   return job;
 }
 
-export async function startVideo(accountId: string, folder: string, path: string, name: string) {
+export async function assertCctvBackupDrive() {
+  const response = await driveFetch("/drive/v3/about?fields=user(emailAddress)");
+  const { user } = await response.json() as { user?: { emailAddress?: string } };
+  if (!isCctvBackupDestination(user?.emailAddress)) {
+    throw new Error(`Cadangan belum dibuat. Hubungkan Google Drive ${CCTV_BACKUP_DRIVE_OWNER}.`);
+  }
+}
+
+export async function startCctvBackupVideo(accountId: string, path: string) {
+  await assertCctvBackupDrive();
+  const folderName = "Provio Care - Cadangan CCTV";
+  const lookup = async (q: string) => {
+    const params = new URLSearchParams({ q: `trashed = false and ${q}`, fields: "files(id)", pageSize: "1" });
+    const result = await driveFetch(`/drive/v3/files?${params}`);
+    return ((await result.json()) as { files: { id: string }[] }).files[0]?.id;
+  };
+  const folder = await lookup(`'root' in parents and name = '${folderName}' and mimeType = 'application/vnd.google-apps.folder'`) ?? await createDriveFolder(folderName);
+  const name = cctvBackupFilename(path);
+  if (await lookup(`'${folder}' in parents and name = '${name}' and mimeType != 'application/vnd.google-apps.folder'`)) return { status: "done" as const };
+  return { status: "ready" as const, ...await startVideo(accountId, folder, path, name, true) };
+}
+
+export async function startVideo(accountId: string, folder: string, path: string, name: string, cctvBackup = false) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const signed = await supabaseAdmin.storage.from("cctv-videos").createSignedUrl(path, 3600);
   if (signed.error || !signed.data) throw new Error("Video CCTV tidak dapat dibaca.");
@@ -58,14 +81,15 @@ export async function startVideo(accountId: string, folder: string, path: string
   const response = await driveFetch("/upload/drive/v3/files?uploadType=resumable&fields=id", { method: "POST", headers: { "Content-Type": "application/json", "X-Upload-Content-Type": mime, "X-Upload-Content-Length": String(size) }, body: JSON.stringify({ name, parents: [folder] }) });
   const location = response.headers.get("location");
   if (!location) throw new Error("Google Drive tidak memberikan alamat transfer video.");
-  return { size, token: await sealJob({ accountId, path, upload: driveUploadPath(location), size, mime, expires: Date.now() + 2 * 3600 * 1000 }) };
+  return { size, token: await sealJob({ accountId, path, upload: driveUploadPath(location), size, mime, cctvBackup, expires: Date.now() + 2 * 3600 * 1000 }) };
 }
 
 export async function transferVideo(token: string, offset: number) {
   const job = await readJob(token);
+  if (!job.upload) throw new Error("Izin transfer tidak valid.");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const account = await supabaseAdmin.from("app_accounts").select("id").eq("id", job.accountId).maybeSingle();
-  if (!account.data) throw new Error("Akun tidak tersedia.");
+  const account = await supabaseAdmin.from("app_accounts").select("id,position_name").eq("id", job.accountId).maybeSingle();
+  if (!account.data || (job.cctvBackup && account.data.position_name !== "Admin Fulfillment")) throw new Error("Akun tidak tersedia.");
   if (offset >= job.size || offset % DRIVE_VIDEO_CHUNK !== 0) throw new Error("Posisi transfer tidak valid.");
   const end = Math.min(offset + DRIVE_VIDEO_CHUNK, job.size) - 1;
   const signed = await supabaseAdmin.storage.from("cctv-videos").createSignedUrl(job.path, 300);
@@ -76,14 +100,17 @@ export async function transferVideo(token: string, offset: number) {
   if (bytes.byteLength !== end - offset + 1) throw new Error("Bagian video belum lengkap; coba kembali.");
   try {
     const result = await driveFetch(job.upload, { method: "PUT", headers: { "Content-Type": job.mime || "application/octet-stream", "Content-Range": `bytes ${offset}-${end}/${job.size}` }, body: bytes });
-    return { next: end + 1, done: result.status !== 308 };
+    if (result.status !== 308) return { next: end + 1, done: true };
+    const last = result.headers.get("range")?.match(/^bytes=0-(\d+)$/)?.[1];
+    if (last === undefined || Number(last) + 1 !== end + 1 || end + 1 === job.size) throw new Error("Google Drive belum mengonfirmasi bagian video.");
+    return { next: end + 1, done: false };
   } catch (error) {
     // A reply may be lost after Drive stored the chunk; query progress before retrying it.
     const status = await driveFetch(job.upload, { method: "PUT", headers: { "Content-Range": `bytes */${job.size}` }, body: new ArrayBuffer(0) });
     if (status.status !== 308) return { next: job.size, done: true };
     const last = status.headers.get("range")?.match(/bytes=0-(\d+)/)?.[1];
     const next = last ? Number(last) + 1 : 0;
-    if (next >= end + 1) return { next, done: false };
+    if (next >= end + 1 && next < job.size) return { next, done: false };
     throw error;
   }
 }
