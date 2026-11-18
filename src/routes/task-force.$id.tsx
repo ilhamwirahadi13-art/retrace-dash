@@ -109,20 +109,20 @@ function CaseDetail() {
 
   const submitAnswer = () => {
     if (!canRespond) return;
-    if (!status) {
-      toast.error("Status wajib dipilih");
+    if (!status && !pendingReason) {
+      toast.error("Pilih Status atau Status Pending");
       return;
     }
     if (!item.adminName) {
       toast.error("Terima case dulu dan cantumkan nama admin");
       return;
     }
-    answerCase(item.id, { sku, notes, status: status as TfStatus, pendingReason });
+    answerCase(item.id, { sku, notes, status: (status || undefined) as TfStatus | undefined, pendingReason });
     setPendingReason("");
     setSku("");
     setNotes("");
     setStatus("");
-    toast.success("Jawaban Tim Operasional terkirim");
+    toast.success(status ? "Jawaban Tim Operasional terkirim" : "Case ditandai Pending");
   };
 
   const submitChat = () => {
@@ -200,7 +200,7 @@ function CaseDetail() {
             <Row label="Notes Gudang" value={item.warehouseNotes} />
             <Row
               label="Status"
-              value={tfStatusLabel(item.status) + (item.pendingReason ? ` — Pending: ${item.pendingReason}` : "")}
+              value={tfStatusLabel(item.status)}
             />
             <Row
               label="Dijawab"
@@ -223,7 +223,7 @@ function CaseDetail() {
                 />
               </div>
               <div>
-                <Label>Status *</Label>
+                <Label>Status (Done/Cancel)</Label>
                 <Select value={status} onValueChange={setStatus}>
                   <SelectTrigger className="mt-1.5 w-full">
                     <SelectValue placeholder="Pilih status" />

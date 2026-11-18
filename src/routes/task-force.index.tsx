@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, BellRing, CheckCircle2, Clock, Download, Loader, Plus, Search } from "lucide-react";
+import { ArrowLeft, BellRing, CheckCircle2,
+  PauseCircle, Clock, Download, Loader, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ProcessBadge } from "@/components/ProcessBadge";
@@ -40,7 +41,7 @@ export const Route = createFileRoute("/task-force/")({
   component: TaskForceList,
 });
 
-type CaseStatusFilter = "all" | "waiting" | "progress" | "done";
+type CaseStatusFilter = "all" | "waiting" | "pending" | "progress" | "done";
 
 function TaskForceList() {
   const { cases, acceptTfCase } = useTaskForce();
@@ -73,6 +74,7 @@ function TaskForceList() {
   const counts = useMemo(
     () => ({
       waiting: visible.filter((c) => tfGroup(c) === "waiting").length,
+      pending: visible.filter((c) => tfGroup(c) === "pending").length,
       progress: visible.filter((c) => tfGroup(c) === "progress").length,
       done: visible.filter((c) => tfGroup(c) === "done").length,
     }),
@@ -130,7 +132,7 @@ function TaskForceList() {
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         <Button type="button" variant="ghost" aria-pressed={statusFilter === "waiting"} onClick={() => setStatusFilter("waiting")} className={`h-auto min-w-0 flex-col items-stretch rounded-lg border bg-background p-3 text-left hover:bg-background sm:p-4 ${statusFilter === "waiting" ? "border-brand ring-2 ring-brand/30" : "border-border hover:border-brand/50"}`}>
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <span className="grid size-7 shrink-0 place-items-center rounded-md bg-status-wait-soft text-status-wait">
@@ -150,6 +152,16 @@ function TaskForceList() {
           </div>
           <p className="mt-2 text-2xl font-bold">{counts.progress}</p>
           <p className="text-[11px] text-muted-foreground">Sedang dikerjakan</p>
+        </Button>
+        <Button type="button" variant="ghost" aria-pressed={statusFilter === "pending"} onClick={() => setStatusFilter("pending")} className={`h-auto min-w-0 flex-col items-stretch rounded-lg border bg-background p-3 text-left hover:bg-background sm:p-4 ${statusFilter === "pending" ? "border-brand ring-2 ring-brand/30" : "border-border hover:border-brand/50"}`}>
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <span className="grid size-7 shrink-0 place-items-center rounded-md bg-status-issue-soft text-status-issue">
+              <PauseCircle className="size-4" />
+            </span>
+            Pending
+          </div>
+          <p className="mt-2 text-2xl font-bold">{counts.pending}</p>
+          <p className="text-[11px] text-muted-foreground">Stok kosong, postponed, GWP</p>
         </Button>
         <Button type="button" variant="ghost" onClick={() => navigate({ to: "/riwayat", search: { modul: "task-force", status: "done" } })} className="h-auto min-w-0 flex-col items-stretch rounded-lg border border-border bg-background p-3 text-left hover:bg-background hover:border-brand/50 sm:p-4">
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
@@ -188,6 +200,7 @@ function TaskForceList() {
               <SelectItem value="all">Semua Status</SelectItem>
               <SelectItem value="waiting">Waiting</SelectItem>
               <SelectItem value="progress">On Progress</SelectItem>
+              <SelectItem value="pending">Pending</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -234,6 +247,11 @@ function TaskForceList() {
                       kind="tf-status"
                       status={c.status ?? c.progress}
                     />
+                    {c.pendingReason && !c.status && (
+                      <span className="ml-1 inline-flex whitespace-nowrap rounded-md bg-status-issue-soft px-2 py-0.5 text-xs font-semibold text-status-issue">
+                        Pending: {c.pendingReason}
+                      </span>
+                    )}
                   </TableCell>
                   <TableCell>
                     {c.status === "Done" ? (

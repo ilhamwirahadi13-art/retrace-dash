@@ -156,7 +156,7 @@ export type NewTfCaseInput = {
 export type TfAnswerInput = {
   sku?: string | undefined;
   notes?: string | undefined;
-  status: TfStatus;
+  status?: TfStatus | undefined;
   pendingReason?: string | undefined;
 };
 
@@ -346,9 +346,27 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
       setCases((prev) =>
         prev.map((c) => {
           if (c.id !== id) return c;
+          const by = c.adminDisplayName || c.adminName || actorName;
+          if (!input.status && input.pendingReason) {
+            const pText =
+              `Jawaban Tim Operasional — Status: Pending (${input.pendingReason})` +
+              (input.sku?.trim() ? ` | SKU: ${input.sku.trim()}` : "") +
+              (input.notes?.trim() ? ` | Catatan: ${input.notes.trim()}` : "");
+            return {
+              ...c,
+              sku: input.sku,
+              warehouseNotes: input.notes,
+              pendingReason: input.pendingReason,
+              progress: "Sedang Diproses" as TfProgress,
+              chat: [
+                ...c.chat,
+                { id: `${Date.now()}-pending`, at: now, role: "gudang" as Role, actor: by, text: `${pText} | Status case: Pending — Last Update By ${by}` },
+              ],
+            };
+          }
           const text =
             `Jawaban Tim Operasional — Status: ${input.status}` +
-            (input.pendingReason ? ` | Pending: ${input.pendingReason}` : "") +
+            
             (input.sku?.trim() ? ` | SKU: ${input.sku.trim()}` : "") +
             (input.notes?.trim() ? ` | Catatan: ${input.notes.trim()}` : "");
           return {
@@ -358,7 +376,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
             sku: input.sku,
             warehouseNotes: input.notes,
             status: input.status,
-            pendingReason: input.pendingReason || undefined,
+            pendingReason: undefined,
             progress: "Selesai" as TfProgress,
             chat: [
               ...c.chat,

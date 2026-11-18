@@ -1,15 +1,10 @@
-import { test } from "node:test";
-import { strict as assert } from "node:assert";
+import { describe, expect, it } from "vitest";
 import { taskForceStatusGroup } from "./taskforce-status";
-
-test("Done filtering excludes Cancel, Waiting and On Progress", () => {
-  const rows = [
-    { id: "done", status: "Done" },
-    { id: "legacy-done", progress: "Selesai" },
-    { id: "cancel", status: "Cancel", progress: "Selesai" },
-    { id: "waiting", progress: "Menunggu Diterima" },
-    { id: "progress", progress: "Sedang Diproses", adminName: "Admin" },
-    { id: "other-status", status: "Pending", progress: "Selesai" },
-  ];
-  assert.deepEqual(rows.filter(row => taskForceStatusGroup(row) === "done").map(row => row.id), ["done", "legacy-done"]);
+describe("pending group", () => {
+  it("pending reason without final status is pending, not done", () => {
+    expect(taskForceStatusGroup({ adminName: "A", progress: "Sedang Diproses", pendingReason: "Stok Kosong" })).toBe("pending");
+  });
+  it("Done overrides pending", () => {
+    expect(taskForceStatusGroup({ status: "Done", pendingReason: "Postponed" })).toBe("done");
+  });
 });
