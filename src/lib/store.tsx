@@ -161,7 +161,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const serverDeletedRequestIds = useCloudSync("requests", requests, setRequests, hydrated, (r) => r.ticket, setRequestDeletionAudit);
-  const deletedRequestIds = useMemo(() => [...new Set([...serverDeletedRequestIds, ...locallyDeletedRequestIds])], [serverDeletedRequestIds, locallyDeletedRequestIds]);
+  // A local deletion only counts while the case is absent here; a restored case is live again.
+  const deletedRequestIds = useMemo(() => {
+    const live = new Set(requests.map((r) => r.ticket));
+    return [...new Set([...serverDeletedRequestIds, ...locallyDeletedRequestIds.filter((id) => !live.has(id))])];
+  }, [serverDeletedRequestIds, locallyDeletedRequestIds, requests]);
 
   const currentAccount = useMemo(
     () => accounts.find((a) => a.id === currentAccountId) ?? null,
