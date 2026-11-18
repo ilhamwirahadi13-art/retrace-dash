@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -146,6 +147,8 @@ function makeId(existing: HeronCase[], now: Date, agentName: string) {
 export function HeronProvider({ children }: { children: ReactNode }) {
   const { role, actorName, currentAccount } = useStore();
   const [cases, setCases] = useState<HeronCase[]>([]);
+  const casesRef = useRef<HeronCase[]>([]);
+  casesRef.current = cases;
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -192,9 +195,9 @@ export function HeronProvider({ children }: { children: ReactNode }) {
   const createCase = useCallback<HeronValue["createCase"]>(
     (input) => {
       const now = new Date();
-      let id = "";
+      const id = makeId(casesRef.current, now, input.agentName || actorName);
       setCases((prev) => {
-        id = makeId(prev, now, input.agentName || actorName);
+        if (prev.some((c) => c.id === id)) return prev;
         const item: HeronCase = {
           ...input,
           id,
