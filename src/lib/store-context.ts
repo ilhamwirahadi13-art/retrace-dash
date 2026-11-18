@@ -17,6 +17,7 @@ export type NewRequestInput = {
   province?: string;
   city?: string;
   district?: string;
+  postalCode?: string;
   courier?: string;
   awb?: string;
   sku?: string;

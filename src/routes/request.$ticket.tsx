@@ -175,6 +175,7 @@ function RequestDetail() {
             {request.province ? <Field label="Provinsi" value={request.province} /> : null}
             {request.city ? <Field label="Kota/Kab." value={request.city} /> : null}
             {request.district ? <Field label="Kecamatan" value={request.district} /> : null}
+            {request.postalCode ? <Field label="Kode Pos" value={request.postalCode} /> : null}
           </div>
           <div className="rounded-xl border border-border bg-background p-4">
             <h2 className="mb-2 text-sm font-semibold">Detail Pesanan</h2>

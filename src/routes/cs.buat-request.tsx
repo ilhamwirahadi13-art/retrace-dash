@@ -69,6 +69,10 @@ const base = z.object({
   province: z.string().min(1, "Provinsi wajib dipilih"),
   city: z.string().min(1, "Kota/Kabupaten wajib dipilih"),
   district: z.string().min(1, "Kecamatan wajib dipilih"),
+  postalCode: z
+    .string()
+    .trim()
+    .regex(/^[0-9]{5}$/, "Kode pos harus 5 digit angka"),
   courier: z.string().min(1, "Kurir wajib dipilih"),
   sku: z.string().trim().min(2, "SKU wajib diisi").max(600),
   erpCode: z.string().trim().max(60).optional(),
@@ -118,6 +122,7 @@ const initial = {
   province: "",
   city: "",
   district: "",
+  postalCode: "",
   courier: LOCKED_COURIER,
   awb: "",
   sku: "",
@@ -218,6 +223,7 @@ function CreateRequestForm() {
       province: d.province,
       city: d.city,
       district: d.district,
+      postalCode: d.postalCode,
       courier: d.courier,
       awb: autoAwb(d.reshipReason, d.poNumber),
       sku: d.sku,
@@ -476,6 +482,19 @@ function CreateRequestForm() {
                 placeholder: form.city ? "Pilih kecamatan" : "Pilih kota dulu",
                 disabled: !form.city,
               })}
+            </div>
+            <div>
+              <Label htmlFor="postalCode">Kode Pos *</Label>
+              <Input
+                id="postalCode"
+                inputMode="numeric"
+                maxLength={5}
+                className="mt-1.5"
+                placeholder="contoh 52111"
+                value={form.postalCode}
+                onChange={(e) => set("postalCode", e.target.value.replace(/\D/g, "").slice(0, 5))}
+              />
+              {err("postalCode")}
             </div>
           </div>
         </div>

@@ -183,6 +183,7 @@ export type ReshipRequest = CustomerFollowUp & {
   province?: string | undefined;
   city?: string | undefined;
   district?: string | undefined;
+  postalCode?: string | undefined;
   courier?: string | undefined;
   awb?: string | undefined;
   sku?: string | undefined;
