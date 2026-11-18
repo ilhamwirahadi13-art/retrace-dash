@@ -19,6 +19,15 @@ function loadTombstones(collection: string): Set<string> {
   }
 }
 
+/** Server is authoritative: replace the device cache with the server's current deleted set. */
+function replaceTombstones(collection: string, ids: string[]) {
+  try {
+    localStorage.setItem(tombstoneKey(collection), JSON.stringify(ids.slice(-1000)));
+  } catch {
+    /* noop */
+  }
+}
+
 function addTombstones(collection: string, ids: string[]) {
   if (!ids.length) return;
   try {
@@ -71,7 +80,8 @@ export function useCloudSync<T>(
         const deleted = result.filter(r => r.deleted).map(r => r.id);
         deletionCallback.current?.(Object.fromEntries(result.filter(r => r.deleted).map(r => [r.id, JSON.parse(r.data) as DeletionAudit])));
         setDeletedIds(prev => prev.length === deleted.length && prev.every((id, i) => id === deleted[i]) ? prev : deleted);
-        addTombstones(collection, deleted);
+        // Restored cases must reappear, so stale device tombstones are dropped.
+        replaceTombstones(collection, deleted);
         const rows = result.filter(r => !r.deleted);
         const tomb = loadTombstones(collection);
         const alive = tomb.size ? rows.filter((r) => !tomb.has(r.id)) : rows;
