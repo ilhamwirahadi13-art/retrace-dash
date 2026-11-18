@@ -1,7 +1,7 @@
 import { useCloudSync } from "./cloud-sync";
 import { confirmCustomerFollowUp } from "./customer-follow-up";
 import type { DeletionAudit } from "./deletion-audit";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   statusLabel,
   type Status,
@@ -47,6 +47,8 @@ function makeTicket(existing: ReshipRequest[], now: Date, agentName: string) {
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [requests, setRequests] = useState<ReshipRequest[]>([]);
+  const requestsRef = useRef<ReshipRequest[]>([]);
+  requestsRef.current = requests;
   const [locallyDeletedRequestIds, setLocallyDeletedRequestIds] = useState<string[]>([]);
   const [requestDeletionAudit, setRequestDeletionAudit] = useState<Record<string, DeletionAudit>>({});
   // Daftar akun disimpan di database Lovable Cloud supaya bisa dipakai
@@ -270,9 +272,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const createRequest = useCallback(
     (input: NewRequestInput) => {
       const now = new Date();
-      let ticket = "";
+      // Hitung tiket secara sinkron: updater setState bisa berjalan belakangan
+      // sehingga tiket kosong dan halaman detail menampilkan 404.
+      const ticket = makeTicket(requestsRef.current, now, input.agentName ?? actorName);
       setRequests((prev) => {
-        ticket = makeTicket(prev, now, input.agentName ?? actorName);
+        if (prev.some((r) => r.ticket === ticket)) return prev;
         const item: ReshipRequest = {
           ...input,
           ticket,
