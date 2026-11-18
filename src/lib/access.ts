@@ -21,7 +21,8 @@ export function isCoordinator(position: Position | undefined | null) {
 
 /** Monitoring history is global only for coordinators; other accounts keep their own scope. */
 export function canViewHistory(position: Position | undefined | null, ownsEntry: boolean): boolean {
-  return position != null && (isCoordinator(position) || ownsEntry);
+  void ownsEntry;
+  return position != null;
 }
 
 /** Unduh Magpie hanya untuk akun Admin Fulfillment. */

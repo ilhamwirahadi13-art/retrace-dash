@@ -21,7 +21,7 @@
 - Keep existing human-to-human chat primitives for access-only edits; AI Elements migration applies when composing AI chat, not hiding existing staff chat surfaces.
 - Keep CCTV validation and error classification in a browser-safe helper; dynamically import resumable chunked uploads there to reduce request size and provide progress/retries without buffering whole videos.
 - Filter completed cases from active queues using isCaseDone, never delete their records; personal history retains account-scoped records and independent Dispatched/JNE submissions.
-- Use canViewHistory for history scope: coordinators monitor all accounts while other roles remain account-scoped; submitted-work history still requires an actual submission.
+- Use canViewHistory for history scope: every signed-in account sees all accounts history; submitted-work history still requires an actual submission.
 - Drive history exports verify app-account credentials and row ownership server-side; signed short-lived video jobs proxy bounded storage ranges to Drive without exposing connector credentials or buffering whole videos.
 - Handle stale route chunks in the browser with a session-scoped reload cooldown and a full-reload error action; cached rejected imports cannot be repaired by router invalidation alone.
 - Store customer-follow-up confirmation on the original case with account and time; Dispatched/JNE use the same request confirmation to keep every view consistent, with a stable final partition after existing filters and sorting.

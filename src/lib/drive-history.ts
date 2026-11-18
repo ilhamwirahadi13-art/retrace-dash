@@ -10,11 +10,7 @@ export function ownsDriveHistory(module: DriveModule, row: Record<string, unknow
   if (module === "dispatched" && !row["submittedAt"]) return false;
   const jne = row["jne"] as Record<string, unknown> | undefined;
   if (module === "jne" && !jne?.["at"]) return false;
-  if (account.position === "Koordinator") return true;
-  if (module === "dispatched") return row["accountId"] ? row["accountId"] === account.id : row["pic"] === account.name;
-  if (module === "jne") return jne?.["accountId"] ? jne["accountId"] === account.id : jne?.["by"] === account.name;
-  if (module === "pengiriman-ulang") return row["createdBy"] === account.id || row["acceptedByAccountId"] === account.id || [row["createdByName"], row["acceptedBy"], row["acceptedByDisplay"], row["dispatchedBy"]].includes(account.name);
-  return [row["createdByName"], row["adminName"], row["adminDisplayName"]].includes(account.name);
+  return !!account.position; // Semua akun yang login melihat seluruh riwayat.
 }
 
 export function driveUploadPath(location: string): string {

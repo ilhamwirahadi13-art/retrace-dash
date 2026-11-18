@@ -6,8 +6,8 @@ const coordinator = { id: "coordinator", name: "Monitor", position: "Koordinator
 test("coordinator can archive everyone's history in all modules", () => {
   for (const module of DRIVE_MODULES) assert.equal(ownsDriveHistory(module, { createdByName: "Other", submittedAt: "2026-11-06", jne: { at: "2026-11-06" } }, coordinator), true);
 });
-test("other accounts cannot export another person's case", () => {
-  assert.equal(ownsDriveHistory("heron", { createdByName: "Other" }, { ...coordinator, position: "Customer Service" }), false);
+test("every signed-in account can export any person's case", () => {
+  assert.equal(ownsDriveHistory("heron", { createdByName: "Other" }, { ...coordinator, position: "Customer Service" }), true);
   assert.equal(ownsDriveHistory("heron", { createdByName: "Monitor" }, { ...coordinator, position: "Customer Service" }), true);
 });
 test("deleted cases and unsubmitted work cannot be archived", () => {

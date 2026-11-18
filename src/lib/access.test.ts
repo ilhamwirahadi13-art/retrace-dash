@@ -47,14 +47,15 @@ describe("history monitoring", () => {
       assert.equal(canViewHistory("Koordinator", false), true);
     });
   }
-  test("other roles retain account-scoped history", () => {
-    for (const position of POSITIONS.filter(p => p !== "Koordinator")) {
-      assert.equal(canViewHistory(position, false), false);
+  test("every signed-in role sees all accounts' history", () => {
+    for (const position of POSITIONS) {
+      assert.equal(canViewHistory(position, false), true);
       assert.equal(canViewHistory(position, true), true);
     }
   });
   test("signed-out visitors have no history access", () => {
     assert.equal(canViewHistory(undefined, true), false);
+    assert.equal(canViewHistory(undefined, false), false);
     assert.equal(canViewHistory(null, false), false);
   });
 });
