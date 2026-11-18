@@ -124,7 +124,7 @@ function HeronDetail() {
     return <CaseLocked caseLabel={item.id} backTo="/login" />;
   }
   const monitoringOnly = isCoordinator(currentAccount?.position) || !canViewCase(owner, access) || !canWorkCase(owner, access);
-  const canRespond = role === "gudang" && !!item.adminName && !monitoringOnly && !item.answeredAt;
+  const canRespond = role === "gudang" && !!item.adminName && !monitoringOnly;
 
   const submitAnswer = async () => {
     if (!canRespond) return;
@@ -271,6 +271,11 @@ function HeronDetail() {
 
         {canRespond ? (
           <div className="space-y-4">
+            {item.answeredAt && (
+              <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+                Isi ulang jawaban di bawah jika perlu. Jawaban terbaru akan menggantikan jawaban sebelumnya.
+              </p>
+            )}
             <div className="rounded-lg bg-muted/50 px-3 py-2">
               <p className="text-xs text-muted-foreground">Admin Gudang</p>
               <p className="text-sm font-medium">{item.adminName}</p>
