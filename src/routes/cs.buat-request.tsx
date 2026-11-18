@@ -458,7 +458,7 @@ function CreateRequestForm() {
               />
               {err("address")}
             </div>
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-4">
               {renderPick({
                 label: "Provinsi *",
                 field: "province",
@@ -482,19 +482,19 @@ function CreateRequestForm() {
                 placeholder: form.city ? "Pilih kecamatan" : "Pilih kota dulu",
                 disabled: !form.city,
               })}
-            </div>
-            <div>
-              <Label htmlFor="postalCode">Kode Pos *</Label>
-              <Input
-                id="postalCode"
-                inputMode="numeric"
-                maxLength={5}
-                className="mt-1.5"
-                placeholder="contoh 52111"
-                value={form.postalCode}
-                onChange={(e) => set("postalCode", e.target.value.replace(/\D/g, "").slice(0, 5))}
-              />
-              {err("postalCode")}
+              <div>
+                <Label htmlFor="postalCode">Kode Pos *</Label>
+                <Input
+                  id="postalCode"
+                  inputMode="numeric"
+                  maxLength={5}
+                  className="mt-1.5"
+                  placeholder="contoh 52111"
+                  value={form.postalCode}
+                  onChange={(e) => set("postalCode", e.target.value.replace(/\D/g, "").slice(0, 5))}
+                />
+                {err("postalCode")}
+              </div>
             </div>
           </div>
         </div>
