@@ -67,6 +67,7 @@ function HeronDetail() {
   const uploadPath = useRef<string | undefined>(undefined);
   const [text, setText] = useState("");
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [videoMissing, setVideoMissing] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const chatLen = item?.chat.length ?? 0;
   const cctvPath = item?.cctvPath;
@@ -77,17 +78,20 @@ function HeronDetail() {
 
   useEffect(() => {
     let active = true;
+    setVideoMissing(false);
+    setVideoUrl(null);
     if (!cctvPath) {
-      setVideoUrl(null);
       return;
     }
     import("@/lib/cctv.functions")
       .then(({ getCctvViewUrl }) => getCctvViewUrl({ data: { path: cctvPath } }))
       .then(({ url }) => {
-        if (active) setVideoUrl(url);
+        if (!active) return;
+        setVideoUrl(url);
+        setVideoMissing(!url);
       })
       .catch(() => {
-        if (active) setVideoUrl(null);
+        if (active) setVideoMissing(true);
       });
     return () => {
       active = false;
@@ -255,6 +259,8 @@ function HeronDetail() {
                 </p>
                 {videoUrl ? (
                   <video src={videoUrl} controls preload="none" className="w-full max-w-xl rounded-lg border border-border" />
+                ) : videoMissing ? (
+                  <p className="text-sm text-destructive">File video tidak ditemukan di penyimpanan. Minta Admin mengunggah ulang rekaman CCTV untuk case ini.</p>
                 ) : (
                   <p className="text-sm text-muted-foreground">Memuat video...</p>
                 )}
