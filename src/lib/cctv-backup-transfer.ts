@@ -1,13 +1,12 @@
 import { CCTV_BACKUP_SESSION_KEY } from "./cctv-backup";
+import { startCctvBackup } from "./cctv.functions";
+import { transferDriveVideo } from "./drive-history.functions";
 
 const pause = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
 export async function backupSavedCctv(path: string, onProgress: (percent: number) => void) {
   const session = sessionStorage.getItem(CCTV_BACKUP_SESSION_KEY);
   if (!session) throw new Error("Masuk kembali sebagai Admin Fulfillment, lalu coba cadangkan video lagi.");
-  const [{ startCctvBackup }, { transferDriveVideo }] = await Promise.all([
-    import("./cctv.functions"), import("./drive-history.functions"),
-  ]);
   // An existing answer syncs separately; only start after the exact new attachment is saved.
   for (let attempt = 0; attempt < 8; attempt++) {
     if (attempt) await pause(1000);
