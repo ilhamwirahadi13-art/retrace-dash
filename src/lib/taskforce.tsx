@@ -137,7 +137,7 @@ export type TfCase = CustomerFollowUp & {
   sku?: string | undefined;
   warehouseNotes?: string | undefined;
   status?: TfStatus | undefined;
-  pendingReason?: string;
+  pendingReason?: string | undefined;
   chat: TfMessage[];
   /** Waktu chat dibuka lagi — case kembali Waiting sampai Admin Assigned lagi. */
   reopenedAt?: string | undefined;
@@ -157,7 +157,7 @@ export type TfAnswerInput = {
   sku?: string | undefined;
   notes?: string | undefined;
   status: TfStatus;
-  pendingReason?: string;
+  pendingReason?: string | undefined;
 };
 
 type TfValue = {
