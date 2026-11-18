@@ -56,7 +56,7 @@ export const saveHistoryToDrive = createServerFn({ method: "POST" })
     await uploadDriveCsv(folder, `riwayat-${data.module}-${data.stamp}.csv`, csv);
     const videos: { id: string; name: string; token: string }[] = [];
     if (data.module === "heron") for (const row of rows as unknown as HeronCase[]) {
-      if (row.cctvPath) {
+      if (row.cctvPath && await cctvExists(row.cctvPath)) {
         const name = `${row.id}-${row.cctvName || "cctv.mp4"}`;
         videos.push({ id: row.id, name, token: await sealJob({ accountId: raw.id, path: row.cctvPath, upload: "", size: 0, folder, name, expires: Date.now() + 2 * 3600 * 1000 }) });
       }
@@ -79,3 +79,11 @@ export const transferDriveVideo = createServerFn({ method: "POST" })
     const { transferVideo } = await import("./drive-history.server");
     return transferVideo(data.token, data.offset);
   });
+/** Skip CCTV paths whose file is missing so one lost video never blocks the whole export. */
+async function cctvExists(path: string): Promise<boolean> {
+  const [folder, file] = path.split("/");
+  if (!folder || !file) return false;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data } = await supabaseAdmin.storage.from("cctv-videos").list(folder, { search: file, limit: 5 });
+  return !!data?.some((o) => o.name === file);
+}
