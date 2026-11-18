@@ -106,7 +106,7 @@ function RequestDetail() {
         <div className="rounded-xl border border-status-done/30 bg-status-done-soft px-4 py-3 text-sm text-status-done">
           Request diterima {request.acceptedByDisplay || request.acceptedBy} pada {formatDateTime(request.acceptedAt)}.
         </div>
-      ) : role !== "cs" ? (
+      ) : role !== "cs" && request.status === "Menunggu Diproses" ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
           <span>Request sudah terkirim ke Tim Operasional dan menunggu konfirmasi penerimaan.</span>
           {canParticipate && (

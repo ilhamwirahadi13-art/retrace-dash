@@ -183,10 +183,10 @@ function WarehouseDashboard() {
                           Unduh Magpie
                         </Button>
                       )}
-                      {!r.acceptedAt && role === "gudang" && (
+                      {!r.acceptedAt && r.status === "Menunggu Diproses" && role === "gudang" && (
                         <AcceptAdminDialog ticket={r.ticket} onAccept={(admin) => { acceptRequest(r.ticket, admin); navigate({ to: "/request/$ticket", params: { ticket: r.ticket } }); }} />
                       )}
-                      {!r.acceptedAt && role === "gudang" ? (
+                      {!r.acceptedAt && r.status === "Menunggu Diproses" && role === "gudang" ? (
                         <>
                           <Button asChild size="sm" variant="outline">
                             <Link to="/request/$ticket" params={{ ticket: r.ticket }}>Detail</Link>

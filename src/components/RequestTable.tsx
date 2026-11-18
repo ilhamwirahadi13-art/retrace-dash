@@ -158,7 +158,7 @@ export function RequestTable({
             </dl>
             {showFollowUp && <div className="mt-3"><CustomerFollowUpCheckbox module="pengiriman-ulang" id={r.ticket} orderNo={r.orderNo} /></div>}
             <div className="mt-4 flex gap-2">
-              {canAssign && !r.acceptedAt && (
+              {canAssign && !r.acceptedAt && r.status === "Menunggu Diproses" && (
                 <AcceptAdminDialog ticket={r.ticket} onAccept={acceptCase(r.ticket)} />
               )}
               {showMagpie && (
@@ -251,7 +251,7 @@ export function RequestTable({
               )}
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2">
-                  {canAssign && !r.acceptedAt && (
+                  {canAssign && !r.acceptedAt && r.status === "Menunggu Diproses" && (
                     <AcceptAdminDialog ticket={r.ticket} onAccept={acceptCase(r.ticket)} />
                   )}
                   {showMagpie && (
