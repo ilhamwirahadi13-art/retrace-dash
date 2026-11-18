@@ -120,7 +120,7 @@ function HeronDetail() {
     return <CaseLocked caseLabel={item.id} backTo="/login" />;
   }
   const monitoringOnly = isCoordinator(currentAccount?.position) || !canViewCase(owner, access) || !canWorkCase(owner, access);
-  const canRespond = role === "gudang" && !!item.adminName && !monitoringOnly;
+  const canRespond = role === "gudang" && !!item.adminName && !monitoringOnly && !item.answeredAt;
 
   const submitAnswer = async () => {
     if (!canRespond) return;

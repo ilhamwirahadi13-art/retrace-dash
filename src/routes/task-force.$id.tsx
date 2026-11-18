@@ -105,7 +105,8 @@ function CaseDetail() {
     return <CaseLocked caseLabel={item.id} backTo="/login" />;
   }
   const monitoringOnly = isCoordinator(currentAccount?.position) || !canViewCase(owner, access) || !canWorkCase(owner, access);
-  const canRespond = role === "gudang" && !!item.adminName && !monitoringOnly;
+  const isDone = item.status === "Done";
+  const canRespond = role === "gudang" && !!item.adminName && !monitoringOnly && !isDone;
 
   const submitAnswer = () => {
     if (!canRespond) return;
