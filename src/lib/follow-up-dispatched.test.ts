@@ -80,7 +80,7 @@ describe("Follow Up Dispatched", () => {
     const cs = { role: "cs", actorName: "CS" } as const;
     assert.deepEqual(rows.filter(row => canViewTaskForceListCase(row, { id: "creator", position: "Customer Service" }, cs, false)), rows);
     assert.equal(canViewTaskForceListCase(dispatched, { id: "other", position: "Customer Service" }, cs, false), false);
-    for (const position of ["Admin Fulfillment", "Koordinator", "Dispatched"] as const) {
+    for (const position of ["Koordinator"] as const) {
       assert.deepEqual(rows.filter(row => canViewTaskForceListCase(row, { id: "staff", position }, { role: "gudang", actorName: "Staff" }, false)), rows);
     }
     assert.deepEqual(rows.map(taskForceWorkPosition), ["Admin Fulfillment", "Dispatched"]);
@@ -104,5 +104,21 @@ describe("Follow Up Dispatched", () => {
     assert.equal(await readScopedAccountSession(secret, token, FOLLOW_UP_SESSION_SCOPE), "dispatched-id");
     assert.equal(await readScopedAccountSession(secret, token.replace("dispatched-id", "other-id"), FOLLOW_UP_SESSION_SCOPE), null);
     assert.equal(await readScopedAccountSession(secret, await issueCctvBackupSession(secret, "admin-id"), FOLLOW_UP_SESSION_SCOPE), null);
+  });
+});
+describe("daftar case per tim pengerjaan", () => {
+  const fd = { workQueue: FOLLOW_UP_DISPATCHED, createdByAccountId: "cs1" };
+  const ord = { createdByAccountId: "cs1" };
+  it("Admin Fulfillment tidak melihat case tim Dispatched", () => {
+    assert.equal(canViewTaskForceListCase(fd, { id: "a", position: "Admin Fulfillment" }, { role: "gudang", actorName: "A" }, false), false);
+  });
+  it("Dispatched hanya melihat case tim Dispatched", () => {
+    assert.equal(canViewTaskForceListCase(ord, { id: "d", position: "Dispatched" }, { role: "gudang", actorName: "D" }, false), false);
+    assert.equal(canViewTaskForceListCase(fd, { id: "d", position: "Dispatched" }, { role: "gudang", actorName: "D" }, false), true);
+  });
+  it("Customer Service melihat case kedua tim", () => {
+    const cs = { id: "cs1", position: "Customer Service" as const };
+    assert.equal(canViewTaskForceListCase(fd, cs, { role: "cs", actorName: "C" }, false), true);
+    assert.equal(canViewTaskForceListCase(ord, cs, { role: "cs", actorName: "C" }, false), true);
   });
 });

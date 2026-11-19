@@ -79,7 +79,8 @@ export function canViewTaskForceListCase(
   dedicatedQueue: boolean,
 ): boolean {
   if (dedicatedQueue) return canOpenFollowUpDispatched(account.position) && isFollowUpDispatched(item);
-  if (account.position === "Dispatched") return true;
+  if (account.position === "Dispatched") return isFollowUpDispatched(item);
+  if (account.position === "Admin Fulfillment" && isFollowUpDispatched(item)) return false;
   if (account.position === "Customer Service" && item.createdByAccountId) return item.createdByAccountId === account.id;
   return canViewCase(item, { ...access, position: account.position });
 }
