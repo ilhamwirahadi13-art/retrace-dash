@@ -194,14 +194,13 @@ function HomePage() {
     return <Navigate to="/login" />;
   }
 
-  // Kartu yang tampil mengikuti hak akses posisi akun aktif.
-  const allowed = currentAccount ? POSITION_ACCESS[currentAccount.position] : null;
-  const visible = CARDS.filter((card) => card.key !== FOLLOW_UP_DISPATCHED || canOpenFollowUpDispatched(currentAccount.position));
+  const allowed = POSITION_ACCESS[currentAccount.position];
+  const canOpenDispatchedQueue = canOpenFollowUpDispatched(currentAccount.position);
   const cards = q
-    ? visible.filter(
+    ? CARDS.filter(
         (c) => c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q),
       )
-    : visible;
+    : CARDS;
 
   return (
     <div className="min-h-screen bg-surface pb-16">
@@ -236,7 +235,7 @@ function HomePage() {
                 <h3 className="text-sm font-bold uppercase text-brand">Panduan per layanan</h3>
                 <div className="space-y-5 text-sm leading-relaxed">
                   <div><h4 className="font-semibold text-foreground">Follow Up Case Customer</h4><p className="mt-1 text-muted-foreground">Semua kategori masuk Daftar Case. Checked, In Dispatch, Dispatched, dan Sudah Kirim dikerjakan oleh Dispatched; kategori lain ditangani Admin Fulfillment.</p></div>
-                  {canOpenFollowUpDispatched(currentAccount.position) && <div><h4 className="font-semibold text-foreground">Follow Up Dispatched</h4><p className="mt-1 text-muted-foreground">Petugas Dispatched menerima dan menjawab case. Koordinator memantau progres dan hasil jawaban.</p></div>}
+                  {canOpenDispatchedQueue && <div><h4 className="font-semibold text-foreground">Follow Up Dispatched</h4><p className="mt-1 text-muted-foreground">Petugas Dispatched menerima dan menjawab case. Koordinator memantau progres dan hasil jawaban.</p></div>}
                   <div><h4 className="font-semibold text-foreground">Follow Up Case Heron &amp; CCTV</h4><p className="mt-1 text-muted-foreground">Buat case untuk pengecekan pesanan. Tim Operasional dapat melampirkan tautan History Heron dan video CCTV pada detail case.</p></div>
                   <div><h4 className="font-semibold text-foreground">Pengiriman Ulang</h4><p className="mt-1 text-muted-foreground">Isi data pesanan, pembeli, alamat, kurir, alasan pengiriman ulang, serta SKU, QTY, dan ERP Code jika ada. Tim Operasional klik <strong>Kerjakan</strong>, memproses pengiriman, lalu mengisi resi baru. Template Magpie tersedia pada tiap case bagi tim yang berwenang.</p></div>
                   <div><h4 className="font-semibold text-foreground">FU Taskforce Dispatched</h4><p className="mt-1 text-muted-foreground">Setelah resi baru dari Tim Operasional tersedia, petugas Dispatched mengisi Nama PIC, memindai atau memasukkan resi yang cocok, lalu submit untuk diteruskan ke JNE.</p></div>
@@ -298,7 +297,7 @@ function HomePage() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {cards.map((card) => {
             const style = ACCENT_STYLES[card.accent];
-            const locked = card.key !== FOLLOW_UP_DISPATCHED && !!allowed && !allowed.includes(card.key);
+            const locked = card.key === FOLLOW_UP_DISPATCHED ? !canOpenDispatchedQueue : !allowed.includes(card.key);
              const ownQueue = (currentAccount.position === "Dispatched" && (card.key === "dispatched" || card.key === FOLLOW_UP_DISPATCHED)) ||
                (currentAccount.position === "JNE" && card.key === "jne");
              const pending = currentAccount.position === "Dispatched"
