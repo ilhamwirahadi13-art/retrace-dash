@@ -58,8 +58,8 @@ import reshipLogo from "@/assets/opt/reship-logo-square.webp";
 import jneLogo from "@/assets/opt/jne-logo-square.webp";
 import monitoringLogo from "@/assets/opt/monitoring-logo-square.webp";
 import dashboardPenguin from "@/assets/dashboard-penguin.png.asset.json";
-import dispatchedReshipLogo from "@/assets/dispatched-pengiriman-ulang.png.asset.json";
-import followUpDispatchedLogo from "@/assets/follow-up-dispatched.png.asset.json";
+import dispatchedReshipLogo from "@/assets/opt/dispatched-pengiriman-ulang-square.webp";
+import followUpDispatchedLogo from "@/assets/opt/follow-up-dispatched-square.webp";
 
 type ServiceCard = {
   key: CardKey;
@@ -94,7 +94,7 @@ const CARDS: ServiceCard[] = [
     title: "Follow Up Dispatched",
     description: "Checked, In Dispatch, Dispatched, dan Sudah Kirim",
     icon: TruckElectric,
-    image: followUpDispatchedLogo.url,
+    image: followUpDispatchedLogo,
     to: "/follow-up-dispatched",
     accent: "sent",
     key: FOLLOW_UP_DISPATCHED,
@@ -121,7 +121,7 @@ const CARDS: ServiceCard[] = [
     title: "Dispatched Pengiriman Ulang",
     description: "Sudah Terdispatch! Jangan Terlewat",
     icon: Truck,
-    image: dispatchedReshipLogo.url,
+    image: dispatchedReshipLogo,
     to: "/dispatched",
     accent: "sent",
     key: "dispatched",
