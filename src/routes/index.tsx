@@ -104,7 +104,7 @@ const CARDS: ServiceCard[] = [
     key: "reship",
   },
   {
-    title: "FU Taskforce Dispatched",
+    title: "Dispatched Pengiriman Ulang",
     description: "Sudah Terdispatch! Jangan Terlewat",
     icon: Truck,
     image: dispatchedLogo,
