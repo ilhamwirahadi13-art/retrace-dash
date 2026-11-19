@@ -33,3 +33,4 @@
 - Keep synced deletion IDs separate from live case rows; show explicit deletion notices on retained external work without restoring requests or inferring deletion from missing/loading rows.
 - Delete cases only through the credential-verified coordinator endpoint; preserve the first actor/time in tombstones and never let sync diffs erase audit attribution.
 - Edit case inputs only through the credential-verified coordinator endpoint with allowlisted fields and optimistic concurrency; ordinary sync preserves those inputs so other roles cannot bypass edit authorization.
+- Route new Dispatched follow-up cases by a server-persisted queue marker on the original Task Force record, with scoped account verification for work actions; legacy sync and other queues must not modify or claim these cases.

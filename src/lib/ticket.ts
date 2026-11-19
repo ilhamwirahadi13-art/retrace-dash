@@ -2,7 +2,7 @@
 // Format: {3 huruf nama agent}-{YYMMDD}-{kode modul}-{urutan 4 digit}
 // Contoh: INK-260918-FU-0001
 
-export type TicketCode = "FU" | "HC" | "PU";
+export type TicketCode = "FU" | "HC" | "PU" | "FD";
 
 export function agentInitials(name: string): string {
   const letters = (name || "").replace(/[^a-zA-Z]/g, "").toUpperCase();

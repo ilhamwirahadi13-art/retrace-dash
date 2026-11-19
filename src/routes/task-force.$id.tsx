@@ -1,4 +1,5 @@
-import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import livechatLogo from "@/assets/livechat-logo.webp";
 import { ArrowLeft, Loader2, Send, Warehouse } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -28,6 +29,8 @@ import { TF_STATUSES,
   TF_PENDING_REASONS, tfStatusLabel, useTaskForce, type TfStatus } from "@/lib/taskforce";
 import { cn } from "@/lib/utils";
 import { SlaBadge } from "@/lib/sla";
+import { canOpenFollowUpDispatched, canWorkFollowUpDispatched, FOLLOW_UP_SESSION_KEY, isFollowUpDispatched } from "@/lib/follow-up-dispatched";
+import { updateFollowUpDispatched } from "@/lib/follow-up-dispatched.functions";
 
 export const Route = createFileRoute("/task-force/$id")({
   head: () => ({
@@ -61,9 +64,9 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
 
 function CaseDetail() {
   const { id } = Route.useParams();
-  const router = useRouter();
-  const { cases, hydrated, answerCase, sendTfMessage, acceptTfCase, setTfProgress, reopenTfCase, deleteTfCase } =
+  const { cases, hydrated, answerCase, sendTfMessage, acceptTfCase, setTfProgress, reopenTfCase, deleteTfCase, receiveTfCase } =
     useTaskForce();
+  const updateDispatched = useServerFn(updateFollowUpDispatched);
   const { role, actorName, currentAccount, chatClosedAt } = useStore();
   const item = cases.find((c) => c.id === id);
 
@@ -72,6 +75,7 @@ function CaseDetail() {
   const [status, setStatus] = useState<string>("");
   const [pendingReason, setPendingReason] = useState<string>("");
   const [text, setText] = useState("");
+  const [saving, setSaving] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const chatLen = item?.chat.length ?? 0;
 
@@ -101,15 +105,40 @@ function CaseDetail() {
 
   const owner = { createdByName: item.createdByName, handledBy: item.adminName };
   const access = { role, actorName, position: currentAccount?.position };
+  const dispatchedFollowUp = isFollowUpDispatched(item);
   if (!canViewCaseDetail(currentAccount?.position)) {
     return <CaseLocked caseLabel={item.id} backTo="/login" />;
   }
   const monitoringOnly = isCoordinator(currentAccount?.position) || !canViewCase(owner, access) || !canWorkCase(owner, access);
-  const isDone = item.status === "Done";
-  const canRespond = role === "gudang" && !!item.adminName && !monitoringOnly && !isDone;
+  const isDone = item.status === "Done" || item.status === "Cancel" || item.progress === "Selesai";
+  const canWorkDispatched = dispatchedFollowUp && canWorkFollowUpDispatched(currentAccount?.position) && !isDone;
+  const canRespond = dispatchedFollowUp
+    ? canWorkDispatched && !!currentAccount && item.handledByAccountId === currentAccount.id
+    : currentAccount?.position === "Admin Fulfillment" && !!item.adminName && !monitoringOnly && !isDone;
+  const canManageChat = !dispatchedFollowUp && !monitoringOnly;
+  const responseTeam = dispatchedFollowUp ? "tim Dispatched" : "Tim Operasional";
+  const backTo = dispatchedFollowUp && canOpenFollowUpDispatched(currentAccount?.position) ? "/follow-up-dispatched" : "/task-force";
 
-  const submitAnswer = () => {
-    if (!canRespond) return;
+  async function saveDispatched(action: { kind: "assign" } | { kind: "answer"; status?: TfStatus | undefined; pendingReason?: typeof TF_PENDING_REASONS[number] | undefined; sku: string; notes: string }) {
+    const session = sessionStorage.getItem(FOLLOW_UP_SESSION_KEY);
+    if (!session) {
+      toast.error("Silakan masuk kembali untuk mengerjakan Follow Up Dispatched.");
+      return false;
+    }
+    setSaving(true);
+    try {
+      receiveTfCase(await updateDispatched({ data: { id, action, session } }));
+      return true;
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Perubahan belum tersimpan. Coba lagi.");
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const submitAnswer = async () => {
+    if (!canRespond || saving) return;
     if (!status && !pendingReason) {
       toast.error("Pilih Status atau Status Pending");
       return;
@@ -118,16 +147,22 @@ function CaseDetail() {
       toast.error("Terima case dulu dan cantumkan nama admin");
       return;
     }
-    answerCase(item.id, { sku, notes, status: (status || undefined) as TfStatus | undefined, pendingReason });
+    const finalStatus = TF_STATUSES.find((value) => value === status);
+    if (dispatchedFollowUp) {
+      const pending = TF_PENDING_REASONS.find((value) => value === pendingReason);
+      if (!await saveDispatched({ kind: "answer", sku, notes, status: finalStatus, pendingReason: pending })) return;
+    } else {
+      answerCase(item.id, { sku, notes, status: finalStatus, pendingReason });
+    }
     setPendingReason("");
     setSku("");
     setNotes("");
     setStatus("");
-    toast.success(status ? "Jawaban Tim Operasional terkirim" : "Case ditandai Pending");
+    toast.success(status ? `Jawaban ${responseTeam} terkirim` : "Case ditandai Pending");
   };
 
   const submitChat = () => {
-    if (monitoringOnly) return;
+    if (!canManageChat) return;
     const value = text.trim();
     if (!value) return;
     sendTfMessage(item.id, value);
@@ -137,7 +172,7 @@ function CaseDetail() {
   return (
     <div className="space-y-5">
       <Button variant="ghost" size="sm" asChild className="-mb-2 w-fit">
-        <Link to="/task-force">
+        <Link to={backTo}>
           <ArrowLeft className="size-4" />
           Kembali ke Daftar Case
         </Link>
@@ -146,14 +181,15 @@ function CaseDetail() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold">Case {item.id}</h1>
+          {dispatchedFollowUp && <p className="text-sm font-medium text-status-process">Follow Up Dispatched</p>}
           <p className="text-sm text-muted-foreground">
             Dibuat {formatDateTime(item.createdAt)} oleh {item.agentName || item.createdByName}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ProcessBadge
-            kind="tf-progress"
-            status={item.progress ?? "Menunggu Diterima"}
+            kind="tf-status"
+            status={item.status ?? item.progress ?? "Menunggu Diterima"}
             className="px-3 py-1"
           />
           {item.pendingReason && (
@@ -161,8 +197,11 @@ function CaseDetail() {
               Pending: {item.pendingReason}
             </span>
           )}
-          <SlaBadge createdAt={item.createdAt} doneAt={item.answeredAt} priority={item.priority} />
-          {role === "gudang" && !item.adminName && !monitoringOnly && (
+          <SlaBadge createdAt={item.createdAt} doneAt={item.answeredAt} priority={item.priority} status={dispatchedFollowUp ? "Dispatched" : undefined} />
+          {canWorkDispatched && !item.handledByAccountId && <Button size="sm" disabled={saving} onClick={async () => {
+            if (await saveDispatched({ kind: "assign" })) toast.success("Case diterima.");
+          }}>Assigned</Button>}
+          {!dispatchedFollowUp && currentAccount?.position === "Admin Fulfillment" && !item.adminName && !monitoringOnly && !isDone && (
             <AcceptAdminDialog
               ticket={item.id}
               onAccept={(admin) => acceptTfCase(item.id, admin)}
@@ -170,7 +209,7 @@ function CaseDetail() {
           )}
           <DeleteCaseButton collection="taskforce" caseLabel={item.id} onDelete={() => deleteTfCase(item.id)} />
           <EditCaseButton collection="taskforce" caseId={item.id} record={item} />
-          {role === "gudang" && item.adminName && item.progress === "Diterima" && !monitoringOnly && (
+          {!dispatchedFollowUp && currentAccount?.position === "Admin Fulfillment" && item.adminName && item.progress === "Diterima" && !monitoringOnly && (
             <Button size="sm" variant="outline" onClick={() => setTfProgress(item.id, "Sedang Diproses")}>
               Mulai Proses
             </Button>
@@ -186,27 +225,27 @@ function CaseDetail() {
         <Row label="Kategori Case" value={item.caseCategory} />
         <Row label="Notes CS" value={item.notes} />
         <Row label="Tanggal Request" value={formatDateTime(item.createdAt)} />
-        <Row label="Admin " value={item.adminName} />
+        <Row label={dispatchedFollowUp ? "Petugas Dispatched" : "Admin"} value={item.adminName} />
       </section>
 
       <section className="space-y-4 rounded-xl border border-border bg-background p-5">
         <div className="flex items-center gap-2 text-brand">
           <Warehouse className="size-5" />
-          <h2 className="text-base font-semibold text-foreground">Operasional Response</h2>
+          <h2 className="text-base font-semibold text-foreground">{dispatchedFollowUp ? "Jawaban Dispatched" : "Operasional Response"}</h2>
         </div>
 
-        {item.answeredAt && (
+        {(item.answeredAt || (dispatchedFollowUp && item.pendingReason)) && (
           <div className="grid gap-4 rounded-lg bg-muted/40 p-4 sm:grid-cols-3">
             <Row label="SKU" value={item.sku} />
-            <Row label="Notes Gudang" value={item.warehouseNotes} />
+            <Row label={dispatchedFollowUp ? "Catatan Dispatched" : "Notes Gudang"} value={item.warehouseNotes} />
             <Row
               label="Status"
-              value={tfStatusLabel(item.status)}
+              value={item.pendingReason ? `Pending: ${item.pendingReason}` : tfStatusLabel(item.status)}
             />
-            <Row
+            {item.answeredAt && <Row
               label="Dijawab"
               value={`${formatDateTime(item.answeredAt)} — ${item.answeredBy ?? "-"}`}
-            />
+            />}
           </div>
         )}
 
@@ -226,7 +265,7 @@ function CaseDetail() {
               <div>
                 <Label>Status (Done/Cancel)</Label>
                 <Select value={status} onValueChange={setStatus}>
-                  <SelectTrigger className="mt-1.5 w-full">
+                  <SelectTrigger aria-label="Status (Done/Cancel)" className="mt-1.5 w-full">
                     <SelectValue placeholder="Pilih status" />
                   </SelectTrigger>
                   <SelectContent>
@@ -241,7 +280,7 @@ function CaseDetail() {
               <div>
                 <Label>Status Pending (opsional)</Label>
                 <Select value={pendingReason || "none"} onValueChange={(v) => setPendingReason(v === "none" ? "" : v)}>
-                  <SelectTrigger className="mt-1.5 w-full">
+                  <SelectTrigger aria-label="Status Pending" className="mt-1.5 w-full">
                     <SelectValue placeholder="Pilih status pending" />
                   </SelectTrigger>
                   <SelectContent>
@@ -261,19 +300,19 @@ function CaseDetail() {
                 id="whNotes"
                 rows={3}
                 className="mt-1.5"
-                placeholder="Keterangan dari Tim Operasional"
+                placeholder={`Keterangan dari ${responseTeam}`}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />
             </div>
             <div className="flex justify-end">
-              <Button onClick={submitAnswer}>Submit Attachment</Button>
+              <Button onClick={submitAnswer} disabled={saving}>{saving ? "Menyimpan…" : dispatchedFollowUp ? "Kirim Jawaban" : "Submit Attachment"}</Button>
             </div>
           </div>
         ) : (
-          !item.answeredAt && (
+          !item.answeredAt && !item.pendingReason && (
             <p className="text-sm text-muted-foreground">
-              Menunggu jawaban dari Tim Operasional untuk case ini.
+              Menunggu jawaban dari {responseTeam} untuk case ini.
             </p>
           )
         )}
@@ -289,7 +328,7 @@ function CaseDetail() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {!monitoringOnly && <ReopenChatButton threadId={item.id} send={sendTfMessage} onReopen={reopenTfCase} />}
+            {canManageChat && <ReopenChatButton threadId={item.id} send={sendTfMessage} onReopen={reopenTfCase} />}
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <span className="size-2 rounded-full bg-status-done" />
                Anda sebagai {(role === "cs" ? item.agentName : item.adminDisplayName || item.adminName) || actorName}
@@ -333,7 +372,7 @@ function CaseDetail() {
           <div ref={endRef} />
         </div>
 
-        {monitoringOnly ? (
+        {!canManageChat ? (
           <div className="border-t border-border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">
             Percakapan hanya dapat dilihat oleh akun ini.
           </div>

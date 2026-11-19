@@ -8,6 +8,8 @@ import { dispatchedQueue, jneQueue } from "@/lib/work-queue";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import type { Role } from "@/lib/types";
+import { useTaskForce } from "@/lib/taskforce";
+import { FOLLOW_UP_DISPATCHED, isFollowUpDispatched } from "@/lib/follow-up-dispatched";
 
 const MENUS: Record<Role, { label: string; to: string; icon: typeof Home }[]> = {
   cs: [
@@ -28,6 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { role, requests, actorName, currentAccount, setCurrentAccountId } = useStore();
   const { entries } = useDispatchFlow();
+  const { cases: tfCases } = useTaskForce();
   const position = currentAccount?.position;
   const notifCount = useMemo(
     () =>
@@ -44,7 +47,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // Riwayat Saya menyesuaikan kartu/halaman yang sedang dibuka.
   const riwayatModul =
-    pathname.startsWith("/task-force")
+    pathname === "/follow-up-dispatched" || (pathname.startsWith("/task-force/") && tfCases.some(c => pathname === `/task-force/${c.id}` && isFollowUpDispatched(c)))
+      ? FOLLOW_UP_DISPATCHED
+      : pathname.startsWith("/task-force")
       ? ("task-force" as const)
       : pathname.startsWith("/heron")
         ? ("heron" as const)

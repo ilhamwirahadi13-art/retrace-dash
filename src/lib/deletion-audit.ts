@@ -4,6 +4,7 @@ export type DeletionAudit = {
   deletedByName?: string;
   deletedByPosition?: string;
   orderNo?: string;
+  workQueue?: string;
 };
 
 /** Preserve the first deletion and never attribute legacy markers retroactively. */
@@ -16,5 +17,6 @@ export function deletionMarker(existing: Record<string, unknown> | null, account
     deletedByName: account.name,
     deletedByPosition: account.position_name,
     ...(typeof existing?.["orderNo"] === "string" ? { orderNo: existing["orderNo"] } : {}),
+    ...(typeof existing?.["workQueue"] === "string" ? { workQueue: existing["workQueue"] } : {}),
   };
 }

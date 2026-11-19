@@ -14,6 +14,7 @@ import { useStore } from "./store";
 import { makeTicketNo } from "./ticket";
 import type { Role } from "./types";
 import { canSendManualChat } from "./chat-access";
+import { isFollowUpDispatched, routesToFollowUpDispatched } from "./follow-up-dispatched";
 
 export const MARKETPLACES = ["Shopee", "Lazada", "TikTok", "Tokopedia"] as const;
 
@@ -36,7 +37,7 @@ export const CASE_CATEGORIES = [
   "Gagal Alokasi",
   "Pending",
   "Pesanan dikonfirmasi",
-  "Sudah KIRIM",
+  "Sudah Kirim",
   "Postponed tp Ready",
   "lost tracking",
   "Postponed",
@@ -120,6 +121,9 @@ export type TfMessage = {
 
 export type TfCase = CustomerFollowUp & {
   id: string;
+  workQueue?: "follow-up-dispatched" | undefined;
+  createdByAccountId?: string | undefined;
+  handledByAccountId?: string | undefined;
   createdAt: string;
   progress?: TfProgress | undefined;
   adminName?: string | undefined;
@@ -166,6 +170,7 @@ type TfValue = {
   cases: TfCase[];
   hydrated: boolean;
   createCase: (input: NewTfCaseInput) => string;
+  receiveTfCase: (item: TfCase) => void;
   answerCase: (id: string, input: TfAnswerInput) => void;
   sendTfMessage: (id: string, text: string) => void;
   /** Tim Operasional menerima case, wajib mencantumkan nama admin. */
@@ -247,6 +252,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
 
   const createCase = useCallback<TfValue["createCase"]>(
     (input) => {
+      if (routesToFollowUpDispatched(input.caseCategory)) throw new Error("Kirim case ini melalui Follow Up Dispatched.");
       const now = new Date();
       const id = makeId(casesRef.current, now, input.agentName || actorName);
       setCases((prev) => {
@@ -266,11 +272,15 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
     [actorName],
   );
 
+  const receiveTfCase = useCallback((item: TfCase) => {
+    setCases((prev) => [item, ...prev.filter((c) => c.id !== item.id)]);
+  }, []);
+
   const acceptTfCase = useCallback<TfValue["acceptTfCase"]>((id, adminName) => {
     const admin = adminName.trim() || actorName;
     setCases((prev) =>
       prev.map((c) =>
-        c.id === id && !c.adminName
+        c.id === id && !isFollowUpDispatched(c) && !c.adminName
           ? {
               ...c,
               adminName: actorName,
@@ -295,7 +305,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
   const setTfProgress = useCallback<TfValue["setTfProgress"]>((id, progress) => {
     setCases((prev) =>
       prev.map((c) =>
-        c.id === id
+        c.id === id && !isFollowUpDispatched(c)
           ? {
               ...c,
               progress,
@@ -318,7 +328,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
   const reopenTfCase = useCallback<TfValue["reopenTfCase"]>((id) => {
     setCases((prev) =>
       prev.map((c) =>
-        c.id === id && (c.progress === "Selesai" || c.answeredAt || c.status)
+        c.id === id && !isFollowUpDispatched(c) && (c.progress === "Selesai" || c.answeredAt || c.status)
           ? {
               ...c,
               progress: "Menunggu Diterima" as TfProgress,
@@ -348,7 +358,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
       const now = new Date().toISOString();
       setCases((prev) =>
         prev.map((c) => {
-          if (c.id !== id) return c;
+          if (c.id !== id || isFollowUpDispatched(c)) return c;
           const by = c.adminDisplayName || c.adminName || actorName;
           if (!input.status && input.pendingReason) {
             const pText =
@@ -401,7 +411,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
   const sendTfMessage = useCallback<TfValue["sendTfMessage"]>(
     (id, text) => {
       if (!canSendManualChat(currentAccount?.position)) return;
-      setCases((prev) => prev.map((c) => (c.id === id ? { ...c, chat: [...c.chat, msg(text, role, (role === "cs" ? c.agentName : c.adminDisplayName || c.adminName) || actorName)] } : c)));
+      setCases((prev) => prev.map((c) => (c.id === id && !isFollowUpDispatched(c) ? { ...c, chat: [...c.chat, msg(text, role, (role === "cs" ? c.agentName : c.adminDisplayName || c.adminName) || actorName)] } : c)));
     },
     [msg, role, actorName, currentAccount?.position],
   );
@@ -412,7 +422,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
 
   const confirmTfFollowUp = useCallback((id: string) => {
     if (!currentAccount || currentAccount.position === "Koordinator") return;
-    setCases(prev => prev.map(c => c.id === id ? confirmCustomerFollowUp(c, currentAccount) : c));
+    setCases(prev => prev.map(c => c.id === id && !isFollowUpDispatched(c) ? confirmCustomerFollowUp(c, currentAccount) : c));
   }, [currentAccount]);
 
   const value = useMemo<TfValue>(
@@ -421,6 +431,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
       confirmTfFollowUp,
       hydrated,
       createCase,
+      receiveTfCase,
       answerCase,
       sendTfMessage,
       acceptTfCase,
@@ -434,6 +445,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
       confirmTfFollowUp,
       hydrated,
       createCase,
+      receiveTfCase,
       answerCase,
       sendTfMessage,
       acceptTfCase,

@@ -27,6 +27,8 @@ export const Route = createFileRoute("/heron/buat")({
           "Form pembuatan follow up case Heron & CCTV: nomor order, marketplace, brand, dan nama agent.",
       },
       { property: "og:title", content: "Buat Case Heron & CCTV" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content: "Isi data case untuk diteruskan ke Tim Operasional.",

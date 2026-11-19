@@ -38,6 +38,8 @@ export const Route = createFileRoute("/cs/buat-request")({
           "Form pembuatan request pengiriman ulang barang: tipe pesanan, warehouse, data pembeli, alamat, kurir, SKU, dan budget.",
       },
       { property: "og:title", content: "Buat Request Pengiriman Ulang" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content: "Input data pesanan, pembeli, pengiriman, SKU, dan budget untuk pengiriman ulang.",

@@ -2,6 +2,10 @@
 
 - [x] Tampilkan panduan penggunaan dari pojok kiri atas halaman depan, mencakup alur utama dan setiap layanan
 
+# Follow Up Dispatched
+
+- [x] Tambahkan kartu dan alur request Customer Care dengan empat kategori, pengerjaan hanya oleh Dispatched, serta riwayat terfilter; uji sampai jawaban terlihat kembali di akun Customer Care.
+
 # Edit Koordinator
 
 - [x] Tambahkan edit data case Pengiriman Ulang, FU Customer, Heron & CCTV khusus Koordinator dengan verifikasi kata sandi dan pengujian akses

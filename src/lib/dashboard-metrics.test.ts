@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import { strict as assert } from "node:assert";
-import { adminPerformance, computeKpis, previousRange, pctChange, csPerformance, fromTaskForce, type DashTicket } from "./dashboard-metrics";
+import { adminPerformance, computeKpis, previousRange, pctChange, csPerformance, fromTaskForce, slaTargetHours, type DashTicket } from "./dashboard-metrics";
 import type { TfCase } from "./taskforce";
 
 const now = new Date("2026-10-31T12:00:00Z").getTime();
@@ -41,6 +41,13 @@ describe("KPI dashboard", () => {
     const row = tf({ status: "Cancel", progress: "Selesai", answeredAt: h(7) });
     const k = computeKpis([row], now);
     assert.deepEqual([row.status, k.total, k.resolved, k.overdue, row.resolvedAt], ["Cancel", 1, 0, 0, undefined]);
+  });
+
+  test("Follow Up Dispatched has its own monitoring group and 8-hour SLA", () => {
+    const row = tf({ workQueue: "follow-up-dispatched", status: "Done", answeredAt: h(1) });
+    assert.equal(row.department, "Follow Up Dispatched");
+    assert.equal(row.status, "Resolved");
+    assert.equal(slaTargetHours(row), 8);
   });
 
   test("periode sebelumnya punya panjang hari yang sama", () => {

@@ -10,7 +10,7 @@ import type { CustomerFollowUp } from "./customer-follow-up";
 import { readSelectedRecords } from "./record-pages";
 import { taskForceRecapFields } from "./taskforce-status";
 
-const COLLECTION = { "pengiriman-ulang": "requests", "task-force": "taskforce", heron: "heron", dispatched: "dispatch", jne: "dispatch" } as const;
+const COLLECTION = { "pengiriman-ulang": "requests", "task-force": "taskforce", "follow-up-dispatched": "taskforce", heron: "heron", dispatched: "dispatch", jne: "dispatch" } as const;
 function csvRows(rows: unknown[][]) {
   return "\uFEFF" + rows.map(row => row.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
 }
@@ -33,7 +33,7 @@ export const saveHistoryToDrive = createServerFn({ method: "POST" })
     if (rows.length !== new Set(data.ids).size || rows.some(row => !ownsDriveHistory(data.module, row, account))) throw new Error("Ada case yang tidak tersedia atau bukan riwayat akun Anda. Muat ulang riwayat dan coba lagi.");
     let csv: string;
     if (data.module === "pengiriman-ulang") csv = requestsToCsv(rows as unknown as ReshipRequest[]);
-    else if (data.module === "task-force") csv = taskforceToCsv((rows as unknown as TfCase[]).map(taskForceRecapFields));
+    else if (data.module === "task-force" || data.module === "follow-up-dispatched") csv = taskforceToCsv((rows as unknown as TfCase[]).map(taskForceRecapFields));
     else if (data.module === "heron") csv = heronToCsv((rows as unknown as HeronCase[]).map(r => ({ ...r, statusLabel: r.answeredAt ? "Done" : r.adminName ? "On Progress" : "Waiting", adminName: r.adminDisplayName || r.adminName })));
     else {
       const requests = await selectRecords("requests", "Konfirmasi Follow Up tidak dapat dibaca.");

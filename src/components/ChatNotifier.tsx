@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef } from "react";
 import { useStore } from "@/lib/store";
 import { useTaskForce } from "@/lib/taskforce";
 import { useHeron } from "@/lib/heron";
+import { isFollowUpDispatched } from "@/lib/follow-up-dispatched";
+import { isCaseDone } from "@/lib/types";
 
 function playBeep() {
   try {
@@ -54,6 +56,15 @@ export function ChatNotifier() {
   // Notifikasi request masuk khusus Tim Operasional — otomatis muncul saat
   // halaman dibuka (tanpa harus klik apa pun) untuk semua request yang belum diterima.
   const isAdminFulfillment = currentAccount?.position === "Admin Fulfillment";
+  const isDispatched = currentAccount?.position === "Dispatched";
+  const dispatchedSeen = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!isDispatched) { dispatchedSeen.current = null; return; }
+    const waiting = new Set(tfCases.filter(c => isFollowUpDispatched(c) && !c.handledByAccountId && !isCaseDone(c)).map(c => c.id));
+    const previous = dispatchedSeen.current;
+    dispatchedSeen.current = waiting;
+    if ([...waiting].some(id => !previous?.has(id))) playBeep();
+  }, [tfCases, isDispatched]);
 
   useEffect(() => {
     if (!active) return;
@@ -71,7 +82,7 @@ export function ChatNotifier() {
     };
     for (const r of requests)
       push(`pu:${r.ticket}`, !r.acceptedAt, { ticket: r.ticket, customerName: `Pembeli: ${r.customerName}`, href: `/request/${r.ticket}`, label: "Pengiriman Ulang" });
-    for (const c of tfCases)
+    for (const c of tfCases.filter(c => !isFollowUpDispatched(c)))
       push(`tf:${c.id}:${c.reopenedAt ?? ""}`, !c.adminName, { ticket: c.id, customerName: `No Order: ${c.orderNo}`, href: `/task-force/${c.id}`, label: "Task Force" });
     for (const c of heronCases)
       push(`he:${c.id}:${c.reopenedAt ?? ""}`, !c.adminName, { ticket: c.id, customerName: `No Order: ${c.orderNo}`, href: `/heron/${c.id}`, label: "Heron & CCTV" });
@@ -106,12 +117,12 @@ export function ChatNotifier() {
     };
 
     for (const r of requests) collect(r.ticket, `/request/${r.ticket}`, r.chat, mine(r));
-    for (const c of tfCases) collect(c.id, `/task-force/${c.id}`, c.chat, mine(c));
+    for (const c of tfCases) collect(c.id, `/task-force/${c.id}`, c.chat, isFollowUpDispatched(c) ? role === "cs" && c.createdByAccountId === currentAccount?.id : mine(c));
     for (const c of heronCases) collect(c.id, `/heron/${c.id}`, c.chat, mine(c));
 
     if (incoming.length === 0) return;
     playBeep();
-  }, [requests, tfCases, heronCases, role, mine, active, isAdminFulfillment]);
+  }, [requests, tfCases, heronCases, role, mine, active, isAdminFulfillment, currentAccount?.id]);
 
   return null;
 }

@@ -18,13 +18,14 @@ import { useStore } from "@/lib/store";
 import { canViewHistory } from "@/lib/access";
 import { useTaskForce } from "@/lib/taskforce";
 import { taskForceRecapFields, taskForceStatusGroup as tfGroup } from "@/lib/taskforce-status";
-import { historyStatusFilter, validateHistorySearch } from "@/lib/history-search";
+import { historyStatusFilter, validateHistorySearch, type HistoryModule } from "@/lib/history-search";
+import { FOLLOW_UP_DISPATCHED, isFollowUpDispatched } from "@/lib/follow-up-dispatched";
 import { heronStatusLabel, heronStatusOf, useHeron } from "@/lib/heron";
 import { useDispatchFlow } from "@/lib/dispatch";
 import { STATUSES, statusLabel } from "@/lib/types";
 import { FU_HEADERS, followUpCells, downloadCsv, heronToCsv, requestsToCsv, taskforceToCsv } from "@/lib/csv";
 
-type ModuleKey = "pengiriman-ulang" | "task-force" | "heron" | "dispatched" | "jne";
+type ModuleKey = HistoryModule;
 
 export const Route = createFileRoute("/riwayat")({
   validateSearch: validateHistorySearch,
@@ -51,6 +52,7 @@ export const Route = createFileRoute("/riwayat")({
 const MODULE_LABEL: Record<ModuleKey, string> = {
   "pengiriman-ulang": "Pengiriman Ulang",
   "task-force": "Task Force Follow Up Case",
+  [FOLLOW_UP_DISPATCHED]: "Follow Up Dispatched",
   heron: "Follow Up Case Heron & CCTV",
   dispatched: "FU Taskforce Dispatched",
   jne: "Update JNE",
@@ -171,6 +173,8 @@ function RiwayatPage() {
   const showFU = position === "Customer Service";
   // Riwayat selalu per kartu/modul — tidak ada tampilan gabungan semua case.
   const tab: ModuleKey = modul ?? (position === "Dispatched" ? "dispatched" : position === "JNE" ? "jne" : "pengiriman-ulang");
+  const isTfHistory = tab === "task-force" || tab === FOLLOW_UP_DISPATCHED;
+  const tfModule = tab === FOLLOW_UP_DISPATCHED ? FOLLOW_UP_DISPATCHED : "task-force";
   const [q, setQ] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
@@ -239,6 +243,7 @@ function RiwayatPage() {
   const mineFiltered = mine.filter((r) => statusFilter === "all" || r.status === statusFilter);
 
   const myTf = tfCases
+    .filter((c) => isFollowUpDispatched(c) === (tab === FOLLOW_UP_DISPATCHED))
     .filter(
       (c) =>
         visibleHistory(
@@ -265,14 +270,14 @@ function RiwayatPage() {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   const activeCount = tab === "dispatched" ? myDispatch.length : tab === "jne" ? myJne.length :
-    tab === "pengiriman-ulang" ? mineFiltered.length : tab === "task-force" ? myTf.length : myHeron.length;
+    tab === "pengiriman-ulang" ? mineFiltered.length : isTfHistory ? myTf.length : myHeron.length;
 
   const driveIds = (rows: unknown[]) => rows.map(row => {
     const record = row as { id?: string; ticket?: string };
     return record.id ?? record.ticket ?? "";
   }).filter(Boolean);
   const driveGroup = (rows: unknown[], stamp: string) => <DriveHistoryDialog module={tab} ids={driveIds(rows)} stamp={stamp} />;
-  const activeRows = tab === "dispatched" ? myDispatch : tab === "jne" ? myJne : tab === "pengiriman-ulang" ? mineFiltered : tab === "task-force" ? myTf : myHeron;
+  const activeRows = tab === "dispatched" ? myDispatch : tab === "jne" ? myJne : tab === "pengiriman-ulang" ? mineFiltered : isTfHistory ? myTf : myHeron;
   const driveStamp = dateFrom && dateTo ? `${dateFrom}_${dateTo}` : dateFrom || dateTo || new Date().toISOString().slice(0, 10);
 
   const toCsvLines = (rows: (string | number)[][]) =>
@@ -316,8 +321,8 @@ function RiwayatPage() {
       downloadCsv(`riwayat-dispatched-${stamp}.csv`, toCsvLines(dispatchCsvRows(rows as typeof myDispatch)));
     } else if (tab === "pengiriman-ulang") {
       downloadCsv(`riwayat-pengiriman-ulang-${stamp}.csv`, requestsToCsv(rows as typeof mine));
-    } else if (tab === "task-force") {
-      downloadCsv(`riwayat-task-force-${stamp}.csv`, tfCsv(rows as typeof myTf));
+    } else if (isTfHistory) {
+      downloadCsv(`riwayat-${tab}-${stamp}.csv`, tfCsv(rows as typeof myTf));
     } else {
       downloadCsv(`riwayat-heron-cctv-${stamp}.csv`, heronCsv(rows as typeof myHeron));
     }
@@ -342,12 +347,12 @@ function RiwayatPage() {
         return;
       }
       downloadCsv(`riwayat-pengiriman-ulang-${stamp}.csv`, requestsToCsv(mineFiltered));
-    } else if (tab === "task-force") {
+    } else if (isTfHistory) {
       if (!myTf.length) {
         toast.info("Tidak ada case untuk diunduh pada rentang ini.");
         return;
       }
-      downloadCsv(`riwayat-task-force-${stamp}.csv`, tfCsv(myTf));
+      downloadCsv(`riwayat-${tab}-${stamp}.csv`, tfCsv(myTf));
     } else {
       if (!myHeron.length) {
         toast.info("Tidak ada case untuk diunduh pada rentang ini.");
@@ -376,7 +381,7 @@ function RiwayatPage() {
         </div>
       </div>
 
-      {monitoring && <DeletionHistory collection={tab === "task-force" ? "taskforce" : tab === "heron" ? "heron" : "requests"} query={key} dateFrom={dateFrom} dateTo={dateTo} />}
+      {monitoring && <DeletionHistory collection={isTfHistory ? "taskforce" : tab === "heron" ? "heron" : "requests"} dispatchedFollowUp={tab === FOLLOW_UP_DISPATCHED} query={key} dateFrom={dateFrom} dateTo={dateTo} />}
 
       {monitoring && <nav aria-label="Layanan riwayat" className="flex flex-wrap gap-2">
         {(Object.keys(MODULE_LABEL) as ModuleKey[]).map(module => (
@@ -419,13 +424,13 @@ function RiwayatPage() {
                   {statusLabel(s)}
                 </SelectItem>
               ))}
-            {(tab === "task-force" || tab === "heron") && (
+            {(isTfHistory || tab === "heron") && (
               <>
                 <SelectItem value="waiting">Waiting</SelectItem>
                 <SelectItem value="progress">On Progress</SelectItem>
-                {tab === "task-force" && <SelectItem value="pending">Pending</SelectItem>}
+                {isTfHistory && <SelectItem value="pending">Pending</SelectItem>}
                 <SelectItem value="done">Done</SelectItem>
-                {tab === "task-force" && <SelectItem value="cancel">Cancel</SelectItem>}
+                {isTfHistory && <SelectItem value="cancel">Cancel</SelectItem>}
               </>
             )}
             {(tab === "dispatched" || tab === "jne") && (
@@ -577,20 +582,20 @@ function RiwayatPage() {
         </>
       )}
 
-      {tab === "task-force" && (
+      {isTfHistory && (
         <section className="space-y-3">
-          <h2 className="text-base font-semibold">Riwayat Task Force Semua Akun</h2>
+          <h2 className="text-base font-semibold">{`Riwayat ${MODULE_LABEL[tfModule]} Semua Akun`}</h2>
           {myTf.length === 0 ? (
             <p className="rounded-xl border border-border bg-background p-4 text-sm text-muted-foreground">
               Belum ada case pada rentang tanggal ini.{" "}
-              {!monitoring && <Link to="/task-force/buat" className="text-brand underline">
+              {position === "Customer Service" && <Link to="/task-force/buat" className="text-brand underline">
                 Buat case
               </Link>}
             </p>
           ) : (
             <DateGroups
-              items={followUp.sort(myTf, "task-force", c => c.id)}
-                isConfirmed={(c) => followUp.confirmed("task-force", c.id)}
+              items={followUp.sort(myTf, tfModule, c => c.id)}
+                isConfirmed={(c) => followUp.confirmed(tfModule, c.id)}
               getDate={(c) => c.createdAt}
               countLabel="case"
               onDownload={downloadGroup}
@@ -613,7 +618,7 @@ function RiwayatPage() {
                     </thead>
                     <tbody>
                       {rows.map((c) => (
-                        <tr key={c.id} className={`border-b border-border/60 last:border-0 ${followUp.confirmed("task-force", c.id) ? "customer-followed-up" : ""}`}>
+                        <tr key={c.id} className={`border-b border-border/60 last:border-0 ${followUp.confirmed(tfModule, c.id) ? "customer-followed-up" : ""}`}>
                           <td className="py-2 pr-4">
                             <Link
                               to="/task-force/$id"
@@ -632,7 +637,7 @@ function RiwayatPage() {
                             {c.adminDisplayName || c.adminName || "-"}
                           </td>
                           <td className="py-2 pr-4 text-muted-foreground">{formatDateTime(c.createdAt)}</td>
-                          {showFU && <td className="py-2"><CustomerFollowUpCheckbox module="task-force" id={c.id} orderNo={c.orderNo} /></td>}
+                          {showFU && <td className="py-2"><CustomerFollowUpCheckbox module={tfModule} id={c.id} orderNo={c.orderNo} /></td>}
                         </tr>
                       ))}
                     </tbody>

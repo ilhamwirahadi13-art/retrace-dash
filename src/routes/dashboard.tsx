@@ -12,6 +12,7 @@ import { useStore } from "@/lib/store";
 import { useTaskForce } from "@/lib/taskforce";
 import { useHeron } from "@/lib/heron";
 import { canViewCase } from "@/lib/access";
+import { canViewFollowUpDispatchedInQueue, isFollowUpDispatched } from "@/lib/follow-up-dispatched";
 import { formatDateTime } from "@/lib/format";
 import {
   ALL, adminPerformance, DASH_PRIORITIES, DASH_STATUSES, DEPARTMENTS, avgResolutionHours, computeKpis, countBy, csPerformance,
@@ -85,18 +86,20 @@ function DashboardPage() {
   const [filters, setFilters] = useState<DashFilters>(defaultFilters);
   const [granularity, setGranularity] = useState<Granularity>("day");
 
-  // Akses data sesuai role: CS hanya case buatannya; Dispatched/JNE hanya Pengiriman Ulang; lainnya semua.
+  // Follow Up Dispatched uses the same account scope as its work queue.
   const scoped = useMemo<DashTicket[]>(() => {
     const opts = { role, actorName, position };
     const external = position === "Dispatched" || position === "JNE";
     const reship = requests.filter((r) => canViewCase({ createdByName: r.createdByName }, opts)).map(fromReship);
-    if (external) return reship;
+    const dispatchedFollowUp = currentAccount ? tfCases.filter((c) => isFollowUpDispatched(c) && canViewFollowUpDispatchedInQueue(c, currentAccount)).map(fromTaskForce) : [];
+    if (external) return [...reship, ...dispatchedFollowUp];
     return [
       ...reship,
-      ...tfCases.filter((c) => canViewCase({ createdByName: c.createdByName }, opts)).map(fromTaskForce),
+      ...tfCases.filter((c) => !isFollowUpDispatched(c) && canViewCase({ createdByName: c.createdByName }, opts)).map(fromTaskForce),
+      ...dispatchedFollowUp,
       ...heronCases.filter((c) => canViewCase({ createdByName: c.createdByName }, opts)).map(fromHeron),
     ];
-  }, [requests, tfCases, heronCases, role, actorName, position]);
+  }, [requests, tfCases, heronCases, role, actorName, position, currentAccount]);
 
   const options = useMemo(() => {
     const uniq = (xs: string[]) => [...new Set(xs)].sort((a, b) => a.localeCompare(b));
@@ -190,8 +193,9 @@ function DashboardPage() {
   const scopeNote =
     role === "cs" && position !== "Koordinator"
       ? "Menampilkan case yang Anda buat."
-      : position === "Dispatched" || position === "JNE"
-        ? "Menampilkan case Pengiriman Ulang."
+      : position === "Dispatched" ? "Menampilkan case Pengiriman Ulang dan Follow Up Dispatched."
+        : position === "JNE" ? "Menampilkan case Pengiriman Ulang."
+        : position === "Admin Fulfillment" ? "Menampilkan case dalam lingkup Admin Fulfillment."
         : "Menampilkan seluruh case.";
 
   return (

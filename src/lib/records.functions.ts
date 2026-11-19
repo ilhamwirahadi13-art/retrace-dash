@@ -3,6 +3,7 @@ import { z } from "zod";
 import { deletionMarker } from "./deletion-audit";
 import { applyCaseEdit, preserveCaseInputs, validateCasePatch } from "./case-edit";
 import { readRecordPages } from "./record-pages";
+import { FOLLOW_UP_DISPATCHED, keepOrdinaryTaskForceWrite, routesToFollowUpDispatched } from "./follow-up-dispatched";
 
 const collection = z.enum(["requests", "taskforce", "heron", "dispatch"]);
 
@@ -74,6 +75,9 @@ export const editRecord = createServerFn({ method: "POST" })
     const existing = await supabaseAdmin.from("app_records").select("data,updated_at").eq("collection", data.collection).eq("id", data.id).maybeSingle();
     if (existing.error || !existing.data) throw new Error("Case tidak ditemukan. Muat ulang halaman.");
     const row = existing.data.data as Record<string, unknown>;
+    if (data.collection === "taskforce" && row["workQueue"] === FOLLOW_UP_DISPATCHED && "caseCategory" in patch && !routesToFollowUpDispatched(String(patch["caseCategory"]))) {
+      throw new Error("Kategori case harus tetap termasuk Follow Up Dispatched.");
+    }
     for (const key of Object.keys(patch)) {
       if (String(row[key] ?? "") !== String(data.original[key] ?? "")) throw new Error("Data sudah berubah. Tutup form lalu buka kembali sebelum mengedit.");
     }
@@ -122,6 +126,26 @@ export const syncRecords = createServerFn({ method: "POST" })
     }
     // Deletion must use the credential-verified endpoint, never an array diff.
     const upserts = data.upserts.filter((u) => !tombstoned.has(u.id) && !isDeleted(JSON.parse(u.data)));
+    if (data.collection === "taskforce") {
+      const updatedAt = new Date().toISOString();
+      const newRows: { collection: "taskforce"; id: string; data: never; updated_at: string }[] = [];
+      const updates = [];
+      for (const u of upserts) {
+        const incoming = JSON.parse(u.data) as Record<string, unknown>;
+        const existing = currentRows.get(u.id);
+        if (!keepOrdinaryTaskForceWrite(incoming, existing)) continue;
+        if (!existing) newRows.push({ collection: "taskforce", id: u.id, data: incoming as never, updated_at: updatedAt });
+        else updates.push(supabaseAdmin.from("app_records")
+          .update({ data: preserveCaseInputs("taskforce", incoming, existing) as never, updated_at: updatedAt })
+          .eq("collection", "taskforce").eq("id", u.id)
+          .or(`data->>workQueue.is.null,data->>workQueue.neq.${FOLLOW_UP_DISPATCHED}`)
+          .or("data->>__deleted.is.null,data->>__deleted.neq.true"));
+      }
+      if (newRows.length) updates.push(supabaseAdmin.from("app_records").upsert(newRows, { onConflict: "collection,id", ignoreDuplicates: true }));
+      const results = await Promise.all(updates);
+      if (results.some(({ error }) => error)) throw new Error("Sinkronisasi Follow Up Case Customer gagal.");
+      return { ok: true };
+    }
     if (upserts.length) {
       const { error } = await supabaseAdmin.from("app_records").upsert(
         upserts.map((u) => ({

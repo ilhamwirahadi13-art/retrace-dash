@@ -38,6 +38,8 @@ export const Route = createFileRoute("/akun")({
           "Buat dan kelola akun pengguna untuk posisi Customer Service, Admin Fulfillment, Dispatched, JNE, dan Koordinator pada aplikasi pengiriman ulang barang.",
       },
       { property: "og:title", content: "Kelola Akun — Pengiriman Ulang Barang" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content: "Buat akun Customer Service, Admin Fulfillment, Dispatched, JNE, dan Koordinator beserta hak aksesnya.",

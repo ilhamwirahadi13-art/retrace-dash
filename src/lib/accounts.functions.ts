@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { POSITIONS, type Account, type Position } from "./types";
+import { canSubmitFollowUpDispatched, canWorkFollowUpDispatched, FOLLOW_UP_SESSION_SCOPE } from "./follow-up-dispatched";
 
 type Row = {
   id: string;
@@ -38,7 +39,7 @@ export const loginAccount = createServerFn({ method: "POST" })
   .inputValidator((data) =>
     z.object({ email: z.string().email(), password: z.string().min(1) }).parse(data),
   )
-  .handler(async ({ data }): Promise<{ account: Account; cctvBackupSession: string | null } | null> => {
+  .handler(async ({ data }): Promise<{ account: Account; cctvBackupSession: string | null; followUpSession: string | null } | null> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin.rpc("app_account_login", {
       p_email: data.email,
@@ -51,7 +52,10 @@ export const loginAccount = createServerFn({ method: "POST" })
     const cctvBackupSession = secret && account.position === "Admin Fulfillment"
       ? await (await import("./cctv-backup-session.server")).issueCctvBackupSession(secret, account.id)
       : null;
-    return { account, cctvBackupSession };
+    const followUpSession = secret && (canSubmitFollowUpDispatched(account.position) || canWorkFollowUpDispatched(account.position))
+      ? await (await import("./cctv-backup-session.server")).issueScopedAccountSession(secret, account.id, FOLLOW_UP_SESSION_SCOPE)
+      : null;
+    return { account, cctvBackupSession, followUpSession };
   });
 
 /** Buat akun baru (dipakai Koordinator di halaman Kelola Akun). */

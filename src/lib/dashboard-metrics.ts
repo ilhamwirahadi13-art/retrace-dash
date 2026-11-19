@@ -3,12 +3,13 @@ import { slaHoursFor } from "./types";
 import type { TfCase } from "./taskforce";
 import type { HeronCase } from "./heron";
 import { taskForceStatusGroup } from "./taskforce-status";
+import { isFollowUpDispatched } from "./follow-up-dispatched";
 
 /** Status tiket yang dinormalkan untuk dashboard monitoring. */
 export const DASH_STATUSES = ["Waiting", "In Progress", "Pending", "Resolved", "Cancel"] as const;
 export type DashStatus = (typeof DASH_STATUSES)[number];
 
-export const DEPARTMENTS = ["Pengiriman Ulang", "Follow Up Case Customer", "Heron & CCTV"] as const;
+export const DEPARTMENTS = ["Pengiriman Ulang", "Follow Up Case Customer", "Follow Up Dispatched", "Heron & CCTV"] as const;
 export type Department = (typeof DEPARTMENTS)[number];
 
 export const DASH_PRIORITIES = ["Urgent", "Medium", "Low"] as const;
@@ -70,7 +71,7 @@ export function fromTaskForce(c: TfCase): DashTicket {
   return {
     id: c.id,
     orderNo: c.orderNo,
-    department: "Follow Up Case Customer",
+    department: isFollowUpDispatched(c) ? "Follow Up Dispatched" : "Follow Up Case Customer",
     zone: clean(c.marketplace, "Tanpa Zone"),
     category: clean(c.caseCategory, "Tanpa Kategori"),
     cs: clean(c.agentName || c.createdByName, "Tanpa Agent"),
@@ -170,7 +171,7 @@ export function previousRange(from: string, to: string): { from: string; to: str
 }
 
 export function slaTargetHours(t: DashTicket): number {
-  return slaHoursFor(t.rawStatus);
+  return slaHoursFor(t.department === "Follow Up Dispatched" ? "Dispatched" : t.rawStatus);
 }
 
 export function metSla(t: DashTicket): boolean {

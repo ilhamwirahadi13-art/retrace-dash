@@ -3,8 +3,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { listRecords } from "@/lib/records.functions";
 import { formatDateTime } from "@/lib/format";
 import type { DeletionAudit } from "@/lib/deletion-audit";
+import { isFollowUpDispatched } from "@/lib/follow-up-dispatched";
 
-export function DeletionHistory({ collection, query, dateFrom, dateTo }: { collection: "requests" | "taskforce" | "heron"; query: string; dateFrom: string; dateTo: string }) {
+export function DeletionHistory({ collection, query, dateFrom, dateTo, dispatchedFollowUp = false }: { collection: "requests" | "taskforce" | "heron"; query: string; dateFrom: string; dateTo: string; dispatchedFollowUp?: boolean }) {
   const list = useServerFn(listRecords);
   const [rows, setRows] = useState<(DeletionAudit & { id: string })[]>([]);
   const [error, setError] = useState("");
@@ -25,6 +26,7 @@ export function DeletionHistory({ collection, query, dateFrom, dateTo }: { colle
     return () => { stopped = true; clearInterval(timer); };
   }, [collection, list]);
   const filtered = rows.filter(row => {
+    if (collection === "taskforce" && isFollowUpDispatched(row) !== dispatchedFollowUp) return false;
     const day = row.deletedAt ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date(row.deletedAt)) : "";
     return (!query || [row.id, row.orderNo, row.deletedByName].some(v => v?.toLowerCase().includes(query))) && (!dateFrom || day >= dateFrom) && (!dateTo || day <= dateTo);
   }).sort((a, b) => (b.deletedAt || "").localeCompare(a.deletedAt || ""));

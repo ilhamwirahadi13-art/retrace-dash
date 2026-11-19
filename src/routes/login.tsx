@@ -9,6 +9,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { useStore } from "@/lib/store";
 import { loginAccount } from "@/lib/accounts.functions";
 import { CCTV_BACKUP_SESSION_KEY } from "@/lib/cctv-backup";
+import { FOLLOW_UP_SESSION_KEY } from "@/lib/follow-up-dispatched";
 
 export const DEFAULT_ACCOUNT_PASSWORD = "provio123";
 
@@ -56,9 +57,10 @@ function LoginPage() {
         toast.error("Email atau password salah");
         return;
       }
-      const { account: acc, cctvBackupSession } = result;
+      const { account: acc, cctvBackupSession, followUpSession } = result;
       signIn(acc);
       if (cctvBackupSession) sessionStorage.setItem(CCTV_BACKUP_SESSION_KEY, cctvBackupSession);
+      if (followUpSession) sessionStorage.setItem(FOLLOW_UP_SESSION_KEY, followUpSession);
       void refreshAccounts();
       toast.success(`Selamat datang, ${acc.name} (${acc.position})`);
       navigate({ to: "/" });

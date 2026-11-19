@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ClipboardList } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { PRIORITIES } from "@/lib/types";
 import { useStore } from "@/lib/store";
@@ -18,6 +19,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { BRANDS, CASE_CATEGORIES, MARKETPLACES, useTaskForce } from "@/lib/taskforce";
+import { createFollowUpDispatched } from "@/lib/follow-up-dispatched.functions";
+import { canSubmitFollowUpDispatched, FOLLOW_UP_SESSION_KEY, routesToFollowUpDispatched } from "@/lib/follow-up-dispatched";
 
 export const Route = createFileRoute("/task-force/buat")({
   head: () => ({
@@ -29,6 +32,8 @@ export const Route = createFileRoute("/task-force/buat")({
           "Form pembuatan Task Force Follow Up Case: nomor order, marketplace, brand, nama agent, kategori case, dan catatan.",
       },
       { property: "og:title", content: "Buat Task Force Follow Up Case" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content: "Isi data case untuk diteruskan ke Tim Operasional.",
@@ -79,11 +84,14 @@ function CreateCase() {
 }
 
 function CreateCaseForm() {
-  const { createCase, findTfByOrderNo } = useTaskForce();
-  const { actorName } = useStore();
+  const { createCase, findTfByOrderNo, receiveTfCase } = useTaskForce();
+  const { currentAccount } = useStore();
+  const createDispatched = useServerFn(createFollowUpDispatched);
   const navigate = useNavigate();
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
+  const toDispatched = routesToFollowUpDispatched(form.caseCategory);
 
   const set = (key: keyof typeof initial, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -105,7 +113,7 @@ function CreateCaseForm() {
     <div>
       <Label>{label}</Label>
       <Select value={form[field]} onValueChange={(v) => set(field, v)}>
-        <SelectTrigger className="mt-1.5 w-full">
+        <SelectTrigger aria-label={label} className="mt-1.5 w-full">
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
@@ -120,8 +128,9 @@ function CreateCaseForm() {
     </div>
   );
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
       const next: Record<string, string> = {};
@@ -139,10 +148,27 @@ function CreateCaseForm() {
       });
       return;
     }
-    const id = createCase({ ...parsed.data, agentName: parsed.data.agentName });
-    toast.success(`Case dibuat dengan nomor ${id}`);
-    setForm(initial);
-    navigate({ to: "/task-force/$id", params: { id } });
+    setSaving(true);
+    try {
+      let id: string;
+      if (routesToFollowUpDispatched(parsed.data.caseCategory)) {
+        if (!canSubmitFollowUpDispatched(currentAccount?.position)) throw new Error("Hanya Customer Care yang bisa mengirim case ke Follow Up Dispatched.");
+        const session = sessionStorage.getItem(FOLLOW_UP_SESSION_KEY);
+        if (!session) throw new Error("Silakan masuk kembali sebelum mengirim case ke Follow Up Dispatched.");
+        const item = await createDispatched({ data: { ...parsed.data, session } });
+        receiveTfCase(item);
+        id = item.id;
+      } else {
+        id = createCase(parsed.data);
+      }
+      toast.success(toDispatched ? `Case ${id} dikirim ke Follow Up Dispatched` : `Case dibuat dengan nomor ${id}`);
+      setForm(initial);
+      void navigate({ to: "/task-force/$id", params: { id } });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Case gagal dikirim. Coba lagi.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -208,7 +234,7 @@ function CreateCaseForm() {
           <div>
             <Label>Priority *</Label>
             <Select value={form.priority} onValueChange={(v) => set("priority", v)}>
-              <SelectTrigger className="mt-1.5 w-full">
+              <SelectTrigger aria-label="Priority" className="mt-1.5 w-full">
                 <SelectValue placeholder="Pilih priority" />
               </SelectTrigger>
               <SelectContent>
@@ -227,6 +253,7 @@ function CreateCaseForm() {
             options: CASE_CATEGORIES,
             placeholder: "Pilih kategori case",
           })}
+          {toDispatched && <p className="text-sm font-medium text-status-process md:col-span-3">Tujuan: Follow Up Dispatched</p>}
         </div>
 
         <div>
@@ -235,7 +262,7 @@ function CreateCaseForm() {
             id="notes"
             rows={3}
             className="mt-1.5"
-            placeholder="Keterangan tambahan untuk Tim Operasional"
+            placeholder={toDispatched ? "Keterangan tambahan untuk tim Dispatched" : "Keterangan tambahan untuk Tim Operasional"}
             value={form.notes}
             onChange={(e) => set("notes", e.target.value)}
           />
@@ -246,7 +273,7 @@ function CreateCaseForm() {
           <Button type="button" variant="outline" className="h-11" onClick={() => setForm(initial)}>
             Batal
           </Button>
-          <Button type="submit" className="h-11">Kirim Case</Button>
+          <Button type="submit" className="h-11" disabled={saving}>{saving ? "Mengirim…" : "Kirim Case"}</Button>
         </div>
       </form>
     </div>

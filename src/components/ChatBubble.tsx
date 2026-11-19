@@ -22,6 +22,7 @@ import { useStore } from "@/lib/store";
 import { useTaskForce } from "@/lib/taskforce";
 import { useHeron } from "@/lib/heron";
 import { isExternalWorkAccount } from "@/lib/chat-access";
+import { isFollowUpDispatched } from "@/lib/follow-up-dispatched";
 
 type ChatMsg = { id: string; at: string; role: string; actor: string; text: string };
 type Thread = { id: string; name: string; orderNo?: string | undefined; messages: ChatMsg[]; doneAt?: string | undefined };
@@ -75,7 +76,7 @@ export function ChatBubble() {
         title: "Task Force Follow Up Case",
         // Case selesai tetap tampil sampai bot mengonfirmasi penutupan chat.
         threads: tfCases
-          .filter(mine)
+          .filter((c) => !isFollowUpDispatched(c) && mine(c))
           .map((c) => ({
             id: c.id,
             name: c.agentName || c.orderNo || c.id,
@@ -209,7 +210,7 @@ export function ChatBubble() {
   // Balon chat hanya muncul kalau sudah ada percakapan aktif di modul ini.
   // Live chat tidak muncul sebelum login.
   if (!currentAccount || isExternalWorkAccount(currentAccount.position)) return null;
-  if (pathname === "/" || threads.length === 0) return null;
+  if (pathname === "/" || pathname === "/follow-up-dispatched" || threads.length === 0 || (caseId && tfCases.some(c => c.id === caseId && isFollowUpDispatched(c)))) return null;
 
   function confirmCloseChat() {
     if (!active || !active.doneAt) return;
