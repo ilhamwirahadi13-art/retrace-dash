@@ -1,7 +1,7 @@
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { FOLLOW_UP_SESSION_KEY, type DispatchedWorkAction } from "./follow-up-dispatched";
+import { FOLLOW_UP_SESSION_KEY, type DispatchedCaseAction } from "./follow-up-dispatched";
 import { updateFollowUpDispatched } from "./follow-up-dispatched.functions";
 import { useTaskForce } from "./taskforce";
 
@@ -10,7 +10,7 @@ export function useDispatchedWork() {
   const updateDispatched = useServerFn(updateFollowUpDispatched);
   const [saving, setSaving] = useState(false);
 
-  async function saveDispatched(id: string, action: DispatchedWorkAction) {
+  async function saveDispatched(id: string, action: DispatchedCaseAction) {
     const session = sessionStorage.getItem(FOLLOW_UP_SESSION_KEY);
     if (!session) {
       toast.error("Silakan masuk kembali untuk mengerjakan Follow Up Dispatched.");

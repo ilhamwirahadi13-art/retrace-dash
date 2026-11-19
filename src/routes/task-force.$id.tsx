@@ -22,12 +22,12 @@ import {
 import { formatDateTime } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { canViewCase, canViewCaseDetail, canWorkCase, isCoordinator } from "@/lib/access";
-import { isExternalWorkAccount } from "@/lib/chat-access";
+import { followUpDispatchedChatRole, isExternalWorkAccount } from "@/lib/chat-access";
 import { CaseLocked } from "@/components/CaseLocked";
 import { TF_STATUSES, TF_PENDING_REASONS, tfStatusLabel, useTaskForce } from "@/lib/taskforce";
 import { cn } from "@/lib/utils";
 import { SlaBadge } from "@/lib/sla";
-import { canOpenFollowUpDispatched, canWorkFollowUpDispatched, FOLLOW_UP_DISPATCHED, isFollowUpDispatched, taskForceWorkPosition } from "@/lib/follow-up-dispatched";
+import { canOpenFollowUpDispatched, canWorkFollowUpDispatched, DISPATCHED_CHAT_MAX_LENGTH, FOLLOW_UP_DISPATCHED, isFollowUpDispatched, taskForceWorkPosition } from "@/lib/follow-up-dispatched";
 import { useDispatchedWork } from "@/lib/use-dispatched-work";
 
 export const Route = createFileRoute("/task-force/$id")({
@@ -75,7 +75,8 @@ function CaseDetail() {
   const [notes, setNotes] = useState("");
   const [status, setStatus] = useState<string>("");
   const [pendingReason, setPendingReason] = useState<string>("");
-  const [text, setText] = useState("");
+  const [draft, setDraft] = useState({ id, text: "" });
+  const text = draft.id === id ? draft.text : "";
   const endRef = useRef<HTMLDivElement>(null);
   const chatLen = item?.chat.length ?? 0;
 
@@ -115,7 +116,10 @@ function CaseDetail() {
   const canRespond = dispatchedFollowUp
     ? canWorkDispatched && !!currentAccount && item.handledByAccountId === currentAccount.id
     : currentAccount?.position === "Admin Fulfillment" && !!item.adminName && !monitoringOnly && !isDone;
-  const canManageChat = !dispatchedFollowUp && !monitoringOnly;
+  const caseChatRole = dispatchedFollowUp ? followUpDispatchedChatRole(item, currentAccount) : undefined;
+  const canManageChat = dispatchedFollowUp ? !!caseChatRole : !monitoringOnly;
+  const chatClosed = !dispatchedFollowUp && !!chatClosedAt[item.id];
+  const showChat = !!caseChatRole || !isExternalWorkAccount(currentAccount?.position);
   const responseTeam = dispatchedFollowUp ? "tim Dispatched" : "Tim Operasional";
   const backTo = antrean === FOLLOW_UP_DISPATCHED && dispatchedFollowUp && canOpenFollowUpDispatched(currentAccount?.position) ? "/follow-up-dispatched" : "/task-force";
 
@@ -143,12 +147,16 @@ function CaseDetail() {
     toast.success(status ? `Jawaban ${responseTeam} terkirim` : "Case ditandai Pending");
   };
 
-  const submitChat = () => {
-    if (!canManageChat) return;
+  const submitChat = async () => {
+    if (!canManageChat || chatClosed || saving) return;
     const value = text.trim();
     if (!value) return;
-    sendTfMessage(item.id, value);
-    setText("");
+    if (dispatchedFollowUp) {
+      if (!await saveDispatched(id, { kind: "chat", text: value })) return;
+    } else {
+      sendTfMessage(item.id, value);
+    }
+    setDraft(previous => previous.id === id ? { id, text: "" } : previous);
   };
 
   return (
@@ -304,7 +312,7 @@ function CaseDetail() {
         )}
       </section>
 
-      {!isExternalWorkAccount(currentAccount?.position) && <section className="flex max-w-2xl flex-col rounded-xl border border-border bg-background">
+      {showChat && <section className="flex max-w-2xl flex-col rounded-xl border border-border bg-background">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <div className="flex items-center gap-2.5">
             <img src={livechatLogo} alt="Provio Live Chat" className="size-10 rounded-full border border-border bg-white object-contain p-0.5" />
@@ -314,11 +322,11 @@ function CaseDetail() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {canManageChat && <ReopenChatButton threadId={item.id} send={sendTfMessage} onReopen={reopenTfCase} />}
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            {canManageChat && !dispatchedFollowUp && <ReopenChatButton threadId={item.id} send={sendTfMessage} onReopen={reopenTfCase} />}
+            {(!dispatchedFollowUp || caseChatRole) && <span className="flex items-center gap-1.5 break-words text-xs text-muted-foreground">
               <span className="size-2 rounded-full bg-status-done" />
-               Anda sebagai {(role === "cs" ? item.agentName : item.adminDisplayName || item.adminName) || actorName}
-            </span>
+                Anda sebagai {((caseChatRole ?? role) === "cs" ? item.agentName : item.adminDisplayName || item.adminName) || actorName}
+            </span>}
           </div>
         </div>
 
@@ -329,7 +337,7 @@ function CaseDetail() {
             </p>
           )}
           {item.chat.map((m) => {
-            const mine = m.role === role;
+            const mine = m.role === (caseChatRole ?? role);
             return (
               <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
                 <div className="max-w-[80%]">
@@ -362,7 +370,7 @@ function CaseDetail() {
           <div className="border-t border-border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">
             Percakapan hanya dapat dilihat oleh akun ini.
           </div>
-        ) : chatClosedAt[item.id] ? (
+        ) : chatClosed ? (
           <div className="border-t border-border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">
             Percakapan ini sudah ditutup. Klik <span className="font-semibold text-foreground">Buka Lagi</span>{" "}
             di atas untuk bisa mengirim pesan kembali.
@@ -372,15 +380,18 @@ function CaseDetail() {
             <Input
               value={text}
               placeholder="Tulis pesan..."
-              onChange={(e) => setText(e.target.value)}
+              aria-label="Tulis pesan"
+              maxLength={dispatchedFollowUp ? DISPATCHED_CHAT_MAX_LENGTH : undefined}
+              disabled={saving}
+              onChange={(e) => setDraft({ id, text: e.target.value })}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
-                  submitChat();
+                  void submitChat();
                 }
               }}
             />
-            <Button onClick={submitChat} disabled={!text.trim()}>
+            <Button onClick={submitChat} disabled={saving || !text.trim()}>
               <Send className="size-4" />
               Kirim
             </Button>

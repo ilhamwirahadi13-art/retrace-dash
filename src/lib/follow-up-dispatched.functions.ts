@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { followUpDispatchedChatRole } from "./chat-access";
 import { confirmCustomerFollowUp } from "./customer-follow-up";
-import { applyDispatchedWork, canSubmitFollowUpDispatched, canWorkFollowUpDispatched, dispatchedAssigneeName, FOLLOW_UP_DISPATCHED, FOLLOW_UP_SESSION_SCOPE, isFollowUpDispatched, routesToFollowUpDispatched } from "./follow-up-dispatched";
+import { applyDispatchedWork, canSubmitFollowUpDispatched, canWorkFollowUpDispatched, dispatchedAssigneeName, DISPATCHED_CHAT_MAX_LENGTH, FOLLOW_UP_DISPATCHED, FOLLOW_UP_SESSION_SCOPE, isFollowUpDispatched, routesToFollowUpDispatched } from "./follow-up-dispatched";
 import { makeTicketNo } from "./ticket";
 import { PRIORITIES } from "./types";
 import type { TfCase } from "./taskforce";
@@ -66,6 +67,7 @@ export const updateFollowUpDispatched = createServerFn({ method: "POST" })
     action: z.discriminatedUnion("kind", [
       z.object({ kind: z.literal("assign"), assigneeName: dispatchedAssigneeName }),
       z.object({ kind: z.literal("start") }),
+      z.object({ kind: z.literal("chat"), text: z.string().trim().min(1).max(DISPATCHED_CHAT_MAX_LENGTH) }),
       z.object({ kind: z.literal("answer"), status: z.enum(["Done", "Cancel"]).optional(), pendingReason: z.enum(pendingReasons).optional(), sku: z.string().trim().max(100).optional(), notes: z.string().trim().max(2000).optional() }),
       z.object({ kind: z.literal("confirm-follow-up") }),
     ]),
@@ -73,7 +75,9 @@ export const updateFollowUpDispatched = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<TfCase> => {
     const { db, account } = await verifiedAccount(data.session);
     const action = data.action;
-    if (action.kind === "confirm-follow-up" ? !canSubmitFollowUpDispatched(account.position_name) : !canWorkFollowUpDispatched(account.position_name)) {
+    const canSubmit = canSubmitFollowUpDispatched(account.position_name);
+    const canWork = canWorkFollowUpDispatched(account.position_name);
+    if (!(action.kind === "chat" ? canSubmit || canWork : action.kind === "confirm-follow-up" ? canSubmit : canWork)) {
       throw new Error("Akun ini tidak memiliki izin untuk tindakan tersebut.");
     }
     const existing = await db.from("app_records").select("data,updated_at").eq("collection", FOLLOW_UP_DISPATCHED).eq("id", data.id).maybeSingle();
@@ -85,6 +89,11 @@ export const updateFollowUpDispatched = createServerFn({ method: "POST" })
     if (action.kind === "confirm-follow-up") {
       next = confirmCustomerFollowUp(row, account, at);
       if (next === row) return row;
+    } else if (action.kind === "chat") {
+      const role = followUpDispatchedChatRole(row, { id: account.id, position: account.position_name });
+      if (!role) throw new Error("Hanya pembuat case dan petugas Dispatched yang menerima case ini yang bisa mengirim pesan.");
+      const actor = (role === "cs" ? row.agentName : row.adminDisplayName || row.adminName) || account.name;
+      next = { ...row, chat: [...row.chat, { id: crypto.randomUUID(), at, role, actor, text: action.text }] };
     } else {
       const event = action.kind === "assign" ? "accept" : action.kind === "start" ? "progress" : "answer";
       next = applyDispatchedWork(row, action, account, at, `${crypto.randomUUID()}-${event}`);

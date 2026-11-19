@@ -4,6 +4,7 @@ import { useTaskForce } from "@/lib/taskforce";
 import { useHeron } from "@/lib/heron";
 import { isFollowUpDispatched } from "@/lib/follow-up-dispatched";
 import { isCaseDone } from "@/lib/types";
+import { followUpDispatchedChatRole } from "@/lib/chat-access";
 
 function playBeep() {
   try {
@@ -92,10 +93,8 @@ export function ChatNotifier() {
 
   useEffect(() => {
     if (!active) return;
-    // Notifikasi chat hanya untuk akun yang berkepentingan dengan case:
-    // CS pembuat case, atau Admin Fulfillment yang menangani/belum ada penangan.
-    // Akun lain (Dispatched, JNE, Koordinator) tidak menerima notifikasi apa pun.
-    if (role !== "cs" && !isAdminFulfillment) return;
+    const ordinaryChat = role === "cs" || isAdminFulfillment;
+    if (!ordinaryChat && !isDispatched) return;
     const incoming: { ticket: string; actor: string; text: string; href: string }[] = [];
     const first = seen.current === null;
     if (!seen.current) seen.current = new Set<string>();
@@ -105,24 +104,29 @@ export function ChatNotifier() {
       key: string,
       href: string,
       chat: { id: string; role: string; actor: string; text: string }[] | undefined,
-      owned: boolean,
+      recipientRole?: typeof role,
     ) => {
       for (const m of chat ?? []) {
         if (store.has(m.id)) continue;
         store.add(m.id);
-        if (!first && owned && m.role !== role) {
+        if (!first && recipientRole && m.role !== recipientRole) {
           incoming.push({ ticket: key, actor: m.actor, text: m.text, href });
         }
       }
     };
 
-    for (const r of requests) collect(r.ticket, `/request/${r.ticket}`, r.chat, mine(r));
-    for (const c of tfCases) collect(c.id, `/task-force/${c.id}`, c.chat, isFollowUpDispatched(c) ? role === "cs" && c.createdByAccountId === currentAccount?.id : mine(c));
-    for (const c of heronCases) collect(c.id, `/heron/${c.id}`, c.chat, mine(c));
+    if (ordinaryChat) {
+      for (const r of requests) collect(r.ticket, `/request/${r.ticket}`, r.chat, mine(r) ? role : undefined);
+      for (const c of heronCases) collect(c.id, `/heron/${c.id}`, c.chat, mine(c) ? role : undefined);
+    }
+    for (const c of tfCases) {
+      const recipient = isFollowUpDispatched(c) ? followUpDispatchedChatRole(c, currentAccount) : ordinaryChat && mine(c) ? role : undefined;
+      collect(c.id, `/task-force/${c.id}`, c.chat, recipient);
+    }
 
     if (incoming.length === 0) return;
     playBeep();
-  }, [requests, tfCases, heronCases, role, mine, active, isAdminFulfillment, currentAccount?.id]);
+  }, [requests, tfCases, heronCases, role, mine, active, isAdminFulfillment, isDispatched, currentAccount]);
 
   return null;
 }

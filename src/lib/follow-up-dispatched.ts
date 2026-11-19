@@ -9,6 +9,9 @@ export const FOLLOW_UP_SESSION_KEY = "provio:follow-up-dispatched-session";
 export const FOLLOW_UP_SESSION_SCOPE = "provio:follow-up-dispatched:v1:";
 
 export const dispatchedAssigneeName = z.string().trim().min(2, "Nama petugas wajib diisi.").max(100);
+export const DISPATCHED_CHAT_MAX_LENGTH = 2000;
+
+export type DispatchedCaseAction = DispatchedWorkAction | { kind: "chat"; text: string };
 
 export type DispatchedWorkAction =
   | { kind: "assign"; assigneeName: string }
