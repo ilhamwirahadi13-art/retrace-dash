@@ -19,11 +19,13 @@ import { SlaBadge } from "@/lib/sla";
 import { DateRangeFilter, dateRangeSuffix, emptyDateRange, inDateRange, type DateRange } from "@/components/DateRangeFilter";
 import { useTaskForce } from "@/lib/taskforce";
 import { taskForceRecapFields, taskForceStatusGroup as tfGroup } from "@/lib/taskforce-status";
+import { useDispatchedWork } from "@/lib/use-dispatched-work";
 
 type CaseStatusFilter = "all" | "waiting" | "pending" | "progress" | "done";
 
 export function TaskForceList({ dispatchedFollowUp = false }: { dispatchedFollowUp?: boolean } = {}) {
   const { cases, ready, acceptTfCase } = useTaskForce();
+  const { saveDispatched } = useDispatchedWork();
   const { role, actorName, currentAccount, accountsLoaded } = useStore();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
@@ -249,9 +251,15 @@ export function TaskForceList({ dispatchedFollowUp = false }: { dispatchedFollow
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-2">
-                      {!isFollowUpDispatched(c) && isIncoming(c) && (
+                      {isIncoming(c) && (isFollowUpDispatched(c) ? (
+                        <AcceptAdminDialog ticket={c.id} dispatched onAccept={async (assigneeName) => {
+                          if (!await saveDispatched(c.id, { kind: "assign", assigneeName })) return false;
+                          void navigate({ to: "/task-force/$id", params: { id: c.id }, search: dispatchedFollowUp ? { antrean: FOLLOW_UP_DISPATCHED } : {} });
+                          return true;
+                        }} />
+                      ) : (
                         <AcceptAdminDialog ticket={c.id} onAccept={(admin) => { acceptTfCase(c.id, admin); navigate({ to: "/task-force/$id", params: { id: c.id } }); }} />
-                      )}
+                      ))}
                       <Button variant="outline" size="sm" asChild>
                         <Link to="/task-force/$id" params={{ id: c.id }} search={dispatchedFollowUp ? { antrean: FOLLOW_UP_DISPATCHED } : {}}>Detail</Link>
                       </Button>

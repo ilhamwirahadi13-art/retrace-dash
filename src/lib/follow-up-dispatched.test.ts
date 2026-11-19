@@ -3,8 +3,42 @@ import { strict as assert } from "node:assert";
 import { issueCctvBackupSession, issueScopedAccountSession, readScopedAccountSession } from "./cctv-backup-session.server";
 import { canOpenFollowUpDispatched, canSubmitFollowUpDispatched, canViewTaskForceListCase, canWorkFollowUpDispatched, FOLLOW_UP_DISPATCHED, FOLLOW_UP_SESSION_SCOPE, isFollowUpDispatched, keepOrdinaryTaskForceWrite, routesToFollowUpDispatched, taskForceWorkPosition } from "./follow-up-dispatched";
 import { POSITIONS, sortByPriority } from "./types";
+import { applyDispatchedWork } from "./follow-up-dispatched";
+import type { TfCase } from "./taskforce";
+
+const at = "2026-11-19T04:30:00.000Z";
+const waiting: TfCase = {
+  id: "QA-FD", workQueue: FOLLOW_UP_DISPATCHED, createdAt: at, progress: "Menunggu Diterima",
+  orderNo: "QA-Order", marketplace: "Shopee", brand: "Wardah", caseCategory: "Checked",
+  agentName: "Agen", createdByName: "Customer Care", chat: [],
+};
+const worker = { id: "dispatched-id", name: "Akun Dispatched" };
 
 describe("Follow Up Dispatched", () => {
+  it("requires a manually entered name when accepting an assignment", () => {
+    assert.throws(() => applyDispatchedWork(waiting, { kind: "assign", assigneeName: "  " }, worker, at, "accept"), /Nama petugas wajib diisi/);
+  });
+
+  it("keeps the typed PIC separate from the verified account throughout assignment and submission", () => {
+    const assigned = applyDispatchedWork(waiting, { kind: "assign", assigneeName: "  Bagas Putra  " }, worker, at, "accept");
+    assert.equal(assigned.progress, "Diterima");
+    assert.equal(assigned.handledByAccountId, "dispatched-id");
+    assert.equal(assigned.adminDisplayName, "Bagas Putra");
+    const started = applyDispatchedWork(assigned, { kind: "start" }, worker, at, "progress");
+    assert.equal(started.progress, "Sedang Diproses");
+    const answered = applyDispatchedWork(started, { kind: "answer", status: "Done", notes: "Pesanan sudah dikirim" }, worker, at, "answer");
+    assert.equal(answered.status, "Done");
+    assert.equal(answered.answeredBy, "Bagas Putra");
+    assert.deepEqual(answered.chat.map(message => message.actor), ["Bagas Putra", "Bagas Putra", "Bagas Putra"]);
+  });
+
+  it("does not let a second Dispatched account start or answer a case assigned to the first", () => {
+    const assigned = applyDispatchedWork(waiting, { kind: "assign", assigneeName: "Bagas Putra" }, worker, at, "accept");
+    const otherWorker = { id: "other-dispatched-id", name: "Bagas Putra" };
+    assert.throws(() => applyDispatchedWork(assigned, { kind: "start" }, otherWorker, at, "progress"), /yang menerima case ini/);
+    assert.throws(() => applyDispatchedWork(assigned, { kind: "answer", status: "Done" }, otherWorker, at, "answer"), /yang menerima case ini/);
+  });
+
   for (const category of ["Checked", "In Dispatch", "In Dispatched", "Dispatched", "Sudah Kirim", "Sudah KIRIM"]) {
     it(`routes ${category} to the Dispatched follow-up queue`, () => {
       assert.equal(routesToFollowUpDispatched(category), true);

@@ -17,23 +17,33 @@ import {
 export function AcceptAdminDialog({
   ticket,
   onAccept,
+  dispatched = false,
 }: {
   ticket: string;
-  onAccept: (adminName: string) => void;
+  onAccept: (adminName: string) => void | Promise<boolean>;
+  dispatched?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
+  const [saving, setSaving] = useState(false);
+  const worker = dispatched ? "petugas Dispatched" : "admin";
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     const n = name.trim();
     if (n.length < 2) {
-      toast.error("Nama admin wajib diisi");
+      toast.error(`Nama ${worker} wajib diisi`);
       return;
     }
-    setOpen(false);
-    onAccept(n);
-    toast.success(`${ticket} diterima oleh ${n}`);
+    setSaving(true);
+    try {
+      if (await onAccept(n) === false) return;
+      setOpen(false);
+      toast.success(`${ticket} diterima oleh ${n}`);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -46,20 +56,20 @@ export function AcceptAdminDialog({
           <span className="relative inline-flex size-2.5 rounded-full bg-status-issue" />
         </span>
       </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={(next) => { if (!saving) setOpen(next); }}>
         <DialogContent>
           <form onSubmit={submit} className="space-y-4">
             <DialogHeader>
               <DialogTitle>Kerjakan {ticket}</DialogTitle>
-              <DialogDescription>Isi nama admin yang mengerjakan case ini.</DialogDescription>
+              <DialogDescription>Isi nama {worker} yang mengerjakan case ini.</DialogDescription>
             </DialogHeader>
             <div>
-              <Label htmlFor="adminName">Nama Admin *</Label>
-              <Input id="adminName" className="mt-1.5" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
+              <Label htmlFor="adminName">{dispatched ? "Nama Petugas Dispatched" : "Nama Admin"} *</Label>
+              <Input id="adminName" className="mt-1.5" autoFocus value={name} maxLength={dispatched ? 100 : undefined} disabled={saving} onChange={(e) => setName(e.target.value)} />
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setOpen(false)}>Batal</Button>
-              <Button type="submit">Kerjakan</Button>
+              <Button type="button" variant="outline" disabled={saving} onClick={() => setOpen(false)}>Batal</Button>
+              <Button type="submit" disabled={saving}>{saving ? "Menyimpan…" : "Kerjakan"}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

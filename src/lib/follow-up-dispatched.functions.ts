@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { confirmCustomerFollowUp } from "./customer-follow-up";
-import { canSubmitFollowUpDispatched, canWorkFollowUpDispatched, FOLLOW_UP_DISPATCHED, FOLLOW_UP_SESSION_SCOPE, isFollowUpDispatched, routesToFollowUpDispatched } from "./follow-up-dispatched";
+import { applyDispatchedWork, canSubmitFollowUpDispatched, canWorkFollowUpDispatched, dispatchedAssigneeName, FOLLOW_UP_DISPATCHED, FOLLOW_UP_SESSION_SCOPE, isFollowUpDispatched, routesToFollowUpDispatched } from "./follow-up-dispatched";
 import { makeTicketNo } from "./ticket";
-import { isCaseDone, PRIORITIES } from "./types";
+import { PRIORITIES } from "./types";
 import type { TfCase } from "./taskforce";
 
 const session = z.string().min(1).max(200);
@@ -64,7 +64,8 @@ export const updateFollowUpDispatched = createServerFn({ method: "POST" })
   .inputValidator(input => z.object({
     session, id: z.string().min(1).max(100),
     action: z.discriminatedUnion("kind", [
-      z.object({ kind: z.literal("assign") }),
+      z.object({ kind: z.literal("assign"), assigneeName: dispatchedAssigneeName }),
+      z.object({ kind: z.literal("start") }),
       z.object({ kind: z.literal("answer"), status: z.enum(["Done", "Cancel"]).optional(), pendingReason: z.enum(pendingReasons).optional(), sku: z.string().trim().max(100).optional(), notes: z.string().trim().max(2000).optional() }),
       z.object({ kind: z.literal("confirm-follow-up") }),
     ]),
@@ -85,23 +86,8 @@ export const updateFollowUpDispatched = createServerFn({ method: "POST" })
       next = confirmCustomerFollowUp(row, account, at);
       if (next === row) return row;
     } else {
-      if (isCaseDone(row)) throw new Error("Case sudah selesai.");
-      const appendUpdate = (text: string): TfCase["chat"] => [...row.chat, { id: `${crypto.randomUUID()}-${action.kind === "assign" ? "accept" : "answer"}`, at, role: "gudang", actor: account.name, text }];
-      if (action.kind === "assign") {
-        if (row.handledByAccountId) throw new Error("Case sudah diterima petugas Dispatched.");
-        next = { ...row, handledByAccountId: account.id, adminName: account.name, progress: "Diterima", chat: appendUpdate(`Case diterima oleh ${account.name} (Dispatched).`) };
-      } else {
-        if (row.handledByAccountId !== account.id) throw new Error("Hanya petugas Dispatched yang menerima case ini yang dapat menjawab.");
-        if (!action.status && !action.pendingReason) throw new Error("Pilih Status atau Status Pending.");
-        const result = action.status ?? `Pending (${action.pendingReason})`;
-        const text = `Jawaban Dispatched — Status: ${result}${action.sku ? ` | SKU: ${action.sku}` : ""}${action.notes ? ` | Catatan: ${action.notes}` : ""}`;
-        next = {
-          ...row, sku: action.sku, warehouseNotes: action.notes,
-          status: action.status, pendingReason: action.status ? undefined : action.pendingReason,
-          progress: action.status ? "Selesai" : "Sedang Diproses",
-          answeredAt: action.status ? at : undefined, answeredBy: action.status ? account.name : undefined, chat: appendUpdate(text),
-        };
-      }
+      const event = action.kind === "assign" ? "accept" : action.kind === "start" ? "progress" : "answer";
+      next = applyDispatchedWork(row, action, account, at, `${crypto.randomUUID()}-${event}`);
     }
     const result = await db.from("app_records").update({ data: next, updated_at: at })
       .eq("collection", FOLLOW_UP_DISPATCHED).eq("id", data.id).eq("updated_at", existing.data.updated_at).select("id");

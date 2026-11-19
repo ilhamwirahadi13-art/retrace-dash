@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import livechatLogo from "@/assets/livechat-logo.webp";
 import { ArrowLeft, Loader2, Send, Warehouse } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -25,12 +24,11 @@ import { useStore } from "@/lib/store";
 import { canViewCase, canViewCaseDetail, canWorkCase, isCoordinator } from "@/lib/access";
 import { isExternalWorkAccount } from "@/lib/chat-access";
 import { CaseLocked } from "@/components/CaseLocked";
-import { TF_STATUSES,
-  TF_PENDING_REASONS, tfStatusLabel, useTaskForce, type TfStatus } from "@/lib/taskforce";
+import { TF_STATUSES, TF_PENDING_REASONS, tfStatusLabel, useTaskForce } from "@/lib/taskforce";
 import { cn } from "@/lib/utils";
 import { SlaBadge } from "@/lib/sla";
-import { canOpenFollowUpDispatched, canWorkFollowUpDispatched, FOLLOW_UP_DISPATCHED, FOLLOW_UP_SESSION_KEY, isFollowUpDispatched, taskForceWorkPosition } from "@/lib/follow-up-dispatched";
-import { updateFollowUpDispatched } from "@/lib/follow-up-dispatched.functions";
+import { canOpenFollowUpDispatched, canWorkFollowUpDispatched, FOLLOW_UP_DISPATCHED, isFollowUpDispatched, taskForceWorkPosition } from "@/lib/follow-up-dispatched";
+import { useDispatchedWork } from "@/lib/use-dispatched-work";
 
 export const Route = createFileRoute("/task-force/$id")({
   validateSearch: (search: Record<string, unknown>): { antrean?: typeof FOLLOW_UP_DISPATCHED } =>
@@ -67,9 +65,9 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
 function CaseDetail() {
   const { id } = Route.useParams();
   const { antrean } = Route.useSearch();
-  const { cases, ready, answerCase, sendTfMessage, acceptTfCase, setTfProgress, reopenTfCase, deleteTfCase, receiveTfCase } =
+  const { cases, ready, answerCase, sendTfMessage, acceptTfCase, setTfProgress, reopenTfCase, deleteTfCase } =
     useTaskForce();
-  const updateDispatched = useServerFn(updateFollowUpDispatched);
+  const { saveDispatched, saving } = useDispatchedWork();
   const { role, actorName, currentAccount, chatClosedAt } = useStore();
   const item = cases.find((c) => c.id === id);
 
@@ -78,7 +76,6 @@ function CaseDetail() {
   const [status, setStatus] = useState<string>("");
   const [pendingReason, setPendingReason] = useState<string>("");
   const [text, setText] = useState("");
-  const [saving, setSaving] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const chatLen = item?.chat.length ?? 0;
 
@@ -122,24 +119,6 @@ function CaseDetail() {
   const responseTeam = dispatchedFollowUp ? "tim Dispatched" : "Tim Operasional";
   const backTo = antrean === FOLLOW_UP_DISPATCHED && dispatchedFollowUp && canOpenFollowUpDispatched(currentAccount?.position) ? "/follow-up-dispatched" : "/task-force";
 
-  async function saveDispatched(action: { kind: "assign" } | { kind: "answer"; status?: TfStatus | undefined; pendingReason?: typeof TF_PENDING_REASONS[number] | undefined; sku: string; notes: string }) {
-    const session = sessionStorage.getItem(FOLLOW_UP_SESSION_KEY);
-    if (!session) {
-      toast.error("Silakan masuk kembali untuk mengerjakan Follow Up Dispatched.");
-      return false;
-    }
-    setSaving(true);
-    try {
-      receiveTfCase(await updateDispatched({ data: { id, action, session } }));
-      return true;
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Perubahan belum tersimpan. Coba lagi.");
-      return false;
-    } finally {
-      setSaving(false);
-    }
-  }
-
   const submitAnswer = async () => {
     if (!canRespond || saving) return;
     if (!status && !pendingReason) {
@@ -153,7 +132,7 @@ function CaseDetail() {
     const finalStatus = TF_STATUSES.find((value) => value === status);
     if (dispatchedFollowUp) {
       const pending = TF_PENDING_REASONS.find((value) => value === pendingReason);
-      if (!await saveDispatched({ kind: "answer", sku, notes, status: finalStatus, pendingReason: pending })) return;
+      if (!await saveDispatched(id, { kind: "answer", sku, notes, status: finalStatus, pendingReason: pending })) return;
     } else {
       answerCase(item.id, { sku, notes, status: finalStatus, pendingReason });
     }
@@ -201,9 +180,9 @@ function CaseDetail() {
             </span>
           )}
           <SlaBadge createdAt={item.createdAt} doneAt={item.answeredAt} priority={item.priority} status={dispatchedFollowUp ? "Dispatched" : undefined} />
-          {canWorkDispatched && !item.handledByAccountId && <Button size="sm" disabled={saving} onClick={async () => {
-            if (await saveDispatched({ kind: "assign" })) toast.success("Case diterima.");
-          }}>Assigned</Button>}
+          {canWorkDispatched && !item.handledByAccountId && (
+            <AcceptAdminDialog ticket={item.id} dispatched onAccept={(assigneeName) => saveDispatched(id, { kind: "assign", assigneeName })} />
+          )}
           {!dispatchedFollowUp && currentAccount?.position === "Admin Fulfillment" && !item.adminName && !monitoringOnly && !isDone && (
             <AcceptAdminDialog
               ticket={item.id}
@@ -212,8 +191,11 @@ function CaseDetail() {
           )}
           <DeleteCaseButton collection={dispatchedFollowUp ? FOLLOW_UP_DISPATCHED : "taskforce"} caseLabel={item.id} onDelete={() => deleteTfCase(item.id)} />
           <EditCaseButton collection={dispatchedFollowUp ? FOLLOW_UP_DISPATCHED : "taskforce"} caseId={item.id} record={item} />
-          {!dispatchedFollowUp && currentAccount?.position === "Admin Fulfillment" && item.adminName && item.progress === "Diterima" && !monitoringOnly && (
-            <Button size="sm" variant="outline" onClick={() => setTfProgress(item.id, "Sedang Diproses")}>
+          {canRespond && item.progress === "Diterima" && (
+            <Button size="sm" variant="outline" disabled={saving} onClick={() => {
+              if (dispatchedFollowUp) void saveDispatched(id, { kind: "start" });
+              else setTfProgress(item.id, "Sedang Diproses");
+            }}>
               Mulai Proses
             </Button>
           )}
@@ -229,7 +211,7 @@ function CaseDetail() {
         <Row label="Tim Pengerjaan" value={taskForceWorkPosition(item)} />
         <Row label="Notes CS" value={item.notes} />
         <Row label="Tanggal Request" value={formatDateTime(item.createdAt)} />
-        <Row label={dispatchedFollowUp ? "Petugas Dispatched" : "Admin"} value={item.adminName} />
+        <Row label={dispatchedFollowUp ? "Petugas Dispatched" : "Admin"} value={dispatchedFollowUp ? item.adminDisplayName || item.adminName : item.adminName} />
       </section>
 
       <section className="space-y-4 rounded-xl border border-border bg-background p-5">
@@ -310,7 +292,7 @@ function CaseDetail() {
               />
             </div>
             <div className="flex justify-end">
-              <Button onClick={submitAnswer} disabled={saving}>{saving ? "Menyimpan…" : dispatchedFollowUp ? "Kirim Jawaban" : "Submit Attachment"}</Button>
+              <Button onClick={submitAnswer} disabled={saving}>{saving ? "Menyimpan…" : "Submit Attachment"}</Button>
             </div>
           </div>
         ) : (

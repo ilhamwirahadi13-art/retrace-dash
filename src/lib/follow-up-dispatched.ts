@@ -1,9 +1,45 @@
 import type { Position } from "./types";
 import { canViewCase } from "./access";
+import { isCaseDone } from "./types";
+import type { TfCase, TfStatus } from "./taskforce";
+import { z } from "zod";
 
 export const FOLLOW_UP_DISPATCHED = "follow-up-dispatched";
 export const FOLLOW_UP_SESSION_KEY = "provio:follow-up-dispatched-session";
 export const FOLLOW_UP_SESSION_SCOPE = "provio:follow-up-dispatched:v1:";
+
+export const dispatchedAssigneeName = z.string().trim().min(2, "Nama petugas wajib diisi.").max(100);
+
+export type DispatchedWorkAction =
+  | { kind: "assign"; assigneeName: string }
+  | { kind: "start" }
+  | { kind: "answer"; status?: TfStatus | undefined; pendingReason?: "Stok Kosong" | "Postponed" | "Pergantian GWP" | undefined; sku?: string | undefined; notes?: string | undefined };
+
+export function applyDispatchedWork(
+  row: TfCase, action: DispatchedWorkAction, account: { id: string; name: string }, at: string, updateId: string,
+): TfCase {
+  if (isCaseDone(row)) throw new Error("Case sudah selesai.");
+  const by = action.kind === "assign" ? dispatchedAssigneeName.parse(action.assigneeName) : row.adminDisplayName || row.adminName || account.name;
+  const appendUpdate = (text: string): TfCase["chat"] => [...row.chat, { id: updateId, at, role: "gudang", actor: by, text }];
+  if (action.kind === "assign") {
+    if (row.handledByAccountId) throw new Error("Case sudah diterima petugas Dispatched.");
+    return { ...row, handledByAccountId: account.id, adminName: account.name, adminDisplayName: by, progress: "Diterima", chat: appendUpdate(`Case diterima oleh ${by} (Dispatched).`) };
+  }
+  if (row.handledByAccountId !== account.id) throw new Error("Hanya petugas Dispatched yang menerima case ini yang dapat mengerjakannya.");
+  if (action.kind === "start") {
+    if (row.progress !== "Diterima") throw new Error("Case tidak lagi berstatus Diterima.");
+    return { ...row, progress: "Sedang Diproses", chat: appendUpdate(`Status case diperbarui menjadi Sedang Diproses — Last Update By ${by}`) };
+  }
+  if (!action.status && !action.pendingReason) throw new Error("Pilih Status atau Status Pending.");
+  const result = action.status ?? `Pending (${action.pendingReason})`;
+  const text = `Jawaban Dispatched — Status: ${result}${action.sku ? ` | SKU: ${action.sku}` : ""}${action.notes ? ` | Catatan: ${action.notes}` : ""}`;
+  return {
+    ...row, sku: action.sku, warehouseNotes: action.notes,
+    status: action.status, pendingReason: action.status ? undefined : action.pendingReason,
+    progress: action.status ? "Selesai" : "Sedang Diproses",
+    answeredAt: action.status ? at : undefined, answeredBy: action.status ? by : undefined, chat: appendUpdate(text),
+  };
+}
 
 export function routesToFollowUpDispatched(category: string): boolean {
   return ["checked", "in dispatch", "in dispatched", "dispatched", "sudah kirim"].includes(category.trim().toLowerCase());
