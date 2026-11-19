@@ -24,7 +24,7 @@ import { Label } from "@/components/ui/label";
  * Tombol hapus case — hanya tampil untuk akun berposisi Koordinator.
  * Setelah dihapus, pengguna diarahkan kembali ke halaman sebelumnya.
  */
-export function DeleteCaseButton({ caseLabel, collection, onDelete }: { caseLabel: string; collection: "requests" | "taskforce" | "heron"; onDelete: () => void }) {
+export function DeleteCaseButton({ caseLabel, collection, onDelete }: { caseLabel: string; collection: "requests" | "taskforce" | "heron" | "follow-up-dispatched"; onDelete: () => void }) {
   const { currentAccount } = useStore();
   const router = useRouter();
   const [open, setOpen] = useState(false);

@@ -39,11 +39,11 @@ export const createFollowUpDispatched = createServerFn({ method: "POST" })
     const seed = makeTicketNo(fields.agentName, "FD", new Date(now.getTime() + 7 * 3_600_000), []);
     const prefix = seed.slice(0, -4);
     for (let attempt = 0; attempt < 3; attempt++) {
-      const duplicate = await db.from("app_records").select("id").eq("collection", "taskforce")
+      const duplicate = await db.from("app_records").select("id").in("collection", ["taskforce", FOLLOW_UP_DISPATCHED])
         .ilike("data->>orderNo", fields.orderNo.replace(/[\\%_*]/g, "\\$&")).or("data->>__deleted.is.null,data->>__deleted.neq.true").limit(1);
       if (duplicate.error) throw new Error("Nomor order belum bisa diperiksa. Coba lagi.");
       if (duplicate.data?.length) throw new Error("Nomor order ini sudah memiliki case Follow Up.");
-      const existing = await db.from("app_records").select("id").eq("collection", "taskforce")
+      const existing = await db.from("app_records").select("id").eq("collection", FOLLOW_UP_DISPATCHED)
         .like("id", `${prefix}%`).order("id", { ascending: false }).limit(1);
       if (existing.error) break;
       const latest = existing.data?.[0]?.id;
@@ -53,7 +53,7 @@ export const createFollowUpDispatched = createServerFn({ method: "POST" })
         ...fields, id, workQueue: FOLLOW_UP_DISPATCHED, createdAt: now.toISOString(),
         createdByName: account.name, createdByAccountId: account.id, progress: "Menunggu Diterima", chat: [],
       };
-      const result = await db.from("app_records").insert({ collection: "taskforce", id, data: item, updated_at: now.toISOString() });
+      const result = await db.from("app_records").insert({ collection: FOLLOW_UP_DISPATCHED, id, data: item, updated_at: now.toISOString() });
       if (!result.error) return item;
       if (result.error.code !== "23505") break;
     }
@@ -75,7 +75,7 @@ export const updateFollowUpDispatched = createServerFn({ method: "POST" })
     if (action.kind === "confirm-follow-up" ? !canSubmitFollowUpDispatched(account.position_name) : !canWorkFollowUpDispatched(account.position_name)) {
       throw new Error("Akun ini tidak memiliki izin untuk tindakan tersebut.");
     }
-    const existing = await db.from("app_records").select("data,updated_at").eq("collection", "taskforce").eq("id", data.id).maybeSingle();
+    const existing = await db.from("app_records").select("data,updated_at").eq("collection", FOLLOW_UP_DISPATCHED).eq("id", data.id).maybeSingle();
     const row = existing.data?.data as (TfCase & { __deleted?: boolean }) | undefined;
     if (existing.error || !existing.data || !row || row.__deleted || !isFollowUpDispatched(row)) throw new Error("Case Follow Up Dispatched tidak ditemukan.");
 
@@ -104,7 +104,7 @@ export const updateFollowUpDispatched = createServerFn({ method: "POST" })
       }
     }
     const result = await db.from("app_records").update({ data: next, updated_at: at })
-      .eq("collection", "taskforce").eq("id", data.id).eq("updated_at", existing.data.updated_at).select("id");
+      .eq("collection", FOLLOW_UP_DISPATCHED).eq("id", data.id).eq("updated_at", existing.data.updated_at).select("id");
     if (result.error || !result.data?.length) throw new Error("Case berubah atau belum bisa disimpan. Muat ulang dan coba lagi.");
     return next;
   });

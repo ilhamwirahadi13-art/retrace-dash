@@ -12,8 +12,9 @@ import { useStore } from "@/lib/store";
 import { editRecord } from "@/lib/records.functions";
 import { canEditCase, editFields, validateCasePatch, type EditableCollection } from "@/lib/case-edit";
 import { CASE_CATEGORIES } from "@/lib/taskforce";
+import { FOLLOW_UP_DISPATCHED, routesToFollowUpDispatched } from "@/lib/follow-up-dispatched";
 
-export function EditCaseButton({ collection, caseId, record }: { collection: EditableCollection; caseId: string; record: object }) {
+export function EditCaseButton({ collection, caseId, record }: { collection: EditableCollection | typeof FOLLOW_UP_DISPATCHED; caseId: string; record: object }) {
   const { currentAccount } = useStore();
   const edit = useServerFn(editRecord);
   const [open, setOpen] = useState(false);
@@ -23,7 +24,8 @@ export function EditCaseButton({ collection, caseId, record }: { collection: Edi
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   if (!currentAccount || !canEditCase(currentAccount.position)) return null;
-  const fields = editFields[collection];
+  const schemaCollection = collection === FOLLOW_UP_DISPATCHED ? "taskforce" : collection;
+  const fields = editFields[schemaCollection];
   const changeOpen = (value: boolean) => {
     if (busy) return;
     setOpen(value); setPassword(""); setError("");
@@ -42,7 +44,7 @@ export function EditCaseButton({ collection, caseId, record }: { collection: Edi
           e.preventDefault(); setError("");
           try {
             const patch = Object.fromEntries(fields.filter(f => values[f.key] !== String(original[f.key] ?? "")).map(f => [f.key, f.numeric ? Number(values[f.key]) : values[f.key] ?? ""]));
-            validateCasePatch(collection, patch);
+            validateCasePatch(schemaCollection, patch);
             setBusy(true);
             await edit({ data: { collection, id: caseId, email: currentAccount.email, password, original, patch } });
             setOpen(false); setPassword(""); toast.success("Perubahan case berhasil disimpan.");
@@ -51,7 +53,7 @@ export function EditCaseButton({ collection, caseId, record }: { collection: Edi
         }} className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
             {fields.map(f => {
-              const options = f.key === "caseCategory" ? CASE_CATEGORIES : f.options;
+              const options = f.key === "caseCategory" ? collection === FOLLOW_UP_DISPATCHED ? CASE_CATEGORIES.filter(routesToFollowUpDispatched) : CASE_CATEGORIES : f.options;
               const fieldId = `edit-${collection}-${f.key}`;
               return <div key={f.key} className={f.multiline ? "space-y-2 sm:col-span-2" : "min-w-0 space-y-2"}>
                 <Label htmlFor={fieldId}>{f.label}{f.required ? " *" : ""}</Label>

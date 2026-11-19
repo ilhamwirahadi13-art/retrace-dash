@@ -381,7 +381,7 @@ function RiwayatPage() {
         </div>
       </div>
 
-      {monitoring && <DeletionHistory collection={isTfHistory ? "taskforce" : tab === "heron" ? "heron" : "requests"} dispatchedFollowUp={tab === FOLLOW_UP_DISPATCHED} query={key} dateFrom={dateFrom} dateTo={dateTo} />}
+      {monitoring && <DeletionHistory collection={tab === FOLLOW_UP_DISPATCHED ? FOLLOW_UP_DISPATCHED : isTfHistory ? "taskforce" : tab === "heron" ? "heron" : "requests"} query={key} dateFrom={dateFrom} dateTo={dateTo} />}
 
       {monitoring && <nav aria-label="Layanan riwayat" className="flex flex-wrap gap-2">
         {(Object.keys(MODULE_LABEL) as ModuleKey[]).map(module => (

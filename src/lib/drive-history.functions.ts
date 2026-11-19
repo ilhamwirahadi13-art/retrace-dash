@@ -10,7 +10,7 @@ import type { CustomerFollowUp } from "./customer-follow-up";
 import { readSelectedRecords } from "./record-pages";
 import { taskForceRecapFields } from "./taskforce-status";
 
-const COLLECTION = { "pengiriman-ulang": "requests", "task-force": "taskforce", "follow-up-dispatched": "taskforce", heron: "heron", dispatched: "dispatch", jne: "dispatch" } as const;
+const COLLECTION = { "pengiriman-ulang": "requests", "task-force": "taskforce", "follow-up-dispatched": "follow-up-dispatched", heron: "heron", dispatched: "dispatch", jne: "dispatch" } as const;
 function csvRows(rows: unknown[][]) {
   return "\uFEFF" + rows.map(row => row.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
 }

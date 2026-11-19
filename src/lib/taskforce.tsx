@@ -204,15 +204,18 @@ function makeId(existing: TfCase[], now: Date, agentName: string) {
 
 export function TaskForceProvider({ children }: { children: ReactNode }) {
   const { role, actorName, currentAccount } = useStore();
-  const [cases, setCases] = useState<TfCase[]>([]);
+  const [ordinaryCases, setCases] = useState<TfCase[]>([]);
+  const [dispatchedCases, setDispatchedCases] = useState<TfCase[]>([]);
+  const cases = useMemo(() => [...ordinaryCases, ...dispatchedCases], [ordinaryCases, dispatchedCases]);
   const casesRef = useRef<TfCase[]>([]);
+  const serverRevision = useRef(0);
   casesRef.current = cases;
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setCases(JSON.parse(raw) as TfCase[]);
+      if (raw) setCases((JSON.parse(raw) as TfCase[]).filter(c => !isFollowUpDispatched(c)));
     } catch {
       /* abaikan data rusak */
     }
@@ -221,14 +224,15 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!hydrated) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(cases));
-  }, [cases, hydrated]);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(ordinaryCases));
+  }, [ordinaryCases, hydrated]);
 
   useEffect(() => {
     function onStorage(e: StorageEvent) {
       if (e.key !== STORAGE_KEY || !e.newValue) return;
       try {
-        setCases(JSON.parse(e.newValue) as TfCase[]);
+        const ordinary = (JSON.parse(e.newValue) as TfCase[]).filter(c => !isFollowUpDispatched(c));
+        setCases(ordinary);
       } catch {
         /* abaikan */
       }
@@ -237,7 +241,8 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  useCloudSync("taskforce", cases, setCases, hydrated, (c) => c.id);
+  useCloudSync("taskforce", ordinaryCases, setCases, hydrated, (c) => c.id);
+  useCloudSync("follow-up-dispatched", dispatchedCases, setDispatchedCases, hydrated, (c) => c.id, undefined, serverRevision);
 
   const msg = useCallback(
     (text: string, msgRole: Role, picName: string): TfMessage => ({
@@ -273,7 +278,8 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
   );
 
   const receiveTfCase = useCallback((item: TfCase) => {
-    setCases((prev) => [item, ...prev.filter((c) => c.id !== item.id)]);
+    serverRevision.current++;
+    setDispatchedCases((prev) => [item, ...prev.filter((c) => c.id !== item.id)]);
   }, []);
 
   const acceptTfCase = useCallback<TfValue["acceptTfCase"]>((id, adminName) => {
@@ -418,6 +424,8 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
 
   const deleteTfCase = useCallback((id: string) => {
     setCases((prev) => prev.filter((c) => c.id !== id));
+    serverRevision.current++;
+    setDispatchedCases((prev) => prev.filter((c) => c.id !== id));
   }, []);
 
   const confirmTfFollowUp = useCallback((id: string) => {

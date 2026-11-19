@@ -6,6 +6,8 @@ import { readRecordPages } from "./record-pages";
 import { FOLLOW_UP_DISPATCHED, keepOrdinaryTaskForceWrite, routesToFollowUpDispatched } from "./follow-up-dispatched";
 
 const collection = z.enum(["requests", "taskforce", "heron", "dispatch"]);
+const readableCollection = z.enum([...collection.options, FOLLOW_UP_DISPATCHED]);
+const editableCollection = z.enum(["requests", "taskforce", "heron", FOLLOW_UP_DISPATCHED]);
 
 function isDeleted(data: unknown): boolean {
   return (
@@ -17,15 +19,16 @@ function isDeleted(data: unknown): boolean {
 
 /** Ambil semua data satu modul dari database online (tanpa yang sudah dihapus). */
 export const listRecords = createServerFn({ method: "POST" })
-  .inputValidator((data) => z.object({ collection, includeDeleted: z.boolean().optional() }).parse(data))
+  .inputValidator((data) => z.object({ collection: readableCollection, includeDeleted: z.boolean().optional() }).parse(data))
   .handler(async ({ data }): Promise<{ id: string; data: string; deleted?: boolean }[]> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const rows = await readRecordPages(async (after, size) => {
-      const query = supabaseAdmin.from("app_records").select("id,data").eq("collection", data.collection);
+    const read = (name: string) => readRecordPages(async (after, size) => {
+      const query = supabaseAdmin.from("app_records").select("id,data").eq("collection", name);
       const { data: page, error } = await (after === undefined ? query : query.gt("id", after)).order("id").limit(size);
       if (error) throw new Error(error.message);
       return page ?? [];
     });
+    const rows = await read(data.collection);
     return rows
       .filter((r) => data.includeDeleted || !isDeleted(r.data))
       .map((r) => ({ id: r.id, data: JSON.stringify(r.data), deleted: isDeleted(r.data) }));
@@ -38,7 +41,7 @@ export const listRecords = createServerFn({ method: "POST" })
  */
 export const deleteRecord = createServerFn({ method: "POST" })
   .inputValidator((data) =>
-    z.object({ collection, id: z.string().min(1), email: z.string().email(), password: z.string().min(1) }).parse(data),
+    z.object({ collection: readableCollection, id: z.string().min(1), email: z.string().email(), password: z.string().min(1) }).parse(data),
   )
   .handler(async ({ data }): Promise<{ ok: true }> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -62,7 +65,7 @@ export const deleteRecord = createServerFn({ method: "POST" })
 
 export const editRecord = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({
-    collection: z.enum(["requests", "taskforce", "heron"]), id: z.string().min(1),
+    collection: editableCollection, id: z.string().min(1),
     email: z.string().email(), password: z.string().min(1),
     original: z.record(z.unknown()), patch: z.record(z.unknown()),
   }).parse(input))
@@ -71,11 +74,12 @@ export const editRecord = createServerFn({ method: "POST" })
     const verified = await supabaseAdmin.rpc("app_account_login", { p_email: data.email, p_password: data.password });
     const account = verified.data as unknown as { id: string; name: string; position_name: string } | null;
     if (verified.error || !account || account.position_name !== "Koordinator") throw new Error("Kata sandi tidak sesuai atau akun tidak memiliki akses edit.");
-    const patch = validateCasePatch(data.collection, data.patch);
+    const schemaCollection = data.collection === FOLLOW_UP_DISPATCHED ? "taskforce" : data.collection;
+    const patch = validateCasePatch(schemaCollection, data.patch);
     const existing = await supabaseAdmin.from("app_records").select("data,updated_at").eq("collection", data.collection).eq("id", data.id).maybeSingle();
     if (existing.error || !existing.data) throw new Error("Case tidak ditemukan. Muat ulang halaman.");
     const row = existing.data.data as Record<string, unknown>;
-    if (data.collection === "taskforce" && row["workQueue"] === FOLLOW_UP_DISPATCHED && "caseCategory" in patch && !routesToFollowUpDispatched(String(patch["caseCategory"]))) {
+    if (row["workQueue"] === FOLLOW_UP_DISPATCHED && "caseCategory" in patch && !routesToFollowUpDispatched(String(patch["caseCategory"]))) {
       throw new Error("Kategori case harus tetap termasuk Follow Up Dispatched.");
     }
     for (const key of Object.keys(patch)) {
@@ -87,7 +91,7 @@ export const editRecord = createServerFn({ method: "POST" })
       if ((others.data ?? []).some(r => !isDeleted(r.data) && String((r.data as Record<string, unknown>)["orderNo"] ?? "").trim().toLowerCase() === String(patch["orderNo"]).toLowerCase())) throw new Error("Nomor order sudah digunakan case lain.");
     }
     const now = new Date().toISOString();
-    const next = applyCaseEdit(data.collection, row, patch, account, now);
+    const next = applyCaseEdit(schemaCollection, row, patch, account, now);
     const updated = await supabaseAdmin.from("app_records").update({ data: next as never, updated_at: now }).eq("collection", data.collection).eq("id", data.id).eq("updated_at", existing.data.updated_at).select("id");
     if (updated.error) throw new Error("Perubahan gagal disimpan. Coba kembali.");
     if (!updated.data?.length) throw new Error("Case sedang diperbarui akun lain. Coba kembali.");

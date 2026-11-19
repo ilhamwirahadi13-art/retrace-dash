@@ -29,7 +29,7 @@ import { TF_STATUSES,
   TF_PENDING_REASONS, tfStatusLabel, useTaskForce, type TfStatus } from "@/lib/taskforce";
 import { cn } from "@/lib/utils";
 import { SlaBadge } from "@/lib/sla";
-import { canOpenFollowUpDispatched, canWorkFollowUpDispatched, FOLLOW_UP_SESSION_KEY, isFollowUpDispatched } from "@/lib/follow-up-dispatched";
+import { canOpenFollowUpDispatched, canWorkFollowUpDispatched, FOLLOW_UP_DISPATCHED, FOLLOW_UP_SESSION_KEY, isFollowUpDispatched } from "@/lib/follow-up-dispatched";
 import { updateFollowUpDispatched } from "@/lib/follow-up-dispatched.functions";
 
 export const Route = createFileRoute("/task-force/$id")({
@@ -207,8 +207,8 @@ function CaseDetail() {
               onAccept={(admin) => acceptTfCase(item.id, admin)}
             />
           )}
-          <DeleteCaseButton collection="taskforce" caseLabel={item.id} onDelete={() => deleteTfCase(item.id)} />
-          <EditCaseButton collection="taskforce" caseId={item.id} record={item} />
+          <DeleteCaseButton collection={dispatchedFollowUp ? FOLLOW_UP_DISPATCHED : "taskforce"} caseLabel={item.id} onDelete={() => deleteTfCase(item.id)} />
+          <EditCaseButton collection={dispatchedFollowUp ? FOLLOW_UP_DISPATCHED : "taskforce"} caseId={item.id} record={item} />
           {!dispatchedFollowUp && currentAccount?.position === "Admin Fulfillment" && item.adminName && item.progress === "Diterima" && !monitoringOnly && (
             <Button size="sm" variant="outline" onClick={() => setTfProgress(item.id, "Sedang Diproses")}>
               Mulai Proses
