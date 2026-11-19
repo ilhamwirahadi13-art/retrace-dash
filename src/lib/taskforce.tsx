@@ -169,6 +169,7 @@ type TfValue = {
   confirmTfFollowUp: (id: string) => void;
   cases: TfCase[];
   hydrated: boolean;
+  ready: boolean;
   createCase: (input: NewTfCaseInput) => string;
   receiveTfCase: (item: TfCase) => void;
   answerCase: (id: string, input: TfAnswerInput) => void;
@@ -209,8 +210,16 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
   const cases = useMemo(() => [...ordinaryCases, ...dispatchedCases], [ordinaryCases, dispatchedCases]);
   const casesRef = useRef<TfCase[]>([]);
   const serverRevision = useRef(0);
+  const ordinaryRevision = useRef(0);
+  const updateCases = useCallback<typeof setCases>((update) => {
+    ordinaryRevision.current++;
+    setCases(update);
+  }, []);
   casesRef.current = cases;
   const [hydrated, setHydrated] = useState(false);
+  const [ordinaryReady, setOrdinaryReady] = useState(false);
+  const [dispatchedReady, setDispatchedReady] = useState(false);
+  const ready = ordinaryReady && dispatchedReady;
 
   useEffect(() => {
     try {
@@ -241,8 +250,8 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  useCloudSync("taskforce", ordinaryCases, setCases, hydrated, (c) => c.id);
-  useCloudSync("follow-up-dispatched", dispatchedCases, setDispatchedCases, hydrated, (c) => c.id, undefined, serverRevision);
+  useCloudSync("taskforce", ordinaryCases, setCases, hydrated, (c) => c.id, undefined, ordinaryRevision, setOrdinaryReady);
+  useCloudSync("follow-up-dispatched", dispatchedCases, setDispatchedCases, hydrated, (c) => c.id, undefined, serverRevision, setDispatchedReady);
 
   const msg = useCallback(
     (text: string, msgRole: Role, picName: string): TfMessage => ({
@@ -260,7 +269,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
       if (routesToFollowUpDispatched(input.caseCategory)) throw new Error("Kirim case ini melalui Follow Up Dispatched.");
       const now = new Date();
       const id = makeId(casesRef.current, now, input.agentName || actorName);
-      setCases((prev) => {
+      updateCases((prev) => {
         if (prev.some((c) => c.id === id)) return prev;
         const item: TfCase = {
           ...input,
@@ -274,7 +283,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
       });
       return id;
     },
-    [actorName],
+    [actorName, updateCases],
   );
 
   const receiveTfCase = useCallback((item: TfCase) => {
@@ -284,7 +293,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
 
   const acceptTfCase = useCallback<TfValue["acceptTfCase"]>((id, adminName) => {
     const admin = adminName.trim() || actorName;
-    setCases((prev) =>
+    updateCases((prev) =>
       prev.map((c) =>
         c.id === id && !isFollowUpDispatched(c) && !c.adminName
           ? {
@@ -306,10 +315,10 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
           : c,
       ),
     );
-  }, [actorName]);
+  }, [actorName, updateCases]);
 
   const setTfProgress = useCallback<TfValue["setTfProgress"]>((id, progress) => {
-    setCases((prev) =>
+    updateCases((prev) =>
       prev.map((c) =>
         c.id === id && !isFollowUpDispatched(c)
           ? {
@@ -329,10 +338,10 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
           : c,
       ),
     );
-  }, []);
+  }, [updateCases]);
 
   const reopenTfCase = useCallback<TfValue["reopenTfCase"]>((id) => {
-    setCases((prev) =>
+    updateCases((prev) =>
       prev.map((c) =>
         c.id === id && !isFollowUpDispatched(c) && (c.progress === "Selesai" || c.answeredAt || c.status)
           ? {
@@ -348,7 +357,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
           : c,
       ),
     );
-  }, []);
+  }, [updateCases]);
 
   const findTfByOrderNo = useCallback<TfValue["findTfByOrderNo"]>(
     (orderNo) => {
@@ -362,7 +371,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
   const answerCase = useCallback<TfValue["answerCase"]>(
     (id, input) => {
       const now = new Date().toISOString();
-      setCases((prev) =>
+      updateCases((prev) =>
         prev.map((c) => {
           if (c.id !== id || isFollowUpDispatched(c)) return c;
           const by = c.adminDisplayName || c.adminName || actorName;
@@ -411,33 +420,34 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
         }),
       );
     },
-    [actorName, msg],
+    [actorName, updateCases],
   );
 
   const sendTfMessage = useCallback<TfValue["sendTfMessage"]>(
     (id, text) => {
       if (!canSendManualChat(currentAccount?.position)) return;
-      setCases((prev) => prev.map((c) => (c.id === id && !isFollowUpDispatched(c) ? { ...c, chat: [...c.chat, msg(text, role, (role === "cs" ? c.agentName : c.adminDisplayName || c.adminName) || actorName)] } : c)));
+      updateCases((prev) => prev.map((c) => (c.id === id && !isFollowUpDispatched(c) ? { ...c, chat: [...c.chat, msg(text, role, (role === "cs" ? c.agentName : c.adminDisplayName || c.adminName) || actorName)] } : c)));
     },
-    [msg, role, actorName, currentAccount?.position],
+    [msg, role, actorName, currentAccount?.position, updateCases],
   );
 
   const deleteTfCase = useCallback((id: string) => {
-    setCases((prev) => prev.filter((c) => c.id !== id));
+    updateCases((prev) => prev.filter((c) => c.id !== id));
     serverRevision.current++;
     setDispatchedCases((prev) => prev.filter((c) => c.id !== id));
-  }, []);
+  }, [updateCases]);
 
   const confirmTfFollowUp = useCallback((id: string) => {
     if (!currentAccount || currentAccount.position === "Koordinator") return;
-    setCases(prev => prev.map(c => c.id === id && !isFollowUpDispatched(c) ? confirmCustomerFollowUp(c, currentAccount) : c));
-  }, [currentAccount]);
+    updateCases(prev => prev.map(c => c.id === id && !isFollowUpDispatched(c) ? confirmCustomerFollowUp(c, currentAccount) : c));
+  }, [currentAccount, updateCases]);
 
   const value = useMemo<TfValue>(
     () => ({
       cases,
       confirmTfFollowUp,
       hydrated,
+      ready,
       createCase,
       receiveTfCase,
       answerCase,
@@ -452,6 +462,7 @@ export function TaskForceProvider({ children }: { children: ReactNode }) {
       cases,
       confirmTfFollowUp,
       hydrated,
+      ready,
       createCase,
       receiveTfCase,
       answerCase,

@@ -23,7 +23,7 @@ import { taskForceRecapFields, taskForceStatusGroup as tfGroup } from "@/lib/tas
 type CaseStatusFilter = "all" | "waiting" | "pending" | "progress" | "done";
 
 export function TaskForceList({ dispatchedFollowUp = false }: { dispatchedFollowUp?: boolean } = {}) {
-  const { cases, acceptTfCase } = useTaskForce();
+  const { cases, ready, acceptTfCase } = useTaskForce();
   const { role, actorName, currentAccount, accountsLoaded } = useStore();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
@@ -71,6 +71,7 @@ export function TaskForceList({ dispatchedFollowUp = false }: { dispatchedFollow
 
   if (!currentAccount) return accountsLoaded ? <Navigate to="/login" /> : null;
   if (dispatchedFollowUp && !canOpenFollowUpDispatched(currentAccount?.position)) return <Navigate to="/" />;
+  if (!ready) return <p role="status" className="py-8 text-sm text-muted-foreground">Memuat daftar case…</p>;
 
   return (
     <div className="space-y-5">

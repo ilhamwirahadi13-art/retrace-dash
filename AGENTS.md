@@ -34,3 +34,4 @@
 - Delete cases only through the credential-verified coordinator endpoint; preserve the first actor/time in tombstones and never let sync diffs erase audit attribution.
 - Edit case inputs only through the credential-verified coordinator endpoint with allowlisted fields and optimistic concurrency; ordinary sync preserves those inputs so other roles cannot bypass edit authorization.
 - Store Dispatched follow-up records in their own collection and combine them with ordinary Task Force records for the main list, history, and exports; the scoped actions, not list membership, control who can work them and protect against stale writes.
+- Wait for the initial Task Force collections before enabling case creation or work so a first server snapshot cannot discard an action taken on cached data.

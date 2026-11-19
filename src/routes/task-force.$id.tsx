@@ -67,7 +67,7 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
 function CaseDetail() {
   const { id } = Route.useParams();
   const { antrean } = Route.useSearch();
-  const { cases, hydrated, answerCase, sendTfMessage, acceptTfCase, setTfProgress, reopenTfCase, deleteTfCase, receiveTfCase } =
+  const { cases, ready, answerCase, sendTfMessage, acceptTfCase, setTfProgress, reopenTfCase, deleteTfCase, receiveTfCase } =
     useTaskForce();
   const updateDispatched = useServerFn(updateFollowUpDispatched);
   const { role, actorName, currentAccount, chatClosedAt } = useStore();
@@ -86,7 +86,7 @@ function CaseDetail() {
     endRef.current?.scrollIntoView({ block: "nearest" });
   }, [chatLen]);
 
-  if (!hydrated) {
+  if (!ready) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground py-8">
         <Loader2 className="size-4 animate-spin" />

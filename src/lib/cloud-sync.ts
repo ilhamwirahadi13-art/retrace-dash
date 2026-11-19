@@ -53,6 +53,7 @@ export function useCloudSync<T>(
   idOf: (item: T) => string,
   onDeletions?: (records: Record<string, DeletionAudit>) => void,
   serverRevision?: RefObject<number>,
+  onReady?: (ready: boolean) => void,
 ) {
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
   const synced = useRef<Map<string, string> | null>(null); // id -> json terakhir di server
@@ -93,6 +94,7 @@ export function useCloudSync<T>(
           // Pertama kali: unggah data lama dari perangkat ini.
           synced.current = new Map();
           setItems(itemsRef.current.filter(item => !tomb.has(idRef.current(item))));
+          onReady?.(true);
           return;
         }
         const prev = synced.current;
@@ -110,6 +112,7 @@ export function useCloudSync<T>(
           );
           if (!serverOwned || !same || list.length !== itemsRef.current.length || list.some((item, i) => JSON.stringify(item) !== JSON.stringify(itemsRef.current[i]))) setItems(list);
         }
+        onReady?.(true);
       } catch {
         /* offline / request terputus — coba lagi nanti */
       } finally {
@@ -128,7 +131,7 @@ export function useCloudSync<T>(
       clearInterval(t);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [collection, hydrated, setItems, serverOwned, serverRevision]);
+  }, [collection, hydrated, onReady, setItems, serverOwned, serverRevision]);
 
   // Kirim perubahan lokal ke server.
   useEffect(() => {

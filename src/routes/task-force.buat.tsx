@@ -84,7 +84,7 @@ function CreateCase() {
 }
 
 function CreateCaseForm() {
-  const { createCase, findTfByOrderNo, receiveTfCase } = useTaskForce();
+  const { createCase, findTfByOrderNo, ready, receiveTfCase } = useTaskForce();
   const { currentAccount } = useStore();
   const createDispatched = useServerFn(createFollowUpDispatched);
   const navigate = useNavigate();
@@ -130,7 +130,7 @@ function CreateCaseForm() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (saving) return;
+    if (saving || !ready) return;
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
       const next: Record<string, string> = {};
@@ -273,7 +273,7 @@ function CreateCaseForm() {
           <Button type="button" variant="outline" className="h-11" onClick={() => setForm(initial)}>
             Batal
           </Button>
-          <Button type="submit" className="h-11" disabled={saving}>{saving ? "Mengirim…" : "Kirim Case"}</Button>
+          <Button type="submit" className="h-11" disabled={saving || !ready}>{saving ? "Mengirim…" : "Kirim Case"}</Button>
         </div>
       </form>
     </div>
