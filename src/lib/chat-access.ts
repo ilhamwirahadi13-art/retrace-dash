@@ -12,7 +12,8 @@ export function followUpDispatchedChatRole(
   item: { createdByAccountId?: string | undefined; handledByAccountId?: string | undefined },
   account?: { id: string; position?: string | null | undefined } | null,
 ): "cs" | "gudang" | undefined {
-  if (!account?.id) return;
+  if (!account?.id) return undefined;
   if (account.position === "Customer Service" && item.createdByAccountId === account.id) return "cs";
   if (account.position === "Dispatched" && item.handledByAccountId === account.id) return "gudang";
+  return undefined;
 }
