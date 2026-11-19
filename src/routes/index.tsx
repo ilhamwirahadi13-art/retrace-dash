@@ -297,7 +297,8 @@ function HomePage() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {cards.map((card) => {
             const style = ACCENT_STYLES[card.accent];
-            const locked = card.key === FOLLOW_UP_DISPATCHED ? !canOpenDispatchedQueue : !allowed.includes(card.key);
+            const isDispatchedFollowUp = card.key === FOLLOW_UP_DISPATCHED;
+            const locked = isDispatchedFollowUp ? !canOpenDispatchedQueue : !allowed.includes(card.key);
              const ownQueue = (currentAccount.position === "Dispatched" && (card.key === "dispatched" || card.key === FOLLOW_UP_DISPATCHED)) ||
                (currentAccount.position === "JNE" && card.key === "jne");
              const pending = currentAccount.position === "Dispatched"
@@ -308,7 +309,7 @@ function HomePage() {
                  ? jneQueue(requests, entries).length
                  : 0;
             const body = (
-               <div className="group flex min-h-36 flex-row overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-[transform,box-shadow,border-color] duration-200 will-change-transform hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg sm:h-40">
+               <div className={`group flex min-h-36 flex-row overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-[transform,box-shadow,border-color] duration-200 will-change-transform hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg ${isDispatchedFollowUp ? "sm:min-h-40" : "sm:h-40"}`}>
                 <div
                    className={`relative flex w-28 shrink-0 items-center justify-center overflow-hidden sm:w-40 ${style.glow}`}
                 >
@@ -333,7 +334,7 @@ function HomePage() {
                        {pending} belum dikerjakan
                      </span>
                    )}
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                  <p className={`mt-1.5 text-xs leading-relaxed text-muted-foreground ${isDispatchedFollowUp ? "" : "line-clamp-2"}`}>
                     {card.description}
                   </p>
                   {locked ? (
