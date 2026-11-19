@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";
 import { issueCctvBackupSession, issueScopedAccountSession, readScopedAccountSession } from "./cctv-backup-session.server";
-import { canOpenFollowUpDispatched, canSubmitFollowUpDispatched, canViewTaskForceListCase, canWorkFollowUpDispatched, FOLLOW_UP_DISPATCHED, FOLLOW_UP_SESSION_SCOPE, isFollowUpDispatched, keepOrdinaryTaskForceWrite, routesToFollowUpDispatched, taskForceWorkPosition } from "./follow-up-dispatched";
+import { canOpenFollowUpDispatched, canOpenTaskForceList, canSubmitFollowUpDispatched, canViewTaskForceListCase, canWorkFollowUpDispatched, FOLLOW_UP_DISPATCHED, FOLLOW_UP_SESSION_SCOPE, isFollowUpDispatched, keepOrdinaryTaskForceWrite, routesToFollowUpDispatched, taskForceWorkPosition } from "./follow-up-dispatched";
 import { POSITIONS, sortByPriority } from "./types";
 import { applyDispatchedWork } from "./follow-up-dispatched";
 import type { TfCase } from "./taskforce";
@@ -58,6 +58,11 @@ describe("Follow Up Dispatched", () => {
     const positions = ["Customer Service", "Dispatched", "Admin Fulfillment", "Koordinator", "JNE"];
     assert.deepEqual(positions.filter(canSubmitFollowUpDispatched), ["Customer Service"]);
     assert.deepEqual(positions.filter(canWorkFollowUpDispatched), ["Dispatched"]);
+  });
+
+  it("closes the Follow Up Case Customer list and detail to the Dispatched role", () => {
+    assert.deepEqual(POSITIONS.filter(canOpenTaskForceList).sort(), ["Admin Fulfillment", "Customer Service", "JNE", "Koordinator"]);
+    assert.equal(canOpenTaskForceList("Dispatched"), false);
   });
 
   it("only opens the dedicated queue to Dispatched and Koordinator", () => {

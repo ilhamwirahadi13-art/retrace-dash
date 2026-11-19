@@ -149,7 +149,7 @@ type CardKey = "dashboard" | "task-force" | typeof FOLLOW_UP_DISPATCHED | "heron
 const POSITION_ACCESS: Record<Position, CardKey[]> = {
   "Customer Service": ["dashboard", "task-force", "heron", "reship"],
   "Admin Fulfillment": ["dashboard", "task-force", "heron", "reship", "dispatched", "jne"],
-  Dispatched: ["dashboard", "task-force", "dispatched"],
+  Dispatched: ["dashboard", "dispatched"],
   JNE: ["dashboard", "jne"],
   Koordinator: ["dashboard", "task-force", "heron", "reship", "dispatched", "jne", "monitoring"],
 };

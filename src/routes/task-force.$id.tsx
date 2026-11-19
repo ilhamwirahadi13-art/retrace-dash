@@ -27,7 +27,7 @@ import { CaseLocked } from "@/components/CaseLocked";
 import { TF_STATUSES, TF_PENDING_REASONS, tfStatusLabel, useTaskForce } from "@/lib/taskforce";
 import { cn } from "@/lib/utils";
 import { SlaBadge } from "@/lib/sla";
-import { canOpenFollowUpDispatched, canWorkFollowUpDispatched, DISPATCHED_CHAT_MAX_LENGTH, FOLLOW_UP_DISPATCHED, isFollowUpDispatched, taskForceWorkPosition } from "@/lib/follow-up-dispatched";
+import { canOpenFollowUpDispatched, canOpenTaskForceList, canWorkFollowUpDispatched, DISPATCHED_CHAT_MAX_LENGTH, FOLLOW_UP_DISPATCHED, isFollowUpDispatched, taskForceWorkPosition } from "@/lib/follow-up-dispatched";
 import { useDispatchedWork } from "@/lib/use-dispatched-work";
 
 export const Route = createFileRoute("/task-force/$id")({
@@ -109,6 +109,9 @@ function CaseDetail() {
   const dispatchedFollowUp = isFollowUpDispatched(item);
   if (!canViewCaseDetail(currentAccount?.position)) {
     return <CaseLocked caseLabel={item.id} backTo="/login" />;
+  }
+  if (!dispatchedFollowUp && !canOpenTaskForceList(currentAccount?.position)) {
+    return <CaseLocked caseLabel={item.id} backTo="/" />;
   }
   const monitoringOnly = isCoordinator(currentAccount?.position) || !canViewCase(owner, access) || !canWorkCase(owner, access);
   const isDone = item.status === "Done" || item.status === "Cancel" || item.progress === "Selesai";

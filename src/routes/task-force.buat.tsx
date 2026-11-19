@@ -65,14 +65,16 @@ const initial = {
 
 function CreateCase() {
   const { currentAccount } = useStore();
-  // Admin Fulfillment & Koordinator tidak boleh membuat case.
-  if (currentAccount?.position === "Admin Fulfillment" || currentAccount?.position === "Koordinator") {
+  // Admin Fulfillment, Koordinator & Dispatched tidak boleh membuat case.
+  if (currentAccount?.position === "Admin Fulfillment" || currentAccount?.position === "Koordinator" || currentAccount?.position === "Dispatched") {
     return (
       <div className="mx-auto max-w-md space-y-3 rounded-lg border border-border bg-background p-6 text-center">
         <p className="text-sm text-muted-foreground">
           {currentAccount?.position === "Koordinator"
             ? "Akun Koordinator hanya untuk monitoring dan tidak bisa membuat case."
-            : "Akun Admin Fulfillment tidak bisa membuat case. Case dibuat oleh Customer Service."}
+            : currentAccount?.position === "Dispatched"
+              ? "Akun Dispatched tidak bisa membuat case. Case Dispatched dikerjakan lewat Follow Up Dispatched."
+              : "Akun Admin Fulfillment tidak bisa membuat case. Case dibuat oleh Customer Service."}
         </p>
         <Button asChild variant="outline" size="sm">
           <Link to="/task-force">Kembali ke Daftar Case</Link>

@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { formatDateTime } from "@/lib/format";
 import { downloadCsv, taskforceToCsv } from "@/lib/csv";
 import { useStore } from "@/lib/store";
-import { canOpenFollowUpDispatched, canViewTaskForceListCase, taskForceWorkPosition, isFollowUpDispatched, FOLLOW_UP_DISPATCHED } from "@/lib/follow-up-dispatched";
+import { canOpenFollowUpDispatched, canOpenTaskForceList, canViewTaskForceListCase, taskForceWorkPosition, isFollowUpDispatched, FOLLOW_UP_DISPATCHED } from "@/lib/follow-up-dispatched";
 import { SlaBadge } from "@/lib/sla";
 import { DateRangeFilter, dateRangeSuffix, emptyDateRange, inDateRange, type DateRange } from "@/components/DateRangeFilter";
 import { useTaskForce } from "@/lib/taskforce";
@@ -73,6 +73,7 @@ export function TaskForceList({ dispatchedFollowUp = false }: { dispatchedFollow
 
   if (!currentAccount) return accountsLoaded ? <Navigate to="/login" /> : null;
   if (dispatchedFollowUp && !canOpenFollowUpDispatched(currentAccount?.position)) return <Navigate to="/" />;
+  if (!dispatchedFollowUp && !canOpenTaskForceList(currentAccount?.position)) return <Navigate to="/" />;
   if (!ready) return <p role="status" className="py-8 text-sm text-muted-foreground">Memuat daftar case…</p>;
 
   return (

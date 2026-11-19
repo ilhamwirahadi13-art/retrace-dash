@@ -64,6 +64,12 @@ export function canOpenFollowUpDispatched(position?: Position | null): boolean {
   return canWorkFollowUpDispatched(position) || position === "Koordinator";
 }
 
+// Role Dispatched hanya bekerja lewat antrean Follow Up Dispatched;
+// kartu dan halaman Follow Up Case Customer tidak bisa diaksesnya.
+export function canOpenTaskForceList(position?: Position | null): boolean {
+  return position !== "Dispatched";
+}
+
 type QueueCase = { workQueue?: string | undefined; createdByName?: string | undefined; createdByAccountId?: string | undefined };
 
 export function canViewTaskForceListCase(
