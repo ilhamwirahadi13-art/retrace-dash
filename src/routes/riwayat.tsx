@@ -19,7 +19,7 @@ import { canViewHistory } from "@/lib/access";
 import { useTaskForce } from "@/lib/taskforce";
 import { taskForceRecapFields, taskForceStatusGroup as tfGroup } from "@/lib/taskforce-status";
 import { historyStatusFilter, validateHistorySearch, type HistoryModule } from "@/lib/history-search";
-import { canOpenFollowUpDispatched, FOLLOW_UP_DISPATCHED, isFollowUpDispatched } from "@/lib/follow-up-dispatched";
+import { canOpenFollowUpDispatched, canOpenTaskForceList, FOLLOW_UP_DISPATCHED, isFollowUpDispatched } from "@/lib/follow-up-dispatched";
 import { heronStatusLabel, heronStatusOf, useHeron } from "@/lib/heron";
 import { useDispatchFlow } from "@/lib/dispatch";
 import { STATUSES, statusLabel } from "@/lib/types";
@@ -172,9 +172,12 @@ function RiwayatPage() {
   const visibleHistory = (ownsEntry: boolean) => canViewHistory(currentAccount?.position, ownsEntry);
   const showFU = position === "Customer Service";
   // Riwayat selalu per kartu/modul — tidak ada tampilan gabungan semua case.
+  const defaultTab: ModuleKey = position === "Dispatched" ? "dispatched" : position === "JNE" ? "jne" : "pengiriman-ulang";
   const tab: ModuleKey = modul === FOLLOW_UP_DISPATCHED && !canOpenFollowUpDispatched(currentAccount?.position)
     ? "task-force"
-    : modul ?? (position === "Dispatched" ? "dispatched" : position === "JNE" ? "jne" : "pengiriman-ulang");
+    : modul === "task-force" && !canOpenTaskForceList(currentAccount?.position)
+      ? defaultTab
+      : modul ?? defaultTab;
   const isTfHistory = tab === "task-force" || tab === FOLLOW_UP_DISPATCHED;
   const tfModule = tab === FOLLOW_UP_DISPATCHED ? FOLLOW_UP_DISPATCHED : "task-force";
   const [q, setQ] = useState("");
@@ -387,7 +390,7 @@ function RiwayatPage() {
       {monitoring && tab === "task-force" && <DeletionHistory collection={FOLLOW_UP_DISPATCHED} query={key} dateFrom={dateFrom} dateTo={dateTo} />}
 
       {monitoring && <nav aria-label="Layanan riwayat" className="flex flex-wrap gap-2">
-        {(Object.keys(MODULE_LABEL) as ModuleKey[]).map(module => (
+        {(Object.keys(MODULE_LABEL) as ModuleKey[]).filter(module => module !== "task-force" || canOpenTaskForceList(currentAccount?.position)).map(module => (
           <Button key={module} asChild size="sm" variant={tab === module ? "default" : "outline"}>
             <Link to="/riwayat" search={{ modul: module }} aria-current={tab === module ? "page" : undefined}>
               {MODULE_LABEL[module]}
