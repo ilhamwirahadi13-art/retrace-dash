@@ -29,10 +29,12 @@ import { TF_STATUSES,
   TF_PENDING_REASONS, tfStatusLabel, useTaskForce, type TfStatus } from "@/lib/taskforce";
 import { cn } from "@/lib/utils";
 import { SlaBadge } from "@/lib/sla";
-import { canOpenFollowUpDispatched, canWorkFollowUpDispatched, FOLLOW_UP_DISPATCHED, FOLLOW_UP_SESSION_KEY, isFollowUpDispatched } from "@/lib/follow-up-dispatched";
+import { canOpenFollowUpDispatched, canWorkFollowUpDispatched, FOLLOW_UP_DISPATCHED, FOLLOW_UP_SESSION_KEY, isFollowUpDispatched, taskForceWorkPosition } from "@/lib/follow-up-dispatched";
 import { updateFollowUpDispatched } from "@/lib/follow-up-dispatched.functions";
 
 export const Route = createFileRoute("/task-force/$id")({
+  validateSearch: (search: Record<string, unknown>): { antrean?: typeof FOLLOW_UP_DISPATCHED } =>
+    search["antrean"] === FOLLOW_UP_DISPATCHED ? { antrean: FOLLOW_UP_DISPATCHED } : {},
   head: () => ({
     meta: [
       { title: "Detail Task Force Follow Up Case" },
@@ -64,6 +66,7 @@ function Row({ label, value }: { label: string; value?: string | undefined }) {
 
 function CaseDetail() {
   const { id } = Route.useParams();
+  const { antrean } = Route.useSearch();
   const { cases, hydrated, answerCase, sendTfMessage, acceptTfCase, setTfProgress, reopenTfCase, deleteTfCase, receiveTfCase } =
     useTaskForce();
   const updateDispatched = useServerFn(updateFollowUpDispatched);
@@ -117,7 +120,7 @@ function CaseDetail() {
     : currentAccount?.position === "Admin Fulfillment" && !!item.adminName && !monitoringOnly && !isDone;
   const canManageChat = !dispatchedFollowUp && !monitoringOnly;
   const responseTeam = dispatchedFollowUp ? "tim Dispatched" : "Tim Operasional";
-  const backTo = dispatchedFollowUp && canOpenFollowUpDispatched(currentAccount?.position) ? "/follow-up-dispatched" : "/task-force";
+  const backTo = antrean === FOLLOW_UP_DISPATCHED && dispatchedFollowUp && canOpenFollowUpDispatched(currentAccount?.position) ? "/follow-up-dispatched" : "/task-force";
 
   async function saveDispatched(action: { kind: "assign" } | { kind: "answer"; status?: TfStatus | undefined; pendingReason?: typeof TF_PENDING_REASONS[number] | undefined; sku: string; notes: string }) {
     const session = sessionStorage.getItem(FOLLOW_UP_SESSION_KEY);
@@ -223,6 +226,7 @@ function CaseDetail() {
         <Row label="Brand" value={item.brand} />
         <Row label="Priority" value={item.priority || "Medium"} />
         <Row label="Kategori Case" value={item.caseCategory} />
+        <Row label="Tim Pengerjaan" value={taskForceWorkPosition(item)} />
         <Row label="Notes CS" value={item.notes} />
         <Row label="Tanggal Request" value={formatDateTime(item.createdAt)} />
         <Row label={dispatchedFollowUp ? "Petugas Dispatched" : "Admin"} value={item.adminName} />

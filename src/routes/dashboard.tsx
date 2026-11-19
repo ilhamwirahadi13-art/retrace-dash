@@ -12,7 +12,7 @@ import { useStore } from "@/lib/store";
 import { useTaskForce } from "@/lib/taskforce";
 import { useHeron } from "@/lib/heron";
 import { canViewCase } from "@/lib/access";
-import { canViewFollowUpDispatchedInQueue, isFollowUpDispatched } from "@/lib/follow-up-dispatched";
+import { canViewTaskForceListCase, isFollowUpDispatched } from "@/lib/follow-up-dispatched";
 import { formatDateTime } from "@/lib/format";
 import {
   ALL, adminPerformance, DASH_PRIORITIES, DASH_STATUSES, DEPARTMENTS, avgResolutionHours, computeKpis, countBy, csPerformance,
@@ -86,12 +86,12 @@ function DashboardPage() {
   const [filters, setFilters] = useState<DashFilters>(defaultFilters);
   const [granularity, setGranularity] = useState<Granularity>("day");
 
-  // Follow Up Dispatched uses the same account scope as its work queue.
+  // Include routed cases with the same visibility as the shared case list.
   const scoped = useMemo<DashTicket[]>(() => {
     const opts = { role, actorName, position };
     const external = position === "Dispatched" || position === "JNE";
     const reship = requests.filter((r) => canViewCase({ createdByName: r.createdByName }, opts)).map(fromReship);
-    const dispatchedFollowUp = currentAccount ? tfCases.filter((c) => isFollowUpDispatched(c) && canViewFollowUpDispatchedInQueue(c, currentAccount)).map(fromTaskForce) : [];
+    const dispatchedFollowUp = currentAccount && position !== "JNE" ? tfCases.filter((c) => isFollowUpDispatched(c) && canViewTaskForceListCase(c, currentAccount, opts, false)).map(fromTaskForce) : [];
     if (external) return [...reship, ...dispatchedFollowUp];
     return [
       ...reship,

@@ -19,7 +19,7 @@ import { canViewHistory } from "@/lib/access";
 import { useTaskForce } from "@/lib/taskforce";
 import { taskForceRecapFields, taskForceStatusGroup as tfGroup } from "@/lib/taskforce-status";
 import { historyStatusFilter, validateHistorySearch, type HistoryModule } from "@/lib/history-search";
-import { FOLLOW_UP_DISPATCHED, isFollowUpDispatched } from "@/lib/follow-up-dispatched";
+import { canOpenFollowUpDispatched, FOLLOW_UP_DISPATCHED, isFollowUpDispatched } from "@/lib/follow-up-dispatched";
 import { heronStatusLabel, heronStatusOf, useHeron } from "@/lib/heron";
 import { useDispatchFlow } from "@/lib/dispatch";
 import { STATUSES, statusLabel } from "@/lib/types";
@@ -172,7 +172,9 @@ function RiwayatPage() {
   const visibleHistory = (ownsEntry: boolean) => canViewHistory(currentAccount?.position, ownsEntry);
   const showFU = position === "Customer Service";
   // Riwayat selalu per kartu/modul — tidak ada tampilan gabungan semua case.
-  const tab: ModuleKey = modul ?? (position === "Dispatched" ? "dispatched" : position === "JNE" ? "jne" : "pengiriman-ulang");
+  const tab: ModuleKey = modul === FOLLOW_UP_DISPATCHED && !canOpenFollowUpDispatched(currentAccount?.position)
+    ? "task-force"
+    : modul ?? (position === "Dispatched" ? "dispatched" : position === "JNE" ? "jne" : "pengiriman-ulang");
   const isTfHistory = tab === "task-force" || tab === FOLLOW_UP_DISPATCHED;
   const tfModule = tab === FOLLOW_UP_DISPATCHED ? FOLLOW_UP_DISPATCHED : "task-force";
   const [q, setQ] = useState("");
@@ -243,7 +245,7 @@ function RiwayatPage() {
   const mineFiltered = mine.filter((r) => statusFilter === "all" || r.status === statusFilter);
 
   const myTf = tfCases
-    .filter((c) => isFollowUpDispatched(c) === (tab === FOLLOW_UP_DISPATCHED))
+    .filter((c) => tab !== FOLLOW_UP_DISPATCHED || isFollowUpDispatched(c))
     .filter(
       (c) =>
         visibleHistory(
@@ -382,6 +384,7 @@ function RiwayatPage() {
       </div>
 
       {monitoring && <DeletionHistory collection={tab === FOLLOW_UP_DISPATCHED ? FOLLOW_UP_DISPATCHED : isTfHistory ? "taskforce" : tab === "heron" ? "heron" : "requests"} query={key} dateFrom={dateFrom} dateTo={dateTo} />}
+      {monitoring && tab === "task-force" && <DeletionHistory collection={FOLLOW_UP_DISPATCHED} query={key} dateFrom={dateFrom} dateTo={dateTo} />}
 
       {monitoring && <nav aria-label="Layanan riwayat" className="flex flex-wrap gap-2">
         {(Object.keys(MODULE_LABEL) as ModuleKey[]).map(module => (

@@ -9,6 +9,7 @@ import type { DispatchEntry } from "./dispatch";
 import type { CustomerFollowUp } from "./customer-follow-up";
 import { readSelectedRecords } from "./record-pages";
 import { taskForceRecapFields } from "./taskforce-status";
+import { FOLLOW_UP_DISPATCHED } from "./follow-up-dispatched";
 
 const COLLECTION = { "pengiriman-ulang": "requests", "task-force": "taskforce", "follow-up-dispatched": "follow-up-dispatched", heron: "heron", dispatched: "dispatch", jne: "dispatch" } as const;
 function csvRows(rows: unknown[][]) {
@@ -23,12 +24,17 @@ export const saveHistoryToDrive = createServerFn({ method: "POST" })
     const raw = verified.data as unknown as { id: string; name: string; position_name: string } | null;
     if (verified.error || !raw || !POSITIONS.includes(raw.position_name as Account["position"])) throw new Error("Kata sandi tidak sesuai. Penyimpanan dibatalkan.");
     const account = { id: raw.id, name: raw.name, position: raw.position_name as Account["position"] };
-    const selectRecords = (collection: string, errorMessage: string) => readSelectedRecords(data.ids, async ids => {
+    const selectRecords = (collection: string, errorMessage: string, selectedIds = data.ids) => readSelectedRecords(selectedIds, async ids => {
       const result = await supabaseAdmin.from("app_records").select("id,data").eq("collection", collection).in("id", ids);
       if (result.error) throw new Error(errorMessage);
       return result.data ?? [];
     });
     const selected = await selectRecords(COLLECTION[data.module], "Riwayat tidak dapat dibaca.");
+    if (data.module === "task-force") {
+      const found = new Set(selected.map(row => row.id));
+      const remaining = data.ids.filter(id => !found.has(id));
+      if (remaining.length) selected.push(...await selectRecords(FOLLOW_UP_DISPATCHED, "Riwayat tidak dapat dibaca.", remaining));
+    }
     const rows = selected.map(r => r.data as Record<string, unknown>);
     if (rows.length !== new Set(data.ids).size || rows.some(row => !ownsDriveHistory(data.module, row, account))) throw new Error("Ada case yang tidak tersedia atau bukan riwayat akun Anda. Muat ulang riwayat dan coba lagi.");
     let csv: string;

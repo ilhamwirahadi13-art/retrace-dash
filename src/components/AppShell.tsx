@@ -8,8 +8,7 @@ import { dispatchedQueue, jneQueue } from "@/lib/work-queue";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import type { Role } from "@/lib/types";
-import { useTaskForce } from "@/lib/taskforce";
-import { FOLLOW_UP_DISPATCHED, isFollowUpDispatched } from "@/lib/follow-up-dispatched";
+import { canOpenFollowUpDispatched, FOLLOW_UP_DISPATCHED } from "@/lib/follow-up-dispatched";
 
 const MENUS: Record<Role, { label: string; to: string; icon: typeof Home }[]> = {
   cs: [
@@ -30,7 +29,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { role, requests, actorName, currentAccount, setCurrentAccountId } = useStore();
   const { entries } = useDispatchFlow();
-  const { cases: tfCases } = useTaskForce();
   const position = currentAccount?.position;
   const notifCount = useMemo(
     () =>
@@ -43,11 +41,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
   const notifTarget = position === "Dispatched" ? "/dispatched" : position === "JNE" ? "/update-jne" : role === "gudang" ? "/gudang" : "/pengiriman-ulang";
 
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { pathname, search } = useRouterState({ select: (s) => s.location });
 
   // Riwayat Saya menyesuaikan kartu/halaman yang sedang dibuka.
   const riwayatModul =
-    pathname === "/follow-up-dispatched" || (pathname.startsWith("/task-force/") && tfCases.some(c => pathname === `/task-force/${c.id}` && isFollowUpDispatched(c)))
+    canOpenFollowUpDispatched(position) && (pathname === "/follow-up-dispatched" || (pathname.startsWith("/task-force/") && search["antrean"] === FOLLOW_UP_DISPATCHED))
       ? FOLLOW_UP_DISPATCHED
       : pathname.startsWith("/task-force")
       ? ("task-force" as const)

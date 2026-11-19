@@ -14,8 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { formatDateTime } from "@/lib/format";
 import { downloadCsv, taskforceToCsv } from "@/lib/csv";
 import { useStore } from "@/lib/store";
-import { canViewCase } from "@/lib/access";
-import { canOpenFollowUpDispatched, canViewFollowUpDispatchedInQueue, canWorkFollowUpDispatched, isFollowUpDispatched, FOLLOW_UP_DISPATCHED } from "@/lib/follow-up-dispatched";
+import { canOpenFollowUpDispatched, canViewTaskForceListCase, taskForceWorkPosition, isFollowUpDispatched, FOLLOW_UP_DISPATCHED } from "@/lib/follow-up-dispatched";
 import { SlaBadge } from "@/lib/sla";
 import { DateRangeFilter, dateRangeSuffix, emptyDateRange, inDateRange, type DateRange } from "@/components/DateRangeFilter";
 import { useTaskForce } from "@/lib/taskforce";
@@ -30,16 +29,13 @@ export function TaskForceList({ dispatchedFollowUp = false }: { dispatchedFollow
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState<CaseStatusFilter>("all");
   const [dateRange, setDateRange] = useState<DateRange>(emptyDateRange);
-  const showIncomingNotice = dispatchedFollowUp ? canWorkFollowUpDispatched(currentAccount?.position) : currentAccount?.position === "Admin Fulfillment";
   const historyModule = dispatchedFollowUp ? FOLLOW_UP_DISPATCHED : "task-force";
   const visible = useMemo(
-    () =>
-      sortByPriority(cases).filter((c) => isFollowUpDispatched(c) === dispatchedFollowUp).filter((c) =>
-        dispatchedFollowUp ? !!currentAccount && canViewFollowUpDispatchedInQueue(c, currentAccount) : canViewCase(
-          { createdByName: c.createdByName, handledBy: c.adminName },
-          { role, actorName, position: currentAccount?.position },
-        ),
-      ),
+    () => currentAccount ? sortByPriority(
+      cases.filter((c) => canViewTaskForceListCase(c, currentAccount, { role, actorName }, dispatchedFollowUp)),
+      Date.now(),
+      (c) => isFollowUpDispatched(c) ? "Dispatched" : c.status,
+    ) : [],
     [cases, role, actorName, currentAccount, dispatchedFollowUp],
   );
   const filtered = useMemo(() => {
@@ -61,7 +57,8 @@ export function TaskForceList({ dispatchedFollowUp = false }: { dispatchedFollow
     }),
     [visible],
   );
-  const incoming = visible.filter((c) => !isCaseDone(c) && !c.adminName);
+  const isIncoming = (c: (typeof cases)[number]) => !isCaseDone(c) && currentAccount?.position === taskForceWorkPosition(c) && !(isFollowUpDispatched(c) ? c.handledByAccountId : c.adminName);
+  const incoming = visible.filter(isIncoming);
 
   function downloadRekap() {
     if (!filtered.length) {
@@ -72,7 +69,7 @@ export function TaskForceList({ dispatchedFollowUp = false }: { dispatchedFollow
     downloadCsv(`rekap-${historyModule}-${new Date().toISOString().slice(0, 10)}${dateRangeSuffix(dateRange)}.csv`, taskforceToCsv(rows));
   }
 
-  if (dispatchedFollowUp && !currentAccount) return accountsLoaded ? <Navigate to="/login" /> : null;
+  if (!currentAccount) return accountsLoaded ? <Navigate to="/login" /> : null;
   if (dispatchedFollowUp && !canOpenFollowUpDispatched(currentAccount?.position)) return <Navigate to="/" />;
 
   return (
@@ -91,7 +88,7 @@ export function TaskForceList({ dispatchedFollowUp = false }: { dispatchedFollow
             Buat case baru dan pantau disini yaa.
           </p>}
         </div>
-        {!dispatchedFollowUp && !showIncomingNotice && currentAccount?.position !== "Koordinator" && (
+        {!dispatchedFollowUp && currentAccount.position !== "Admin Fulfillment" && !canOpenFollowUpDispatched(currentAccount.position) && (
           <Button asChild>
             <Link to="/task-force/buat">
               <Plus className="size-4" />
@@ -101,12 +98,12 @@ export function TaskForceList({ dispatchedFollowUp = false }: { dispatchedFollow
         )}
       </div>
 
-      {incoming.length > 0 && showIncomingNotice && (
+      {incoming.length > 0 && (
         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-lg border border-status-wait/30 bg-status-wait-soft px-4 py-3 text-sm text-status-wait">
           <BellRing className="mt-0.5 size-4 shrink-0" />
           <span>
             <strong>{incoming.length} case baru</strong> dari Customer Service menunggu
-            dikerjakan {dispatchedFollowUp ? "tim Dispatched" : "Tim Operasional"}.
+            dikerjakan {currentAccount.position === "Dispatched" ? "tim Dispatched" : "Tim Operasional"}.
           </span>
         </div>
       )}
@@ -195,6 +192,7 @@ export function TaskForceList({ dispatchedFollowUp = false }: { dispatchedFollow
                 <TableHead>Brand</TableHead>
                 <TableHead>Agent</TableHead>
                 <TableHead>Kategori</TableHead>
+                <TableHead>Tim Pengerjaan</TableHead>
                 <TableHead>Status Case</TableHead>
                 <TableHead>Status Orderan</TableHead>
                 <TableHead>SLA</TableHead>
@@ -204,11 +202,11 @@ export function TaskForceList({ dispatchedFollowUp = false }: { dispatchedFollow
             </TableHeader>
             <TableBody>
               {filtered.map((c) => (
-                <TableRow key={c.id} className={showIncomingNotice && !c.adminName ? "bg-status-wait-soft/40" : undefined}>
+                <TableRow key={c.id} className={isIncoming(c) ? "bg-status-wait-soft/40" : undefined}>
                   <TableCell className="whitespace-nowrap font-medium">
                     <span className="inline-flex items-center gap-2">
                       {c.id}
-                      {showIncomingNotice && !c.adminName && (
+                      {isIncoming(c) && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-status-issue px-2 py-0.5 text-[10px] font-semibold text-white">
                           <BellRing className="size-3" /> Baru
                         </span>
@@ -221,6 +219,7 @@ export function TaskForceList({ dispatchedFollowUp = false }: { dispatchedFollow
                   <TableCell>{c.brand}</TableCell>
                   <TableCell>{c.agentName}</TableCell>
                   <TableCell>{c.caseCategory}</TableCell>
+                  <TableCell>{taskForceWorkPosition(c)}</TableCell>
                   <TableCell>
                     <ProcessBadge
                       kind="tf-status"
@@ -242,34 +241,26 @@ export function TaskForceList({ dispatchedFollowUp = false }: { dispatchedFollow
                     )}
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
-                    <SlaBadge createdAt={c.createdAt} doneAt={c.answeredAt} priority={c.priority} status={dispatchedFollowUp ? "Dispatched" : undefined} />
+                    <SlaBadge createdAt={c.createdAt} doneAt={c.answeredAt} priority={c.priority} status={isFollowUpDispatched(c) ? "Dispatched" : undefined} />
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                     {formatDateTime(c.createdAt)}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-2">
-                      {!dispatchedFollowUp && showIncomingNotice && !c.adminName ? (
-                        <>
-                          <AcceptAdminDialog ticket={c.id} onAccept={(admin) => { acceptTfCase(c.id, admin); navigate({ to: "/task-force/$id", params: { id: c.id } }); }} />
-                          <Button asChild size="sm" variant="outline">
-                            <Link to="/task-force/$id" params={{ id: c.id }}>Detail</Link>
-                          </Button>
-                        </>
-                      ) : (
-                        <Button variant="outline" size="sm" asChild>
-                          <Link to="/task-force/$id" params={{ id: c.id }}>
-                            Detail
-                          </Link>
-                        </Button>
+                      {!isFollowUpDispatched(c) && isIncoming(c) && (
+                        <AcceptAdminDialog ticket={c.id} onAccept={(admin) => { acceptTfCase(c.id, admin); navigate({ to: "/task-force/$id", params: { id: c.id } }); }} />
                       )}
+                      <Button variant="outline" size="sm" asChild>
+                        <Link to="/task-force/$id" params={{ id: c.id }} search={dispatchedFollowUp ? { antrean: FOLLOW_UP_DISPATCHED } : {}}>Detail</Link>
+                      </Button>
                     </div>
                   </TableCell>
                 </TableRow>
               ))}
               {filtered.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={12} className="py-10 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={13} className="py-10 text-center text-sm text-muted-foreground">
                     Belum ada case.
                   </TableCell>
                 </TableRow>

@@ -5,6 +5,7 @@
 # Follow Up Dispatched
 
 - [x] Tambahkan kartu dan alur request Customer Care dengan empat kategori, pengerjaan hanya oleh Dispatched, serta riwayat terfilter; uji sampai jawaban terlihat kembali di akun Customer Care.
+- [x] Gabungkan semua kategori di Daftar Case; batasi kartu khusus ke Koordinator dan Dispatched tanpa mengubah tim pengerjaan.
 
 # Edit Koordinator
 

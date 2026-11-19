@@ -242,17 +242,17 @@ export function isCaseDone(r: Sortable): boolean {
   return r.status === "Selesai" || r.status === "Done" || r.status === "Cancel" || r.progress === "Selesai" || !!r.answeredAt;
 }
 /** Sisa waktu SLA (ms); negatif = sudah lewat. */
-export function slaRemainingMs(r: Sortable, now = Date.now()): number {
-  return new Date(r.createdAt).getTime() + slaHoursFor(r.status) * 3_600_000 - now;
+export function slaRemainingMs(r: Sortable, now = Date.now(), slaStatus = r.status): number {
+  return new Date(r.createdAt).getTime() + slaHoursFor(slaStatus) * 3_600_000 - now;
 }
 /**
  * Urutkan: case yang paling mendekati (atau sudah lewat) SLA paling atas,
  * request terbaru di bawahnya; prioritas hanya pemecah seri; case Done paling bawah.
  */
-export function sortByPriority<T extends Sortable>(rows: T[], now = Date.now()): T[] {
+export function sortByPriority<T extends Sortable>(rows: T[], now = Date.now(), slaStatus: (row: T) => string | undefined = (row) => row.status): T[] {
   return [...rows].sort((a, b) => {
     const da = isCaseDone(a) ? 1 : 0, db = isCaseDone(b) ? 1 : 0;
     if (da !== db) return da - db;
-    return slaRemainingMs(a, now) - slaRemainingMs(b, now) || priorityRank(a.priority) - priorityRank(b.priority);
+    return slaRemainingMs(a, now, slaStatus(a)) - slaRemainingMs(b, now, slaStatus(b)) || priorityRank(a.priority) - priorityRank(b.priority);
   });
 }

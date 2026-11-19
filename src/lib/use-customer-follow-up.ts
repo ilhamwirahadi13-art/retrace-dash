@@ -5,7 +5,7 @@ import { sortCustomerFollowUp } from "./customer-follow-up";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { updateFollowUpDispatched } from "./follow-up-dispatched.functions";
-import { FOLLOW_UP_DISPATCHED, FOLLOW_UP_SESSION_KEY } from "./follow-up-dispatched";
+import { FOLLOW_UP_DISPATCHED, FOLLOW_UP_SESSION_KEY, isFollowUpDispatched } from "./follow-up-dispatched";
 import type { HistoryModule } from "./history-search";
 
 export type FollowUpModule = HistoryModule;
@@ -19,7 +19,7 @@ export function useCustomerFollowUp() {
   const confirmed = (module: FollowUpModule, id: string) => !!record(module, id)?.customerFollowedUpAt;
   const confirm = (module: FollowUpModule, id: string) => {
     if (!currentAccount || currentAccount.position === "Koordinator") return;
-    if (module === FOLLOW_UP_DISPATCHED) {
+    if (module === FOLLOW_UP_DISPATCHED || (module === "task-force" && tf.cases.some(c => c.id === id && isFollowUpDispatched(c)))) {
       const session = sessionStorage.getItem(FOLLOW_UP_SESSION_KEY);
       if (!session) { toast.error("Silakan masuk kembali untuk konfirmasi Follow Up."); return; }
       void updateDispatched({ data: { id, session, action: { kind: "confirm-follow-up" } } })

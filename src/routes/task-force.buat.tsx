@@ -161,7 +161,7 @@ function CreateCaseForm() {
       } else {
         id = createCase(parsed.data);
       }
-      toast.success(toDispatched ? `Case ${id} dikirim ke Follow Up Dispatched` : `Case dibuat dengan nomor ${id}`);
+      toast.success(`Case dibuat dengan nomor ${id}`);
       setForm(initial);
       void navigate({ to: "/task-force/$id", params: { id } });
     } catch (error) {
@@ -253,7 +253,7 @@ function CreateCaseForm() {
             options: CASE_CATEGORIES,
             placeholder: "Pilih kategori case",
           })}
-          {toDispatched && <p className="text-sm font-medium text-status-process md:col-span-3">Tujuan: Follow Up Dispatched</p>}
+          {form.caseCategory && <p className="text-sm font-medium text-status-process md:col-span-3">Tim pengerjaan: {toDispatched ? "Dispatched" : "Admin Fulfillment"}</p>}
         </div>
 
         <div>

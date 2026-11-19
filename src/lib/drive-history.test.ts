@@ -6,8 +6,11 @@ const coordinator = { id: "coordinator", name: "Monitor", position: "Koordinator
 test("coordinator can archive everyone's history in all modules", () => {
   for (const module of DRIVE_MODULES) assert.equal(ownsDriveHistory(module, { createdByName: "Other", submittedAt: "2026-11-06", jne: { at: "2026-11-06" }, workQueue: module === "follow-up-dispatched" ? module : undefined }, coordinator), true);
 });
-test("separate Task Force exports only include their own queue", () => {
-  assert.equal(ownsDriveHistory("task-force", { workQueue: "follow-up-dispatched" }, coordinator), false);
+test("the shared Task Force export can include Dispatched rows while the dedicated export is restricted", () => {
+  const dispatchedRow = { workQueue: "follow-up-dispatched" };
+  const customerService = { ...coordinator, position: "Customer Service" as const };
+  assert.equal(ownsDriveHistory("task-force", dispatchedRow, customerService), true);
+  assert.equal(ownsDriveHistory("follow-up-dispatched", dispatchedRow, customerService), false);
   assert.equal(ownsDriveHistory("follow-up-dispatched", { caseCategory: "Checked" }, coordinator), false);
 });
 test("every signed-in account can export any person's case", () => {
