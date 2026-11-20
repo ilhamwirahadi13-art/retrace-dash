@@ -53,6 +53,20 @@ export const saveHistoryToDrive = createServerFn({ method: "POST" })
         ...entries.map(e => [e.ticket, e.trackingNo, e.pic, e.submittedAt, e.jne ? "Sudah Update JNE" : "Menunggu Update JNE", ...followUpCells(originals.get(e.ticket))]),
       ]);
     }
+    const available: { id: string; path: string; name: string }[] = [];
+    let missingVideos = 0;
+    if (data.module === "heron") {
+      const { inspectCctvObject } = await import("./cctv-storage.server");
+      for (const row of rows as unknown as HeronCase[]) {
+        if (!row.cctvPath) continue;
+        const video = await inspectCctvObject(row.cctvPath);
+        if (video.status === "unavailable") {
+          throw new Error("Penyimpanan CCTV belum bisa diperiksa. Rekap belum dikirim ke Drive; coba lagi.");
+        }
+        if (video.status === "missing") missingVideos++;
+        else available.push({ id: row.id, path: row.cctvPath, name: `${row.id}-${row.cctvName || "cctv.mp4"}` });
+      }
+    }
     const { driveFetch, createDriveFolder, uploadDriveCsv, sealJob } = await import("./drive-history.server");
     const query = new URLSearchParams({ q: "name = 'Provio Care' and mimeType = 'application/vnd.google-apps.folder' and trashed = false", fields: "files(id)", pageSize: "1" });
     const response = await driveFetch(`/drive/v3/files?${query}`);
@@ -61,13 +75,10 @@ export const saveHistoryToDrive = createServerFn({ method: "POST" })
     const folder = await createDriveFolder(`Riwayat ${data.module} ${data.stamp} ${new Date().toISOString().replace(/[:.]/g, "-")}`, root);
     await uploadDriveCsv(folder, `riwayat-${data.module}-${data.stamp}.csv`, csv);
     const videos: { id: string; name: string; token: string }[] = [];
-    if (data.module === "heron") for (const row of rows as unknown as HeronCase[]) {
-      if (row.cctvPath && await cctvExists(row.cctvPath)) {
-        const name = `${row.id}-${row.cctvName || "cctv.mp4"}`;
-        videos.push({ id: row.id, name, token: await sealJob({ accountId: raw.id, path: row.cctvPath, upload: "", size: 0, folder, name, expires: Date.now() + 2 * 3600 * 1000 }) });
-      }
+    for (const { id, path, name } of available) {
+      videos.push({ id, name, token: await sealJob({ accountId: raw.id, path, upload: "", size: 0, folder, name, expires: Date.now() + 2 * 3600 * 1000 }) });
     }
-    return { folderUrl: `https://drive.google.com/drive/folders/${folder}`, count: rows.length, videos };
+    return { folderUrl: `https://drive.google.com/drive/folders/${folder}`, count: rows.length, videos, missingVideos };
   });
 
 export const startDriveVideo = createServerFn({ method: "POST" })
@@ -85,11 +96,3 @@ export const transferDriveVideo = createServerFn({ method: "POST" })
     const { transferVideo } = await import("./drive-history.server");
     return transferVideo(data.token, data.offset);
   });
-/** Skip CCTV paths whose file is missing so one lost video never blocks the whole export. */
-async function cctvExists(path: string): Promise<boolean> {
-  const [folder, file] = path.split("/");
-  if (!folder || !file) return false;
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data } = await supabaseAdmin.storage.from("cctv-videos").list(folder, { search: file, limit: 5 });
-  return !!data?.some((o) => o.name === file);
-}

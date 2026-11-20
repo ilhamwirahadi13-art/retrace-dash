@@ -3,7 +3,6 @@ import { z } from "zod";
 import { mayBackUpCctv } from "./cctv-backup";
 import { CCTV_MAX_BYTES, isCctvObjectMissing, isStoredCctvSize } from "./cctv-upload";
 
-const BUCKET = "cctv-videos";
 const pathSchema = z.string().max(300).regex(/^[A-Za-z0-9_-]+\/\d+-[A-Za-z0-9._-]+$/);
 
 async function heronCase(id: string) {
@@ -21,7 +20,8 @@ export const getCctvUploadUrl = createServerFn({ method: "POST" })
     const caseId = data.path.slice(0, data.path.indexOf("/"));
     if (!(await heronCase(caseId))) throw new Error("Case tidak ditemukan.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const res = await supabaseAdmin.storage.from(BUCKET).createSignedUploadUrl(data.path, { upsert: true });
+    const { CCTV_BUCKET } = await import("./cctv-storage.server");
+    const res = await supabaseAdmin.storage.from(CCTV_BUCKET).createSignedUploadUrl(data.path, { upsert: true });
     if (res.error || !res.data) throw new Error("Tidak dapat menyiapkan unggahan.");
     return { signedUrl: res.data.signedUrl };
   });
@@ -31,9 +31,9 @@ export const verifyCctvUpload = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({ path: pathSchema, size: z.number().int().positive().max(CCTV_MAX_BYTES) }).parse(input))
   .handler(async ({ data }) => {
     if (!(await heronCase(data.path.slice(0, data.path.indexOf("/"))))) return { verified: false };
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const result = await supabaseAdmin.storage.from(BUCKET).info(data.path);
-    return { verified: !result.error && isStoredCctvSize(result.data?.size, data.size) };
+    const { inspectCctvObject } = await import("./cctv-storage.server");
+    const result = await inspectCctvObject(data.path);
+    return { verified: result.status === "ready" && isStoredCctvSize(result.size, data.size) };
   });
 
 /** Short-lived view URL only for a video attached to an existing Heron case. */
@@ -43,7 +43,8 @@ export const getCctvViewUrl = createServerFn({ method: "POST" })
     const row = await heronCase(data.path.slice(0, data.path.indexOf("/")));
     if (!row || row["cctvPath"] !== data.path) return { status: "waiting" as const };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const res = await supabaseAdmin.storage.from(BUCKET).createSignedUrl(data.path, 3600);
+    const { CCTV_BUCKET } = await import("./cctv-storage.server");
+    const res = await supabaseAdmin.storage.from(CCTV_BUCKET).createSignedUrl(data.path, 3600);
     if (res.data?.signedUrl) return { status: "ready" as const, url: res.data.signedUrl };
     if (isCctvObjectMissing(res.error)) return { status: "missing" as const };
     return { status: "unavailable" as const };

@@ -20,6 +20,7 @@ export function DriveHistoryDialog({ module, ids, stamp }: { module: DriveModule
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
+  const [missingVideos, setMissingVideos] = useState(0);
   const [url, setUrl] = useState("");
   const [jobs, setJobs] = useState<{ name: string; token: string }[]>([]);
   const [active, setActive] = useState<{ token: string; size: number; offset: number } | null>(null);
@@ -35,6 +36,7 @@ export function DriveHistoryDialog({ module, ids, stamp }: { module: DriveModule
       if (!retry) {
         setProgress("Menyimpan rekap…");
         const result = await save({ data: { email: currentAccount.email, password, module, ids, stamp } });
+        setMissingVideos(result.missingVideos);
         setPassword(""); setUrl(result.folderUrl); videos = result.videos; setJobs(videos);
       }
       for (; i < videos.length; i++) {
@@ -61,7 +63,7 @@ export function DriveHistoryDialog({ module, ids, stamp }: { module: DriveModule
     finally { setBusy(false); }
   }
   return <>
-    <Button variant="outline" size="sm" disabled={!ids.length || !currentAccount} onClick={() => { setOpen(true); setPassword(""); setError(""); setProgress(""); setUrl(""); setJobs([]); setActive(null); setIndex(0); }}>
+    <Button variant="outline" size="sm" disabled={!ids.length || !currentAccount} onClick={() => { setOpen(true); setPassword(""); setError(""); setProgress(""); setUrl(""); setJobs([]); setActive(null); setIndex(0); setMissingVideos(0); }}>
       <CloudUpload className="size-4" /> Simpan ke Drive
     </Button>
     <Dialog open={open} onOpenChange={value => { if (!busy) { setOpen(value); setPassword(""); } }}>
@@ -74,6 +76,7 @@ export function DriveHistoryDialog({ module, ids, stamp }: { module: DriveModule
         </form>}
         {progress && <p role="status" className="break-words text-sm">{progress}</p>}
         {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
+        {missingVideos > 0 && <p role="status" className="break-words text-sm text-destructive">{missingVideos} video CCTV tidak disalin karena filenya tidak ditemukan di penyimpanan.</p>}
         {url && <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline"><a href={url} target="_blank" rel="noopener noreferrer"><ExternalLink className="size-4" /> Buka Folder Drive</a></Button>
           {error && jobs.length > 0 && <Button disabled={busy} onClick={() => void run(true)}>Coba Lagi Video</Button>}

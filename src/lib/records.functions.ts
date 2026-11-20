@@ -130,6 +130,18 @@ export const syncRecords = createServerFn({ method: "POST" })
     }
     // Deletion must use the credential-verified endpoint, never an array diff.
     const upserts = data.upserts.filter((u) => !tombstoned.has(u.id) && !isDeleted(JSON.parse(u.data)));
+    if (data.collection === "heron") {
+      const { inspectCctvObject } = await import("./cctv-storage.server");
+      for (const u of upserts) {
+        const incoming = JSON.parse(u.data) as Record<string, unknown>;
+        const path = incoming["cctvPath"];
+        if (path == null || path === currentRows.get(u.id)?.["cctvPath"]) continue;
+        if (typeof path !== "string" || !path.startsWith(`${u.id}/`) ||
+          (await inspectCctvObject(path)).status !== "ready") {
+          throw new Error("Video CCTV baru belum terverifikasi. Perubahan belum disimpan.");
+        }
+      }
+    }
     if (data.collection === "taskforce") {
       const updatedAt = new Date().toISOString();
       const newRows: { collection: "taskforce"; id: string; data: never; updated_at: string }[] = [];

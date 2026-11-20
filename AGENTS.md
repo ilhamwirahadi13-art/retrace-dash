@@ -20,7 +20,7 @@
 - Centralize chat role checks in chat-access and separate manual sendMessage from automated sendWorkUpdate so restricting external chat never suppresses submitted work results.
 - Keep existing human-to-human chat primitives for access-only edits; AI Elements migration applies when composing AI chat, not hiding existing staff chat surfaces.
 - Keep CCTV validation and error classification in a browser-safe helper; dynamically import resumable chunked uploads there to reduce request size and provide progress/retries without buffering whole videos.
-- Confirm stored CCTV byte size before attaching a new video; distinguish case sync, storage errors and confirmed absence so a transient failure does not prompt unnecessary re-uploads.
+- Confirm stored CCTV byte size before attaching a new video; validate changed attachments during sync and distinguish storage outages from missing objects before playback or Drive export.
 - Filter completed cases from active queues using isCaseDone, never delete their records; personal history retains account-scoped records and independent Dispatched/JNE submissions.
 - Use canViewHistory for history scope: every signed-in account sees all accounts history; submitted-work history still requires an actual submission.
 - Drive history exports verify app-account credentials and row ownership server-side; signed short-lived video jobs proxy bounded storage ranges to Drive without exposing connector credentials or buffering whole videos.
