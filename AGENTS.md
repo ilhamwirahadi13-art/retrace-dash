@@ -38,3 +38,4 @@
 - Wait for the initial Task Force collections before enabling case creation or work so a first server snapshot cannot discard an action taken on cached data.
 - Reuse the assignment dialog for both Task Force teams and keep the Dispatched display name separate from the verified owner ID so typed names never grant work access.
 - Send Follow Up Dispatched chat through the verified case action and authorize by requester or assignee ID, so the chat exception does not unlock other external modules.
+- Install SheetJS (`xlsx`) from its official versioned tarball and commit the lockfile integrity, because the npm registry does not carry the patched releases.

@@ -67,7 +67,7 @@ export const editRecord = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({
     collection: editableCollection, id: z.string().min(1),
     email: z.string().email(), password: z.string().min(1),
-    original: z.record(z.unknown()), patch: z.record(z.unknown()),
+    original: z.record(z.string(), z.unknown()), patch: z.record(z.string(), z.unknown()),
   }).parse(input))
   .handler(async ({ data }): Promise<{ ok: true }> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
