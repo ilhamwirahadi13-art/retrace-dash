@@ -27,7 +27,7 @@ import { CaseLocked } from "@/components/CaseLocked";
 import { TF_STATUSES, TF_PENDING_REASONS, tfStatusLabel, useTaskForce } from "@/lib/taskforce";
 import { cn } from "@/lib/utils";
 import { SlaBadge } from "@/lib/sla";
-import { canOpenFollowUpDispatched, canOpenTaskForceList, canWorkFollowUpDispatched, DISPATCHED_CHAT_MAX_LENGTH, FOLLOW_UP_DISPATCHED, isFollowUpDispatched, taskForceWorkPosition } from "@/lib/follow-up-dispatched";
+import { canOpenFollowUpDispatched, canOpenTaskForceList, canWorkFollowUpDispatched, DISPATCHED_CHAT_MAX_LENGTH, DISPATCHED_PENDING_REASONS, FOLLOW_UP_DISPATCHED, isFollowUpDispatched, taskForceWorkPosition } from "@/lib/follow-up-dispatched";
 import { useDispatchedWork } from "@/lib/use-dispatched-work";
 
 export const Route = createFileRoute("/task-force/$id")({
@@ -138,8 +138,8 @@ function CaseDetail() {
     }
     const finalStatus = TF_STATUSES.find((value) => value === status);
     if (dispatchedFollowUp) {
-      const pending = TF_PENDING_REASONS.find((value) => value === pendingReason);
-      if (!await saveDispatched(id, { kind: "answer", sku, notes, status: finalStatus, pendingReason: pending })) return;
+      const pending = DISPATCHED_PENDING_REASONS.find((value) => value === pendingReason);
+      if (!await saveDispatched(id, { kind: "answer", notes, status: finalStatus, pendingReason: pending })) return;
     } else {
       answerCase(item.id, { sku, notes, status: finalStatus, pendingReason });
     }
@@ -233,7 +233,7 @@ function CaseDetail() {
 
         {(item.answeredAt || (dispatchedFollowUp && item.pendingReason)) && (
           <div className="grid gap-4 rounded-lg bg-muted/40 p-4 sm:grid-cols-3">
-            <Row label="SKU" value={item.sku} />
+            {!dispatchedFollowUp && <Row label="SKU" value={item.sku} />}
             <Row label={dispatchedFollowUp ? "Catatan Dispatched" : "Notes Gudang"} value={item.warehouseNotes} />
             <Row
               label="Status"
@@ -249,16 +249,18 @@ function CaseDetail() {
         {canRespond ? (
           <div className="space-y-4">
             <div className="grid gap-4 md:grid-cols-3">
-              <div>
-                <Label htmlFor="sku">SKU (opsional)</Label>
-                <Input
-                  id="sku"
-                  className="mt-1.5"
-                  placeholder="SKU-001"
-                  value={sku}
-                  onChange={(e) => setSku(e.target.value)}
-                />
-              </div>
+              {!dispatchedFollowUp && (
+                <div>
+                  <Label htmlFor="sku">SKU (opsional)</Label>
+                  <Input
+                    id="sku"
+                    className="mt-1.5"
+                    placeholder="SKU-001"
+                    value={sku}
+                    onChange={(e) => setSku(e.target.value)}
+                  />
+                </div>
+              )}
               <div>
                 <Label>Status (Done/Cancel)</Label>
                 <Select value={status} onValueChange={setStatus}>
@@ -282,7 +284,7 @@ function CaseDetail() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">Tidak ada</SelectItem>
-                    {TF_PENDING_REASONS.map((s) => (
+                    {(dispatchedFollowUp ? DISPATCHED_PENDING_REASONS : TF_PENDING_REASONS).map((s) => (
                       <SelectItem key={s} value={s}>
                         {s}
                       </SelectItem>

@@ -2,13 +2,13 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { followUpDispatchedChatRole } from "./chat-access";
 import { confirmCustomerFollowUp } from "./customer-follow-up";
-import { applyDispatchedWork, canSubmitFollowUpDispatched, canWorkFollowUpDispatched, dispatchedAssigneeName, DISPATCHED_CHAT_MAX_LENGTH, FOLLOW_UP_DISPATCHED, FOLLOW_UP_SESSION_SCOPE, isFollowUpDispatched, routesToFollowUpDispatched } from "./follow-up-dispatched";
+import { applyDispatchedWork, canSubmitFollowUpDispatched, canWorkFollowUpDispatched, dispatchedAssigneeName, DISPATCHED_CHAT_MAX_LENGTH, DISPATCHED_PENDING_REASONS, FOLLOW_UP_DISPATCHED, FOLLOW_UP_SESSION_SCOPE, isFollowUpDispatched, routesToFollowUpDispatched } from "./follow-up-dispatched";
 import { makeTicketNo } from "./ticket";
 import { PRIORITIES } from "./types";
 import type { TfCase } from "./taskforce";
 
 const session = z.string().min(1).max(200);
-const pendingReasons = ["Stok Kosong", "Postponed", "Pergantian GWP"] as const;
+const pendingReasons = DISPATCHED_PENDING_REASONS;
 
 async function verifiedAccount(token: string) {
   const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"];
@@ -68,7 +68,7 @@ export const updateFollowUpDispatched = createServerFn({ method: "POST" })
       z.object({ kind: z.literal("assign"), assigneeName: dispatchedAssigneeName }),
       z.object({ kind: z.literal("start") }),
       z.object({ kind: z.literal("chat"), text: z.string().trim().min(1).max(DISPATCHED_CHAT_MAX_LENGTH) }),
-      z.object({ kind: z.literal("answer"), status: z.enum(["Done", "Cancel"]).optional(), pendingReason: z.enum(pendingReasons).optional(), sku: z.string().trim().max(100).optional(), notes: z.string().trim().max(2000).optional() }),
+      z.object({ kind: z.literal("answer"), status: z.enum(["Done", "Cancel"]).optional(), pendingReason: z.enum(pendingReasons).optional(), notes: z.string().trim().max(2000).optional() }),
       z.object({ kind: z.literal("confirm-follow-up") }),
     ]),
   }).parse(input))

@@ -13,10 +13,13 @@ export const DISPATCHED_CHAT_MAX_LENGTH = 2000;
 
 export type DispatchedCaseAction = DispatchedWorkAction | { kind: "chat"; text: string };
 
+export const DISPATCHED_PENDING_REASONS = ["Belum diterima tim outbond", "Tidak ada riwayat handover ke 3PL"] as const;
+export type DispatchedPendingReason = (typeof DISPATCHED_PENDING_REASONS)[number];
+
 export type DispatchedWorkAction =
   | { kind: "assign"; assigneeName: string }
   | { kind: "start" }
-  | { kind: "answer"; status?: TfStatus | undefined; pendingReason?: "Stok Kosong" | "Postponed" | "Pergantian GWP" | undefined; sku?: string | undefined; notes?: string | undefined };
+  | { kind: "answer"; status?: TfStatus | undefined; pendingReason?: DispatchedPendingReason | undefined; notes?: string | undefined };
 
 export function applyDispatchedWork(
   row: TfCase, action: DispatchedWorkAction, account: { id: string; name: string }, at: string, updateId: string,
@@ -35,9 +38,9 @@ export function applyDispatchedWork(
   }
   if (!action.status && !action.pendingReason) throw new Error("Pilih Status atau Status Pending.");
   const result = action.status ?? `Pending (${action.pendingReason})`;
-  const text = `Jawaban Dispatched — Status: ${result}${action.sku ? ` | SKU: ${action.sku}` : ""}${action.notes ? ` | Catatan: ${action.notes}` : ""}`;
+  const text = `Jawaban Dispatched — Status: ${result}${action.notes ? ` | Catatan: ${action.notes}` : ""}`;
   return {
-    ...row, sku: action.sku, warehouseNotes: action.notes,
+    ...row, warehouseNotes: action.notes,
     status: action.status, pendingReason: action.status ? undefined : action.pendingReason,
     progress: action.status ? "Selesai" : "Sedang Diproses",
     answeredAt: action.status ? at : undefined, answeredBy: action.status ? by : undefined, chat: appendUpdate(text),
