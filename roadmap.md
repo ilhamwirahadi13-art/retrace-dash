@@ -66,6 +66,7 @@
 
 # Video CCTV
 
+- [x] Verifikasi ukuran file sebelum jawaban disimpan; coba muat ulang saat sinkronisasi belum selesai dan bedakan gangguan sementara dari file hilang
 - [x] Naikkan kapasitas unggahan dan gunakan unggahan bertahap dengan progres dan percobaan ulang
 - [x] Uji daftar aktif, riwayat, dan unggahan video besar
 

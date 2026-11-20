@@ -69,8 +69,8 @@ function HeronDetail() {
   const backupInFlight = useRef(false);
   const uploadPath = useRef<string | undefined>(undefined);
   const [text, setText] = useState("");
-  const [videoUrl, setVideoUrl] = useState<string | null>(null);
-  const [videoMissing, setVideoMissing] = useState(false);
+  const [video, setVideo] = useState<{ path: string; status: "ready" | "waiting" | "missing" | "unavailable"; url?: string }>();
+  const [videoAttempt, setVideoAttempt] = useState(0);
   const endRef = useRef<HTMLDivElement>(null);
   const chatLen = item?.chat.length ?? 0;
   const cctvPath = item?.cctvPath;
@@ -80,26 +80,29 @@ function HeronDetail() {
   }, [chatLen]);
 
   useEffect(() => {
+    if (!cctvPath || !currentAccount?.id) return;
+    const path = cctvPath;
     let active = true;
-    setVideoMissing(false);
-    setVideoUrl(null);
-    if (!cctvPath) {
-      return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    async function load(attempt: number) {
+      const result = await import("@/lib/cctv.functions")
+        .then(({ getCctvViewUrl }) => getCctvViewUrl({ data: { path } }))
+        .catch(() => ({ status: "unavailable" as const }));
+      if (!active) return;
+      // A fresh local answer can render before the server saves its attachment path.
+      if (result.status !== "ready" && result.status !== "missing" && attempt < 4) {
+        timer = setTimeout(() => void load(attempt + 1), 2000);
+        return;
+      }
+      setVideo({ path, ...result });
     }
-    import("@/lib/cctv.functions")
-      .then(({ getCctvViewUrl }) => getCctvViewUrl({ data: { path: cctvPath } }))
-      .then(({ url }) => {
-        if (!active) return;
-        setVideoUrl(url);
-        setVideoMissing(!url);
-      })
-      .catch(() => {
-        if (active) setVideoMissing(true);
-      });
+    setVideo(undefined);
+    void load(0);
     return () => {
       active = false;
+      clearTimeout(timer);
     };
-  }, [cctvPath]);
+  }, [cctvPath, currentAccount?.id, videoAttempt]);
 
   if (!hydrated) {
     return (
@@ -130,6 +133,7 @@ function HeronDetail() {
   const canRespond = role === "gudang" && !!item.adminName && !monitoringOnly;
   const canBackUp = canRespond && currentAccount?.position === "Admin Fulfillment";
   const currentBackup = backup?.path === cctvPath ? backup : null;
+  const currentVideo = video?.path === cctvPath ? video : undefined;
 
   const backupVideo = async (path: string) => {
     if (backupInFlight.current || !canBackUp) return;
@@ -281,14 +285,19 @@ function HeronDetail() {
                 <p className="mb-2 text-xs text-muted-foreground">
                   Rekaman CCTV {item.cctvName ? `— ${item.cctvName}` : ""}
                 </p>
-                {videoUrl ? (
-                  <video src={videoUrl} controls preload="none" className="w-full max-w-xl rounded-lg border border-border" />
-                ) : videoMissing ? (
+                {currentVideo?.status === "ready" ? (
+                  <video src={currentVideo.url} controls preload="none" className="w-full max-w-xl rounded-lg border border-border" onError={() => setVideo({ path: currentVideo.path, status: "unavailable" })} />
+                ) : currentVideo?.status === "missing" ? (
                   <p className="text-sm text-destructive">File video tidak ditemukan di penyimpanan. Minta Admin mengunggah ulang rekaman CCTV untuk case ini.</p>
+                ) : currentVideo ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p role="status" className="text-sm text-muted-foreground">{currentVideo.status === "waiting" ? "Video belum tersinkron." : "Video belum bisa dibuka."}</p>
+                    <Button size="sm" variant="outline" onClick={() => setVideoAttempt((attempt) => attempt + 1)}>Coba Muat Video Lagi</Button>
+                  </div>
                 ) : (
                   <p className="text-sm text-muted-foreground">Memuat video...</p>
                 )}
-                {canBackUp && (
+                {canBackUp && currentVideo?.status !== "missing" && (
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-sm" aria-live="polite">
                     {currentBackup?.phase === "copying" ? (
                       <p role="status" className="text-muted-foreground">Mencadangkan ke Google Drive… {currentBackup.percent}%</p>
@@ -296,7 +305,7 @@ function HeronDetail() {
                       <p role="status" className="text-status-done">Cadangan CCTV tersimpan di Google Drive.</p>
                     ) : (
                       <>
-                        {currentBackup?.message && <p role="alert" className="text-destructive">{currentBackup.message} Video asli tetap di Provio.</p>}
+                        {currentBackup?.message && <p role="alert" className="text-destructive">{currentBackup.message}</p>}
                         <Button variant="outline" size="sm" disabled={saving || backup?.phase === "copying"} onClick={() => void backupVideo(item.cctvPath ?? "")}>
                           {currentBackup?.phase === "failed" ? "Coba Cadangkan Lagi" : "Cadangkan Video ke Drive"}
                         </Button>
@@ -359,14 +368,14 @@ function HeronDetail() {
               {saving && file && (
                 <div className="mt-2 space-y-1" aria-live="polite">
                   <progress aria-label="Progres unggah CCTV" value={uploadProgress} max={100} className="h-2 w-full accent-primary" />
-                  <p className="text-xs text-muted-foreground">Mengunggah {uploadProgress}%</p>
+                  <p className="text-xs text-muted-foreground">{uploadProgress === 100 ? "Memeriksa video di penyimpanan…" : `Mengunggah ${uploadProgress}%`}</p>
                 </div>
               )}
             </div>
             <div className="flex justify-end">
               <Button onClick={submitAnswer} disabled={saving || backup?.phase === "copying"}>
                 <Upload className="size-4" />
-                {saving ? `Mengunggah ${uploadProgress}%` : "Submit Attachment"}
+                {saving ? (uploadProgress === 100 ? "Memeriksa Video…" : "Menyimpan…") : "Submit Attachment"}
               </Button>
             </div>
           </div>

@@ -1,13 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { mayBackUpCctv } from "./cctv-backup";
+import { CCTV_MAX_BYTES, isCctvObjectMissing, isStoredCctvSize } from "./cctv-upload";
 
 const BUCKET = "cctv-videos";
 const pathSchema = z.string().max(300).regex(/^[A-Za-z0-9_-]+\/\d+-[A-Za-z0-9._-]+$/);
 
 async function heronCase(id: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data } = await supabaseAdmin.from("app_records").select("data").eq("collection", "heron").eq("id", id).maybeSingle();
+  const { data, error } = await supabaseAdmin.from("app_records").select("data").eq("collection", "heron").eq("id", id).maybeSingle();
+  if (error) throw new Error("Case belum dapat diperiksa. Coba lagi.");
   const row = data?.data as Record<string, unknown> | undefined;
   return row && row["__deleted"] !== true ? row : null;
 }
@@ -16,7 +18,7 @@ async function heronCase(id: string) {
 export const getCctvUploadUrl = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ path: pathSchema }).parse(d))
   .handler(async ({ data }) => {
-    const caseId = data.path.split("/")[0]!;
+    const caseId = data.path.slice(0, data.path.indexOf("/"));
     if (!(await heronCase(caseId))) throw new Error("Case tidak ditemukan.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const res = await supabaseAdmin.storage.from(BUCKET).createSignedUploadUrl(data.path, { upsert: true });
@@ -24,15 +26,27 @@ export const getCctvUploadUrl = createServerFn({ method: "POST" })
     return { signedUrl: res.data.signedUrl };
   });
 
+/** Confirm completed uploads without downloading the video or returning storage metadata. */
+export const verifyCctvUpload = createServerFn({ method: "POST" })
+  .inputValidator((input) => z.object({ path: pathSchema, size: z.number().int().positive().max(CCTV_MAX_BYTES) }).parse(input))
+  .handler(async ({ data }) => {
+    if (!(await heronCase(data.path.slice(0, data.path.indexOf("/"))))) return { verified: false };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const result = await supabaseAdmin.storage.from(BUCKET).info(data.path);
+    return { verified: !result.error && isStoredCctvSize(result.data?.size, data.size) };
+  });
+
 /** Short-lived view URL only for a video attached to an existing Heron case. */
 export const getCctvViewUrl = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ path: pathSchema }).parse(d))
   .handler(async ({ data }) => {
-    const row = await heronCase(data.path.split("/")[0]!);
-    if (!row || row["cctvPath"] !== data.path) return { url: null };
+    const row = await heronCase(data.path.slice(0, data.path.indexOf("/")));
+    if (!row || row["cctvPath"] !== data.path) return { status: "waiting" as const };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const res = await supabaseAdmin.storage.from(BUCKET).createSignedUrl(data.path, 3600);
-    return { url: res.data?.signedUrl ?? null };
+    if (res.data?.signedUrl) return { status: "ready" as const, url: res.data.signedUrl };
+    if (isCctvObjectMissing(res.error)) return { status: "missing" as const };
+    return { status: "unavailable" as const };
   });
 
 /** Back up only the current CCTV attachment on a saved answer by its assigned Admin. */
