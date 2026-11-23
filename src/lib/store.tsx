@@ -1,5 +1,6 @@
 import { useCloudSync } from "./cloud-sync";
 import { confirmCustomerFollowUp } from "./customer-follow-up";
+import { completeJneRequest } from "./jne-completion";
 import type { DeletionAudit } from "./deletion-audit";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
@@ -404,27 +405,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const applyJneUpdate = useCallback<StoreValue["applyJneUpdate"]>(
     (ticket, input) => {
       const now = new Date().toISOString();
-      const text =
-        ` No. resi terbaru: ${input.newAwb}`;
       setRequests((prev) =>
         prev.map((r) =>
           r.ticket === ticket
-            ? {
-                ...r,
-                trackingNo: input.newAwb,
-                customerName: r.customerName,
-                status: "Selesai" as Status,
-                history: [
-                  ...r.history,
-                  { at: now, status: "Selesai" as Status, actor: actorName, role: "gudang" as Role, note: text },
-                ],
-                chat: [...(r.chat ?? []), gudangChatMsg(text, input.by?.trim() || actorName)],
-              }
+            ? completeJneRequest(r, input, now, actorName)
             : r,
         ),
       );
     },
-    [actorName, gudangChatMsg],
+    [actorName],
   );
 
   const addNote = useCallback<StoreValue["addNote"]>(

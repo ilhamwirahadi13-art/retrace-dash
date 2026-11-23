@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { useStore } from "./store";
+import { jneCompletionNeeded } from "./jne-completion";
 
 export type JneUpdate = {
   receiverName: string;
@@ -49,7 +50,7 @@ const DispatchContext: React.Context<DispatchValue | null> = (g.__dispatchContex
   createContext<DispatchValue | null>(null));
 
 export function DispatchProvider({ children }: { children: ReactNode }) {
-  const { actorName, currentAccount, applyJneUpdate } = useStore();
+  const { actorName, currentAccount, requests, applyJneUpdate } = useStore();
   const [entries, setEntries] = useState<DispatchEntry[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
@@ -82,6 +83,18 @@ export function DispatchProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useCloudSync("dispatch", entries, setEntries, hydrated, (e) => e.ticket);
+
+  // JNE work and request snapshots arrive independently. Repair a Delivered
+  // snapshot even when the immediate completion was overwritten by an older pull.
+  useEffect(() => {
+    if (!hydrated) return;
+    const byTicket = new Map(entries.map((entry) => [entry.ticket, entry]));
+    for (const request of requests) {
+      const entry = byTicket.get(request.ticket);
+      if (!entry?.jne || !jneCompletionNeeded(request, entry)) continue;
+      applyJneUpdate(request.ticket, entry.jne);
+    }
+  }, [hydrated, entries, requests, applyJneUpdate]);
 
   const entryOf = useCallback(
     (ticket: string) => entries.find((e) => e.ticket === ticket),

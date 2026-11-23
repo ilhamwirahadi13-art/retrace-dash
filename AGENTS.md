@@ -12,6 +12,7 @@
 - Keep the active app account exclusively in `sessionStorage`; cross-tab `localStorage` session fallback can switch identities on refresh.
 - Record the submitting account ID separately from the manually entered PIC on Dispatched and JNE entries, so personal history remains accurate without changing display names.
 - Drive Dispatched/JNE personal history directly from submitted work entries, not request rows, so completed scans and updates remain visible independently of incoming requests.
+- Reconcile Delivered requests against independently synced JNE submissions using the shared completion helper, so an older request snapshot cannot leave completed JNE work active.
 - Separate signed-in case-detail viewing from work/chat authorization; assignment locks restrict actions, not detail rendering, so operational review never requires accepting a case.
 - Derive Provio Bot's five-minute prompt from Done time and the most recent case chat activity, so either side's reply resets the waiting period.
 - Keep the home Guide Book as an on-page drawer rather than a separate route, so staff can consult it without leaving the service selection screen.
