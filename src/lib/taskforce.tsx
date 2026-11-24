@@ -31,6 +31,10 @@ export const BRANDS = [
   "Labore",
   "Tavi",
   "Beyondly",
+  "Light +",
+  "Bright Now",
+  "DSE Dermascalp Expert",
+  "Earth Love Life",
 ] as const;
 
 export const CASE_CATEGORIES = [
