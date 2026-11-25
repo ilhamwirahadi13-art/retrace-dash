@@ -129,7 +129,25 @@ export const syncRecords = createServerFn({ method: "POST" })
       }
     }
     // Deletion must use the credential-verified endpoint, never an array diff.
-    const upserts = data.upserts.filter((u) => !tombstoned.has(u.id) && !isDeleted(JSON.parse(u.data)));
+    let upserts = data.upserts.filter((u) => !tombstoned.has(u.id) && !isDeleted(JSON.parse(u.data)));
+    // Reject new cases whose order number is already used by a live case, even
+    // when two devices create them at the same time with stale local lists.
+    if (data.collection === "requests" || data.collection === "taskforce" || data.collection === "heron") {
+      const created = upserts.filter((u) => !currentRows.has(u.id)).map((u) => ({ id: u.id, data: JSON.parse(u.data) as Record<string, unknown> }));
+      if (created.length) {
+        const { orderKeys, rejectDuplicateCreates } = await import("./order-duplicates");
+        const scope = data.collection === "taskforce" ? ["taskforce", FOLLOW_UP_DISPATCHED] : [data.collection];
+        const live = await supabaseAdmin.from("app_records").select("id,data").in("collection", scope);
+        if (live.error) throw new Error("Pemeriksaan nomor order gagal. Coba kembali.");
+        const used = new Set<string>();
+        for (const row of live.data ?? []) {
+          if (isDeleted(row.data) || created.some((c) => c.id === row.id)) continue;
+          orderKeys(row.data as Record<string, unknown>).forEach((k) => used.add(k));
+        }
+        const rejected = new Set(rejectDuplicateCreates(created, used).rejected.map((r) => r.id));
+        if (rejected.size) upserts = upserts.filter((u) => !rejected.has(u.id));
+      }
+    }
     if (data.collection === "heron") {
       const { inspectCctvObject } = await import("./cctv-storage.server");
       for (const u of upserts) {
