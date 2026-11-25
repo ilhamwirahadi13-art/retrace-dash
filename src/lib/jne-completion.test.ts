@@ -27,6 +27,11 @@ test("Delivered without submitted JNE work stays active", () => {
 });
 
 test("JNE reconciliation does not complete reopened or unrelated cases", () => {
-  assert.equal(jneCompletionNeeded({ ...request, status: "Menunggu Diproses" }, entry), false);
+  const reopened = { ...request, status: "Menunggu Diproses", history: [{ at: "2026-11-23T05:00:00.000Z", status: "Menunggu Diproses" }] } as unknown as ReshipRequest;
+  assert.equal(jneCompletionNeeded(reopened, entry), false);
   assert.equal(jneCompletionNeeded(request, { ...entry, ticket: "OTHER" }), false);
+});
+test("A stale Waiting snapshot older than the JNE resi becomes Done", () => {
+  const stale = { ...request, status: "Menunggu Diproses", history: [{ at: "2026-11-23T01:00:00.000Z", status: "Menunggu Diproses" }] } as unknown as ReshipRequest;
+  assert.equal(jneCompletionNeeded(stale, entry), true);
 });
