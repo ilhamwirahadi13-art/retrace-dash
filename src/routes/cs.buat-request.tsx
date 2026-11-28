@@ -207,7 +207,7 @@ function CreateRequestForm() {
     if (!parsed.success || erpError) {
       const next: Record<string, string> = {};
       if (!parsed.success) for (const issue of parsed.error.issues) next[String(issue.path[0])] = issue.message;
-      if (erpError) next.erpCode = erpError;
+      if (erpError) next["erpCode"] = erpError;
       setErrors(next);
       toast.error("Periksa kembali isian form");
       return;
