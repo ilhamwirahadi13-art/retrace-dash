@@ -20,7 +20,7 @@ export const editFields: Record<EditableCollection, EditField[]> = {
     { key: "orderNo", label: "No. Order", required: true }, { key: "poNumber", label: "PO Number" },
     { key: "reshipReason", label: "Alasan Pengiriman Ulang", options: RESHIP_REASONS },
     { key: "product", label: "Produk", required: true }, { key: "sku", label: "SKU" },
-    { key: "erpCode", label: "ERP Code" }, { key: "qty", label: "QTY", required: true, numeric: true },
+    { key: "erpCode", label: "ERP Code", required: true }, { key: "qty", label: "QTY", required: true, numeric: true },
     { key: "priority", label: "Priority", options: ["Urgent", "Medium", "Low"] },
     { key: "complaintLink", label: "Link Bukti Komplain" }, { key: "note", label: "Note", multiline: true },
   ],

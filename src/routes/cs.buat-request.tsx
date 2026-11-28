@@ -77,7 +77,7 @@ const base = z.object({
     .regex(/^[0-9]{5}$/, "Kode pos harus 5 digit angka"),
   courier: z.string().min(1, "Kurir wajib dipilih"),
   sku: z.string().trim().min(2, "SKU wajib diisi").max(600),
-  erpCode: z.string().trim().max(60).optional(),
+  erpCode: z.string().trim().min(2, "ERP Code wajib diisi").max(600),
   qty: z.coerce.number().int().min(1, "QTY minimal 1").max(999),
   budgetType: z.string().trim().max(60).optional(),
   budgetCode: z.string().trim().max(60).optional(),
@@ -200,9 +200,14 @@ function CreateRequestForm() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = schema.safeParse({ ...form, courier: LOCKED_COURIER, phone: formatPhone62(form.phone) });
-    if (!parsed.success) {
+    // ERP Code wajib: setiap baris SKU yang diisi harus punya ERP Code sendiri.
+    const erpError = skus.some((x) => x.sku.trim() && !x.erp.trim())
+      ? "ERP Code wajib diisi untuk setiap SKU."
+      : "";
+    if (!parsed.success || erpError) {
       const next: Record<string, string> = {};
-      for (const issue of parsed.error.issues) next[String(issue.path[0])] = issue.message;
+      if (!parsed.success) for (const issue of parsed.error.issues) next[String(issue.path[0])] = issue.message;
+      if (erpError) next.erpCode = erpError;
       setErrors(next);
       toast.error("Periksa kembali isian form");
       return;
@@ -229,7 +234,7 @@ function CreateRequestForm() {
       courier: d.courier,
       awb: autoAwb(d.reshipReason, d.poNumber),
       sku: d.sku,
-      erpCode: d.erpCode ?? "",
+      erpCode: d.erpCode,
       budgetType: d.budgetType ?? "",
       budgetCode: d.budgetCode ?? "",
       reshipReason: d.reshipReason,
@@ -528,7 +533,7 @@ function CreateRequestForm() {
                 <div className="flex gap-2 text-xs font-medium text-muted-foreground">
                   <span className="min-w-0 flex-1">SKU</span>
                   <span className="w-20 text-center">QTY</span>
-                  <span className="w-36">ERP Code (opsional)</span>
+                  <span className="w-36">ERP Code *</span>
                   {skus.length > 1 && <span className="w-9" />}
                 </div>
                 {skus.map((v, i) => (
@@ -550,6 +555,7 @@ function CreateRequestForm() {
                     />
                     <Input
                       aria-label={`ERP Code SKU ${i + 1}`}
+                      aria-required="true"
                       className="w-36"
                       placeholder="ERP-001"
                       value={v.erp}
@@ -567,6 +573,7 @@ function CreateRequestForm() {
                 </Button>
               </div>
               {err("sku")}
+              {err("erpCode")}
             </div>
           </div>
         </div>

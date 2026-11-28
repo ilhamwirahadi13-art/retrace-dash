@@ -148,6 +148,17 @@ export const syncRecords = createServerFn({ method: "POST" })
         if (rejected.size) upserts = upserts.filter((u) => !rejected.has(u.id));
       }
     }
+    // ERP Code wajib untuk setiap request Pengiriman Ulang baru.
+    if (data.collection === "requests") {
+      const fresh = upserts
+        .filter((u) => !currentRows.has(u.id))
+        .map((u) => ({ id: u.id, data: JSON.parse(u.data) as Record<string, unknown> }));
+      if (fresh.length) {
+        const { rejectMissingErpCreates } = await import("./request-required");
+        const dropped = new Set(rejectMissingErpCreates(fresh).rejected.map((r) => r.id));
+        if (dropped.size) upserts = upserts.filter((u) => !dropped.has(u.id));
+      }
+    }
     if (data.collection === "heron") {
       const { inspectCctvObject } = await import("./cctv-storage.server");
       for (const u of upserts) {

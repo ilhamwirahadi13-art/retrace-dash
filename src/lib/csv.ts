@@ -298,6 +298,7 @@ const REQUIRED: (keyof ParsedRequestRow)[] = [
   "address",
   "poNumber",
   "sku",
+  "erpCode",
   "reshipReason",
 ];
 

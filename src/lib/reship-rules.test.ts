@@ -26,8 +26,8 @@ describe("kurir dikunci JNE", () => {
   test("kurir = JNE", () => assert.equal(LOCKED_COURIER, "JNE"));
   test("import massal memaksa JNE, +62, dan budget dari alasan", () => {
     const csv = [
-      "Alasan Pengiriman Ulang;PO Number;Nama Pembeli;No. HP;Alamat Pengiriman;SKU;Kurir",
-      "Quality;PO-1;Budi;08123456789;Jl. Mawar 1;SKU-1;SPX",
+      "Alasan Pengiriman Ulang;PO Number;Nama Pembeli;No. HP;Alamat Pengiriman;SKU;ERP Code;Kurir",
+      "Quality;PO-1;Budi;08123456789;Jl. Mawar 1;SKU-1;ERP-1;SPX",
     ].join("\n");
     const { rows, errors } = parseRequestsCsv(csv);
     assert.deepEqual(errors, []);
