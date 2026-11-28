@@ -172,7 +172,7 @@ function CreateRequestForm() {
     setForm((prev) => ({
       ...prev,
       sku: next.map((x) => x.sku.trim()).filter(Boolean).join(", "),
-      qty: String(next.reduce((sum, x) => sum + (Number(x.qty) || 1), 0)),
+      qty: String(next.reduce((sum, x) => sum + (Number(x.qty) || 0), 0)),
       erpCode: next.map((x) => x.erp.trim()).filter(Boolean).join(", "),
     }));
   };
@@ -200,14 +200,20 @@ function CreateRequestForm() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = schema.safeParse({ ...form, courier: LOCKED_COURIER, phone: formatPhone62(form.phone) });
-    // ERP Code wajib: setiap baris SKU yang diisi harus punya ERP Code sendiri.
+    // ERP Code dan QTY wajib pada setiap baris SKU yang diisi.
     const erpError = skus.some((x) => x.sku.trim() && !x.erp.trim())
       ? "ERP Code wajib diisi untuk setiap SKU."
       : "";
-    if (!parsed.success || erpError) {
+    const qtyError = skus.some((x) => x.sku.trim() && !x.qty.trim())
+      ? "QTY wajib diisi untuk setiap SKU."
+      : skus.some((x) => x.sku.trim() && (!Number.isInteger(Number(x.qty)) || Number(x.qty) < 1))
+        ? "QTY setiap SKU harus berupa angka bulat minimal 1."
+        : "";
+    if (!parsed.success || erpError || qtyError) {
       const next: Record<string, string> = {};
       if (!parsed.success) for (const issue of parsed.error.issues) next[String(issue.path[0])] = issue.message;
       if (erpError) next["erpCode"] = erpError;
+      if (qtyError) next["qty"] = qtyError;
       setErrors(next);
       toast.error("Periksa kembali isian form");
       return;
@@ -532,7 +538,7 @@ function CreateRequestForm() {
               <div className="mt-1.5 space-y-2">
                 <div className="flex gap-2 text-xs font-medium text-muted-foreground">
                   <span className="min-w-0 flex-1">SKU</span>
-                  <span className="w-20 text-center">QTY</span>
+                  <span className="w-20 text-center">QTY *</span>
                   <span className="w-36">ERP Code *</span>
                   {skus.length > 1 && <span className="w-9" />}
                 </div>
@@ -547,6 +553,7 @@ function CreateRequestForm() {
                     />
                     <Input
                       aria-label={`QTY SKU ${i + 1}`}
+                      aria-required="true"
                       className="w-20 text-center"
                       type="number"
                       min={1}
@@ -574,6 +581,7 @@ function CreateRequestForm() {
               </div>
               {err("sku")}
               {err("erpCode")}
+              {err("qty")}
             </div>
           </div>
         </div>

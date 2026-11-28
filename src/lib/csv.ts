@@ -299,6 +299,7 @@ const REQUIRED: (keyof ParsedRequestRow)[] = [
   "poNumber",
   "sku",
   "erpCode",
+  "qty",
   "reshipReason",
 ];
 
@@ -326,7 +327,11 @@ export function parseRequestsCsv(text: string): { rows: ParsedRequestRow[]; erro
       errors.push(`Baris ${i + 1}: kolom wajib kosong (${missing.length} kolom).`);
       continue;
     }
-    const qty = Number(obj["qty"] || "1");
+    const qty = Number(obj["qty"]);
+    if (!Number.isInteger(qty) || qty < 1) {
+      errors.push(`Baris ${i + 1}: QTY harus berupa angka bulat minimal 1.`);
+      continue;
+    }
     const po = obj["poNumber"] ?? "";
     rows.push({
       ...(obj as unknown as ParsedRequestRow),
@@ -334,7 +339,7 @@ export function parseRequestsCsv(text: string): { rows: ParsedRequestRow[]; erro
       orderNo: po,
       product: obj["sku"] ?? "",
       awb: autoAwb(obj["reshipReason"] ?? "", po),
-      qty: Number.isFinite(qty) && qty > 0 ? qty : 1,
+      qty,
       // Aturan form: HP +62, kurir JNE, budget dari alasan.
       phone: formatPhone62(obj["phone"] ?? ""),
       courier: LOCKED_COURIER,
