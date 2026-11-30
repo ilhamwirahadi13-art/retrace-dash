@@ -1,6 +1,7 @@
 import type { CustomerFollowUp } from "./customer-follow-up";
 import { autoAwb, budgetForReason, formatPhone62, LOCKED_COURIER, type ReshipRequest } from "./types";
 import { formatDateTime } from "./format";
+import { missingErpMessage } from "./request-required";
 
 export const FU_HEADERS = ["Follow Up Customer", "FU Oleh", "Waktu FU"];
 
@@ -325,6 +326,11 @@ export function parseRequestsCsv(text: string): { rows: ParsedRequestRow[]; erro
     const missing = REQUIRED.filter((k) => !obj[k]);
     if (missing.length) {
       errors.push(`Baris ${i + 1}: kolom wajib kosong (${missing.length} kolom).`);
+      continue;
+    }
+    const erpError = missingErpMessage(obj);
+    if (erpError) {
+      errors.push(`Baris ${i + 1}: ${erpError}`);
       continue;
     }
     const qty = Number(obj["qty"]);

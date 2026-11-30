@@ -200,18 +200,25 @@ function CreateRequestForm() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = schema.safeParse({ ...form, courier: LOCKED_COURIER, phone: formatPhone62(form.phone) });
+    // Satu baris = satu SKU/ERP; koma adalah pemisah antarbaris saat disimpan.
+    const skuError = skus.some((x) => x.sku.includes(","))
+      ? "Isi satu SKU per baris tanpa tanda koma."
+      : "";
     // ERP Code dan QTY wajib pada setiap baris SKU yang diisi.
     const erpError = skus.some((x) => x.sku.trim() && !x.erp.trim())
       ? "ERP Code wajib diisi untuk setiap SKU."
-      : "";
+      : skus.some((x) => x.erp.includes(","))
+        ? "Isi satu ERP Code per baris tanpa tanda koma."
+        : "";
     const qtyError = skus.some((x) => x.sku.trim() && !x.qty.trim())
       ? "QTY wajib diisi untuk setiap SKU."
       : skus.some((x) => x.sku.trim() && (!Number.isInteger(Number(x.qty)) || Number(x.qty) < 1))
         ? "QTY setiap SKU harus berupa angka bulat minimal 1."
         : "";
-    if (!parsed.success || erpError || qtyError) {
+    if (!parsed.success || skuError || erpError || qtyError) {
       const next: Record<string, string> = {};
       if (!parsed.success) for (const issue of parsed.error.issues) next[String(issue.path[0])] = issue.message;
+      if (skuError) next["sku"] = skuError;
       if (erpError) next["erpCode"] = erpError;
       if (qtyError) next["qty"] = qtyError;
       setErrors(next);

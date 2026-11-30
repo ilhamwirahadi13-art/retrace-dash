@@ -51,6 +51,33 @@ test("mass CSV import refuses rows without ERP Code", () => {
   assert.match(errors[0] ?? "", /kolom wajib kosong/);
 });
 
+test("mass CSV import applies the same per-SKU ERP rule as the server", () => {
+  const header = "Alasan Pengiriman Ulang;PO Number;Nama Pembeli;No. HP;Alamat Pengiriman;SKU;ERP Code;QTY";
+  const incomplete = [
+    header,
+    "Produk Kurang;PO-2026-0003;Budi Santoso;+6281234567890;Jl. Melati No. 10 RT 03/RW 05;SKU-001, SKU-002;ERP-001;2",
+  ].join("\n");
+  const rejected = parseRequestsCsv(incomplete);
+  assert.equal(rejected.rows.length, 0);
+  assert.match(rejected.errors[0] ?? "", /Baris 2: ERP Code wajib diisi untuk setiap SKU\./);
+
+  const complete = [
+    header,
+    "Produk Kurang;PO-2026-0003;Budi Santoso;+6281234567890;Jl. Melati No. 10 RT 03/RW 05;SKU-001, SKU-002;ERP-001, ERP-002;2",
+  ].join("\n");
+  const accepted = parseRequestsCsv(complete);
+  assert.deepEqual(accepted.errors, []);
+  assert.equal(accepted.rows.length, 1);
+  assert.equal(missingErpMessage(accepted.rows[0]!), null);
+});
+
+test("a comma inside one form SKU cannot pass as a single SKU", () => {
+  assert.equal(
+    missingErpMessage({ sku: "SKU,001", erpCode: "ERP-001" }),
+    "ERP Code wajib diisi untuk setiap SKU.",
+  );
+});
+
 test("mass CSV import refuses rows without QTY", () => {
   const csv = [
     "Alasan Pengiriman Ulang;PO Number;Nama Pembeli;No. HP;Alamat Pengiriman;SKU;ERP Code;QTY",
