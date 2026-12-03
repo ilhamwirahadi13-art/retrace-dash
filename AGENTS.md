@@ -39,5 +39,6 @@
 - Wait for the initial Task Force collections before enabling case creation or work so a first server snapshot cannot discard an action taken on cached data.
 - Reuse the assignment dialog for both Task Force teams and keep the Dispatched display name separate from the verified owner ID so typed names never grant work access.
 - Send Follow Up Dispatched chat through the verified case action and authorize by requester or assignee ID, so the chat exception does not unlock other external modules.
+- Reauthenticate expired Follow Up create sessions in-place with the active account's password, retaining the case draft; never renew from a client account ID or weaken server signature checks.
 - Install SheetJS (`xlsx`) from its official versioned tarball and commit the lockfile integrity, because the npm registry does not carry the patched releases.
 - Require an ERP Code for every SKU row of a new Pengiriman Ulang request, enforced in the create form, the mass CSV import, and the server sync path, so no request can persist without one.

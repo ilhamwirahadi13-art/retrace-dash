@@ -21,6 +21,8 @@ import {
 import { BRANDS, CASE_CATEGORIES, MARKETPLACES, useTaskForce } from "@/lib/taskforce";
 import { createFollowUpDispatched } from "@/lib/follow-up-dispatched.functions";
 import { canSubmitFollowUpDispatched, FOLLOW_UP_SESSION_KEY, routesToFollowUpDispatched } from "@/lib/follow-up-dispatched";
+import { followUpSessionUsable, isFollowUpSessionError } from "@/lib/follow-up-session";
+import { FollowUpSessionDialog } from "@/components/FollowUpSessionDialog";
 
 export const Route = createFileRoute("/task-force/buat")({
   head: () => ({
@@ -93,7 +95,20 @@ function CreateCaseForm() {
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [pendingCase, setPendingCase] = useState<z.infer<typeof schema> | null>(null);
   const toDispatched = routesToFollowUpDispatched(form.caseCategory);
+
+  function caseCreated(id: string) {
+    toast.success(`Case dibuat dengan nomor ${id}`);
+    setForm(initial);
+    void navigate({ to: "/task-force/$id", params: { id } });
+  }
+
+  async function sendDispatchedCase(input: z.infer<typeof schema>, session: string) {
+    const item = await createDispatched({ data: { ...input, session } });
+    receiveTfCase(item);
+    caseCreated(item.id);
+  }
 
   const set = (key: keyof typeof initial, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -132,7 +147,7 @@ function CreateCaseForm() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (saving || !ready) return;
+    if (saving || pendingCase || !ready) return;
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
       const next: Record<string, string> = {};
@@ -152,22 +167,20 @@ function CreateCaseForm() {
     }
     setSaving(true);
     try {
-      let id: string;
       if (routesToFollowUpDispatched(parsed.data.caseCategory)) {
         if (!canSubmitFollowUpDispatched(currentAccount?.position)) throw new Error("Hanya Customer Care yang bisa mengirim case ke Follow Up Dispatched.");
         const session = sessionStorage.getItem(FOLLOW_UP_SESSION_KEY);
-        if (!session) throw new Error("Silakan masuk kembali sebelum mengirim case ke Follow Up Dispatched.");
-        const item = await createDispatched({ data: { ...parsed.data, session } });
-        receiveTfCase(item);
-        id = item.id;
+        if (!currentAccount || !followUpSessionUsable(session, currentAccount.id)) {
+          setPendingCase(parsed.data);
+          return;
+        }
+        await sendDispatchedCase(parsed.data, session);
       } else {
-        id = createCase(parsed.data);
+        caseCreated(createCase(parsed.data));
       }
-      toast.success(`Case dibuat dengan nomor ${id}`);
-      setForm(initial);
-      void navigate({ to: "/task-force/$id", params: { id } });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Case gagal dikirim. Coba lagi.");
+      if (isFollowUpSessionError(error)) setPendingCase(parsed.data);
+      else toast.error(error instanceof Error ? error.message : "Case gagal dikirim. Coba lagi.");
     } finally {
       setSaving(false);
     }
@@ -175,6 +188,10 @@ function CreateCaseForm() {
 
   return (
     <div className="space-y-5">
+      <FollowUpSessionDialog open={pendingCase !== null} onClose={() => setPendingCase(null)} onVerified={async session => {
+        if (!pendingCase) return;
+        await sendDispatchedCase(pendingCase, session);
+      }} />
       <Button variant="ghost" size="sm" asChild className="-mb-2 w-fit">
         <Link to="/task-force">
           <ArrowLeft className="size-4" />
